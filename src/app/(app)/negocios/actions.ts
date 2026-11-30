@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getContext } from "@/lib/context";
 import { loadStockLinkContext, syncStockTasks } from "@/lib/stock/service";
 import { resolveLineStock } from "@/lib/stock/link";
+import { splitError, type Split } from "@/lib/expenses/split";
 import {
   businessSchema, categorySchema, expenseSchema, incomeSchema, orderSchema, productSchema,
   type ActionResult,
@@ -183,9 +184,24 @@ export async function deleteOrder(id: string): Promise<ActionResult> {
 // -------------------------------------------------------------------- gastos
 export type ExpensePayload = Record<string, string | undefined>;
 
-export async function saveExpense(input: ExpensePayload): Promise<ActionResult> {
+const splitsSchema = z.array(z.object({ business_id: z.uuid(), percent_bp: z.number().int().min(1).max(10000) })).max(20);
+
+/**
+ * Guarda un gasto. `splits`: reparto entre negocios por porcentajes (debe sumar 100 %); [] o null = sin reparto;
+ * undefined = no tocar el reparto que tenga.
+ */
+export async function saveExpense(input: ExpensePayload, splits?: Split[] | null): Promise<ActionResult> {
   const parsed = expenseSchema.safeParse(input);
   if (!parsed.success) return firstError(parsed.error);
+  let splitRows: Split[] | undefined;
+  if (splits === null) splitRows = [];
+  else if (splits !== undefined) {
+    const sp = splitsSchema.safeParse(splits);
+    if (!sp.success) return { ok: false, error: "Reparto no válido" };
+    splitRows = sp.data;
+  }
+  const bad = splitRows ? splitError(splitRows) : null;
+  if (bad) return { ok: false, error: bad };
   const { supabase, workspaceId, userId } = await getContext();
   const { id, amount, ...v } = parsed.data;
   const row = {
@@ -199,6 +215,8 @@ export async function saveExpense(input: ExpensePayload): Promise<ActionResult> 
     if (existing) {
       const { error } = await supabase.from("expenses").update(row).eq("id", id).eq("workspace_id", workspaceId);
       if (error) return dbError("expense.update", error);
+      const se = await writeSplits(id);
+      if (se) return se;
       refresh();
       return { ok: true, id };
     }
@@ -206,8 +224,20 @@ export async function saveExpense(input: ExpensePayload): Promise<ActionResult> 
   const { data, error } = await supabase
     .from("expenses").insert({ ...row, id, workspace_id: workspaceId, user_id: userId }).select("id").single();
   if (error) return dbError("expense.insert", error);
+  const se = await writeSplits(data.id);
+  if (se) return se;
   refresh();
   return { ok: true, id: data.id };
+
+  /** Sustituye el reparto del gasto (si se ha pasado). */
+  async function writeSplits(expenseId: string): Promise<ActionResult | null> {
+    if (splitRows === undefined) return null;
+    const { error: delErr } = await supabase.from("expense_splits").delete().eq("expense_id", expenseId).eq("workspace_id", workspaceId);
+    if (delErr) return dbError("expense.splits.delete", delErr);
+    if (!splitRows.length) return null;
+    const { error: insErr } = await supabase.from("expense_splits").insert(splitRows.map((x) => ({ workspace_id: workspaceId, user_id: userId, expense_id: expenseId, business_id: x.business_id, percent_bp: x.percent_bp })));
+    return insErr ? dbError("expense.splits.insert", insErr) : null;
+  }
 }
 
 export async function deleteExpense(id: string): Promise<ActionResult> {

@@ -9,6 +9,8 @@ export type OrderItem = Database["public"]["Tables"]["order_items"]["Row"];
 export type Order = Database["public"]["Tables"]["orders"]["Row"] & { order_items: OrderItem[] };
 export type Expense = Database["public"]["Tables"]["expenses"]["Row"] & {
   expense_categories: { name: string; color: string } | null;
+  /** Reparto entre negocios (vacío = el gasto es entero de su negocio). */
+  expense_splits?: { business_id: string; percent_bp: number }[];
 };
 export type Income = Database["public"]["Tables"]["incomes"]["Row"];
 export type Category = Database["public"]["Tables"]["expense_categories"]["Row"];
@@ -133,11 +135,10 @@ export type ExpenseFilters = { category?: string; from?: string; to?: string; q?
 
 export async function listExpenses(businessId: string, f: ExpenseFilters = {}): Promise<Expense[]> {
   const { supabase, workspaceId } = await getContext();
+  // Los suyos y los repartidos en los que tiene parte (p. ej. el alquiler de «Gastos generales»).
   let q = supabase
-    .from("expenses")
-    .select("*, expense_categories(name, color)")
-    .eq("workspace_id", workspaceId)
-    .eq("business_id", businessId)
+    .rpc("business_expenses", { ws: workspaceId, biz: businessId })
+    .select("*, expense_categories(name, color), expense_splits(business_id, percent_bp)")
     .order("expense_date", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(f.limit ?? PAGE_SIZE);
@@ -179,7 +180,9 @@ export async function listProducts(businessId: string): Promise<Product[]> {
 
 export async function getExpense(businessId: string, id: string): Promise<Expense | null> {
   const { supabase, workspaceId } = await getContext();
-  const { data, error } = await supabase.from("expenses").select("*, expense_categories(name, color)").eq("workspace_id", workspaceId).eq("business_id", businessId).eq("id", id).maybeSingle();
+  // Sin filtrar por negocio: un gasto repartido se abre desde cualquiera de los negocios con parte.
+  void businessId;
+  const { data, error } = await supabase.from("expenses").select("*, expense_categories(name, color), expense_splits(business_id, percent_bp)").eq("workspace_id", workspaceId).eq("id", id).maybeSingle();
   if (error) fail("gasto", error);
   return data as Expense | null;
 }

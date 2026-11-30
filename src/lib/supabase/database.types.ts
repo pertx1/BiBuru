@@ -89,13 +89,13 @@ isOneToOne: false
                   ]
                 },"businesses": {
                   Row: {
-                    "archived": boolean,"color": string,"created_at": string,"description": string | null,"icon": string,"id": string,"name": string,"production_enabled": boolean,"sort_order": number,"updated_at": string,"user_id": string,"workspace_id": string
+                    "archived": boolean,"color": string,"created_at": string,"description": string | null,"icon": string,"id": string,"is_general": boolean,"name": string,"production_enabled": boolean,"sort_order": number,"updated_at": string,"user_id": string,"workspace_id": string
                   }
                   Insert: {
-                    "archived"?: boolean,"color"?: string,"created_at"?: string,"description"?: string | null,"icon"?: string,"id"?: string,"name": string,"production_enabled"?: boolean,"sort_order"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                    "archived"?: boolean,"color"?: string,"created_at"?: string,"description"?: string | null,"icon"?: string,"id"?: string,"is_general"?: boolean,"name": string,"production_enabled"?: boolean,"sort_order"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id": string
                   }
                   Update: {
-                    "archived"?: boolean,"color"?: string,"created_at"?: string,"description"?: string | null,"icon"?: string,"id"?: string,"name"?: string,"production_enabled"?: boolean,"sort_order"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                    "archived"?: boolean,"color"?: string,"created_at"?: string,"description"?: string | null,"icon"?: string,"id"?: string,"is_general"?: boolean,"name"?: string,"production_enabled"?: boolean,"sort_order"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -238,6 +238,37 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "expense_categories_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"expense_splits": {
+                  Row: {
+                    "business_id": string,"created_at": string,"expense_id": string,"id": string,"percent_bp": number,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "business_id": string,"created_at"?: string,"expense_id": string,"id"?: string,"percent_bp": number,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "business_id"?: string,"created_at"?: string,"expense_id"?: string,"id"?: string,"percent_bp"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_splits_business_id_workspace_id_fkey"
+      columns: ["business_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "expense_splits_expense_id_workspace_id_fkey"
+      columns: ["expense_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "expense_splits_workspace_id_fkey"
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"
@@ -1575,6 +1606,33 @@ isOneToOne: false
 "apply_workspace_policies":
 { Args: { "tbl": string }; Returns: undefined
                            },
+"business_expenses":
+{ Args: { "biz": string,"ws": string }; Returns: {
+              "amount_cents": number,
+"attachment_path": string | null,
+"business_id": string,
+"category_id": string | null,
+"concept": string | null,
+"created_at": string,
+"expense_date": string,
+"external_id": string | null,
+"fts": unknown,
+"id": string,
+"payment_method": string | null,
+"recurrence": string | null,
+"recurrence_end": string | null,
+"recurring_parent_id": string | null,
+"supplier": string | null,
+"updated_at": string,
+"user_id": string,
+"workspace_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "expenses"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "claim_social_target":
 { Args: { "p_id": string,"p_until": string }; Returns: boolean
                            },
@@ -1586,6 +1644,11 @@ isOneToOne: false
                            },
 "ensure_profile_for":
 { Args: { "uid": string }; Returns: string
+                           },
+"expense_shares":
+{ Args: { "p_from": string,"p_to": string,"ws": string }; Returns: {
+              "amount_cents": number,"business_id": string,"category_id": string,"expense_date": string,"expense_id": string,"origin_business_id": string,"percent_bp": number
+            }[]
                            },
 "is_web_channel":
 { Args: { "p": string }; Returns: boolean

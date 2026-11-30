@@ -207,6 +207,15 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Pago: `markOrderUnpaid` / `restorePayments` (selector de estado de pago en la lista, con «Deshacer»).
 - Edición masiva en la lista («Seleccionar» → casillas + barra): `setOrdersStatus` (devuelve el estado previo; «Deshacer» con `restoreOrdersStatus`) y `markOrdersPaid`. Máx. 500; el stock lo ajustan los triggers.
 
+## Gastos generales y gastos repartidos
+- `expense_splits` (por espacio, `percent_bp` 1–10000 = 0,01–100 %, FK compuestas al gasto y al negocio) + `businesses.is_general` (negocio «Gastos generales»,
+  creado por la migración `20261130000001` en cada espacio con negocios). Un gasto se apunta UNA vez (en su negocio); con reparto cuenta en cada negocio su parte.
+- Cifras: `expense_shares(ws, desde, hasta)` (redondeo hacia abajo; el céntimo que sobra al de más %; porcentajes normalizados) y TODAS las `stats_*` la usan.
+  Misma regla en TS: `src/lib/expenses/split.ts` (`splitShares`, `shareFor`, `equalSplit`, `parsePercent`, `splitError`), con tests.
+- Lista de Gastos y CSV de un negocio: `business_expenses(ws, biz)` (los suyos + los repartidos con parte), mostrando su parte. `getExpense` no filtra por negocio
+  y el formulario conserva el negocio de origen. `saveExpense(payload, splits)`: undefined = no tocar, null/[] = quitar, si no debe sumar 100 %.
+- Los recurrentes generados copian el reparto (trigger `copy_expense_splits`). Un gasto nuevo en «Gastos generales» sale repartido a partes iguales.
+
 ## Correo (quitado)
 - El correo de Outlook se quitó entero (a petición): sin página, ajustes, widgets, avisos, pestaña «Mensajes» del negocio ni tarea programada
   (`configure_cron` ya no la crea y la migración `…000007` la quita). `/correo` y `/negocios/[id]/mensajes` redirigen. Las tablas `mail_*` siguen

@@ -190,21 +190,29 @@ export const MCP_READ_TOOLS: McpTool<McpCtx>[] = [
 
   tool({
     name: "listar_gastos", title: "Ver gastos", readOnly: true,
-    description: "Gastos con concepto, proveedor, categoría e importe en un periodo (por defecto este mes), con el total.",
+    description: "Gastos con concepto, proveedor, categoría e importe en un periodo (por defecto este mes), con el total. Con negocio, cuenta lo que le toca de los gastos repartidos entre negocios.",
     input: z.object({ negocio, periodo, desde, hasta, buscar: s(100).optional(), limite: z.number().int().min(1).max(200).default(50) }),
     async run(c, a) {
       const list = await businesses(c);
       const biz = (await businessArg(c, a.negocio)) ?? null;
       const r = rangeOf(c, a);
-      let q = c.db.from("expenses").select("expense_date, amount_cents, concept, supplier, payment_method, business_id, expense_categories(name)").eq("workspace_id", c.workspaceId).gte("expense_date", r.from).lte("expense_date", r.to);
-      if (biz) q = q.eq("business_id", biz);
+      // Con negocio: lo que le toca (sus gastos y su parte de los repartidos). Sin negocio: cada gasto una vez.
+      const { data: shares, error: se } = await c.db.rpc("expense_shares", { ws: c.workspaceId, p_from: r.from, p_to: r.to });
+      if (se) throw new Error(se.message);
+      const mine = new Map<string, { amount: number; pct: number }>();
+      for (const x of shares ?? []) if (!biz || x.business_id === biz) { const m = mine.get(x.expense_id) ?? { amount: 0, pct: 0 }; m.amount += Number(x.amount_cents); m.pct = x.percent_bp; mine.set(x.expense_id, m); }
+      if (!mine.size) return `Sin gastos ${r.label}.`;
+      let q = c.db.from("expenses").select("id, expense_date, amount_cents, concept, supplier, business_id, expense_categories(name), expense_splits(business_id, percent_bp)").eq("workspace_id", c.workspaceId).in("id", [...mine.keys()].slice(0, 1000));
       if (a.buscar) q = q.or(`concept.ilike.%${esc(a.buscar).replace(/[,()]/g, " ")}%,supplier.ilike.%${esc(a.buscar).replace(/[,()]/g, " ")}%`);
       const { data, error } = await q.order("expense_date", { ascending: false }).limit(a.limite);
       if (error) throw new Error(error.message);
       if (!data?.length) return `Sin gastos ${r.label}.`;
       const cat = (e: { expense_categories: { name: string } | { name: string }[] | null }) => (Array.isArray(e.expense_categories) ? e.expense_categories[0]?.name : e.expense_categories?.name) ?? "sin categoría";
-      return [`Gastos ${r.label}: ${eur(data.reduce((t, e) => t + Number(e.amount_cents), 0))}${data.length === a.limite ? " (límite alcanzado)" : ""}`,
-        ...data.map((e) => `- ${formatDate(e.expense_date)} · ${bizName(list, e.business_id)} · ${eur(e.amount_cents)} · ${e.concept ?? "—"}${e.supplier ? ` (${e.supplier})` : ""} · ${cat(e)}`)].join("\n");
+      const amountOf = (e: { id: string; amount_cents: number }) => (biz ? mine.get(e.id)?.amount ?? 0 : e.amount_cents);
+      const splitText = (e: { amount_cents: number; expense_splits: { business_id: string; percent_bp: number }[] }) =>
+        e.expense_splits.length ? ` · repartido: ${e.expense_splits.map((x) => `${bizName(list, x.business_id)} ${(x.percent_bp / 100).toLocaleString("es-ES")} %`).join(", ")}${biz ? ` (de ${eur(e.amount_cents)})` : ""}` : "";
+      return [`Gastos ${r.label}${biz ? " (lo que le toca a este negocio)" : ""}: ${eur(data.reduce((t, e) => t + amountOf(e), 0))}${data.length === a.limite ? " (límite alcanzado)" : ""}`,
+        ...data.map((e) => `- ${formatDate(e.expense_date)} · ${bizName(list, e.business_id)} · ${eur(amountOf(e))} · ${e.concept ?? "—"}${e.supplier ? ` (${e.supplier})` : ""} · ${cat(e)}${splitText(e)}`)].join("\n");
     },
   }),
 

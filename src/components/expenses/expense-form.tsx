@@ -1,6 +1,6 @@
 "use client";
 
-import { Paperclip, Trash2 } from "lucide-react";
+import { Paperclip, Plus, Split as SplitIcon, Trash2, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { deleteExpense, saveExpense } from "@/app/(app)/negocios/actions";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,8 @@ import { Field, Select } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import type { Category, Expense } from "@/lib/data";
-import { formatDecimal } from "@/lib/money";
+import { formatDecimal, formatEUR, toCents } from "@/lib/money";
+import { equalSplit, formatPercent, parsePercent, splitError, splitShares, type Split } from "@/lib/expenses/split";
 import { receiptUrl, uploadReceipt } from "@/lib/receipts";
 
 export function expenseToPayload(e: Expense): Record<string, string | undefined> {
@@ -20,9 +21,27 @@ export function expenseToPayload(e: Expense): Record<string, string | undefined>
   };
 }
 
+export type SplitBusiness = { id: string; name: string; is_general: boolean };
+type Row = { key: string; business_id: string; pct: string };
+const pctText = (bp: number) => (bp / 100).toLocaleString("es-ES", { maximumFractionDigits: 2, useGrouping: false });
+
 export function ExpenseForm({
-  businessId, workspaceId, expense, categories, today, onDone,
-}: { businessId: string; workspaceId: string; expense: Expense | null; categories: Category[]; today: string; onDone: () => void }) {
+  businessId, workspaceId, expense, categories, today, onDone, businesses = [],
+}: { businessId: string; workspaceId: string; expense: Expense | null; categories: Category[]; today: string; onDone: () => void; businesses?: SplitBusiness[] }) {
+  const current = businesses.find((b) => b.id === (expense?.business_id ?? businessId));
+  const others = businesses.filter((b) => !b.is_general);
+  const equalRows = (ids: string[]): Row[] => { const pcts = equalSplit(ids.length); return ids.map((id, i) => ({ key: crypto.randomUUID(), business_id: id, pct: pctText(pcts[i]) })); };
+  // Un gasto nuevo de «Gastos generales» sale ya repartido a partes iguales entre los demás negocios.
+  const [splitOn, setSplitOn] = useState(!!expense?.expense_splits?.length || (!expense && !!current?.is_general && others.length > 1));
+  const [rows, setRows] = useState<Row[]>(() =>
+    expense?.expense_splits?.length ? expense.expense_splits.map((x) => ({ key: x.business_id, business_id: x.business_id, pct: pctText(x.percent_bp) }))
+      : current?.is_general ? equalRows(others.map((b) => b.id))
+        : equalRows([businessId, ...others.filter((b) => b.id !== businessId).slice(0, 1).map((b) => b.id)]));
+  const [amount, setAmount] = useState(expense ? formatDecimal(expense.amount_cents) : "");
+  const parsedSplits: Split[] = rows.map((r) => ({ business_id: r.business_id, percent_bp: parsePercent(r.pct) ?? 0 }));
+  const splitProblem = splitOn ? (rows.some((r) => parsePercent(r.pct) === null) ? "Revisa los porcentajes (entre 0,01 y 100)." : splitError(parsedSplits)) : null;
+  const shares = splitOn && !splitProblem ? splitShares(toCents(amount) ?? 0, parsedSplits) : [];
+  const sumBp = parsedSplits.reduce((t, x) => t + x.percent_bp, 0);
   const toast = useToast();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -46,14 +65,15 @@ export function ExpenseForm({
 
   function submit(fd: FormData) {
     const payload: Record<string, string | undefined> = {
-      id: expense?.id, business_id: businessId, expense_date: String(fd.get("expense_date")),
+      id: expense?.id, business_id: expense?.business_id ?? businessId, expense_date: String(fd.get("expense_date")),
       concept: String(fd.get("concept") ?? ""), category_id: String(fd.get("category_id") ?? ""),
       amount: String(fd.get("amount") ?? ""), supplier: String(fd.get("supplier") ?? ""),
       payment_method: String(fd.get("payment_method") ?? ""), recurrence: isGenerated ? "" : recurrence,
       recurrence_end: String(fd.get("recurrence_end") ?? ""), attachment_path: attachment,
     };
+    if (splitProblem) { setError(splitProblem); return; }
     start(async () => {
-      const r = await saveExpense(payload);
+      const r = await saveExpense(payload, splitOn ? parsedSplits : null);
       if (r.ok) onDone();
       else setError(r.error);
     });
@@ -66,14 +86,14 @@ export function ExpenseForm({
       const r = await deleteExpense(expense.id);
       if (!r.ok) return setError(r.error);
       onDone();
-      toast({ message: "Gasto eliminado", actionLabel: "Deshacer", onAction: () => void saveExpense(snapshot) });
+      toast({ message: "Gasto eliminado", actionLabel: "Deshacer", onAction: () => void saveExpense(snapshot, expense.expense_splits?.length ? expense.expense_splits : null) });
     });
   }
 
   return (
     <form action={submit} className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Importe (€)" htmlFor="e-amount"><Input id="e-amount" name="amount" inputMode="decimal" placeholder="0,00" defaultValue={expense ? formatDecimal(expense.amount_cents) : ""} required autoFocus={!expense} /></Field>
+        <Field label="Importe (€)" htmlFor="e-amount"><Input id="e-amount" name="amount" inputMode="decimal" placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} required autoFocus={!expense} /></Field>
         <Field label="Fecha" htmlFor="e-date"><Input id="e-date" name="expense_date" type="date" defaultValue={expense?.expense_date ?? today} required /></Field>
         <Field label="Concepto" htmlFor="e-concept" className="col-span-2"><Input id="e-concept" name="concept" defaultValue={expense?.concept ?? ""} maxLength={120} autoComplete="off" /></Field>
         <Field label="Categoría" htmlFor="e-cat">
@@ -85,6 +105,45 @@ export function ExpenseForm({
         <Field label="Método de pago" htmlFor="e-pay"><Input id="e-pay" name="payment_method" defaultValue={expense?.payment_method ?? ""} maxLength={40} placeholder="Tarjeta, Bizum…" /></Field>
         <Field label="Proveedor" htmlFor="e-sup" className="col-span-2"><Input id="e-sup" name="supplier" defaultValue={expense?.supplier ?? ""} maxLength={120} /></Field>
       </div>
+
+      {others.length > 1 && (
+        <fieldset className="flex flex-col gap-2 rounded-xl bg-fill p-3">
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium md:min-h-9">
+            <input type="checkbox" className="size-5" checked={splitOn} onChange={(e) => setSplitOn(e.target.checked)} />
+            <SplitIcon className="size-4" aria-hidden /> Repartir entre negocios
+          </label>
+          {splitOn && (
+            <>
+              <ul className="flex flex-col gap-2">
+                {rows.map((r, i) => {
+                  const share = shares.find((x) => x.business_id === r.business_id);
+                  return (
+                    <li key={r.key} className="flex items-center gap-2">
+                      <Select aria-label={`Negocio ${i + 1} del reparto`} value={r.business_id} onChange={(e) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, business_id: e.target.value } : x)))} className="min-w-0 flex-1">
+                        {businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                      </Select>
+                      <span className="relative w-24 shrink-0">
+                        <Input aria-label={`Porcentaje de ${businesses.find((b) => b.id === r.business_id)?.name ?? "negocio"}`} inputMode="decimal" value={r.pct} onChange={(e) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, pct: e.target.value } : x)))} className="pr-7 text-right" />
+                        <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-muted">%</span>
+                      </span>
+                      <span className="hidden w-20 shrink-0 text-right text-xs tabular-nums text-muted sm:block">{share ? formatEUR(share.amount_cents) : ""}</span>
+                      <button type="button" aria-label="Quitar del reparto" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:text-danger md:size-9"><X className="size-4" aria-hidden /></button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" variant="secondary" onClick={() => { const used = new Set(rows.map((r) => r.business_id)); const next = businesses.find((b) => !used.has(b.id)); if (next) setRows((rs) => [...rs, { key: crypto.randomUUID(), business_id: next.id, pct: "0" }]); }}><Plus className="size-4" aria-hidden /> Añadir negocio</Button>
+                <Button type="button" variant="secondary" onClick={() => setRows((rs) => equalRows(rs.map((r) => r.business_id)))}>A partes iguales</Button>
+                <span className={`ml-auto text-sm tabular-nums ${sumBp === 10000 ? "text-muted" : "text-bad"}`}>Total {formatPercent(sumBp)}</span>
+              </div>
+              {shares.length > 0 && <p className="text-xs text-muted sm:hidden">{shares.map((x) => `${businesses.find((b) => b.id === x.business_id)?.name}: ${formatEUR(x.amount_cents)}`).join(" · ")}</p>}
+              {splitProblem && <p className="text-xs text-bad">{splitProblem}</p>}
+              <p className="text-xs text-muted">Cada negocio cuenta solo su parte en sus cifras; el gasto se apunta una vez{current ? ` en ${current.name}` : ""}.</p>
+            </>
+          )}
+        </fieldset>
+      )}
 
       {!isGenerated && (
         <div className="grid grid-cols-2 gap-3">

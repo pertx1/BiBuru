@@ -3,7 +3,7 @@ import { CollapsibleFilters } from "@/components/ui/collapsible-filters";
 import { Download } from "lucide-react";
 import { ExpensesView } from "@/components/expenses/expenses-view";
 import { getContext } from "@/lib/context";
-import { getExpense, listCategories, listExpenses, PAGE_SIZE } from "@/lib/data";
+import { getExpense, listBusinesses, listCategories, listExpenses, PAGE_SIZE } from "@/lib/data";
 import { isValidISO, todayISO } from "@/lib/dates";
 import { materializeRecurring } from "../../actions";
 
@@ -19,7 +19,7 @@ export default async function GastosPage({ params, searchParams }: { params: Pro
   const from = sp.desde && isValidISO(sp.desde) ? sp.desde : undefined;
   const to = sp.hasta && isValidISO(sp.hasta) ? sp.hasta : undefined;
   const category = sp.categoria && /^[0-9a-f-]{36}$/i.test(sp.categoria) ? sp.categoria : undefined;
-  const [expenses, categories, openExpense] = await Promise.all([listExpenses(id, { category, from, to, q: sp.q, limit }), listCategories(), sp.abrir && /^[0-9a-f-]{36}$/i.test(sp.abrir) ? getExpense(id, sp.abrir) : Promise.resolve(null)]);
+  const [expenses, categories, businesses, openExpense] = await Promise.all([listExpenses(id, { category, from, to, q: sp.q, limit }), listCategories(), listBusinesses(), sp.abrir && /^[0-9a-f-]{36}$/i.test(sp.abrir) ? getExpense(id, sp.abrir) : Promise.resolve(null)]);
   const more = new URLSearchParams(Object.entries({ ...sp, limite: String(limit + PAGE_SIZE) }).filter(([, v]) => v) as [string, string][]);
 
   return (
@@ -36,7 +36,7 @@ export default async function GastosPage({ params, searchParams }: { params: Pro
         <button type="submit" className="col-span-2 min-h-11 rounded-lg border border-border bg-surface text-sm font-medium hover:bg-surface-2 md:col-span-5 md:min-h-9 md:w-32">Filtrar</button>
       </form>
       </CollapsibleFilters>
-      <ExpensesView businessId={id} workspaceId={workspaceId} expenses={expenses} categories={categories} today={todayISO()} openExpense={openExpense} />
+      <ExpensesView businessId={id} workspaceId={workspaceId} expenses={expenses} categories={categories} today={todayISO()} openExpense={openExpense} businesses={businesses.map((b) => ({ id: b.id, name: b.name, is_general: b.is_general }))} />
       <div className="flex items-center justify-between text-sm">
         {expenses.length >= limit ? <Link href={`?${more.toString()}`} className="text-accent">Ver más gastos</Link> : <span className="text-muted">{expenses.length} gastos</span>}
         <a href={`/api/export/gastos?negocio=${id}`} className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 text-muted hover:text-foreground"><Download className="size-4" aria-hidden /> Exportar CSV</a>

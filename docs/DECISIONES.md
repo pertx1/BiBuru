@@ -338,3 +338,10 @@ Cada línea: qué decidí y por qué. Si quieres cambiar alguna, dímelo y lo ca
   (las herramientas dicen «no responde, reintenta»). Nunca páginas de error HTML.
 - Causa 2: las funciones de Vercel corrían en Washington (iad1) y el Supabase está en París (cdg1): ~0,3 s por consulta medidos desde Vercel.
   `vercel.json` fija la región cdg1 para toda la app (Hobby permite una región). También acelera el resto de BiBuru.
+
+## Gastos generales repartidos por porcentajes
+- Petición: un negocio de gastos generales y poder dividir un gasto en porcentajes entre negocios.
+- El gasto se guarda una sola vez (no se duplica en cada negocio) con su reparto en `expense_splits`. Así editarlo, borrarlo o deshacer es un solo gesto
+  y el total general nunca cambia. Cada negocio cuenta su parte en todas las cifras (Inicio, Estadísticas, Revisión, conector de Claude, CSV).
+- Redondeo: cada parte hacia abajo y el céntimo que sobra al negocio con más porcentaje; igual en SQL y en TS (probado: 100 € a tercios = 33,33 + 33,33 + 33,34).
+- «Gastos generales» es un negocio normal marcado `is_general`: sus gastos nuevos salen repartidos a partes iguales entre los demás (se puede cambiar).
