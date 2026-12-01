@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { equalSplit, formatPercent, parsePercent, splitError, splitShares } from "./split";
 
 describe("reparto de gastos", () => {
-  it("partes exactas: el céntimo que sobra va al de más porcentaje (igual que en la base de datos)", () => {
+  it("a partes iguales sin céntimos raros: 90 € entre 3 = 30 + 30 + 30", () => {
+    expect(splitShares(9000, [{ business_id: "a", percent_bp: 3334 }, { business_id: "b", percent_bp: 3333 }, { business_id: "c", percent_bp: 3333 }]).map((x) => x.amount_cents)).toEqual([3000, 3000, 3000]);
+  });
+  it("partes exactas: los céntimos que sobran, a las de mayor decimal (igual que en la base de datos)", () => {
     expect(splitShares(10000, [{ business_id: "a", percent_bp: 3333 }, { business_id: "b", percent_bp: 3333 }, { business_id: "c", percent_bp: 3334 }]).map((x) => x.amount_cents)).toEqual([3333, 3333, 3334]);
     expect(splitShares(999, [{ business_id: "a", percent_bp: 5000 }, { business_id: "b", percent_bp: 2500 }]).map((x) => x.amount_cents)).toEqual([666, 333]);
     const r = splitShares(1001, [{ business_id: "b", percent_bp: 5000 }, { business_id: "a", percent_bp: 5000 }]);

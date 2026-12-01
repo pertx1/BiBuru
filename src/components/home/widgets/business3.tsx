@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MonthlyChartLazy } from "@/components/businesses/monthly-chart-lazy";
 import { getContext } from "@/lib/context";
 import { getMonthlySeries, getTopProducts } from "@/lib/data";
+import { resolveChartMonths } from "@/lib/home/data";
 import { addMonths, endOfMonth, formatDate, startOfMonth } from "@/lib/dates";
 import { formatEUR } from "@/lib/money";
 import { getPrintBagData, getRulesData, listInvoices } from "@/lib/production/data";
@@ -17,10 +18,12 @@ const choose = (title: string) => pick("Pulsa «Editar» → ajustes de este wid
 /** «Ventas por mes»: ingresos, gastos y beneficio mes a mes (la misma serie que Estadísticas). */
 export async function SalesMonthlyWidget({ w, ctx }: WidgetProps) {
   const biz = businessOf(w, ctx);
-  const months = Number(w.settings.months) || 6;
+  const { months } = await resolveChartMonths(w.settings.months, ctx.today, biz?.id);
   const data = await getMonthlySeries({ from: startOfMonth(addMonths(ctx.today, -(months - 1))), to: endOfMonth(ctx.today) }, biz?.id);
+  const inc = data.reduce((t, m) => t + m.income, 0), exp = data.reduce((t, m) => t + m.expense, 0);
   return (
     <WidgetCard title={`Ventas por mes${biz ? ` · ${biz.name}` : ""}`} href={biz ? `/negocios/${biz.id}/estadisticas` : "/negocios"}>
+      <p className="mb-2 text-xs text-muted tabular-nums">{months} meses · ingresos {formatEUR(inc)} · gastos {formatEUR(exp)} · beneficio <span className={inc - exp >= 0 ? "text-good" : "text-bad"}>{formatEUR(inc - exp)}</span></p>
       <MonthlyChartLazy data={data} />
     </WidgetCard>
   );

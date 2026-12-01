@@ -345,3 +345,10 @@ Cada línea: qué decidí y por qué. Si quieres cambiar alguna, dímelo y lo ca
   y el total general nunca cambia. Cada negocio cuenta su parte en todas las cifras (Inicio, Estadísticas, Revisión, conector de Claude, CSV).
 - Redondeo: cada parte hacia abajo y el céntimo que sobra al negocio con más porcentaje; igual en SQL y en TS (probado: 100 € a tercios = 33,33 + 33,33 + 33,34).
 - «Gastos generales» es un negocio normal marcado `is_general`: sus gastos nuevos salen repartidos a partes iguales entre los demás (se puede cambiar).
+
+## Gastos desde Claude y gráfico «desde el principio»
+- `apuntar_gasto` en el conector: la única herramienta que escribe dinero. Su descripción y las instrucciones del servidor piden a Claude confirmar
+  importe, negocio/reparto y fecha antes de llamarla (además, claude.ai pide permiso para usarla). No edita ni borra: devuelve el enlace a la app.
+- Reparto «a partes iguales» con céntimos limpios: se cambia el redondeo al método del resto mayor (en SQL y TS); antes 90 € entre 3 daba 30,02 + 29,99 + 29,99.
+- Widget «Resumen financiero»/«Ventas por mes»: el valor «6» pasa a ser «desde el principio (mínimo 6 meses)», así los widgets ya configurados muestran todo
+  el histórico sin tocar nada; encima del gráfico, ingresos, gastos y beneficio del periodo.

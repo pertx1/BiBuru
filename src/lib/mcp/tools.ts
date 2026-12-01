@@ -50,10 +50,11 @@ export const MCP_INSTRUCTIONS = [
   "MUY IMPORTANTE: si en esta conversación queda trabajo a medias (la persona se va, se corta, se deja para luego, o terminas con pasos pendientes), llama a apuntar_pendiente ANTES de despedirte, con qué falta exactamente y el contexto necesario para retomarlo. Si sabes de qué proyecto es, pásalo.",
   "Para retomar algo, mira primero listar_tareas con proyecto «Pendiente de Claude» o ver_proyecto.",
   "Puedes ver TODO BiBuru: negocios y sus cifras (listar_negocios, resumen_negocio, estadisticas_mensuales), pedidos (listar_pedidos, ver_pedido, quien_me_debe), gastos, stock, calendario, objetivos, redes, vídeos guardados, notas, noticias y revisiones. Consulta antes de responder sobre los negocios en vez de suponer; las cifras están en euros.",
+  "Para apuntar un gasto usa apuntar_gasto, pero ANTES confirma con la persona importe, negocio (o reparto entre negocios con porcentajes) y fecha. Los pedidos no se crean desde aquí.",
   "Los proyectos son categorías con subcategorías; se escriben con ruta: «IA › Claude».",
 ].join("\n");
 
-const actor = (c: McpCtx): Actor => ({ supabase: c.db, workspaceId: c.workspaceId, userId: c.userId, timezone: c.timezone });
+export const actor = (c: McpCtx): Actor => ({ supabase: c.db, workspaceId: c.workspaceId, userId: c.userId, timezone: c.timezone });
 const taskCtx = (c: McpCtx): TaskCtx => ({ supabase: c.db, workspaceId: c.workspaceId, userId: c.userId, timezone: c.timezone });
 export const today = (c: McpCtx) => nowLocal(new Date(), c.timezone).date;
 export const link = (c: McpCtx, path: string) => `${c.origin}${path}`;

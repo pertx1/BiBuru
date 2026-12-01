@@ -28,3 +28,14 @@ export function chartStart(today: string, months: number): string {
   const d = new Date(Date.UTC(y, m, 1));
   return d.toISOString().slice(0, 10);
 }
+
+/** Meses entre dos fechas ISO, contando ambos (2026-01-xx → 2026-03-xx = 3). */
+export function monthsSpan(from: string, to: string): number {
+  return (+to.slice(0, 4) - +from.slice(0, 4)) * 12 + (+to.slice(5, 7) - +from.slice(5, 7)) + 1;
+}
+
+/** Meses del gráfico «desde el principio»: como mínimo `min`; si hay datos de antes, desde el primer mes con datos (tope 10 años). */
+export function chartMonths(today: string, firstActivity: string | null, min = 6): number {
+  if (!firstActivity || firstActivity > today) return min;
+  return Math.min(120, Math.max(min, monthsSpan(firstActivity, today)));
+}

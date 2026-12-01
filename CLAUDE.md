@@ -164,6 +164,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   `src/components/home/registry.tsx`. **Añadir un widget** = crear su componente (async, carga sus datos) + darlo de alta en `WIDGETS` y en el registro.
 - Disposición y barra en `user_ui_prefs` (por usuario + espacio; RLS `user_id = auth.uid()`, como `push_subscriptions`: son preferencias personales).
   `null` = por defecto. Todo lo leído pasa por `normalizeLayout` / `normalizeTabs` (nunca confiar en el jsonb guardado).
+- Gráficos mensuales (`finance-summary`, `sales-monthly`): el ajuste «6» = desde el principio, mínimo 6 meses (`resolveChartMonths` + `chartMonths`, primer día con pedidos/gastos/ingresos); muestran el total del periodo.
 - Cada widget va envuelto en `WidgetBoundary` + `Suspense` (aislado). El periodo de Inicio va en la URL (`?periodo=&comparar=0`); `homeRange` da actual y anterior.
 - Cifras de negocio de Inicio: siempre `stats_totals` / `stats_monthly` / `stats_daily` (las mismas que Estadísticas). Colores de gráficos en tokens
   `--chart-income` / `--chart-expense` / `--good` / `--bad` (validados para daltonismo en claro y oscuro).
@@ -210,7 +211,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 ## Gastos generales y gastos repartidos
 - `expense_splits` (por espacio, `percent_bp` 1–10000 = 0,01–100 %, FK compuestas al gasto y al negocio) + `businesses.is_general` (negocio «Gastos generales»,
   creado por la migración `20261130000001` en cada espacio con negocios). Un gasto se apunta UNA vez (en su negocio); con reparto cuenta en cada negocio su parte.
-- Cifras: `expense_shares(ws, desde, hasta)` (redondeo hacia abajo; el céntimo que sobra al de más %; porcentajes normalizados) y TODAS las `stats_*` la usan.
+- Cifras: `expense_shares(ws, desde, hasta)` (resto mayor: cada parte hacia abajo y los céntimos sobrantes, de uno en uno, a las de mayor decimal —90 € entre 3 = 30+30+30—, migración `20261201000001`; porcentajes normalizados) y TODAS las `stats_*` la usan.
   Misma regla en TS: `src/lib/expenses/split.ts` (`splitShares`, `shareFor`, `equalSplit`, `parsePercent`, `splitError`), con tests.
 - Lista de Gastos y CSV de un negocio: `business_expenses(ws, biz)` (los suyos + los repartidos con parte), mostrando su parte. `getExpense` no filtra por negocio
   y el formulario conserva el negocio de origen. `saveExpense(payload, splits)`: undefined = no tocar, null/[] = quitar, si no debe sumar 100 %.
@@ -286,7 +287,8 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - `POST /api/mcp/<clave>` (claude.ai → Conectores → personalizado; vale en web, móvil y escritorio) o `POST /api/mcp` con `Authorization: Bearer` (Claude Code).
   JSON-RPC «Streamable HTTP» sin estado ni SDK (`src/lib/mcp/protocol.ts`, puro con tests); GET/DELETE → 405. `/api/mcp` y `/.well-known` son públicos en el proxy.
 - Clave personal en `mcp_tokens` (solo hash, RLS por `user_id`, una por persona+espacio), Ajustes → «Conectar Claude». Las herramientas (`src/lib/mcp/tools.ts`)
-  usan la clave de servicio: **toda consulta filtra por el espacio de la clave**. Ninguna borra datos (como mucho completa una tarea). Pedidos y gastos solo se leen.
+  usan la clave de servicio: **toda consulta filtra por el espacio de la clave**. Ninguna borra datos (como mucho completa una tarea). Los pedidos solo se leen;
+  los gastos se apuntan con `apuntar_gasto` (`src/lib/mcp/expense-tools.ts`: importe en texto o número, negocio o reparto —sin negocio va a «Gastos generales»—, categoría que se crea si falta, repetir); Claude debe confirmar antes.
 - `apuntar_pendiente`: lo que se queda a medias en Claude/Claude Code va como tarea sin fecha al proyecto fijado «Pendiente de Claude» (o al indicado);
   mismo título abierto = se actualiza. Las `instructions` de `initialize` le piden a Claude usarla; en Ajustes hay texto para preferencias / `~/.claude/CLAUDE.md`.
 - «Verlo todo» (solo lectura, `src/lib/mcp/read-tools.ts`, `MCP_READ_TOOLS` se suman en `http.ts`): negocios, `resumen_negocio` (stats_* con periodo y comparación), mes a mes,

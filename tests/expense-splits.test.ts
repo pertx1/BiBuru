@@ -54,6 +54,13 @@ d("expense_splits", () => {
     expect(Number(month.expense_cents)).toBe(3833);
   });
 
+  it("a partes iguales sin céntimos raros (resto mayor): 90 € entre 3 = 30 + 30 + 30", async () => {
+    const e = (await q("insert into expenses (workspace_id,user_id,business_id,expense_date,amount_cents) values ($1,$2,$3,'2026-09-01',9000) returning id", [ids.ws, ids.alice, ids.gen])).rows[0].id;
+    await q("insert into expense_splits (workspace_id,user_id,expense_id,business_id,percent_bp) values ($1,$2,$3,$4,3334),($1,$2,$3,$5,3333),($1,$2,$3,$6,3333)", [ids.ws, ids.alice, e, ids.a, ids.b, ids.c]);
+    const rows = (await q("select amount_cents from expense_shares($1,'2026-09-01','2026-09-01') where expense_id=$2", [ids.ws, e])).rows.map((r) => Number(r.amount_cents));
+    expect(rows).toEqual([3000, 3000, 3000]);
+  });
+
   it("porcentajes que no suman 100 se normalizan (nunca se pierde ni se inventa dinero)", async () => {
     const e = (await q("insert into expenses (workspace_id,user_id,business_id,expense_date,amount_cents) values ($1,$2,$3,'2026-10-01',999) returning id", [ids.ws, ids.alice, ids.gen])).rows[0].id;
     await q("insert into expense_splits (workspace_id,user_id,expense_id,business_id,percent_bp) values ($1,$2,$3,$4,5000),($1,$2,$3,$5,2500)", [ids.ws, ids.alice, e, ids.a, ids.b]);

@@ -1,17 +1,19 @@
 /**
  * Reparto de un gasto entre negocios por porcentajes (lógica pura, con tests). Porcentajes en puntos básicos
- * (10000 = 100 %). El mismo cálculo que `expense_shares` en la base de datos: cada parte se redondea hacia abajo
- * y el céntimo que sobra va al negocio con más porcentaje (a igualdad, el de id menor).
+ * (10000 = 100 %). El mismo cálculo que `expense_shares` en la base de datos: cada parte se redondea hacia abajo y los
+ * céntimos que sobran van, de uno en uno, a las de mayor decimal (a igualdad, la de más porcentaje y luego la de id menor).
+ * Así 90 € a partes iguales entre 3 son 30 + 30 + 30.
  */
 export type Split = { business_id: string; percent_bp: number };
 
 export function splitShares(amountCents: number, splits: Split[]): { business_id: string; percent_bp: number; amount_cents: number }[] {
   const total = splits.reduce((s, x) => s + x.percent_bp, 0);
   if (!splits.length || total <= 0) return [];
-  const rows = splits.map((x) => ({ ...x, amount_cents: Math.floor((amountCents * x.percent_bp) / total) }));
-  const first = [...rows].sort((a, b) => b.percent_bp - a.percent_bp || (a.business_id < b.business_id ? -1 : 1))[0];
-  first.amount_cents += amountCents - rows.reduce((s, x) => s + x.amount_cents, 0);
-  return rows;
+  const rows = splits.map((x) => { const exact = (amountCents * x.percent_bp) / total; return { ...x, exact, amount_cents: Math.floor(exact) }; });
+  let left = amountCents - rows.reduce((s, x) => s + x.amount_cents, 0);
+  const order = [...rows].sort((a, b) => (b.exact - b.amount_cents) - (a.exact - a.amount_cents) || b.percent_bp - a.percent_bp || (a.business_id < b.business_id ? -1 : 1));
+  for (const r of order) { if (left <= 0) break; r.amount_cents++; left--; }
+  return rows.map(({ exact: _e, ...r }) => r); // eslint-disable-line @typescript-eslint/no-unused-vars
 }
 
 /** A partes iguales: n porcentajes que suman exactamente 100 % (lo que sobra, al primero). */

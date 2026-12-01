@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Scale } from "lucide-react";
-import { getFinanceSummary } from "@/lib/home/data";
+import { getFinanceSummary, resolveChartMonths } from "@/lib/home/data";
 import { formatEUR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { FinanceChartLazy } from "../charts/lazy";
@@ -22,8 +22,9 @@ function Kpi({ label, value, month, icon, tone, valueClass }: { label: string; v
 /** Resumen financiero: totales de siempre (con lo del mes debajo) y el área de ingresos/gastos de los últimos meses. */
 export async function FinanceSummaryWidget({ w, ctx }: WidgetProps) {
   const biz = businessOf(w, ctx);
-  const months = Number(w.settings.months) || 6;
-  const { total, month, series } = await getFinanceSummary(ctx.today, months, biz?.id);
+  const { months, all } = await resolveChartMonths(w.settings.months, ctx.today, biz?.id);
+  const { total, month, series, period } = await getFinanceSummary(ctx.today, months, biz?.id);
+  const title = all && months > 6 && series[0] ? `Desde ${new Date(`${series[0].month.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString("es-ES", { month: "long", year: "numeric", timeZone: "UTC" })} (${months} meses)` : `Últimos ${months} meses`;
   return (
     <section className="flex flex-col gap-3" aria-label={`Resumen financiero${biz ? ` de ${biz.name}` : ""}`}>
       <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible [scrollbar-width:none]">
@@ -34,8 +35,13 @@ export async function FinanceSummaryWidget({ w, ctx }: WidgetProps) {
       <div className="rounded-xl border border-border bg-surface p-4">
         {/* El gráfico no es un enlace: tocarlo muestra el detalle del mes. Las estadísticas se abren desde el título. */}
         <Link href={biz ? `/negocios/${biz.id}/estadisticas` : "/negocios"} className="mb-3 flex min-h-11 md:min-h-9 items-center justify-between gap-2 font-semibold">
-          <span>Últimos {months} meses{biz ? ` · ${biz.name}` : ""}</span><ChevronRight className="size-4 text-muted" aria-hidden />
+          <span>{title}{biz ? ` · ${biz.name}` : ""}</span><ChevronRight className="size-4 text-muted" aria-hidden />
         </Link>
+        <dl className="mb-3 grid grid-cols-3 gap-2 text-sm">
+          <div><dt className="text-xs text-muted">Ingresos</dt><dd className="font-semibold tabular-nums text-income">{formatEUR(period.income)}</dd></div>
+          <div><dt className="text-xs text-muted">Gastos</dt><dd className="font-semibold tabular-nums text-expense">{formatEUR(period.expense)}</dd></div>
+          <div><dt className="text-xs text-muted">Beneficio</dt><dd className={cn("font-semibold tabular-nums", period.profit >= 0 ? "text-good" : "text-bad")}>{formatEUR(period.profit)}</dd></div>
+        </dl>
         <FinanceChartLazy data={series} />
       </div>
     </section>

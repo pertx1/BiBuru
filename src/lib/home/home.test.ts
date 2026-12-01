@@ -181,3 +181,15 @@ describe("Resumen de cada negocio con widgets", () => {
     }
   });
 });
+
+describe("meses del gráfico «desde el principio»", () => {
+  it("mínimo 6; si llevas más, todos", async () => {
+    const { chartMonths, monthsSpan } = await import("./finance");
+    expect(monthsSpan("2026-01-15", "2026-03-02")).toBe(3);
+    expect(monthsSpan("2025-11-30", "2026-12-01")).toBe(14);
+    expect(chartMonths("2026-12-01", null)).toBe(6);
+    expect(chartMonths("2026-12-01", "2026-10-03")).toBe(6);
+    expect(chartMonths("2026-12-01", "2025-03-10")).toBe(22);
+    expect(chartMonths("2026-12-01", "1990-01-01")).toBe(120);
+  });
+});

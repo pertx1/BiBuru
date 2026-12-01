@@ -45,7 +45,7 @@ export const WIDGETS: WidgetMeta[] = [
     type: "finance-summary", group: "negocios", title: "Resumen financiero", preview: "finance",
     description: "Ingresos, gastos y beneficio totales, con el gráfico de los últimos meses.",
     sizes: ["l"], defaultSize: "l",
-    fields: [business(), { key: "months", label: "Meses del gráfico", kind: "choice", options: [{ value: "3", label: "3 meses" }, { value: "6", label: "6 meses" }, { value: "12", label: "12 meses" }] }],
+    fields: [business(), { key: "months", label: "Meses del gráfico", kind: "choice", options: [{ value: "6", label: "Desde el principio (mín. 6 meses)" }, { value: "3", label: "3 meses" }, { value: "12", label: "12 meses" }] }],
     defaults: { business: "all", months: "6" },
   },
   {
@@ -95,7 +95,7 @@ export const WIDGETS: WidgetMeta[] = [
   w("pending-receivables", "negocios", "Pendiente de cobro", "Cuánto te deben, en cuántos pedidos y quién (de un negocio o de todos).", "number", ["m", "s", "l"], [business()]),
   w("stock-missing", "negocios", "Stock que falta", "Lo que hay que reponer: pedidos pendientes sin cubrir o por debajo del mínimo.", "list", ["m", "s", "l"], [business()]),
   w("sales-monthly", "negocios", "Ventas por mes", "Ingresos, gastos y beneficio mes a mes.", "bars", ["l", "m"],
-    [business(), { key: "months", label: "Meses", kind: "choice", options: [{ value: "6", label: "6 meses" }, { value: "12", label: "12 meses" }] }], { months: "6" }),
+    [business(), { key: "months", label: "Meses", kind: "choice", options: [{ value: "6", label: "Desde el principio (mín. 6 meses)" }, { value: "12", label: "12 meses" }] }], { months: "6" }),
   w("orders-status", "negocios", "Pedidos por estado", "Cuántos pedidos hay en cada estado; un toque abre la lista filtrada.", "number", ["m", "l", "s"], [business()]),
   w("top-products", "negocios", "Productos más vendidos", "Lo que más se vende en el periodo elegido arriba.", "bars", ["m", "l"], [business()]),
   w("stock-summary", "negocios", "Resumen de stock", "Unidades disponibles y valor a coste del stock de un negocio.", "number", ["m", "s", "l"], [business(false)]),
