@@ -51,7 +51,7 @@ export async function addPersonalMovement(input: { kind: string; amount: string;
 
 const jarSchema = z.object({
   id: z.uuid().optional(), name: z.string().trim().min(1, "Ponle un nombre").max(60), emoji: z.string().trim().max(16).optional(),
-  target: amount, date: isoDate.or(z.literal("")).optional(), notes: z.string().trim().max(1000).optional(), paused: z.boolean().optional(),
+  target: amount.or(z.literal("").transform(() => null)), date: isoDate.or(z.literal("")).optional(), notes: z.string().trim().max(1000).optional(), paused: z.boolean().optional(),
 });
 export async function saveJar(input: z.input<typeof jarSchema>): Promise<Result> {
   const p = jarSchema.safeParse(input);

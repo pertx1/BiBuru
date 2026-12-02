@@ -8,6 +8,9 @@ describe("fechas y horas dichas por Claude", () => {
     expect(parseDay("hoy", today)).toBe("2026-10-29");
     expect(parseDay("Mañana", today)).toBe("2026-10-30");
     expect(parseDay("pasado mañana", today)).toBe("2026-10-31");
+    expect(parseDay("ayer", today)).toBe("2026-10-28");
+    expect(parseDay("anteayer", today)).toBe("2026-10-27");
+    expect(parseDay("hace 3 días", today)).toBe("2026-10-26");
     expect(parseDay("en 5 días", today)).toBe("2026-11-03");
     expect(parseDay("lunes", today)).toBe("2026-11-02");
     expect(parseDay("el jueves", today)).toBe("2026-11-05"); // el próximo, no hoy

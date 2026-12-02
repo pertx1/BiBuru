@@ -32,7 +32,7 @@ export async function loadSavings(c: SavingsCtx) {
   const saved = [...balanceOf.values()].reduce((t, x) => t + x, 0);
   const opening = Number(settings.data?.opening_cents ?? 0);
   const totals = { ...savingsTotals({ opening, income: sum("income"), expense: sum("expense"), ownerPay: sum("owner_pay"), saved }), opening, hasOpening: settings.data?.opening_cents != null, openingOn: settings.data?.opening_on ?? null };
-  const jarViews: JarView[] = (jars.data ?? []).map((j) => ({ ...j, target_cents: Number(j.target_cents), status: j.status as JarStatus, ...jarStats({ target_cents: Number(j.target_cents), target_date: j.target_date, status: j.status as JarStatus }, balanceOf.get(j.id) ?? 0, c.today) }));
+  const jarViews: JarView[] = (jars.data ?? []).map((j) => ({ ...j, target_cents: j.target_cents == null ? null : Number(j.target_cents), status: j.status as JarStatus, ...jarStats({ target_cents: j.target_cents == null ? null : Number(j.target_cents), target_date: j.target_date, status: j.status as JarStatus }, balanceOf.get(j.id) ?? 0, c.today) }));
   const bizName = new Map((biz.data ?? []).map((b) => [b.id, b.name]));
   const jarName = new Map(jarViews.map((j) => [j.id, `${j.emoji ? `${j.emoji} ` : ""}${j.name}`]));
   const history: HistoryItem[] = [
@@ -64,7 +64,7 @@ export async function addMovement(c: SavingsCtx, m: { kind: "income" | "expense"
   return data.id;
 }
 
-export type JarInput = { name: string; emoji?: string | null; targetCents: number; targetDate?: string | null; notes?: string | null; status?: "active" | "paused" };
+export type JarInput = { name: string; emoji?: string | null; targetCents: number | null; targetDate?: string | null; notes?: string | null; status?: "active" | "paused" };
 
 export async function createJar(c: SavingsCtx, j: JarInput) {
   const { data: last } = await c.db.from("savings_jars").select("sort_order").eq("workspace_id", c.workspaceId).eq("user_id", c.userId).order("sort_order", { ascending: false }).limit(1).maybeSingle();
@@ -96,9 +96,10 @@ export async function moveJar(c: SavingsCtx, m: { jarId: string; kind: "apartar"
   const { error } = await c.db.from("savings_moves").insert({ workspace_id: c.workspaceId, user_id: c.userId, jar_id: jar.id, amount_cents: signed, moved_on: m.on, note: m.note || null });
   if (error) throw new Error(error.message);
   const after = balance + signed;
-  const status = statusAfter(jar.status as JarStatus, after, Number(jar.target_cents));
+  const target = jar.target_cents == null ? null : Number(jar.target_cents);
+  const status = statusAfter(jar.status as JarStatus, after, target);
   if (status !== jar.status) await c.db.from("savings_jars").update({ status, achieved_at: status === "achieved" ? new Date().toISOString() : null }).eq("id", jar.id).eq("user_id", c.userId);
-  return { balance: after, status, name: `${jar.emoji ? `${jar.emoji} ` : ""}${jar.name}`, target: Number(jar.target_cents) };
+  return { balance: after, status, name: `${jar.emoji ? `${jar.emoji} ` : ""}${jar.name}`, target };
 }
 
 export async function setJarStatus(c: SavingsCtx, jarId: string, status: "active" | "paused") {

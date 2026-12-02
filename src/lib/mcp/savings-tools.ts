@@ -2,8 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { resolveBusiness } from "@/lib/ai/actors";
 import { formatDate } from "@/lib/dates";
-import { euros, widgetJar } from "@/lib/savings/calc";
-import { addMovement, createJar, loadSavings, matchJar, monthSuggestion, moveJar, SavingsError, type SavingsCtx } from "@/lib/savings/service";
+import { euros, GENERAL_JAR, parseGoal, widgetJar, type JarStatus } from "@/lib/savings/calc";
+import { addMovement, createJar, loadSavings, matchJar, monthSuggestion, moveJar, SavingsError, type JarView, type SavingsCtx } from "@/lib/savings/service";
 import { amountToCents } from "./expense-tools";
 import { tool, ToolError, type McpTool } from "./protocol";
 import { actor, dayArg, link, today, type McpCtx } from "./tools";
@@ -26,30 +26,81 @@ async function findJar(c: McpCtx, name: string) {
   return jar;
 }
 
+/** «🎧 AirPods Max: 120,00 € / 306,00 € (39,2 %) · faltan …». */
+function goalLine(j: JarView) {
+  const head = `- ${j.emoji ?? "🐷"} ${j.name}: ${euros(j.balance)}`;
+  const st: Partial<Record<JarStatus, string>> = { paused: " · en pausa", achieved: " · ¡conseguido! 🎉" };
+  if (j.target_cents == null) return `${head} (sin meta)${st[j.status] ?? ""}`;
+  const pct = j.pct.toLocaleString("es-ES", { maximumFractionDigits: 1 });
+  return `${head} / ${euros(j.target_cents)} (${pct} %)${st[j.status] ?? ""}` + (j.reached ? "" : ` · faltan ${euros(j.remaining)}`) +
+    (j.target_date && !j.reached ? (j.late ? ` · la fecha (${formatDate(j.target_date)}) ya pasó` : ` · ~${euros(j.perMonth ?? 0)}/mes hasta el ${formatDate(j.target_date)}`) : "");
+}
+
 export const MCP_SAVINGS_TOOLS: McpTool<McpCtx>[] = [
   tool({
     name: "ver_ahorro", title: "Ver ahorro",
-    description: "Caja personal, ahorro en huchas y lo disponible para gastar; cada hucha con lo apartado, lo que falta y cuánto apartar al mes. Es dinero PERSONAL, aparte de los negocios.",
+    description: "Saldo disponible para gastar, total ahorrado y cómo va cada objetivo (ahorrado / meta / %). Es dinero PERSONAL: no cuenta en ningún negocio.",
     input: z.object({}), readOnly: true,
     async run(c) {
       const d = await loadSavings(sctx(c));
       const m = await monthSuggestion(sctx(c)).catch(() => null);
       const t = d.totals;
+      const live = d.jars.filter((j) => j.status !== "archived");
       const lines = [
-        `💶 Disponible para gastar: ${euros(t.available)}`,
-        `🐷 Ahorro (huchas): ${euros(t.saved)}`,
+        `💶 Saldo disponible: ${euros(t.available)}`,
+        `🐷 Total ahorrado: ${euros(t.saved)}`,
         `Caja personal: ${euros(t.caja)}${t.hasOpening ? ` (saldo inicial ${euros(t.opening)}${t.openingOn ? ` el ${formatDate(t.openingOn)}` : ""})` : " — falta poner el saldo inicial en Ahorro"}`,
         "",
-        "Huchas:",
-        ...d.jars.filter((j) => j.status !== "archived").map((j) => `- ${j.emoji ?? "🐷"} ${j.name}: ${euros(j.balance)} de ${euros(j.target_cents)}` +
-          (j.status === "paused" ? " · en pausa" : "") + (j.reached ? " · ¡conseguida! 🎉" : ` · faltan ${euros(j.remaining)}`) +
-          (j.target_date && !j.reached ? (j.late ? ` · la fecha (${formatDate(j.target_date)}) ya pasó` : ` · ~${euros(j.perMonth ?? 0)}/mes hasta el ${formatDate(j.target_date)}`) : "")),
+        live.length ? "Objetivos:" : "Aún no hay objetivos (huchas).",
+        ...live.map(goalLine),
       ];
       const next = widgetJar(d.jars);
-      if (next) lines.push("", `Próxima: ${next.name}.`);
+      if (next) lines.push("", `El más próximo: ${next.name}.`);
       if (m && m.suggested > 0) lines.push(`Este mes: beneficio de los negocios ${euros(m.profit)} → sugerencia de apartar ${euros(m.suggested)}.`);
       lines.push("", `Abrir: ${link(c, "/ahorro")}`);
       return lines.join("\n");
+    },
+  }),
+  tool({
+    name: "apartar_ahorro", title: "Apartar ahorro",
+    description: "Mueve dinero del saldo disponible al Ahorro. Con objetivo («AirPods Max» o «AirPods Max 306 €») lo suma a ese objetivo; si no existe, lo crea con esa meta. " +
+      "Sin objetivo va a «Ahorro general». No es un gasto: no cuenta en ningún negocio. Confirma antes el importe con la persona.",
+    input: z.object({
+      importe: amount, concepto: s(300).optional().describe("Para qué o de dónde: «mitad del beneficio de noviembre»"),
+      fecha: s(40).optional().describe("hoy (por defecto), ayer, 30/11/2026…"), objetivo: s(80).optional().describe("Objetivo/hucha: «AirPods Max 306 €»"),
+    }),
+    async run(c, a) {
+      const amt = cents(a.importe);
+      const on = day(c, a.fecha);
+      const data = await loadSavings(sctx(c));
+      let jar: JarView | null = null, created = "";
+      if (a.objetivo) {
+        const goal = parseGoal(a.objetivo);
+        jar = matchJar(data.jars, a.objetivo) ?? matchJar(data.jars, goal.name);
+        if (!jar) {
+          await wrap(() => createJar(sctx(c), { name: goal.name.slice(0, 60), emoji: "🐷", targetCents: goal.target, targetDate: null }));
+          created = goal.target ? ` (objetivo nuevo, meta ${euros(goal.target)})` : " (objetivo nuevo, sin meta)";
+        }
+      } else {
+        jar = data.jars.find((j) => j.name === GENERAL_JAR && j.status !== "archived") ?? null;
+        if (!jar) await wrap(() => createJar(sctx(c), { name: GENERAL_JAR, emoji: "🐷", targetCents: null, targetDate: null }));
+      }
+      if (!jar) {
+        const name = a.objetivo ? parseGoal(a.objetivo).name.slice(0, 60) : GENERAL_JAR;
+        jar = (await loadSavings(sctx(c))).jars.find((j) => j.name === name && j.status !== "archived") ?? null;
+        if (!jar) throw new Error("No se pudo crear el objetivo.");
+      }
+      const id = jar.id;
+      const r = await wrap(() => moveJar(sctx(c), { jarId: id, kind: "apartar", cents: amt, on, note: a.concepto }));
+      const after = await loadSavings(sctx(c));
+      const now = after.jars.find((j) => j.id === id);
+      return [
+        `Apartado ${euros(amt)} a ${r.name}${created} el ${formatDate(on)}${a.concepto ? ` · ${a.concepto}` : ""}.`,
+        now ? goalLine(now) : "",
+        `Saldo disponible: ${euros(after.totals.available)} · Total ahorrado: ${euros(after.totals.saved)}.`,
+        r.status === "achieved" ? "¡Objetivo conseguido! 🎉" : "",
+        "No cuenta como gasto de ningún negocio.",
+      ].filter(Boolean).join("\n");
     },
   }),
   tool({
@@ -73,7 +124,7 @@ export const MCP_SAVINGS_TOOLS: McpTool<McpCtx>[] = [
       const jar = await findJar(c, a.hucha);
       const amt = cents(a.importe);
       const r = await wrap(() => moveJar(sctx(c), { jarId: jar.id, kind, cents: amt, on: day(c, a.fecha), note: a.nota }));
-      return `${kind === "apartar" ? "Apartado" : "Sacado"}: ${euros(amt)} ${kind === "apartar" ? "a" : "de"} ${r.name}. Ahora tiene ${euros(r.balance)} de ${euros(r.target)}.` +
+      return `${kind === "apartar" ? "Apartado" : "Sacado"}: ${euros(amt)} ${kind === "apartar" ? "a" : "de"} ${r.name}. Ahora tiene ${euros(r.balance)}${r.target != null ? ` de ${euros(r.target)}` : ""}.` +
         (r.status === "achieved" ? " ¡Objetivo conseguido! 🎉" : "");
     },
   })),

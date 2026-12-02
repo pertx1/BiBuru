@@ -15,6 +15,10 @@ export function parseDay(raw: string, today: string): string | null {
   if (!s) return null;
   if (s === "hoy") return today;
   if (s === "manana") return addDays(today, 1);
+  if (s === "ayer") return addDays(today, -1);
+  if (s === "anteayer" || s === "antes de ayer") return addDays(today, -2);
+  const ago = /^hace (\d{1,3}) dias?$/.exec(s);
+  if (ago) return addDays(today, -Number(ago[1]));
   if (s === "pasado manana" || s === "pasado") return addDays(today, 2);
   const inDays = /^en (\d{1,3}) dias?$/.exec(s);
   if (inDays) return addDays(today, Number(inDays[1]));

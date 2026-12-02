@@ -108,16 +108,16 @@ export function SavingsView({ data, today, businesses, month, openApartar }: { d
                   {j.status === "paused" && <span className="rounded-full bg-fill px-2 py-0.5 text-xs font-medium text-muted">En pausa</span>}
                   {j.status === "achieved" && <span className="rounded-full bg-[var(--good)]/15 px-2 py-0.5 text-xs font-medium text-good">Conseguida 🎉</span>}
                 </p>
-                <p className="text-sm tabular-nums"><strong>{euros(j.balance)}</strong> <span className="text-muted">de {euros(j.target_cents)}</span></p>
+                <p className="text-sm tabular-nums"><strong>{euros(j.balance)}</strong> <span className="text-muted">{j.target_cents == null ? "apartados (sin meta)" : `de ${euros(j.target_cents)}`}</span></p>
               </div>
               <button type="button" aria-label={`Editar ${j.name}`} onClick={() => setEditJar(j)} className="flex size-11 items-center justify-center rounded-full text-muted hover:bg-fill md:size-9"><Pencil className="size-4" aria-hidden /></button>
             </div>
-            <JarBar pct={j.pct} reached={j.reached} className="mt-3" />
-            <p className="mt-2 text-xs text-muted">
+            {j.target_cents != null && <JarBar pct={j.pct} reached={j.reached} className="mt-3" />}
+            {j.target_cents != null && <p className="mt-2 text-xs text-muted">
               {j.reached ? "¡Objetivo conseguido!" : `Faltan ${euros(j.remaining)}`}
               {j.target_date && !j.reached && (j.late ? ` · la fecha (${formatDate(j.target_date)}) ya pasó` : ` · ~${euros(j.perMonth ?? 0)}/mes hasta el ${formatDate(j.target_date)}`)}
               {!j.target_date && !j.reached && " · sin fecha"}
-            </p>
+            </p>}
             {j.notes && <p className="mt-1 whitespace-pre-line text-xs text-muted">{j.notes}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => setMove({ jar: j, kind: "apartar", amount: j.perMonth ? dec(Math.min(j.perMonth, j.remaining)) : "" })}><ArrowDownToLine className="size-4" aria-hidden /> Apartar</Button>
@@ -133,7 +133,7 @@ export function SavingsView({ data, today, businesses, month, openApartar }: { d
         {archived.length > 0 && (
           <details className="rounded-xl bg-surface p-4 text-sm">
             <summary className="min-h-11 cursor-pointer content-center font-medium md:min-h-0">Compradas ({archived.length})</summary>
-            <ul className="mt-2 flex flex-col gap-1 text-muted">{archived.map((j) => <li key={j.id}>{j.emoji} {j.name} · {euros(j.target_cents)}</li>)}</ul>
+            <ul className="mt-2 flex flex-col gap-1 text-muted">{archived.map((j) => <li key={j.id}>{j.emoji} {j.name}{j.target_cents != null ? ` · ${euros(j.target_cents)}` : ""}</li>)}</ul>
           </details>
         )}
       </section>
@@ -197,7 +197,7 @@ export function SavingsView({ data, today, businesses, month, openApartar }: { d
               <Field label="Nombre" htmlFor="jar-name"><Input id="jar-name" name="name" maxLength={60} defaultValue={editJar === "new" ? "" : editJar.name} required /></Field>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Field label="Objetivo (€)" htmlFor="jar-target"><Input id="jar-target" name="target" inputMode="decimal" placeholder="0,00" defaultValue={editJar === "new" ? "" : dec(editJar.target_cents)} required /></Field>
+              <Field label="Objetivo (€)" htmlFor="jar-target"><Input id="jar-target" name="target" inputMode="decimal" placeholder="0,00" defaultValue={editJar === "new" || editJar.target_cents == null ? "" : dec(editJar.target_cents)} required={editJar === "new" || editJar.target_cents != null} /></Field>
               <Field label="Fecha objetivo" htmlFor="jar-date"><Input id="jar-date" name="date" type="date" defaultValue={editJar === "new" ? "" : editJar.target_date ?? ""} /></Field>
             </div>
             <Field label="Notas" htmlFor="jar-notes"><Textarea id="jar-notes" name="notes" maxLength={1000} rows={2} defaultValue={editJar === "new" ? "" : editJar.notes ?? ""} /></Field>

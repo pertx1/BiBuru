@@ -79,15 +79,17 @@ ok((await page.locator("dialog[open]").getByLabel("Importe (€)").inputValue())
 
 // Inicio: el widget.
 await page.goto(base, { waitUntil: "networkidle" });
-const w = page.locator('a[href="/ahorro"]', { hasText: "💶" });
+const w = page.locator('a[aria-label="Ahorro: abrir"]');
 await w.waitFor({ timeout: 15000 });
 const wt = sp(await w.innerText());
-ok(/💶 Disponible 1\.080 €/.test(wt) && /🐷 Ahorro 120 €/.test(wt), `widget: cifras (${wt})`);
-ok(/🎧 AirPods Max 120\/306 € · \d+ €\/mes/.test(wt), "widget: hucha más próxima");
-ok(await w.locator("[data-jar]").evaluate((e) => e.scrollWidth <= e.clientWidth), "la línea cabe entera en el móvil (sin cortar)");
+ok(/Disponible 1\.080 € para gastar/.test(wt) && /Ahorro 120 € en 1 hucha/.test(wt), `widget: cifras (${wt})`);
+ok(/AirPods Max 🎧 120 € de 306 €/.test(wt), "widget: hucha más próxima");
+// El nombre de la hucha puede cortarse con «…» si es largo; las cifras no.
+ok(await w.getByText("Disponible", { exact: true }).evaluate((e) => e.scrollWidth <= e.clientWidth), "«Disponible» cabe entero");
+for (const el of await w.locator("p:not(:first-child)").all()) ok(await el.evaluate((e) => e.scrollWidth <= e.clientWidth), `cabe sin cortar: «${sp(await el.innerText())}»`);
 const box = await w.boundingBox();
-ok(box && box.x <= 16 && box.width >= 350 && box.height >= 52 && box.height <= 64, `el widget es una línea fina de lado a lado (${JSON.stringify(box)})`);
-ok(await w.locator('[role="progressbar"]').count() === 1, "con la raya de progreso");
+ok(box && box.x <= 16 && box.width >= 350 && box.height <= 110, `tres tarjetas finas de lado a lado (${JSON.stringify(box)})`);
+ok(await w.locator('[role="progressbar"]').count() === 1, "con la barra de la hucha");
 await noHScroll("Inicio");
 await w.screenshot({ path: process.env.SHOT ?? "/tmp/ahorro-widget.png" });
 await w.click();

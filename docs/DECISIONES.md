@@ -360,3 +360,6 @@ Cada línea: qué decidí y por qué. Si quieres cambiar alguna, dímelo y lo ca
 - Saldos calculados al leer (suma de movimientos), nunca guardados: borrar un movimiento corrige todo.
 - Huchas iniciales (AirPods Max 306 € para el 28/02/2027 y iPhone de trabajo 250 € en pausa) sembradas por la migración en el espacio con Akerra.
 - €/mes = lo que falta ÷ fines de mes hasta la fecha objetivo (mínimo 1), redondeado hacia arriba.
+- `apartar_ahorro` sin objetivo: en vez de un «ahorro suelto» aparte, una hucha «Ahorro general» sin meta (meta opcional en `savings_jars`). Así el total ahorrado sigue siendo la suma de huchas y no hay un segundo modelo.
+- Un objetivo que no existe se crea al apartar (con la meta si viene en el texto: «Viaje 2.000 €»), para que apuntar desde Claude no falle por un nombre nuevo.
+- Las fechas del conector entienden también «ayer», «anteayer» y «hace N días» (servía para gastos y ahorro).

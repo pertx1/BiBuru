@@ -1015,13 +1015,13 @@ isOneToOne: false
                   ]
                 },"savings_jars": {
                   Row: {
-                    "achieved_at": string | null,"created_at": string,"emoji": string | null,"id": string,"name": string,"notes": string | null,"sort_order": number,"status": string,"target_cents": number,"target_date": string | null,"updated_at": string,"user_id": string,"workspace_id": string
+                    "achieved_at": string | null,"created_at": string,"emoji": string | null,"id": string,"name": string,"notes": string | null,"sort_order": number,"status": string,"target_cents": number | null,"target_date": string | null,"updated_at": string,"user_id": string,"workspace_id": string
                   }
                   Insert: {
-                    "achieved_at"?: string | null,"created_at"?: string,"emoji"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"sort_order"?: number,"status"?: string,"target_cents": number,"target_date"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                    "achieved_at"?: string | null,"created_at"?: string,"emoji"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"sort_order"?: number,"status"?: string,"target_cents"?: number | null,"target_date"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id": string
                   }
                   Update: {
-                    "achieved_at"?: string | null,"created_at"?: string,"emoji"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"sort_order"?: number,"status"?: string,"target_cents"?: number,"target_date"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                    "achieved_at"?: string | null,"created_at"?: string,"emoji"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"sort_order"?: number,"status"?: string,"target_cents"?: number | null,"target_date"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {

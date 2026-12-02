@@ -82,6 +82,12 @@ d("ahorro personal", () => {
     await expect(as(ids.alice, (c) => c.query("insert into personal_finance (workspace_id, opening_cents) values ($1, 1)", [ids.ws]))).rejects.toThrow(/duplicate/);
   });
 
+  it("huchas sin meta (Ahorro general) sí; meta 0 o negativa no", async () => {
+    const r = await as(ids.alice, (c) => c.query("insert into savings_jars (workspace_id, name) values ($1,'Ahorro general') returning target_cents", [ids.ws]));
+    expect(r.rows[0].target_cents).toBeNull();
+    await expect(as(ids.alice, (c) => c.query("insert into savings_jars (workspace_id, name, target_cents) values ($1,'x',0)", [ids.ws]))).rejects.toThrow(/check/);
+  });
+
   it("no cambia ninguna cifra de los negocios", async () => {
     const r = (await as(ids.alice, (c) => c.query("select coalesce(sum(income_cents),0)::int i, coalesce(sum(expense_cents),0)::int e from stats_totals($1,'2026-12-01','2026-12-31')", [ids.ws]))).rows[0];
     expect(r).toEqual({ i: 0, e: 0 });

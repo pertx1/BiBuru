@@ -1,6 +1,6 @@
 import { planSavingsPush } from "@/lib/notifications/planning";
 import { describe, expect, it } from "vitest";
-import { euros, isLastDayOfMonth, jarStats, monthsLeft, moveError, savingsTotals, statusAfter, suggestedSaving, widgetJar, type Jar } from "./calc";
+import { euros, GENERAL_JAR, isLastDayOfMonth, jarStats, monthsLeft, moveError, parseGoal, savingsTotals, statusAfter, suggestedSaving, widgetJar, type Jar } from "./calc";
 const sp = (t: string | null) => t?.replace(/\u00a0/g, " ") ?? null;
 
 describe("caja, ahorro y disponible", () => {
@@ -68,5 +68,21 @@ describe("aviso de fin de mes", () => {
     const p = planSavingsPush({ date: "2026-11-30", time: "20:00" }, { ...base, suggested: 0 });
     expect(p?.url).toBe("/ahorro");
     expect(p?.title).toBe("Aparta la mitad del beneficio del mes a tus huchas");
+  });
+});
+
+describe("objetivo escrito a mano y huchas sin meta", () => {
+  it("parseGoal saca el nombre y la meta", () => {
+    expect(parseGoal("AirPods Max 306 €")).toEqual({ name: "AirPods Max", target: 30600 });
+    expect(parseGoal("iPhone de trabajo: 1.250,50€")).toEqual({ name: "iPhone de trabajo", target: 125050 });
+    expect(parseGoal("Viaje a Japón 2000 euros")).toEqual({ name: "Viaje a Japón", target: 200000 });
+    expect(parseGoal("  AirPods  Max ")).toEqual({ name: "AirPods Max", target: null });
+    expect(parseGoal("306")).toEqual({ name: "306", target: null });
+  });
+  it("sin meta: solo cuenta lo apartado, nunca se «consigue» y no sale en el widget", () => {
+    expect(jarStats({ target_cents: null, target_date: null, status: "active" }, 5000, "2026-12-02")).toMatchObject({ balance: 5000, remaining: 0, pct: 0, reached: false, perMonth: null });
+    expect(statusAfter("active", 999999, null)).toBe("active");
+    const gen: Jar = { id: "g", name: GENERAL_JAR, emoji: null, target_cents: null, target_date: null, status: "active" };
+    expect(widgetJar([gen])).toBeNull();
   });
 });
