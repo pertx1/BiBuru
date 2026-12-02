@@ -4,8 +4,8 @@ import { euros, GENERAL_JAR, isLastDayOfMonth, jarStats, monthsLeft, moveError, 
 const sp = (t: string | null) => t?.replace(/\u00a0/g, " ") ?? null;
 
 describe("caja, ahorro y disponible", () => {
-  it("caja = inicial + ingresos + me pago − gastos; disponible = caja − ahorro", () => {
-    expect(savingsTotals({ opening: 50000, income: 10000, ownerPay: 30000, expense: 5000, saved: 12000 })).toEqual({ caja: 85000, saved: 12000, available: 73000 });
+  it("caja = beneficio neto + ingresos − gastos personales; disponible = caja − ahorro", () => {
+    expect(savingsTotals({ profit: 75000, income: 10000, expense: 5000, saved: 12000 })).toEqual({ caja: 80000, saved: 12000, available: 68000 });
   });
   it("euros con punto de miles siempre", () => {
     expect(sp(euros(123450))).toBe("1.234,50 €");

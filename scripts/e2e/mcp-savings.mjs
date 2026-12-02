@@ -15,9 +15,11 @@ for (const t of ["savings_moves", "savings_jars", "personal_movements", "persona
 await q("delete from mcp_tokens where user_id=$1", [U]);
 await q("delete from businesses where workspace_id=$1 and name='Ahorro SL'", [ws]);
 const biz = (await q("insert into businesses (workspace_id,user_id,name) values ($1,$2,'Ahorro SL') returning id", [ws, U]))[0].id;
+// Beneficio neto de los negocios: 1.000 € (un pedido de hace un mes). El disponible parte de ahí.
+const [o] = await q("insert into orders (workspace_id,user_id,business_id,order_date,status,customer) values ($1,$2,$3,current_date - 30,'enviado','x') returning id", [ws, U, biz]);
+await q("insert into order_items (workspace_id,user_id,order_id,product_name,quantity,unit_price_cents) values ($1,$2,$3,'P',1,100000)", [ws, U, o.id]);
 const token = `bm_${"s".repeat(40)}`;
 await q("insert into mcp_tokens (workspace_id,user_id,token_hash) values ($1,$2,$3)", [ws, U, createHash("sha256").update(token).digest("hex")]);
-await q("insert into personal_finance (workspace_id,user_id,opening_cents,opening_on) values ($1,$2,100000,current_date)", [ws, U]);
 await q("insert into savings_jars (workspace_id,user_id,name,emoji,target_cents,target_date) values ($1,$2,'AirPods Max','🎧',30600,'2027-02-28')", [ws, U]);
 const stats = async () => JSON.stringify(await q("select * from stats_totals($1,'2000-01-01','2100-01-01')", [ws]));
 const before = await stats();
@@ -46,7 +48,7 @@ r = await call("apartar_ahorro", { importe: "5000" });
 ok(r.error && /Solo tienes 804,50 € disponibles/.test(r.text), `no deja apartar más de lo disponible: ${r.text}`);
 
 r = await call("ver_ahorro");
-ok(!r.error && /Saldo disponible: 804,50 €/.test(r.text) && /Total ahorrado: 195,50 €/.test(r.text), "ver_ahorro: disponible y total");
+ok(!r.error && /Saldo disponible: 804,50 €/.test(r.text) && /Total ahorrado: 195,50 €/.test(r.text) && /beneficio neto de todos los negocios desde el principio 1\.000,00 €/.test(r.text), "ver_ahorro: disponible = beneficio neto − ahorrado");
 ok(/🎧 AirPods Max: 120,00 € \/ 306,00 € \(39,2 %\)/.test(r.text) && /Ahorro general: 50,00 € \(sin meta\)/.test(r.text) && /Viaje a Japón: 25,50 € \/ 2\.000,00 € \(1,3 %\)/.test(r.text), "ver_ahorro: cada objetivo con ahorrado / meta / %");
 
 ok(await stats() === before, "no cuenta como gasto de ningún negocio (cifras iguales)");

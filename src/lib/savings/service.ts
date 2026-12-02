@@ -18,20 +18,23 @@ export const MOVEMENT_LABEL: Record<string, string> = { income: "Ingreso persona
 
 export async function loadSavings(c: SavingsCtx) {
   const own = <T extends { eq: (k: string, v: string) => T }>(q: T) => q.eq("workspace_id", c.workspaceId).eq("user_id", c.userId);
-  const [settings, movs, jars, moves, biz] = await Promise.all([
-    own(c.db.from("personal_finance").select("opening_cents, opening_on, monthly_reminder")).maybeSingle(),
+  const [settings, movs, jars, moves, biz, stats] = await Promise.all([
+    own(c.db.from("personal_finance").select("monthly_reminder")).maybeSingle(),
     own(c.db.from("personal_movements").select("id, kind, amount_cents, moved_on, note, business_id, created_at")).order("moved_on", { ascending: false }).order("created_at", { ascending: false }).limit(5000),
     own(c.db.from("savings_jars").select("id, name, emoji, target_cents, target_date, notes, status, achieved_at, sort_order")).order("sort_order").order("created_at"),
     own(c.db.from("savings_moves").select("id, jar_id, amount_cents, moved_on, note, created_at")).order("moved_on", { ascending: false }).order("created_at", { ascending: false }).limit(5000),
     c.db.from("businesses").select("id, name").eq("workspace_id", c.workspaceId),
+    // Beneficio neto de todos los negocios desde el principio (las mismas cifras que Estadísticas). Solo se lee.
+    c.db.rpc("stats_totals", { ws: c.workspaceId, p_from: "2000-01-01", p_to: c.today }),
   ]);
-  for (const r of [settings, movs, jars, moves]) if (r.error) throw new Error(r.error.message);
+  for (const r of [settings, movs, jars, moves, stats]) if (r.error) throw new Error(r.error.message);
+  const profit = (stats.data ?? []).reduce((t, r) => t + Number(r.income_cents) - Number(r.expense_cents), 0);
   const sum = (kind: string) => (movs.data ?? []).filter((m) => m.kind === kind).reduce((t, m) => t + Number(m.amount_cents), 0);
   const balanceOf = new Map<string, number>();
   for (const m of moves.data ?? []) balanceOf.set(m.jar_id, (balanceOf.get(m.jar_id) ?? 0) + Number(m.amount_cents));
   const saved = [...balanceOf.values()].reduce((t, x) => t + x, 0);
-  const opening = Number(settings.data?.opening_cents ?? 0);
-  const totals = { ...savingsTotals({ opening, income: sum("income"), expense: sum("expense"), ownerPay: sum("owner_pay"), saved }), opening, hasOpening: settings.data?.opening_cents != null, openingOn: settings.data?.opening_on ?? null };
+  const income = sum("income"), expense = sum("expense");
+  const totals = { ...savingsTotals({ profit, income, expense, saved }), profit, income, expense };
   const jarViews: JarView[] = (jars.data ?? []).map((j) => ({ ...j, target_cents: j.target_cents == null ? null : Number(j.target_cents), status: j.status as JarStatus, ...jarStats({ target_cents: j.target_cents == null ? null : Number(j.target_cents), target_date: j.target_date, status: j.status as JarStatus }, balanceOf.get(j.id) ?? 0, c.today) }));
   const bizName = new Map((biz.data ?? []).map((b) => [b.id, b.name]));
   const jarName = new Map(jarViews.map((j) => [j.id, `${j.emoji ? `${j.emoji} ` : ""}${j.name}`]));

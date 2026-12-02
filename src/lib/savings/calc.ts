@@ -1,16 +1,17 @@
 /**
  * Ahorro personal (lógica pura, con tests). Dinero en céntimos; fechas ISO «de pared» (Europe/Madrid).
- *   Caja personal = saldo inicial + ingresos + «me pago» − gastos personales
+ *   Caja = beneficio neto de todos los negocios (desde el principio) + ingresos personales − gastos personales
+ *   («me pago» ya está dentro del beneficio: se guarda solo como nota, no suma)
  *   Ahorro = lo apartado en las huchas · Disponible = Caja − Ahorro
  */
 import { endOfMonth } from "@/lib/dates";
 
 export type JarStatus = "active" | "paused" | "achieved" | "archived";
 export type Jar = { id: string; name: string; emoji: string | null; target_cents: number | null; target_date: string | null; status: JarStatus; notes?: string | null; sort_order?: number };
-export type Totals = { opening: number; income: number; expense: number; ownerPay: number; saved: number };
+export type Totals = { profit: number; income: number; expense: number; saved: number };
 
 export function savingsTotals(t: Totals) {
-  const caja = t.opening + t.income + t.ownerPay - t.expense;
+  const caja = t.profit + t.income - t.expense;
   return { caja, saved: t.saved, available: caja - t.saved };
 }
 

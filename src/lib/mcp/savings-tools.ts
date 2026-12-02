@@ -1,12 +1,11 @@
 import "server-only";
 import { z } from "zod";
-import { resolveBusiness } from "@/lib/ai/actors";
 import { formatDate } from "@/lib/dates";
 import { euros, GENERAL_JAR, parseGoal, widgetJar, type JarStatus } from "@/lib/savings/calc";
 import { addMovement, createJar, loadSavings, matchJar, monthSuggestion, moveJar, SavingsError, type JarView, type SavingsCtx } from "@/lib/savings/service";
 import { amountToCents } from "./expense-tools";
 import { tool, ToolError, type McpTool } from "./protocol";
-import { actor, dayArg, link, today, type McpCtx } from "./tools";
+import { dayArg, link, today, type McpCtx } from "./tools";
 
 /**
  * Ahorro personal desde Claude: ver, crear huchas, apartar/sacar y apuntar movimientos personales.
@@ -49,7 +48,7 @@ export const MCP_SAVINGS_TOOLS: McpTool<McpCtx>[] = [
       const lines = [
         `💶 Saldo disponible: ${euros(t.available)}`,
         `🐷 Total ahorrado: ${euros(t.saved)}`,
-        `Caja personal: ${euros(t.caja)}${t.hasOpening ? ` (saldo inicial ${euros(t.opening)}${t.openingOn ? ` el ${formatDate(t.openingOn)}` : ""})` : " — falta poner el saldo inicial en Ahorro"}`,
+        `(Saldo disponible = beneficio neto de todos los negocios desde el principio ${euros(t.profit)}${t.income || t.expense ? ` + ingresos personales ${euros(t.income)} − gastos personales ${euros(t.expense)}` : ""} − total ahorrado.)`,
         "",
         live.length ? "Objetivos:" : "Aún no hay objetivos (huchas).",
         ...live.map(goalLine),
@@ -130,23 +129,15 @@ export const MCP_SAVINGS_TOOLS: McpTool<McpCtx>[] = [
   })),
   tool({
     name: "apuntar_movimiento_personal", title: "Apuntar movimiento personal",
-    description: "Apunta dinero PERSONAL (no toca los negocios): ingreso (paga, regalo…), gasto personal, o me_pago = paso dinero de un negocio a mi caja («Paso 200 € de AKERRA a mi caja»; indica el negocio). Confirma antes con la persona.",
-    input: z.object({ tipo: z.enum(["ingreso", "gasto", "me_pago"]), importe: amount, negocio: s(120).optional().describe("Solo para me_pago"), nota: s(300).optional(), fecha: s(40).optional() }),
+    description: "Apunta dinero PERSONAL que no viene de los negocios: ingreso (paga, regalo…) o gasto personal (sale de lo disponible). " +
+      "Lo que ganan los negocios ya cuenta solo (el disponible parte del beneficio neto): no hace falta apuntarlo. Confirma antes con la persona.",
+    input: z.object({ tipo: z.enum(["ingreso", "gasto"]), importe: amount, nota: s(300).optional(), fecha: s(40).optional() }),
     async run(c, a) {
       const amt = cents(a.importe);
-      let businessId: string | null = null, bizName = "";
-      if (a.tipo === "me_pago") {
-        if (!a.negocio) throw new ToolError("Dime de qué negocio te pagas.");
-        const b = await resolveBusiness(actor(c), a.negocio);
-        if (!b) throw new ToolError(`No encuentro el negocio «${a.negocio}».`);
-        businessId = b.id; bizName = b.name;
-      }
-      const kind = ({ ingreso: "income", gasto: "expense", me_pago: "owner_pay" } as const)[a.tipo];
       const on = day(c, a.fecha);
-      await wrap(() => addMovement(sctx(c), { kind, cents: amt, on, note: a.nota, businessId }));
+      await wrap(() => addMovement(sctx(c), { kind: a.tipo === "ingreso" ? "income" : "expense", cents: amt, on, note: a.nota }));
       const d = await loadSavings(sctx(c));
-      const what = a.tipo === "me_pago" ? `Me pago ${euros(amt)} de ${bizName}` : `${a.tipo === "ingreso" ? "Ingreso" : "Gasto"} personal de ${euros(amt)}`;
-      return `${what} (${formatDate(on)}) apuntado. Disponible para gastar: ${euros(d.totals.available)} · Caja: ${euros(d.totals.caja)}.`;
+      return `${a.tipo === "ingreso" ? "Ingreso" : "Gasto"} personal de ${euros(amt)} (${formatDate(on)}) apuntado. Saldo disponible: ${euros(d.totals.available)}.`;
     },
   }),
 ];

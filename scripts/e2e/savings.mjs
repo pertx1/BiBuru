@@ -1,4 +1,4 @@
-// Ahorro en el móvil (390 px): saldo inicial, hucha, «me pago», apartar, cifras, widget de Inicio y sin scroll horizontal.
+// Ahorro en el móvil (390 px): disponible = beneficio neto − ahorro, hucha, ingreso personal, apartar, cifras, widget de Inicio y sin scroll horizontal.
 // Uso: USER_ID=<uuid> node scripts/e2e/savings.mjs  (con scripts/e2e/up.sh levantado). SHOT=ruta para la captura del widget.
 import pg from "pg";
 import { chromium } from "playwright-core";
@@ -30,10 +30,8 @@ const noHScroll = async (where) => ok(await page.evaluate(() => document.documen
 const main = () => page.locator("main");
 
 await page.goto(`${base}/ahorro`, { waitUntil: "networkidle" });
-ok(sp(await main().innerText()).includes("Empieza poniendo tu saldo inicial"), "pide el saldo inicial");
-await page.getByLabel("Saldo inicial (€)").fill("1.000,00");
-await page.getByRole("button", { name: "Guardar saldo inicial" }).click();
-await page.waitForFunction(() => !document.body.innerText.includes("Empieza poniendo"));
+ok(!/saldo inicial/i.test(await main().innerText()), "no pide saldo inicial (parte del beneficio neto)");
+ok(/Disponible para gastar 400,00 €/.test(sp(await main().innerText())), "Disponible = beneficio neto de los negocios (400 €)");
 
 // Hucha nueva.
 await page.getByRole("button", { name: "Nueva hucha" }).click();
@@ -45,13 +43,13 @@ await dlg.getByLabel("Fecha objetivo").fill("2027-02-28");
 await dlg.getByRole("button", { name: "Crear hucha" }).click();
 await page.getByText("AirPods Max", { exact: true }).waitFor();
 
-// Me pago 200 € de Akerra.
+// Un ingreso personal de 200 € (no viene de los negocios).
 await page.getByRole("button", { name: "Apuntar movimiento" }).click();
-await dlg.getByLabel("De qué negocio").selectOption({ label: "Akerra Ahorro" });
+ok(await dlg.getByRole("radio", { name: "Me pago" }).count() === 0, "ya no hay «Me pago» (está dentro del beneficio)");
 await dlg.getByLabel("Importe (€)").fill("200");
-await dlg.getByRole("button", { name: "Apuntar me pago" }).click();
+await dlg.getByRole("button", { name: "Apuntar ingreso" }).click();
 await page.locator("dialog[open]").waitFor({ state: "detached" }).catch(() => {});
-await page.getByText("Me pago de Akerra Ahorro").waitFor();
+await page.getByText("Ingreso personal", { exact: true }).waitFor();
 
 // Apartar más de lo disponible: error. Luego 120 €.
 await page.locator("article", { hasText: "AirPods Max" }).getByRole("button", { name: "Apartar" }).click();
@@ -65,8 +63,8 @@ await page.getByText("Apartado a 🎧 AirPods Max").waitFor();
 await noHScroll("Ahorro");
 
 const t = sp(await main().innerText());
-ok(/Disponible para gastar 1\.080,00 €/.test(t), "Disponible = 1.000 + 200 − 120");
-ok(/Caja personal 1\.200,00 €/.test(t), "Caja = 1.000 + 200");
+ok(/Disponible para gastar 480,00 €/.test(t), "Disponible = beneficio 400 + ingreso 200 − ahorro 120");
+ok(/Beneficio neto 400,00 €/.test(t), "beneficio neto de los negocios");
 ok(/Ahorro 120,00 €/.test(t), "Ahorro = 120");
 ok(/120,00 € de 306,00 €/.test(t) && /Faltan 186,00 €/.test(t), "progreso de la hucha");
 ok(/~\d+,\d{2} €\/mes hasta el 28\/02\/2027/.test(t), "€/mes hasta la fecha");
@@ -82,7 +80,7 @@ await page.goto(base, { waitUntil: "networkidle" });
 const w = page.locator('a[aria-label="Ahorro: abrir"]');
 await w.waitFor({ timeout: 15000 });
 const wt = sp(await w.innerText());
-ok(/Disponible 1\.080 € para gastar/.test(wt) && /Ahorro 120 € en 1 hucha/.test(wt), `widget: cifras (${wt})`);
+ok(/Disponible 480 € para gastar/.test(wt) && /Ahorro 120 € en 1 hucha/.test(wt), `widget: cifras (${wt})`);
 ok(/AirPods Max 🎧 120 € de 306 €/.test(wt), "widget: hucha más próxima");
 // El nombre de la hucha puede cortarse con «…» si es largo; las cifras no.
 ok(await w.getByText("Disponible", { exact: true }).evaluate((e) => e.scrollWidth <= e.clientWidth), "«Disponible» cabe entero");

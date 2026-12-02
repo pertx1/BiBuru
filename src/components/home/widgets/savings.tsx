@@ -35,7 +35,7 @@ export async function SavingsWidget() {
   return (
     <Link href="/ahorro" aria-label="Ahorro: abrir" className="grid grid-cols-3 gap-2 rounded-xl transition-opacity hover:opacity-90 sm:gap-3">
       <Card label="Disponible" icon={<Wallet className="size-4" />} tone="bg-green-500/15 text-good" value={short(data.totals.available)} valueClass={data.totals.available < 0 ? "text-bad" : undefined}
-        sub={data.totals.hasOpening ? "para gastar" : <span className="text-accent">Pon tu saldo inicial</span>} />
+        sub={<><span className="sm:hidden">para gastar</span><span className="hidden sm:inline">beneficio − ahorro</span></>} />
       <Card label="Ahorro" icon={<PiggyBank className="size-4" />} tone="bg-pink-500/15 text-pink-500" value={short(data.totals.saved)} sub={`en ${live} ${live === 1 ? "hucha" : "huchas"}`} />
       {jar ? (
         <Card label={jar.name} icon={jar.emoji ?? "🐷"} tone="bg-fill" value={short(jar.balance)}

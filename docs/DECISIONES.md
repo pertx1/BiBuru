@@ -363,3 +363,6 @@ Cada línea: qué decidí y por qué. Si quieres cambiar alguna, dímelo y lo ca
 - `apartar_ahorro` sin objetivo: en vez de un «ahorro suelto» aparte, una hucha «Ahorro general» sin meta (meta opcional en `savings_jars`). Así el total ahorrado sigue siendo la suma de huchas y no hay un segundo modelo.
 - Un objetivo que no existe se crea al apartar (con la meta si viene en el texto: «Viaje 2.000 €»), para que apuntar desde Claude no falle por un nombre nuevo.
 - Las fechas del conector entienden también «ayer», «anteayer» y «hace N días» (servía para gastos y ahorro).
+- **Cambio (a petición): Disponible = beneficio neto − ahorrado.** Ya no hay saldo inicial ni «me pago»: lo disponible parte del beneficio neto de todos los negocios
+  desde el principio (las mismas `stats_totals` que Estadísticas). «Me pago» sobraba porque ese dinero ya está en el beneficio (contaría dos veces). Siguen los ingresos y
+  gastos personales que no vienen de los negocios. Las columnas/filas antiguas se quedan (migraciones solo aditivas), sin efecto en las cifras.

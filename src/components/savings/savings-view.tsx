@@ -3,7 +3,7 @@
 import { Archive, ArrowDownToLine, ArrowUpFromLine, Pause, Pencil, PiggyBank, Play, Plus, Trash2, Wallet } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { addPersonalMovement, deleteSavingsItem, markBought, moveToJar, saveJar, saveMonthlyReminder, saveOpening, setJarState } from "@/app/(app)/ahorro/actions";
+import { addPersonalMovement, deleteSavingsItem, markBought, moveToJar, saveJar, saveMonthlyReminder, setJarState } from "@/app/(app)/ahorro/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Select, Textarea } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -15,10 +15,9 @@ import type { HistoryItem, JarView } from "@/lib/savings/service";
 import { cn } from "@/lib/utils";
 
 type Data = {
-  totals: { caja: number; saved: number; available: number; opening: number; hasOpening: boolean; openingOn: string | null };
+  totals: { caja: number; saved: number; available: number; profit: number; income: number; expense: number };
   jars: JarView[]; history: HistoryItem[]; monthlyReminder: boolean;
 };
-type Biz = { id: string; name: string };
 type Month = { label: string; profit: number; suggested: number };
 const dec = (cents: number) => (cents / 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
 
@@ -31,7 +30,7 @@ export function JarBar({ pct, reached, className }: { pct: number; reached?: boo
   );
 }
 
-export function SavingsView({ data, today, businesses, month, openApartar }: { data: Data; today: string; businesses: Biz[]; month: Month; openApartar: number | null }) {
+export function SavingsView({ data, today, month, openApartar }: { data: Data; today: string; month: Month; openApartar: number | null }) {
   const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
@@ -41,7 +40,6 @@ export function SavingsView({ data, today, businesses, month, openApartar }: { d
   const [move, setMove] = useState<{ jar: JarView | null; kind: "apartar" | "sacar"; amount: string } | null>(openApartar && live.length ? { jar: firstActive ?? null, kind: "apartar", amount: dec(openApartar) } : null);
   const [editJar, setEditJar] = useState<JarView | "new" | null>(null);
   const [movement, setMovement] = useState(false);
-  const [opening, setOpening] = useState(!data.totals.hasOpening);
 
   const done = (r: { ok: true; message?: string } | { ok: false; error: string }, ok: string, close: () => void) => {
     if (!r.ok) { toast({ message: r.error }); return; }
@@ -52,29 +50,18 @@ export function SavingsView({ data, today, businesses, month, openApartar }: { d
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Saldo inicial: se pone una vez. */}
-      {(!data.totals.hasOpening || opening) && (
-        <form className="flex flex-col gap-3 rounded-xl bg-accent/10 p-4" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); start(async () => done(await saveOpening({ amount: String(f.get("amount")), date: String(f.get("date")) }), "Saldo inicial guardado", () => setOpening(false))); }}>
-          <p className="text-sm font-medium">{data.totals.hasOpening ? "Cambiar el saldo inicial" : "Empieza poniendo tu saldo inicial: el dinero personal que tienes hoy (cuentas y efectivo, sin contar lo de los negocios)."}</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Saldo inicial (€)" htmlFor="sv-open"><Input id="sv-open" name="amount" inputMode="decimal" placeholder="0,00" defaultValue={data.totals.hasOpening ? dec(data.totals.opening) : ""} required /></Field>
-            <Field label="A fecha de" htmlFor="sv-open-date"><Input id="sv-open-date" name="date" type="date" defaultValue={data.totals.openingOn ?? today} required /></Field>
-          </div>
-          <div className="flex gap-2"><Button type="submit" disabled={pending}>Guardar saldo inicial</Button>{data.totals.hasOpening && <Button type="button" variant="secondary" onClick={() => setOpening(false)}>Cancelar</Button>}</div>
-        </form>
-      )}
-
       {/* Las tres cifras. */}
       <section aria-label="Resumen" className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <div className="col-span-2 rounded-xl bg-surface p-4 md:col-span-1 md:order-3">
           <p className="flex items-center gap-1.5 text-sm text-muted"><Wallet className="size-4" aria-hidden /> Disponible para gastar</p>
           <p className={cn("mt-1 text-[1.9rem] font-bold tabular-nums tracking-tight", data.totals.available < 0 && "text-bad")}>{euros(data.totals.available)}</p>
-          <p className="text-xs text-muted">Caja personal − ahorro</p>
+          <p className="text-xs text-muted">Beneficio neto − ahorro{data.totals.income || data.totals.expense ? " (± tus movimientos personales)" : ""}</p>
         </div>
         <div className="rounded-xl bg-surface p-4 md:order-1">
-          <p className="text-sm text-muted">Caja personal</p>
-          <p className="mt-1 text-xl font-bold tabular-nums">{euros(data.totals.caja)}</p>
-          <button type="button" className="mt-1 min-h-11 text-xs text-accent md:min-h-0" onClick={() => setOpening(true)}>Saldo inicial: {euros(data.totals.opening)}</button>
+          <p className="text-sm text-muted">Beneficio neto</p>
+          <p className={cn("mt-1 text-xl font-bold tabular-nums", data.totals.profit < 0 && "text-bad")}>{euros(data.totals.profit)}</p>
+          <p className="text-xs text-muted">de todos los negocios, desde el principio</p>
+          {(data.totals.income > 0 || data.totals.expense > 0) && <p className="text-xs text-muted tabular-nums">Personal: +{euros(data.totals.income)} / −{euros(data.totals.expense)}</p>}
         </div>
         <div className="rounded-xl bg-surface p-4 md:order-2">
           <p className="flex items-center gap-1.5 text-sm text-muted"><PiggyBank className="size-4" aria-hidden /> Ahorro</p>
@@ -143,7 +130,7 @@ export function SavingsView({ data, today, businesses, month, openApartar }: { d
         {data.history.length === 0 ? <p className="text-sm text-muted">Aún no hay movimientos.</p> : (
           <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface">
             {data.history.slice(0, 40).map((h) => {
-              const plus = h.kind === "income" || h.kind === "owner_pay";
+              const plus = h.kind === "income";
               const minus = h.kind === "expense";
               return (
                 <li key={`${h.type}-${h.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2 text-sm">
@@ -185,7 +172,7 @@ export function SavingsView({ data, today, businesses, month, openApartar }: { d
 
       {/* Movimiento personal */}
       <Sheet open={movement} onClose={() => setMovement(false)} title="Apuntar movimiento">
-        {movement && <MovementForm businesses={businesses} today={today} pending={pending} onSave={(m) => start(async () => done(await addPersonalMovement(m), "Apuntado", () => setMovement(false)))} />}
+        {movement && <MovementForm today={today} pending={pending} onSave={(m) => start(async () => done(await addPersonalMovement(m), "Apuntado", () => setMovement(false)))} />}
       </Sheet>
 
       {/* Hucha nueva / editar */}
@@ -210,20 +197,17 @@ export function SavingsView({ data, today, businesses, month, openApartar }: { d
   );
 }
 
-function MovementForm({ businesses, today, pending, onSave }: { businesses: Biz[]; today: string; pending: boolean; onSave: (m: { kind: string; amount: string; date: string; note?: string; businessId?: string | null }) => void }) {
-  const [kind, setKind] = useState<"income" | "expense" | "owner_pay">("owner_pay");
-  const label = { owner_pay: "Me pago", income: "Ingreso", expense: "Gasto" } as const;
+function MovementForm({ today, pending, onSave }: { today: string; pending: boolean; onSave: (m: { kind: string; amount: string; date: string; note?: string; businessId?: string | null }) => void }) {
+  const [kind, setKind] = useState<"income" | "expense">("income");
+  const label = { income: "Ingreso", expense: "Gasto" } as const;
   return (
-    <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); onSave({ kind, amount: String(f.get("amount")), date: String(f.get("date")), note: String(f.get("note") ?? ""), businessId: kind === "owner_pay" ? String(f.get("business") || "") || null : null }); }}>
-      <div role="radiogroup" aria-label="Tipo de movimiento" className="grid grid-cols-3 gap-1 rounded-full bg-fill p-1">
-        {(["owner_pay", "income", "expense"] as const).map((k) => (
+    <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); onSave({ kind, amount: String(f.get("amount")), date: String(f.get("date")), note: String(f.get("note") ?? ""), businessId: null }); }}>
+      <div role="radiogroup" aria-label="Tipo de movimiento" className="grid grid-cols-2 gap-1 rounded-full bg-fill p-1">
+        {(["income", "expense"] as const).map((k) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cn("min-h-11 rounded-full text-sm font-medium md:min-h-9", kind === k ? "bg-accent text-accent-foreground" : "text-muted")}>{label[k]}</button>
         ))}
       </div>
-      <p className="text-xs text-muted">{kind === "owner_pay" ? "Dinero que pasas de un negocio a tu caja personal (no cambia las cifras del negocio)." : kind === "income" ? "Paga, regalos… dinero personal que entra." : "Algo que pagas con tu dinero personal."}</p>
-      {kind === "owner_pay" && (
-        <Field label="De qué negocio" htmlFor="mv-biz"><Select id="mv-biz" name="business" required defaultValue={businesses[0]?.id}>{businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
-      )}
+      <p className="text-xs text-muted">{kind === "income" ? "Dinero personal que entra y no viene de los negocios (paga, regalos…). Lo de los negocios ya cuenta en el beneficio." : "Algo que pagas con ese dinero (sale de lo disponible)."}</p>
       <Field label="Importe (€)" htmlFor="mv-amount"><Input id="mv-amount" name="amount" inputMode="decimal" placeholder="0,00" required autoFocus /></Field>
       <Field label="Fecha" htmlFor="mv-date"><Input id="mv-date" name="date" type="date" defaultValue={today} required /></Field>
       <Field label="Nota (opcional)" htmlFor="mv-note"><Input id="mv-note" name="note" maxLength={300} /></Field>
