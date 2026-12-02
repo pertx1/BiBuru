@@ -61,7 +61,7 @@ export function SavingsView({ data, today, month, openApartar }: { data: Data; t
           <p className="text-sm text-muted">Beneficio neto</p>
           <p className={cn("mt-1 text-xl font-bold tabular-nums", data.totals.profit < 0 && "text-bad")}>{euros(data.totals.profit)}</p>
           <p className="text-xs text-muted">de todos los negocios, desde el principio</p>
-          {(data.totals.income > 0 || data.totals.expense > 0) && <p className="text-xs text-muted tabular-nums">Personal: +{euros(data.totals.income)} / −{euros(data.totals.expense)}</p>}
+          {(data.totals.income > 0 || data.totals.expense > 0) && <p className="text-xs text-muted tabular-nums">Personal: {[data.totals.income > 0 && `+${euros(data.totals.income)}`, data.totals.expense > 0 && `−${euros(data.totals.expense)}`].filter(Boolean).join(" / ")}</p>}
         </div>
         <div className="rounded-xl bg-surface p-4 md:order-2">
           <p className="flex items-center gap-1.5 text-sm text-muted"><PiggyBank className="size-4" aria-hidden /> Ahorro</p>
