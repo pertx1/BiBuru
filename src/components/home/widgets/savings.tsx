@@ -19,7 +19,7 @@ export async function SavingsWidget() {
   const jar = widgetJar(data.jars);
   const perMonth = jar?.perMonth && !jar.late ? Math.ceil(jar.perMonth / 100) * 100 : null;
   return (
-    <Link href="/ahorro" className="relative flex min-h-11 min-w-0 items-center gap-2.5 overflow-hidden sm:gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm tabular-nums transition-colors hover:bg-fill/40">
+    <Link href="/ahorro" className="relative flex min-h-14 min-w-0 items-center gap-2.5 overflow-hidden sm:gap-3 rounded-xl border border-border bg-surface px-4 py-3.5 text-sm tabular-nums transition-colors hover:bg-fill/40">
       <span className="sr-only">Ahorro: </span>
       <span className="shrink-0"><span aria-hidden>💶 </span><span className="sr-only">Disponible </span><strong className={cn(data.totals.available < 0 && "text-bad")}>{short(data.totals.available)}</strong></span>
       <span className="shrink-0"><span aria-hidden>🐷 </span><span className="sr-only">Ahorro </span><strong>{short(data.totals.saved)}</strong></span>
@@ -33,7 +33,7 @@ export async function SavingsWidget() {
         </span>
       ) : <span className="flex-1" />}
       {jar && (
-        <span className="absolute inset-x-0 bottom-0 h-[3px] bg-fill" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(jar.pct)} aria-label={`${jar.name}: ${Math.round(jar.pct)} %`}>
+        <span className="absolute inset-x-0 bottom-0 h-1 bg-fill" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(jar.pct)} aria-label={`${jar.name}: ${Math.round(jar.pct)} %`}>
           <span className={cn("block h-full", jar.reached ? "bg-[var(--good)]" : "bg-accent")} style={{ width: `${jar.pct}%` }} />
         </span>
       )}

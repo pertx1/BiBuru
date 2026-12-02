@@ -86,7 +86,7 @@ ok(/💶 Disponible 1\.080 €/.test(wt) && /🐷 Ahorro 120 €/.test(wt), `wid
 ok(/🎧 AirPods Max 120\/306 € · \d+ €\/mes/.test(wt), "widget: hucha más próxima");
 ok(await w.locator("[data-jar]").evaluate((e) => e.scrollWidth <= e.clientWidth), "la línea cabe entera en el móvil (sin cortar)");
 const box = await w.boundingBox();
-ok(box && box.x <= 16 && box.width >= 350 && box.height <= 56, `el widget es una línea fina de lado a lado (${JSON.stringify(box)})`);
+ok(box && box.x <= 16 && box.width >= 350 && box.height >= 52 && box.height <= 64, `el widget es una línea fina de lado a lado (${JSON.stringify(box)})`);
 ok(await w.locator('[role="progressbar"]').count() === 1, "con la raya de progreso");
 await noHScroll("Inicio");
 await w.screenshot({ path: process.env.SHOT ?? "/tmp/ahorro-widget.png" });
