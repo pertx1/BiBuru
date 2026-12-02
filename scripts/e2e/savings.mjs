@@ -79,13 +79,15 @@ ok((await page.locator("dialog[open]").getByLabel("Importe (€)").inputValue())
 
 // Inicio: el widget.
 await page.goto(base, { waitUntil: "networkidle" });
-const w = page.locator('a[aria-label="Abrir Ahorro"]');
+const w = page.locator('a[href="/ahorro"]', { hasText: "💶" });
 await w.waitFor({ timeout: 15000 });
 const wt = sp(await w.innerText());
 ok(/💶 Disponible 1\.080 €/.test(wt) && /🐷 Ahorro 120 €/.test(wt), `widget: cifras (${wt})`);
-ok(/🎧 AirPods Max · 120\/306 €/.test(wt) && /faltan 186 € · ~\d+ €\/mes/.test(wt), "widget: hucha más próxima con barra");
+ok(/🎧 AirPods Max 120\/306 € · \d+ €\/mes/.test(wt), "widget: hucha más próxima");
+ok(await w.locator("[data-jar]").evaluate((e) => e.scrollWidth <= e.clientWidth), "la línea cabe entera en el móvil (sin cortar)");
 const box = await w.boundingBox();
-ok(box && box.x >= 0 && box.x + box.width <= 390, "el widget cabe en el ancho del móvil");
+ok(box && box.x <= 16 && box.width >= 350 && box.height <= 56, `el widget es una línea fina de lado a lado (${JSON.stringify(box)})`);
+ok(await w.locator('[role="progressbar"]').count() === 1, "con la raya de progreso");
 await noHScroll("Inicio");
 await w.screenshot({ path: process.env.SHOT ?? "/tmp/ahorro-widget.png" });
 await w.click();

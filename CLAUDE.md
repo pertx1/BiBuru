@@ -307,6 +307,6 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   (como `user_ui_prefs`): ni alguien del mismo espacio lo ve. Ninguna `stats_*`, objetivo ni revisión lo lee.
 - Caja = inicial + ingresos + me pago − gastos; Ahorro = suma de huchas; Disponible = Caja − Ahorro. Lógica pura en `src/lib/savings/calc.ts` (con tests); servidor en `service.ts`.
 - Apartar no puede pasar de lo disponible ni sacar más de lo que hay; al llegar al objetivo = «conseguida» 🎉; «Comprado» = gasto personal por lo apartado + archivar.
-- Widget `savings` (grupo «ahorro», S/M, sembrado tras el Resumen financiero) y sección `/ahorro` (barra lateral y «Más»). `?apartar=<céntimos>` abre «Apartar».
+- Widget `savings` (grupo «ahorro»; a petición, una línea fina de lado a lado: solo tamaño «l», con la raya de progreso de la hucha en el borde; sembrado tras el Resumen financiero) y sección `/ahorro` (barra lateral y «Más»). `?apartar=<céntimos>` abre «Apartar».
 - Aviso el último día del mes a las 19:30 (`planSavingsPush`, ventana hasta las 22:00, clave `savings:<AAAA-MM>`): 50 % del beneficio del mes de todos los negocios.
 - Conector: `ver_ahorro`, `crear_hucha`, `apartar_a_hucha`, `sacar_de_hucha`, `apuntar_movimiento_personal` (`src/lib/mcp/savings-tools.ts`).

@@ -103,7 +103,7 @@ export const WIDGETS: WidgetMeta[] = [
   w("invoices-latest", "negocios", "Últimas facturas", "Las últimas facturas guardadas de un negocio.", "list", ["m", "l", "s"], [business(false)]),
   w("antola-rules", "negocios", "Reglas Antola", "Reglas de color de DTF y si Antola está conectado.", "list", ["s", "m"], [business(false)]),
   w("business-compare", "negocios", "Comparativa entre negocios", "Ventas y beneficio de cada negocio en el periodo, frente al anterior.", "bars", ["m", "l"]),
-  w("savings", "ahorro", "Ahorro", "Lo disponible para gastar, lo ahorrado y la hucha más próxima.", "number", ["s", "m"]),
+  w("savings", "ahorro", "Ahorro", "Una línea fina de lado a lado: disponible, ahorrado y la hucha más próxima.", "line", ["l"]),
   w("review-today", "tareas", "Revisión de hoy", "Tu revisión diaria (y la semanal o mensual) hasta que pulses «Revisado».", "list", ["m", "l", "s"]),
   w("tasks-nodate", "tareas", "Sin fecha", "Tareas sin fecha: siguen aquí cada día hasta que las hagas. Complétalas, ponles fecha o ábrelas.", "list", ["m", "l", "s"]),
   w("tasks-overdue", "tareas", "Atrasadas", "Tareas que se pasaron de fecha.", "list", ["m", "l", "s"]),
