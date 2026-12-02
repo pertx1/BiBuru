@@ -794,6 +794,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"personal_finance": {
+                  Row: {
+                    "created_at": string,"id": string,"monthly_reminder": boolean,"opening_cents": number | null,"opening_on": string | null,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"monthly_reminder"?: boolean,"opening_cents"?: number | null,"opening_on"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"monthly_reminder"?: boolean,"opening_cents"?: number | null,"opening_on"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "personal_finance_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"personal_movements": {
+                  Row: {
+                    "amount_cents": number,"business_id": string | null,"created_at": string,"id": string,"kind": string,"moved_on": string,"note": string | null,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "amount_cents": number,"business_id"?: string | null,"created_at"?: string,"id"?: string,"kind": string,"moved_on": string,"note"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"business_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"moved_on"?: string,"note"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "personal_movements_business_id_workspace_id_fkey"
+      columns: ["business_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "personal_movements_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"print_bag_checks": {
                   Row: {
                     "business_id": string,"created_at": string,"id": string,"key": string,"quantity": number,"updated_at": string,"user_id": string,"workspace_id": string
@@ -963,6 +1007,50 @@ isOneToOne: false
       referencedColumns: ["id","workspace_id"]
     },{
       foreignKeyName: "saved_videos_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"savings_jars": {
+                  Row: {
+                    "achieved_at": string | null,"created_at": string,"emoji": string | null,"id": string,"name": string,"notes": string | null,"sort_order": number,"status": string,"target_cents": number,"target_date": string | null,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "achieved_at"?: string | null,"created_at"?: string,"emoji"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"sort_order"?: number,"status"?: string,"target_cents": number,"target_date"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "achieved_at"?: string | null,"created_at"?: string,"emoji"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"sort_order"?: number,"status"?: string,"target_cents"?: number,"target_date"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "savings_jars_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"savings_moves": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"id": string,"jar_id": string,"moved_on": string,"note": string | null,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"id"?: string,"jar_id": string,"moved_on": string,"note"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"id"?: string,"jar_id"?: string,"moved_on"?: string,"note"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "savings_moves_jar_id_workspace_id_fkey"
+      columns: ["jar_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "savings_jars"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "savings_moves_workspace_id_fkey"
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"
@@ -1661,6 +1749,11 @@ isOneToOne: false
                            },
 "materialize_recurring_expenses":
 { Args: { "up_to"?: string,"ws": string }; Returns: number
+                           },
+"personal_savings_summary":
+{ Args: { "ws": string }; Returns: {
+              "expense_cents": number,"has_opening": boolean,"income_cents": number,"opening_cents": number,"owner_pay_cents": number,"saved_cents": number
+            }[]
                            },
 "prefix_tsquery":
 { Args: { "q": string }; Returns: unknown

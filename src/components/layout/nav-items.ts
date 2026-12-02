@@ -1,5 +1,5 @@
 import {
-  Briefcase, CalendarDays, CheckSquare, ClipboardCheck, FolderKanban, Home, Inbox, Megaphone, MoreHorizontal, Newspaper, Sparkles, NotebookText, Settings, Target, Video,
+  Briefcase, CalendarDays, CheckSquare, ClipboardCheck, FolderKanban, Home, Inbox, Megaphone, MoreHorizontal, Newspaper, Sparkles, NotebookText, PiggyBank, Settings, Target, Video,
   type LucideIcon,
 } from "lucide-react";
 
@@ -18,6 +18,7 @@ export const sidebarItems: NavItem[] = [
   { href: "/proyectos", label: "Proyectos", icon: FolderKanban },
   { href: "/noticias", label: "Noticias", icon: Newspaper },
   { href: "/redes", label: "Redes", icon: Megaphone },
+  { href: "/ahorro", label: "Ahorro", icon: PiggyBank },
   { href: "/notas", label: "Notas", icon: NotebookText },
   { href: "/favoritos", label: "Favoritos", icon: Video },
   { href: "/ajustes", label: "Ajustes", icon: Settings },
@@ -26,7 +27,7 @@ export const sidebarItems: NavItem[] = [
 /** Icono de cada sección (la barra inferior se elige en Ajustes → Navegación, ver `src/lib/home/nav.ts`). */
 export const SECTION_ICONS: Record<SectionKey, LucideIcon> = {
   inicio: Home, revision: ClipboardCheck, tareas: CheckSquare, negocios: Briefcase, proyectos: FolderKanban, calendario: CalendarDays, objetivos: Target, noticias: Newspaper, redes: Megaphone,
-  notas: NotebookText, favoritos: Video, bandeja: Inbox, chat: Sparkles, ajustes: Settings,
+  notas: NotebookText, favoritos: Video, bandeja: Inbox, chat: Sparkles, ajustes: Settings, ahorro: PiggyBank,
 };
 
 /** Pestañas de la barra inferior: las elegidas + «Más» siempre al final. */

@@ -4,10 +4,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { handleRpc } from "./protocol";
 import { MCP_EXPENSE_TOOLS } from "./expense-tools";
 import { MCP_READ_TOOLS } from "./read-tools";
+import { MCP_SAVINGS_TOOLS } from "./savings-tools";
 import { MCP_INSTRUCTIONS, MCP_TOOLS, mcpContext } from "./tools";
 
 /** Todas las herramientas: las de lectura (verlo todo) y las que crean o cambian (tareas, notas, proyectos…). */
-const ALL_TOOLS = [...MCP_TOOLS, ...MCP_EXPENSE_TOOLS, ...MCP_READ_TOOLS];
+const ALL_TOOLS = [...MCP_TOOLS, ...MCP_EXPENSE_TOOLS, ...MCP_READ_TOOLS, ...MCP_SAVINGS_TOOLS];
 
 /**
  * Punto de entrada HTTP del conector de Claude (MCP, «Streamable HTTP» sin estado). Público para el proxy de

@@ -352,3 +352,11 @@ Cada línea: qué decidí y por qué. Si quieres cambiar alguna, dímelo y lo ca
 - Reparto «a partes iguales» con céntimos limpios: se cambia el redondeo al método del resto mayor (en SQL y TS); antes 90 € entre 3 daba 30,02 + 29,99 + 29,99.
 - Widget «Resumen financiero»/«Ventas por mes»: el valor «6» pasa a ser «desde el principio (mínimo 6 meses)», así los widgets ya configurados muestran todo
   el histórico sin tocar nada; encima del gráfico, ingresos, gastos y beneficio del periodo.
+
+## Ahorro personal (02/12/2026)
+- Tablas propias en vez de un «negocio personal»: así es imposible que cuente en estadísticas, beneficio u objetivos de los negocios.
+- RLS por persona (`user_id = auth.uid()`), no por espacio: el ahorro es privado aunque el espacio se comparta.
+- El «me pago» guarda el negocio solo como referencia; no resta de sus cifras (la contabilidad del negocio no cambia).
+- Saldos calculados al leer (suma de movimientos), nunca guardados: borrar un movimiento corrige todo.
+- Huchas iniciales (AirPods Max 306 € para el 28/02/2027 y iPhone de trabajo 250 € en pausa) sembradas por la migración en el espacio con Akerra.
+- €/mes = lo que falta ÷ fines de mes hasta la fecha objetivo (mínimo 1), redondeado hacia arriba.

@@ -13,6 +13,7 @@ import { PendingReceivablesWidget } from "./widgets/receivables";
 import { StockMissingWidget } from "./widgets/stock";
 import { AntolaRulesWidget, InvoicesLatestWidget, OrdersStatusWidget, PrintBagWidget, SalesMonthlyWidget, StockSummaryWidget, TopProductsWidget } from "./widgets/business3";
 import { ReviewTodayWidget } from "./widgets/review";
+import { SavingsWidget } from "./widgets/savings";
 import { SocialBestPostWidget, SocialFollowersWidget, SocialUpcomingWidget } from "./widgets/social";
 import type { WidgetProps } from "./types";
 
@@ -37,6 +38,7 @@ export const WIDGET_COMPONENTS: Record<string, ComponentType<WidgetProps>> = {
   "business-compare": BusinessCompareWidget,
   "tasks-nodate": TasksNoDateWidget,
   "review-today": ReviewTodayWidget,
+  savings: SavingsWidget,
   "tasks-overdue": TasksOverdueWidget,
   "tasks-week": TasksWeekWidget,
   "tasks-business": TasksBusinessWidget,

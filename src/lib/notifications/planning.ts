@@ -29,7 +29,7 @@ export type Prefs = {
 export type Push = {
   key: string;
   tag?: string; // etiqueta de la notificación si no es la clave (una tarea reemplaza su aviso anterior)
-  kind: "task" | "event" | "digest" | "overdue" | "weekly" | "news";
+  kind: "task" | "event" | "digest" | "overdue" | "weekly" | "news" | "savings";
   refId?: string;
   title: string;
   body: string;
@@ -193,3 +193,20 @@ export function planNewsPush(prefs: Prefs, now: Local, digest: { day: string; re
   return { key: `news:${now.date}`, kind: "news", title: digest.title, body: digest.body, url: `/noticias?dia=${now.date}`, image: digest.image };
 }
 
+
+/**
+ * Ahorro: el último día del mes, desde las 19:30 (y hasta las 22:00, por si el cron se salta alguna pasada),
+ * «Aparta la mitad del beneficio del mes a tus huchas». `suggested` = 50 % del beneficio del mes (céntimos; ≤ 0 = sin cifra).
+ */
+export function planSavingsPush(now: Local, s: { enabled: boolean; hasJars: boolean; suggested: number; text: string }): Push | null {
+  if (!s.enabled || !s.hasJars) return null;
+  if (addDays(now.date, 1).slice(0, 7) === now.date.slice(0, 7)) return null; // no es el último día
+  const m = minutesOf(now.time);
+  if (m < 19 * 60 + 30 || m >= 22 * 60) return null;
+  return {
+    key: `savings:${now.date.slice(0, 7)}`, kind: "savings",
+    title: "Aparta la mitad del beneficio del mes a tus huchas",
+    body: s.suggested > 0 ? `Te sugiero apartar ${s.text}. Toca para apartarlo.` : "Este mes no hay beneficio que repartir, pero puedes apartar lo que quieras.",
+    url: s.suggested > 0 ? `/ahorro?apartar=${s.suggested}` : "/ahorro",
+  };
+}

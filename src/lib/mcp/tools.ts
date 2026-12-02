@@ -52,6 +52,7 @@ export const MCP_INSTRUCTIONS = [
   "Puedes ver TODO BiBuru: negocios y sus cifras (listar_negocios, resumen_negocio, estadisticas_mensuales), pedidos (listar_pedidos, ver_pedido, quien_me_debe), gastos, stock, calendario, objetivos, redes, vídeos guardados, notas, noticias y revisiones. Consulta antes de responder sobre los negocios en vez de suponer; las cifras están en euros.",
   "Para apuntar un gasto usa apuntar_gasto, pero ANTES confirma con la persona importe, negocio (o reparto entre negocios con porcentajes) y fecha. Los pedidos no se crean desde aquí.",
   "Los proyectos son categorías con subcategorías; se escriben con ruta: «IA › Claude».",
+  "Ahorro personal (aparte de los negocios): ver_ahorro, crear_hucha, apartar_a_hucha, sacar_de_hucha y apuntar_movimiento_personal (ingreso, gasto o «me pago» de un negocio). Confirma importes antes de apuntar.",
 ].join("\n");
 
 export const actor = (c: McpCtx): Actor => ({ supabase: c.db, workspaceId: c.workspaceId, userId: c.userId, timezone: c.timezone });

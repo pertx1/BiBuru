@@ -6,7 +6,7 @@
 import { z } from "zod";
 
 export type WidgetSize = "s" | "m" | "l";
-export type WidgetGroup = "negocios" | "tareas" | "calendario" | "objetivos" | "captura" | "favoritos" | "noticias" | "redes" | "ia";
+export type WidgetGroup = "negocios" | "tareas" | "calendario" | "objetivos" | "captura" | "favoritos" | "noticias" | "redes" | "ia" | "ahorro";
 export type PreviewKind = "finance" | "line" | "number" | "list" | "ring" | "bars" | "input" | "agenda" | "calendar" | "text";
 
 /** Ajustes editables de un widget (el formulario de ajustes se genera a partir de esto). */
@@ -30,7 +30,7 @@ export type WidgetMeta = {
 
 export const GROUP_LABELS: Record<WidgetGroup, string> = {
   negocios: "Negocios", tareas: "Tareas", calendario: "Calendario", objetivos: "Objetivos",
-  captura: "Captura y notas", favoritos: "Favoritos", noticias: "Noticias", redes: "Redes sociales", ia: "IA",
+  captura: "Captura y notas", favoritos: "Favoritos", noticias: "Noticias", redes: "Redes sociales", ia: "IA", ahorro: "Ahorro",
 };
 
 export const SIZE_LABELS: Record<WidgetSize, string> = { s: "Pequeño", m: "Mediano", l: "Grande" };
@@ -103,6 +103,7 @@ export const WIDGETS: WidgetMeta[] = [
   w("invoices-latest", "negocios", "Últimas facturas", "Las últimas facturas guardadas de un negocio.", "list", ["m", "l", "s"], [business(false)]),
   w("antola-rules", "negocios", "Reglas Antola", "Reglas de color de DTF y si Antola está conectado.", "list", ["s", "m"], [business(false)]),
   w("business-compare", "negocios", "Comparativa entre negocios", "Ventas y beneficio de cada negocio en el periodo, frente al anterior.", "bars", ["m", "l"]),
+  w("savings", "ahorro", "Ahorro", "Lo disponible para gastar, lo ahorrado y la hucha más próxima.", "number", ["s", "m"]),
   w("review-today", "tareas", "Revisión de hoy", "Tu revisión diaria (y la semanal o mensual) hasta que pulses «Revisado».", "list", ["m", "l", "s"]),
   w("tasks-nodate", "tareas", "Sin fecha", "Tareas sin fecha: siguen aquí cada día hasta que las hagas. Complétalas, ponles fecha o ábrelas.", "list", ["m", "l", "s"]),
   w("tasks-overdue", "tareas", "Atrasadas", "Tareas que se pasaron de fecha.", "list", ["m", "l", "s"]),
@@ -150,7 +151,7 @@ export const layoutSchema = z.array(instanceSchema).max(MAX_WIDGETS);
 
 /** Disposición por defecto (el Resumen financiero siempre el primero). */
 export const DEFAULT_LAYOUT: WidgetInstance[] = [
-  "finance-summary", "review-today", "tasks-today", "tasks-nodate", "news-today", "quick-capture", "agenda-today", "inbox", "sales", "profit", "goals-active", "videos-to-watch",
+  "finance-summary", "savings", "review-today", "tasks-today", "tasks-nodate", "news-today", "quick-capture", "agenda-today", "inbox", "sales", "profit", "goals-active", "videos-to-watch",
 ].map((type, i) => {
   const m = WIDGET_BY_TYPE.get(type)!;
   return { id: `def-${i + 1}`, type, size: m.defaultSize, settings: { ...m.defaults } };
@@ -163,6 +164,7 @@ export const DEFAULT_LAYOUT: WidgetInstance[] = [
 export const SEED_WIDGETS: { type: string; after: string | null }[] = [
   { type: "tasks-nodate", after: "tasks-today" },
   { type: "review-today", after: "finance-summary" },
+  { type: "savings", after: "finance-summary" },
 ];
 
 export function seedLayout(layout: WidgetInstance[], seeded: string[], idFor: (type: string) => string): { layout: WidgetInstance[]; seeded: string[]; changed: boolean } {

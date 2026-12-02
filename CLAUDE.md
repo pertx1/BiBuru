@@ -300,3 +300,13 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Región: `vercel.json` → `regions: ["cdg1"]` (París), la misma que el Supabase de la integración (`store … metadata.region`). Antes iad1: cada consulta cruzaba el Atlántico.
 - Proyectos por ruta («IA › Claude»): `ensureCategory` crea lo que falte. Añadir una herramienta = `tool({...})` con esquema Zod en `MCP_TOOLS`.
 - Categorías vacías: `deleteEmptyCategories` (sin fijar, sin descripción, >24 h, sin vídeos/notas/tareas/hijas) tras reordenar y con «Borrar vacías».
+
+## Ahorro (personal)
+- Dinero PERSONAL aparte de los negocios: `personal_finance` (saldo inicial, aviso mensual), `personal_movements` (income/expense/owner_pay = «me pago» de un negocio,
+  solo informativo), `savings_jars` (huchas: objetivo, fecha, estado active/paused/achieved/archived) y `savings_moves` (+ apartar / − sacar). RLS por `user_id`
+  (como `user_ui_prefs`): ni alguien del mismo espacio lo ve. Ninguna `stats_*`, objetivo ni revisión lo lee.
+- Caja = inicial + ingresos + me pago − gastos; Ahorro = suma de huchas; Disponible = Caja − Ahorro. Lógica pura en `src/lib/savings/calc.ts` (con tests); servidor en `service.ts`.
+- Apartar no puede pasar de lo disponible ni sacar más de lo que hay; al llegar al objetivo = «conseguida» 🎉; «Comprado» = gasto personal por lo apartado + archivar.
+- Widget `savings` (grupo «ahorro», S/M, sembrado tras el Resumen financiero) y sección `/ahorro` (barra lateral y «Más»). `?apartar=<céntimos>` abre «Apartar».
+- Aviso el último día del mes a las 19:30 (`planSavingsPush`, ventana hasta las 22:00, clave `savings:<AAAA-MM>`): 50 % del beneficio del mes de todos los negocios.
+- Conector: `ver_ahorro`, `crear_hucha`, `apartar_a_hucha`, `sacar_de_hucha`, `apuntar_movimiento_personal` (`src/lib/mcp/savings-tools.ts`).

@@ -3,9 +3,10 @@ import { addDays, nowLocal } from "@/lib/dates";
 import { rollAllRecurring } from "@/lib/tasks/service";
 import type { AdminClient } from "@/lib/supabase/admin";
 import {
-  eventOccurrences, inQuietHours, planDailyDigest, planNewsPush, planEventReminders, planOverdueAlert, planTaskPushes, planWeeklyReview, type Prefs, type Push,
+  eventOccurrences, inQuietHours, planDailyDigest, planNewsPush, planEventReminders, planOverdueAlert, planSavingsPush, planTaskPushes, planWeeklyReview, type Prefs, type Push,
 } from "./planning";
 import type { PushPayload, PushSub, Sender } from "./push";
+import { monthSuggestion } from "@/lib/savings/service";
 import { notificationText, type DigestContent, type DigestStatus } from "@/lib/news/digest";
 
 export type CronSummary = { users: number; sent: number; failed: number; quiet: number; removedSubscriptions: number };
@@ -92,6 +93,20 @@ export async function runReminders(admin: AdminClient, send: Sender, now: Date =
         const t = notificationText(d.status as DigestStatus, d.content as unknown as DigestContent);
         const n = planNewsPush(p, local, { day: local.date, ready: true, notified: !!d.notified_at, ...t });
         if (n) { pushes.push(n); newsDigestId = d.id; }
+      }
+    }
+
+    // Ahorro: último día del mes a las 19:30 (solo se consulta en esa ventana).
+    const savingsProbe = planSavingsPush(local, { enabled: true, hasJars: true, suggested: 0, text: "" });
+    if (savingsProbe) {
+      const [pf, jars] = await Promise.all([
+        admin.from("personal_finance").select("monthly_reminder").eq("user_id", p.user_id).eq("workspace_id", ws).maybeSingle(),
+        admin.from("savings_jars").select("id", { count: "exact", head: true }).eq("user_id", p.user_id).eq("workspace_id", ws).eq("status", "active"),
+      ]);
+      if (pf.data?.monthly_reminder !== false && (jars.count ?? 0) > 0) {
+        const m = await monthSuggestion({ db: admin, workspaceId: ws, today: local.date }).catch(() => ({ suggested: 0, text: "" }));
+        const n = planSavingsPush(local, { enabled: true, hasJars: true, suggested: m.suggested, text: m.text });
+        if (n) pushes.push(n);
       }
     }
 
