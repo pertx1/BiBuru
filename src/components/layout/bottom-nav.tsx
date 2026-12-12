@@ -19,7 +19,7 @@ function Tab({ item, pathname, dot, pending }: { item: NavItem; pathname: string
         active && "bg-accent text-accent-foreground",
       )}
     >
-      <span className="relative"><item.icon className="size-[1.375rem]" strokeWidth={active ? 2.25 : 1.75} aria-hidden />{dot && <span className="absolute -right-1 -top-0.5 size-2 rounded-full bg-accent ring-2 ring-[var(--nav)]" aria-label="Hay capturas por revisar" />}
+      <span className="relative"><item.icon className="size-[1.3rem]" strokeWidth={active ? 2 : 1.5} aria-hidden />{dot && <span className="absolute -right-1 -top-0.5 size-2 rounded-full bg-accent ring-2 ring-[var(--nav)]" aria-label="Hay capturas por revisar" />}
         {!!pending && <span className="absolute -right-2.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground ring-2 ring-[var(--surface)]" aria-label={`${pending} capturas sin enviar`}>{pending}</span>}</span>
       {item.label}
     </Link>

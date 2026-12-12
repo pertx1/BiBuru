@@ -1,5 +1,5 @@
 import {
-  Briefcase, CalendarDays, CheckSquare, ClipboardCheck, FolderKanban, Home, Inbox, Megaphone, MoreHorizontal, Newspaper, Sparkles, NotebookText, PiggyBank, Settings, Target, Video,
+  AtSign, Bookmark, Briefcase, Calendar, CircleCheck, ClipboardList, Ellipsis, FileText, Folder, House, Inbox, MessageSquare, Rss, Settings2, Target, Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -9,32 +9,32 @@ export type NavItem = { href: string; label: string; icon: LucideIcon };
 
 /** Barra lateral de escritorio. Revisión y Objetivos no van aquí (a petición): siguen en «Más», en la barra inferior si se eligen y en sus widgets. */
 export const sidebarItems: NavItem[] = [
-  { href: "/", label: "Inicio", icon: Home },
-  { href: "/chat", label: "Asistente", icon: Sparkles },
+  { href: "/", label: "Inicio", icon: House },
+  { href: "/chat", label: "Asistente", icon: MessageSquare },
   { href: "/bandeja", label: "Bandeja", icon: Inbox },
-  { href: "/tareas", label: "Tareas", icon: CheckSquare },
-  { href: "/calendario", label: "Calendario", icon: CalendarDays },
+  { href: "/tareas", label: "Tareas", icon: CircleCheck },
+  { href: "/calendario", label: "Calendario", icon: Calendar },
   { href: "/negocios", label: "Negocios", icon: Briefcase },
-  { href: "/proyectos", label: "Proyectos", icon: FolderKanban },
-  { href: "/noticias", label: "Noticias", icon: Newspaper },
-  { href: "/redes", label: "Redes", icon: Megaphone },
-  { href: "/ahorro", label: "Ahorro", icon: PiggyBank },
-  { href: "/notas", label: "Notas", icon: NotebookText },
-  { href: "/favoritos", label: "Favoritos", icon: Video },
-  { href: "/ajustes", label: "Ajustes", icon: Settings },
+  { href: "/proyectos", label: "Proyectos", icon: Folder },
+  { href: "/noticias", label: "Noticias", icon: Rss },
+  { href: "/redes", label: "Redes", icon: AtSign },
+  { href: "/ahorro", label: "Ahorro", icon: Wallet },
+  { href: "/notas", label: "Notas", icon: FileText },
+  { href: "/favoritos", label: "Favoritos", icon: Bookmark },
+  { href: "/ajustes", label: "Ajustes", icon: Settings2 },
 ];
 
-/** Icono de cada sección (la barra inferior se elige en Ajustes → Navegación, ver `src/lib/home/nav.ts`). */
+/** Iconos geométricos y sobrios (sin dibujos como hucha, megáfono o chispas), a petición. Icono de cada sección (la barra inferior se elige en Ajustes → Navegación, ver `src/lib/home/nav.ts`). */
 export const SECTION_ICONS: Record<SectionKey, LucideIcon> = {
-  inicio: Home, revision: ClipboardCheck, tareas: CheckSquare, negocios: Briefcase, proyectos: FolderKanban, calendario: CalendarDays, objetivos: Target, noticias: Newspaper, redes: Megaphone,
-  notas: NotebookText, favoritos: Video, bandeja: Inbox, chat: Sparkles, ajustes: Settings, ahorro: PiggyBank,
+  inicio: House, revision: ClipboardList, tareas: CircleCheck, negocios: Briefcase, proyectos: Folder, calendario: Calendar, objetivos: Target, noticias: Rss, redes: AtSign,
+  notas: FileText, favoritos: Bookmark, bandeja: Inbox, chat: MessageSquare, ajustes: Settings2, ahorro: Wallet,
 };
 
 /** Pestañas de la barra inferior: las elegidas + «Más» siempre al final. */
 export function mobileTabItems(tabs: SectionKey[]): NavItem[] {
   return [
     ...tabs.map((k) => { const s = SECTION_BY_KEY.get(k)!; return { href: s.href, label: s.label, icon: SECTION_ICONS[k] }; }),
-    { href: "/mas", label: "Más", icon: MoreHorizontal },
+    { href: "/mas", label: "Más", icon: Ellipsis },
   ];
 }
 

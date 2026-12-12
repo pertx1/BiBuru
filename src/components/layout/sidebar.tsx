@@ -41,7 +41,7 @@ export function Sidebar({ inboxCount }: { inboxCount: number }) {
               isActive(pathname, href) && "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground",
             )}
           >
-            <Icon className="size-4" aria-hidden />
+            <Icon className="size-4" strokeWidth={1.5} aria-hidden />
             <span className="flex-1">{label}</span>
             {href === "/bandeja" && inboxCount > 0 && <span className="rounded-full bg-accent px-1.5 text-xs font-semibold text-accent-foreground ring-1 ring-[var(--nav)]">{inboxCount}</span>}
           </Link>

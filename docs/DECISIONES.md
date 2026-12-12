@@ -403,3 +403,8 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
   como las de shadcn (cápsula gris con la activa en blanco); logo en gris. Sin ámbar, verde ni otros tonos: avisos en tinta, estados de
   pedido en grises de claro (sin hacer) a oscuro (enviado) y rojo solo para «Sin llegar»; prioridades gris claro/medio/rojo; paletas de
   negocios y etiquetas en grises. Los colores YA GUARDADOS de negocios, etiquetas y temas no se cambian (son datos): se cambian en Editar.
+
+### Iconos de navegación sobrios (12/12)
+- A petición («estos iconos de dibujos… al estilo ese»), la barra lateral, la inferior, «Más» y Ajustes → Navegación usan iconos geométricos en vez de los más ilustrados:
+  Asistente = bocadillo, Tareas = círculo con check, Proyectos = carpeta, Noticias = RSS, Redes = arroba, Ahorro = cartera, Notas = hoja, Favoritos = marcador, Ajustes = deslizadores.
+  Trazo 1,5 px (2 px la pestaña activa de la barra inferior). Todo en `nav-items.ts`.
