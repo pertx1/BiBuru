@@ -23,7 +23,7 @@ export async function ExpensesCategoryWidget({ w, ctx }: WidgetProps) {
   const shown = rows.slice(0, w.size === "l" ? 8 : 5);
   return (
     <WidgetCard title={`Gastos por categoría${biz ? ` · ${biz.name}` : ""}`} href={biz ? `/negocios/${biz.id}/gastos` : "/negocios"}>
-      <p className="text-[1.65rem] font-bold tabular-nums">{formatEUR(total)}</p>
+      <p className="text-[1.65rem] font-black tabular-nums tracking-[-0.03em]">{formatEUR(total)}</p>
       {shown.length === 0 ? <p className="text-sm text-muted">Sin gastos en el periodo.</p> : (
         <ul className="mt-2 flex flex-col gap-2.5">
           {shown.map((r) => (
@@ -52,7 +52,7 @@ export async function OrdersWidget({ w, ctx }: WidgetProps) {
   const color = new Map(ctx.businesses.map((b) => [b.id, b.color]));
   return (
     <WidgetCard title={`${pending ? "Pedidos pendientes" : "Últimos pedidos"}${biz ? ` · ${biz.name}` : ""}`} href={biz ? `/negocios/${biz.id}/pedidos` : "/negocios"}>
-      {pending && <p className="text-[1.65rem] font-bold tabular-nums">{count ?? 0}<span className="ml-1 text-sm font-normal text-muted">sin enviar</span></p>}
+      {pending && <p className="text-[1.65rem] font-black tabular-nums tracking-[-0.03em]">{count ?? 0}<span className="ml-1 text-sm font-normal text-muted">sin enviar</span></p>}
       {(data ?? []).length === 0 ? <p className="text-sm text-muted">{pending ? "Todo enviado. 🎉" : "Aún no hay pedidos."}</p> : (
         <ul className="mt-1 flex flex-col divide-y divide-border">
           {data!.map((o) => (

@@ -65,7 +65,7 @@ export async function GoalsActiveWidget({ w, ctx }: WidgetProps) {
         <ul className="flex flex-col gap-3">
           {goals.map((g) => {
             const p = progressPct(goalLike(g), g.live);
-            const color = ctx.businesses.find((b) => b.id === g.business_id)?.color ?? "var(--accent)";
+            const color = ctx.businesses.find((b) => b.id === g.business_id)?.color ?? "var(--accent-strong)";
             return (
               <li key={g.id}>
                 <Link href={`/objetivos/${g.id}`} className="block">
@@ -89,7 +89,7 @@ export async function InboxWidget({ w }: WidgetProps) {
   const [count, items] = await Promise.all([countInbox(), w.size === "m" ? listInbox("open") : Promise.resolve([])]);
   return (
     <WidgetCard title="Bandeja de entrada" href="/bandeja">
-      <p className="flex items-center gap-2"><Inbox className="size-5 text-accent" aria-hidden /><span className="text-[1.65rem] font-bold tabular-nums">{count}</span></p>
+      <p className="flex items-center gap-2"><Inbox className="size-5 text-accent" aria-hidden /><span className="text-[1.65rem] font-black tabular-nums tracking-[-0.03em]">{count}</span></p>
       <p className="text-xs text-muted">{count === 1 ? "captura por revisar" : "capturas por revisar"}</p>
       {items.length > 0 && <ul className="mt-2 flex flex-col gap-1 text-sm">{items.slice(0, 3).map((i) => <li key={i.id} className="truncate">{i.raw_text}</li>)}</ul>}
     </WidgetCard>
@@ -103,7 +103,7 @@ export async function VideosToWatchWidget({ w }: WidgetProps) {
     .eq("workspace_id", workspaceId).eq("status", "por_ver").order("created_at", { ascending: false }).limit(w.size === "m" ? 4 : 2);
   return (
     <WidgetCard title="Vídeos por ver" href="/favoritos">
-      <p className="flex items-center gap-2"><Video className="size-5 text-accent" aria-hidden /><span className="text-[1.65rem] font-bold tabular-nums">{count ?? 0}</span></p>
+      <p className="flex items-center gap-2"><Video className="size-5 text-accent" aria-hidden /><span className="text-[1.65rem] font-black tabular-nums tracking-[-0.03em]">{count ?? 0}</span></p>
       <ul className="mt-2 flex flex-col gap-2">
         {(data ?? []).map((v) => (
           <li key={v.id}>

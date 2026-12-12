@@ -15,7 +15,7 @@ export function WidgetPreview({ kind }: { kind: PreviewKind }) {
       return (
         <div className={box}>
           <span className="block h-2 w-10 rounded bg-surface" /><span className="mt-1 block h-3 w-16 rounded bg-foreground/60" />
-          <svg viewBox="0 0 100 24" className="h-6 w-full" aria-hidden><path d="M0 18 C20 16 30 10 50 12 S80 4 100 6" fill="none" stroke="var(--accent)" strokeWidth="2" /><path d="M0 20 C25 19 40 16 60 17 S85 12 100 14" fill="none" stroke="var(--accent)" strokeOpacity=".4" strokeWidth="1.5" strokeDasharray="3 3" /></svg>
+          <svg viewBox="0 0 100 24" className="h-6 w-full" aria-hidden><path d="M0 18 C20 16 30 10 50 12 S80 4 100 6" fill="none" stroke="var(--accent-strong)" strokeWidth="2" /><path d="M0 20 C25 19 40 16 60 17 S85 12 100 14" fill="none" stroke="var(--accent-strong)" strokeOpacity=".4" strokeWidth="1.5" strokeDasharray="3 3" /></svg>
         </div>
       );
     case "number":
@@ -27,7 +27,7 @@ export function WidgetPreview({ kind }: { kind: PreviewKind }) {
     case "bars":
       return <div className={`${box} flex flex-col justify-center gap-2`}>{[70, 40].map((w) => <span key={w} className="h-2 rounded-full bg-surface"><span className="block h-2 rounded-full bg-accent" style={{ width: `${w}%` }} /></span>)}</div>;
     case "ring":
-      return <div className={`${box} flex items-center justify-center`}><svg viewBox="0 0 36 36" className="size-12" aria-hidden><circle cx="18" cy="18" r="14" fill="none" stroke="var(--surface)" strokeWidth="5" /><circle cx="18" cy="18" r="14" fill="none" stroke="var(--accent)" strokeWidth="5" strokeDasharray="60 100" strokeLinecap="round" transform="rotate(-90 18 18)" /></svg></div>;
+      return <div className={`${box} flex items-center justify-center`}><svg viewBox="0 0 36 36" className="size-12" aria-hidden><circle cx="18" cy="18" r="14" fill="none" stroke="var(--surface)" strokeWidth="5" /><circle cx="18" cy="18" r="14" fill="none" stroke="var(--accent-strong)" strokeWidth="5" strokeDasharray="60 100" strokeLinecap="round" transform="rotate(-90 18 18)" /></svg></div>;
     case "calendar":
       return <div className={`${box} grid grid-cols-7 gap-1`}>{Array.from({ length: 14 }, (_, i) => <span key={i} className={`h-2.5 rounded-sm ${i === 9 ? "bg-accent" : "bg-surface"}`} />)}</div>;
     case "text":

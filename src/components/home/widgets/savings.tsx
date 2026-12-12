@@ -15,9 +15,9 @@ function Card({ label, icon, tone, value, sub, valueClass, children }: { label: 
     <div className="relative min-w-0 overflow-hidden rounded-xl border border-border bg-surface px-2.5 py-2.5 sm:px-4 sm:py-3">
       <div className="flex items-start justify-between gap-1 sm:gap-1.5">
         <p className="truncate text-xs text-muted sm:text-sm">{label}</p>
-        <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-md text-xs sm:size-7 sm:rounded-lg sm:text-sm [&_svg]:size-3.5 sm:[&_svg]:size-4", tone)} aria-hidden>{icon}</span>
+        <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full text-xs sm:size-7 sm:text-sm [&_svg]:size-3.5 sm:[&_svg]:size-4", tone)} aria-hidden>{icon}</span>
       </div>
-      <p className={cn("truncate text-lg font-bold tabular-nums tracking-tight sm:text-xl", valueClass)}>{value}</p>
+      <p className={cn("truncate text-lg font-black tabular-nums tracking-[-0.03em] sm:text-xl", valueClass)}>{value}</p>
       <p className="truncate text-[11px] text-muted tabular-nums sm:text-xs">{sub}</p>
       {children}
     </div>
@@ -34,9 +34,9 @@ export async function SavingsWidget() {
   const perMonth = jar?.perMonth && !jar.late ? Math.ceil(jar.perMonth / 100) * 100 : null;
   return (
     <Link href="/ahorro" aria-label="Ahorro: abrir" className="grid grid-cols-3 gap-2 rounded-xl transition-opacity hover:opacity-90 sm:gap-3">
-      <Card label="Disponible" icon={<Wallet className="size-4" />} tone="bg-green-500/15 text-good" value={short(data.totals.available)} valueClass={data.totals.available < 0 ? "text-bad" : undefined}
+      <Card label="Disponible" icon={<Wallet className="size-4" />} tone="bg-accent text-accent-foreground" value={short(data.totals.available)} valueClass={data.totals.available < 0 ? "text-bad" : undefined}
         sub={<><span className="sm:hidden">para gastar</span><span className="hidden sm:inline">beneficio − ahorro</span></>} />
-      <Card label="Ahorro" icon={<PiggyBank className="size-4" />} tone="bg-pink-500/15 text-pink-500" value={short(data.totals.saved)} sub={`en ${live} ${live === 1 ? "hucha" : "huchas"}`} />
+      <Card label="Ahorro" icon={<PiggyBank className="size-4" />} tone="bg-nav text-[var(--accent)]" value={short(data.totals.saved)} sub={`en ${live} ${live === 1 ? "hucha" : "huchas"}`} />
       {jar ? (
         <Card label={jar.name} icon={jar.emoji ?? "🐷"} tone="bg-fill" value={short(jar.balance)}
           sub={jar.reached ? "¡Conseguida! 🎉" : <>de {short(jar.target_cents ?? 0)}{perMonth ? <span className="hidden sm:inline"> · {short(perMonth)}/mes</span> : null}</>}>

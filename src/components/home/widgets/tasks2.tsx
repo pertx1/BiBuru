@@ -56,7 +56,7 @@ export async function TasksDoneWeekWidget({ w, ctx }: WidgetProps) {
   const total = counts.reduce((a, b) => a + b, 0), max = Math.max(1, ...counts);
   return (
     <WidgetCard title="Completadas esta semana" href="/tareas?f=hechas">
-      <p className="text-[1.65rem] font-bold tabular-nums">{total}</p>
+      <p className="text-[1.65rem] font-black tabular-nums tracking-[-0.03em]">{total}</p>
       <div className={`mt-auto flex items-end gap-1.5 pt-2 ${w.size === "s" ? "h-16" : "h-24"}`} role="img" aria-label={days.map((d, i) => `${DAYS[i]}: ${counts[i]}`).join(", ")}>
         {counts.map((c, i) => (
           <div key={days[i]} className="flex h-full flex-1 flex-col items-center justify-end gap-1">

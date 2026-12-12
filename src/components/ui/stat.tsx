@@ -15,10 +15,10 @@ export function Stat({
   return (
     <div className="rounded-xl border border-border bg-surface p-4">
       <p className="text-xs font-medium text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{value}</p>
+      <p className="mt-1 text-2xl font-black tabular-nums tracking-[-0.03em]">{value}</p>
       <div className="mt-1 flex items-center gap-1.5 text-xs">
         {variation != null && variation !== 0 && (
-          <span className={cn("inline-flex items-center gap-0.5 font-medium", good ? "text-emerald-600 dark:text-emerald-400" : "text-danger")}>
+          <span className={cn("inline-flex items-center gap-0.5 font-medium", good ? "text-good" : "text-danger")}>
             {variation > 0 ? <ArrowUpRight className="size-3.5" aria-hidden /> : <ArrowDownRight className="size-3.5" aria-hidden />}
             {Math.abs(variation).toLocaleString("es-ES")} %
           </span>

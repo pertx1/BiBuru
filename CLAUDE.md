@@ -167,7 +167,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Gráficos mensuales (`finance-summary`, `sales-monthly`): el ajuste «6» = desde el principio, mínimo 6 meses (`resolveChartMonths` + `chartMonths`, primer día con pedidos/gastos/ingresos); muestran el total del periodo.
 - Cada widget va envuelto en `WidgetBoundary` + `Suspense` (aislado). El periodo de Inicio va en la URL (`?periodo=&comparar=0`); `homeRange` da actual y anterior.
 - Cifras de negocio de Inicio: siempre `stats_totals` / `stats_monthly` / `stats_daily` (las mismas que Estadísticas). Colores de gráficos en tokens
-  `--chart-income` / `--chart-expense` / `--good` / `--bad` (validados para daltonismo en claro y oscuro).
+  `--chart-income` / `--chart-expense` / `--chart-profit` / `--good` / `--bad` (ver «Diseño musgo y lima»).
 - Barra inferior: hasta 5 secciones + «Más» (fijo). El botón + de captura es opcional (`user_ui_prefs.show_capture_button`, apagado por
   defecto; con él caben 4). Sin él, las capturas pendientes de enviar se marcan en la primera pestaña.
 - Arrastrar: `@dnd-kit` con asa (`touch-none`) para que funcione con el dedo en iOS; el DnD nativo de HTML5 no sirve en táctil.
@@ -244,7 +244,8 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
     (las clases `text-accent`, `border-accent`, `ring-accent` ya lo hacen solas); barras de progreso con `bg-accent-strong`.
   - `--nav` (bosque) para barra lateral e inferior, con la sección activa en cápsula lima. `--fill`/`--fill-strong` son los rellenos de controles.
   - Reglas globales sin capa: tarjetas sin borde y chips/campos con relleno. No hace falta repetir estilos en cada pantalla.
-- Letra Inter (autoalojada con `@fontsource-variable/inter`); títulos de página con `.font-display` (900, muy apretado). Botones en cápsula; plano, sin sombras.
+- Letra Inter (autoalojada con `@fontsource-variable/inter`); títulos de página con `.font-display` (900, muy apretado); cifras grandes `font-black tracking-[-0.03em]`. Botones en cápsula; plano, sin sombras.
+- Gráficos sin degradados: ingresos línea `--chart-income` + área `--chart-income-area`, gastos línea `--chart-expense` sin relleno, beneficio `--chart-profit`; burbujas con `.chart-tip`.
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
 
 ## Móvil

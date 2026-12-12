@@ -20,7 +20,7 @@ export function BarList({
             </span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-            <div className="h-full rounded-full" style={{ width: `${(r.value / max) * 100}%`, backgroundColor: r.color ?? "var(--accent)" }} />
+            <div className="h-full rounded-full" style={{ width: `${(r.value / max) * 100}%`, backgroundColor: r.color ?? "var(--accent-strong)" }} />
           </div>
         </li>
       ))}

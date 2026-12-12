@@ -22,7 +22,7 @@ function Ring({ pct, color, size = 88 }: { pct: number; color: string; size?: nu
 function GoalRingCard({ title, g, ctx, extra, compact }: { title: string; g: GoalView | undefined; ctx: WidgetProps["ctx"]; extra?: string; compact: boolean }) {
   if (!g) return <WidgetCard title={title} href="/objetivos"><p className="text-sm text-muted">No hay objetivos activos que mostrar.</p></WidgetCard>;
   const p = progressPct(goalLike(g), g.live);
-  const color = ctx.businesses.find((b) => b.id === g.business_id)?.color ?? "var(--accent)";
+  const color = ctx.businesses.find((b) => b.id === g.business_id)?.color ?? "var(--accent-strong)";
   return (
     <WidgetCard title={title} href={`/objetivos/${g.id}`}>
       <Link href={`/objetivos/${g.id}`} className={compact ? "flex flex-col items-start gap-2" : "flex items-center gap-3"}>

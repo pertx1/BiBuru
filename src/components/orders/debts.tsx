@@ -22,7 +22,7 @@ export function OwedSummary({ totalCents, count, oldestDays, href, active }: { t
     <Link href={href} scroll={false} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 hover:bg-surface-2" aria-current={active ? "page" : undefined}>
       <div className="min-w-0">
         <p className="text-xs font-medium text-muted">Me deben</p>
-        <p className={`text-2xl font-semibold tabular-nums ${totalCents > 0 ? "text-bad" : ""}`}>{formatEUR(totalCents)}</p>
+        <p className={`text-2xl font-black tabular-nums tracking-[-0.03em] ${totalCents > 0 ? "text-bad" : ""}`}>{formatEUR(totalCents)}</p>
         <p className="text-xs text-muted">{count === 0 ? "Nada pendiente de cobro" : `${count} ${count === 1 ? "pedido" : "pedidos"} · la más antigua de ${days(oldestDays)}`}</p>
       </div>
       <span className="shrink-0 text-sm font-medium text-accent">{active ? "Ver pedidos" : "Quién me debe →"}</span>

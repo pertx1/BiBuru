@@ -14,7 +14,7 @@ export async function PendingReceivablesWidget({ w, ctx }: WidgetProps) {
   const href = biz ? `/negocios/${biz.id}/pedidos?vista=deudas` : ctx.businesses[0] ? `/negocios/${ctx.businesses[0].id}/pedidos?vista=deudas` : "/negocios";
   return (
     <WidgetCard title={`Pendiente de cobro${biz ? ` · ${biz.name}` : ""}`} href={href}>
-      <p className={`text-[1.65rem] font-bold tabular-nums ${r.totalCents > 0 ? "text-bad" : ""}`}>{formatEUR(r.totalCents)}</p>
+      <p className={`text-[1.65rem] font-black tabular-nums tracking-[-0.03em] ${r.totalCents > 0 ? "text-bad" : ""}`}>{formatEUR(r.totalCents)}</p>
       <p className="text-xs text-muted">{r.count === 0 ? "Nadie te debe nada. 🎉" : `${r.count} ${r.count === 1 ? "pedido" : "pedidos"} · el más antiguo de hace ${r.oldestDays} ${r.oldestDays === 1 ? "día" : "días"}`}</p>
       {w.size !== "s" && who.length > 0 && (
         <ul className="mt-2 flex flex-col divide-y divide-border">

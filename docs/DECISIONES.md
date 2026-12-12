@@ -377,4 +377,9 @@ Sustituye a «Diseño estilo Apple» a petición (guía de estilo con verde bosq
 - **Navegación**: barra lateral y barra inferior en bosque `#163300` (`--nav`) con texto blanco y la sección activa en cápsula lima.
 - **Letra**: Inter variable autoalojada (`@fontsource-variable/inter`, sin Google Fonts: CSP `font-src 'self'`). Títulos de página con
   `.font-display` (peso 900, −0,035em). Esquinas: campos 10 px, tarjetas 16 px, grandes 28 px; botones y chips en cápsula. Plano: sin sombras.
-- Colores de gráficos (`--chart-*`, `--good`, `--bad`) sin cambios: ya estaban validados para daltonismo.
+- **Gráficos** (12/12, «todo de ese estilo»): sin degradados. Ingresos = línea bosque `#163300` (lima en oscuro) con área lima plana
+  (`--chart-income-area`); gastos = línea roja `#cb272f` SIN relleno: se distinguen por forma y luminancia, no solo por tono (daltonismo).
+  Barras mensuales: ingresos bosque, gastos rojo, beneficio azul señal `#0b4c72` (`--chart-profit`), esquinas 6 px, máx. 44 px de ancho.
+  Rejilla punteada, ejes en Inter 500 con cifras tabulares, burbuja de detalle `.chart-tip` (pastilla bosque, texto blanco).
+  Cifras grandes en Inter 900 (`font-black`, −0,03em); insignias de icono en círculo (lima / bosque); variaciones como píldora tintada.
+  `--good` claro `#2e6b0a` (6,0:1), `--bad` `#cb272f`. Barras de listas y progreso por defecto en `--accent-strong`.

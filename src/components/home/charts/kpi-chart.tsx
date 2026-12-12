@@ -10,7 +10,7 @@ function Tip({ active, payload, granularity, compare }: { active?: boolean; payl
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
   return (
-    <div className="rounded-xl border border-border bg-surface px-3 py-2 text-xs shadow-lg">
+    <div className="chart-tip">
       <p className="flex justify-between gap-4"><span className="text-muted">{pointLabel(p.date, granularity)}</span><span className="font-semibold tabular-nums">{eur(p.current)}</span></p>
       {compare && p.previous != null && <p className="mt-0.5 flex justify-between gap-4"><span className="text-muted">{pointLabel(p.prevDate, granularity)}</span><span className="tabular-nums text-muted">{eur(p.previous)}</span></p>}
     </div>
@@ -24,7 +24,7 @@ export default function KpiChart({ points, color, granularity, compare, compact,
     <div className={compact ? "h-14 w-full" : "h-32 w-full"} role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points} margin={{ top: 6, right: 4, left: 4, bottom: 0 }}>
-          {!compact && <CartesianGrid vertical={false} stroke="var(--border)" strokeOpacity={0.5} />}
+          {!compact && <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 4" />}
           <YAxis hide domain={[0, "auto"]} />
           <XAxis dataKey="date" hide={compact} ticks={first && last && first !== last ? [first, last] : undefined} interval="preserveStartEnd"
             tickFormatter={(v: string) => pointLabel(v, granularity)} tickLine={false} axisLine={false} fontSize={11} stroke="var(--muted)" />

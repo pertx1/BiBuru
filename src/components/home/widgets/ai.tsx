@@ -36,7 +36,7 @@ export async function AiUsageWidget({ w }: WidgetProps) {
   const { data: p } = await supabase.from("profiles").select("ai_monthly_budget_cents").eq("user_id", userId).maybeSingle();
   const b = await getBudget({ supabase, workspaceId, timezone, budgetCents: p?.ai_monthly_budget_cents ?? 1000 });
   const pct = Math.min(100, Math.round(b.budgetMicros ? (b.spentMicros / b.budgetMicros) * 100 : 0));
-  const color = pct >= 100 ? "var(--bad)" : pct >= 80 ? "#f59e0b" : "var(--accent)";
+  const color = pct >= 100 ? "var(--bad)" : pct >= 80 ? "#f59e0b" : "var(--accent-strong)";
   const r = 15.5, c = 2 * Math.PI * r;
   return (
     <WidgetCard title="Consumo de IA" href="/ajustes">

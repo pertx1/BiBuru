@@ -12,8 +12,8 @@ export function Sparkline({ points, format }: { points: { date: string; value: n
   return (
     <div>
       <svg viewBox={`0 0 ${w} ${h}`} className="h-20 w-full" role="img" aria-label={`Evolución de ${formatDate(points[0].date)} a ${formatDate(points.at(-1)!.date)}`}>
-        <path d={d} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        {xs.map((x, i) => <circle key={i} cx={x} cy={ys[i]} r="3" fill="var(--accent)" />)}
+        <path d={d} fill="none" stroke="var(--accent-strong)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {xs.map((x, i) => <circle key={i} cx={x} cy={ys[i]} r="3.5" fill="var(--accent)" stroke="var(--accent-strong)" strokeWidth="1.5" />)}
       </svg>
       <div className="mt-1 flex justify-between text-xs text-muted"><span>{formatDate(points[0].date)} · {format(points[0].value)}</span><span>{formatDate(points.at(-1)!.date)} · {format(points.at(-1)!.value)}</span></div>
     </div>

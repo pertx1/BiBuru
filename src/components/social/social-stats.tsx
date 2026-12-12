@@ -11,7 +11,7 @@ function Kpi({ label, value, delta, sub }: { label: string; value: string; delta
   return (
     <div className="rounded-xl border border-border bg-surface p-3">
       <p className="text-xs text-muted">{label}</p>
-      <p className="text-xl font-semibold tabular-nums">{value}</p>
+      <p className="text-xl font-black tabular-nums tracking-[-0.03em]">{value}</p>
       {delta != null ? <p className={cn("text-xs font-medium", delta >= 0 ? "text-good" : "text-bad")}>{delta >= 0 ? "▲" : "▼"} {Math.abs(delta)} % vs periodo anterior</p> : sub ? <p className="text-xs text-muted">{sub}</p> : <p className="text-xs text-muted">Sin datos del periodo anterior</p>}
     </div>
   );

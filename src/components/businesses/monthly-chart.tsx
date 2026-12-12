@@ -14,17 +14,20 @@ export default function MonthlyChart({ data }: { data: MonthPoint[] }) {
     <div className="h-64 w-full" role="img" aria-label="Gráfico de ingresos, gastos y beneficio por mes">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} margin={{ top: 8, right: 4, left: -12, bottom: 0 }}>
-          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 4" />
           <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} stroke="var(--muted)" />
           <YAxis tickLine={false} axisLine={false} fontSize={12} stroke="var(--muted)" width={56} tickFormatter={(v: number) => `${v}€`} />
           <Tooltip
             formatter={(v) => formatEUR(Math.round(Number(v) * 100))}
-            contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
+            contentStyle={{ background: "var(--nav)", border: "none", borderRadius: 10, fontSize: 12 }}
+            labelStyle={{ color: "#fff", fontWeight: 600 }}
+            itemStyle={{ color: "#fff" }}
+            cursor={{ fill: "var(--fill)" }}
           />
-          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="Ingresos" fill="#0f766e" radius={[3, 3, 0, 0]} />
-          <Bar dataKey="Gastos" fill="#d97706" radius={[3, 3, 0, 0]} />
-          <Bar dataKey="Beneficio" fill="#2563eb" radius={[3, 3, 0, 0]} />
+          <Legend iconType="circle" wrapperStyle={{ fontSize: 12, fontWeight: 500 }} />
+          <Bar maxBarSize={44} dataKey="Ingresos" fill="var(--chart-income)" radius={[6, 6, 0, 0]} />
+          <Bar maxBarSize={44} dataKey="Gastos" fill="var(--chart-expense)" radius={[6, 6, 0, 0]} />
+          <Bar maxBarSize={44} dataKey="Beneficio" fill="var(--chart-profit)" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
