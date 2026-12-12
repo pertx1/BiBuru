@@ -24,7 +24,7 @@ export function Delta({ current, previous, goodWhenUp = true, className }: { cur
   const good = (pct > 0) === goodWhenUp;
   const Icon = pct > 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums", good ? "bg-good/12 text-good" : "bg-bad/10 text-bad", className)}>
+    <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums", good ? "bg-fill text-good" : "bg-bad/10 text-bad", className)}>
       <Icon className="size-3.5" aria-hidden />{Math.abs(pct).toLocaleString("es-ES")} %
       <span className="sr-only">{pct > 0 ? "más" : "menos"} que el periodo anterior</span>
     </span>

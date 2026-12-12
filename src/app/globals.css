@@ -3,73 +3,79 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Estilo «musgo y lima» (inspirado en la guía de diseño que pasó la persona): verde bosque casi negro para el texto
- * y las superficies oscuras (barra lateral, barra inferior), un solo lima eléctrico para lo que se pulsa y lo activo,
- * lienzo blanco con tarjetas gris verdoso, todo en cápsula y plano (sin sombras ni degradados). Letra Inter; títulos
- * en peso 900 y muy apretados. Contrastes (WCAG): ver docs/DECISIONES.md · «Diseño musgo y lima».
+ * Estilo monocromo «plano de taller» (guía de diseño que pasó la persona, tipo shadcn/ui): lienzo gris muy claro, tarjetas
+ * blancas con borde finísimo y sombra casi imperceptible, todo en negro/grises. El único color es el rojo de error/borrar
+ * (y, en cifras, el rojo de pérdidas). Botón principal = negro con texto blanco. Letra Geist; títulos en 600 muy apretados.
+ * Contrastes (WCAG): ver docs/DECISIONES.md · «Diseño monocromo».
  */
 :root {
-  --background: #ffffff;        /* lienzo */
-  --foreground: #0e0f0c;        /* obsidiana: 19:1 */
-  --surface: #eef1eb;           /* tarjetas (niebla clara) */
-  --surface-2: #e2e6de;
-  --fill: rgb(22 51 0 / 0.07);         /* campos, chips, botones secundarios */
-  --fill-strong: rgb(22 51 0 / 0.13);
-  --border: #dde2d8;
-  --muted: #6a6c6a;             /* pizarra: 5,3:1 sobre blanco · 4,6:1 sobre las tarjetas */
-  --accent: #9fe870;            /* lima: relleno de botones y lo activo (texto bosque encima, 9,5:1) */
-  --accent-text: #163300;       /* el lima no sirve como texto sobre claro: enlaces e iconos en bosque (13,9:1) */
-  --accent-strong: #163300;     /* barras de progreso y marcas finas que deben verse sobre gris */
-  --accent-foreground: #163300;
-  --danger: #cb272f;            /* 4,8:1 sobre las tarjetas */
-  --ring: rgb(22 51 0 / 0.45);
-  /* Gráficos: ingresos = línea bosque con área lima plana; gastos = línea roja sin relleno (forma + luminancia distintas
-     para daltonismo); beneficio en barras = azul señal. Sin degradados. */
-  --chart-income: #163300;
-  --chart-income-area: rgb(159 232 112 / 0.55);
-  --chart-expense: #cb272f;
-  --chart-profit: #0b4c72;
-  --good: #2e6b0a;              /* 6,0:1 sobre las tarjetas */
-  --bad: #cb272f;
-  --nav: #163300;               /* barra lateral e inferior: bosque, con lima para lo activo */
-  --nav-foreground: #ffffff;
-  --glass: rgb(22 51 0 / 0.94);
-  --glass-edge: rgb(255 255 255 / 0.08);
+  --background: #f5f5f5;        /* lienzo */
+  --foreground: #0a0a0a;        /* tinta */
+  --surface: #ffffff;           /* tarjetas */
+  --surface-2: #ededed;
+  --fill: rgb(0 0 0 / 0.045);           /* campos, chips, botones secundarios (≈ #f5f5f5 sobre blanco) */
+  --fill-strong: rgb(0 0 0 / 0.085);
+  --border: #e5e5e5;            /* línea fina */
+  --muted: #6b6b6b;             /* 5,3:1 sobre blanco · 4,9:1 sobre el lienzo */
+  --accent: #171717;            /* botón principal y lo activo: negro con texto blanco (17:1) */
+  --accent-text: #0a0a0a;
+  --accent-strong: #171717;     /* barras de progreso */
+  --accent-foreground: #fafafa;
+  --danger: #d4000a;            /* 4,6:1 sobre el lienzo */
+  --ring: rgb(10 10 10 / 0.25);
+  /* Gráficos monocromos: ingresos = línea negra con área gris muy suave; gastos = línea gris media discontinua sin relleno;
+     beneficio en barras = gris oscuro. Se distinguen por luminancia y forma. */
+  --chart-income: #0a0a0a;
+  --chart-income-area: rgb(10 10 10 / 0.06);
+  --chart-expense: #a3a3a3;
+  --chart-profit: #525252;
+  --good: #0a0a0a;              /* lo bueno no lleva color */
+  --bad: #d4000a;               /* pérdidas y bajadas: el único rojo */
+  --nav: #fafafa;               /* barra lateral: un tono por encima del lienzo, sin línea */
+  --nav-foreground: #0a0a0a;
+  --tip-bg: #171717;            /* burbuja de los gráficos */
+  --tip-fg: #fafafa;
+  --glass: rgb(255 255 255 / 0.86);
+  --glass-edge: rgb(0 0 0 / 0.08);
+  --card-shadow: 0 0 0 1px rgb(23 23 23 / 0.04), 0 1px 3px rgb(0 0 0 / 0.07), 0 1px 2px -1px rgb(0 0 0 / 0.07);
 }
 
 .dark {
-  --background: #0a1400;        /* suelo de bosque casi negro */
-  --foreground: #f3f7ee;
-  --surface: #13200a;
-  --surface-2: #1d3310;
-  --fill: rgb(159 232 112 / 0.1);
-  --fill-strong: rgb(159 232 112 / 0.18);
-  --border: #24401a;
-  --muted: #a3b398;             /* 7,6:1 sobre las tarjetas */
-  --accent: #9fe870;
-  --accent-text: #9fe870;       /* lima sobre verde oscuro: 9,9:1 */
-  --accent-strong: #9fe870;
-  --accent-foreground: #163300;
-  --danger: #ff6961;            /* 5,2:1 */
-  --ring: rgb(159 232 112 / 0.55);
-  --chart-income: #9fe870;
-  --chart-income-area: rgb(159 232 112 / 0.16);
-  --chart-expense: #ff6961;
-  --chart-profit: #7cc4f5;
-  --good: #9fe870;
-  --bad: #ff6961;
-  --nav: #163300;
-  --nav-foreground: #ffffff;
-  --glass: rgb(22 51 0 / 0.94);
-  --glass-edge: rgb(159 232 112 / 0.14);
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --surface: #171717;
+  --surface-2: #262626;
+  --fill: rgb(255 255 255 / 0.07);
+  --fill-strong: rgb(255 255 255 / 0.12);
+  --border: #2a2a2a;
+  --muted: #a1a1a1;             /* 6,9:1 sobre las tarjetas */
+  --accent: #fafafa;            /* botón principal blanco con texto negro */
+  --accent-text: #fafafa;
+  --accent-strong: #fafafa;
+  --accent-foreground: #0a0a0a;
+  --danger: #ff6467;            /* 6,2:1 */
+  --ring: rgb(250 250 250 / 0.35);
+  --chart-income: #fafafa;
+  --chart-income-area: rgb(250 250 250 / 0.08);
+  --chart-expense: #737373;
+  --chart-profit: #a3a3a3;
+  --good: #fafafa;
+  --bad: #ff6467;
+  --nav: #121212;
+  --nav-foreground: #fafafa;
+  --tip-bg: #fafafa;
+  --tip-fg: #0a0a0a;
+  --glass: rgb(23 23 23 / 0.86);
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --card-shadow: 0 0 0 1px rgb(255 255 255 / 0.02);
 }
 
-/* Esquinas: campos 10 px, tarjetas 16 px, tarjetas grandes 28 px; botones, chips y pestañas en cápsula. */
+/* Esquinas: anidado 10 px, tarjetas 24 px; botones, campos y chips en cápsula (18 px o redondos). */
 @theme {
-  --radius-md: 0.625rem;
+  --radius-md: 0.375rem;
   --radius-lg: 0.625rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.75rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.5rem;
 }
 
 @theme inline {
@@ -93,7 +99,7 @@
   --color-income: var(--chart-income);
   --color-profit: var(--chart-profit);
   --color-expense: var(--chart-expense);
-  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Geist Variable", "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -111,8 +117,8 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "calt";
-  letter-spacing: -0.006em;
+  font-feature-settings: "ss01", "cv11";
+  letter-spacing: -0.005em;
   /* La PWA no debe "rebotar" ni seleccionar texto al tocar la interfaz. */
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
@@ -132,7 +138,7 @@ body {
  * - Chips, campos y botones secundarios (cápsulas o esquinas pequeñas con borde): relleno gris translúcido, sin borde.
  */
 :is(.rounded-xl, .rounded-2xl, .rounded-3xl).border-border.bg-surface {
-  border-color: transparent;
+  box-shadow: var(--card-shadow);
 }
 :is(.rounded-full, .rounded-lg, .rounded-md, input, select, textarea).border-border.bg-surface {
   background-color: var(--fill);
@@ -145,8 +151,8 @@ body {
 .text-accent { color: var(--accent-text); }
 .border-accent { border-color: var(--accent-text); }
 .ring-accent { --tw-ring-color: var(--accent-text); }
-/* Títulos: Inter 900 muy apretado (la «voz» del estilo). */
-.font-display { font-weight: 900; letter-spacing: -0.035em; line-height: 0.95; }
+/* Títulos: Geist 600 muy apretado (−0,05em en grande). */
+.font-display { font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; }
 /* Contraste alto del sistema: vuelven los bordes. */
 @media (prefers-contrast: more) {
   :is(.rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-full, .rounded-lg, .rounded-md, input, select, textarea).border-border.bg-surface {
@@ -154,15 +160,15 @@ body {
   }
 }
 
-/* Barra inferior flotante: cápsula verde bosque (casi opaca) con la pestaña activa en lima. */
+/* Barra inferior flotante: cápsula blanca translúcida con línea fina; la pestaña activa, en negro. */
 .glass {
   background: var(--glass);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 0 0 1px var(--glass-edge), 0 6px 20px rgb(0 0 0 / 0.08);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 0 0 1px var(--glass-edge), 0 4px 16px rgb(0 0 0 / 0.08);
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass { background: var(--nav); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* Áreas seguras del iPhone (notch y barra de inicio). */
@@ -178,20 +184,24 @@ body {
   animation: skeleton 1.6s ease-in-out infinite;
 }
 
-/* Gráficos: letra de la app con cifras tabulares; leyendas y ejes en pizarra. Burbuja de detalle = pastilla bosque. */
+/* Gráficos: letra de la app con cifras tabulares; leyendas y ejes en gris. Burbuja de detalle = pastilla negra (blanca en oscuro). */
 .recharts-cartesian-axis-tick text, .recharts-legend-item-text { font-weight: 500; font-variant-numeric: tabular-nums; }
 .recharts-legend-item-text { color: var(--muted) !important; }
 .chart-tip {
   border-radius: 0.625rem;
-  background: var(--nav);
-  color: #ffffff;
+  background: var(--tip-bg);
+  color: var(--tip-fg);
   padding: 0.5rem 0.75rem;
   font-size: 0.75rem;
   line-height: 1.4;
 }
-.chart-tip .text-muted { color: rgb(255 255 255 / 0.72); }
-.chart-tip .border-border { border-color: rgb(255 255 255 / 0.16); }
-.chart-tip .text-good { color: #9fe870; }
-.chart-tip .text-bad { color: #ff8a80; }
-.chart-tip .bg-income { background: #9fe870; }
-.chart-tip .bg-expense { background: #ff8a80; }
+.chart-tip .text-muted { color: color-mix(in srgb, var(--tip-fg) 70%, transparent); }
+.chart-tip .border-border { border-color: color-mix(in srgb, var(--tip-fg) 18%, transparent); }
+.chart-tip .text-good { color: var(--tip-fg); }
+.chart-tip .text-bad { color: #ff8a8a; }
+.dark .chart-tip .text-bad { color: #d4000a; }
+.chart-tip .bg-income { background: var(--tip-fg); }
+.chart-tip .bg-expense { background: #a3a3a3; }
+/* Como texto, los colores de gráfico pasan a tinta y gris legible (el gris de la línea de gastos no llega a 4,5:1). */
+.text-income { color: var(--foreground); }
+.text-expense { color: var(--muted); }

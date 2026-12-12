@@ -28,7 +28,7 @@ async function KpiWidget({ w, ctx, metric }: WidgetProps & { metric: "sales" | "
           {title}{biz ? ` · ${biz.name}` : ""}
         </h2>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <p className={`font-black tabular-nums tracking-[-0.03em] ${compact ? "text-xl" : "text-[1.65rem]"}`}>{formatEUR(value)}</p>
+          <p className={`font-semibold tabular-nums tracking-[-0.035em] ${compact ? "text-xl" : "text-[1.65rem]"}`}>{formatEUR(value)}</p>
           {ctx.compare && <Delta current={value} previous={before} />}
         </div>
         <p className="text-xs text-muted">

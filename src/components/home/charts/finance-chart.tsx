@@ -19,7 +19,7 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Row }
   );
 }
 
-/** Ingresos: línea bosque con área lima plana; gastos: línea roja sin relleno (se distinguen por forma, no solo por color). */
+/** Ingresos: línea negra con área gris suave; gastos: línea gris discontinua sin relleno (se distinguen por forma, no solo por color). */
 export default function FinanceChart({ data }: { data: MonthRow[] }) {
   const rows: Row[] = data.map((d) => ({ ...d, inc: d.income / 100, exp: d.expense / 100 }));
   return (
@@ -32,7 +32,7 @@ export default function FinanceChart({ data }: { data: MonthRow[] }) {
             <YAxis tickFormatter={shortEuros} tickLine={false} axisLine={false} fontSize={11} stroke="var(--muted)" width={40} tickCount={5} />
             <Tooltip content={<Tip />} cursor={{ stroke: "var(--muted)", strokeOpacity: 0.4 }} />
             <Area dataKey="inc" name="Ingresos" type="monotone" stroke="var(--chart-income)" strokeWidth={2.5} fill="var(--chart-income-area)" fillOpacity={1} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--surface)" }} isAnimationActive={false} />
-            <Area dataKey="exp" name="Gastos" type="monotone" stroke="var(--chart-expense)" strokeWidth={2} fill="none" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--surface)" }} isAnimationActive={false} />
+            <Area dataKey="exp" name="Gastos" type="monotone" stroke="var(--chart-expense)" strokeWidth={2} strokeDasharray="5 4" fill="none" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--surface)" }} isAnimationActive={false} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

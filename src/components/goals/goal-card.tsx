@@ -18,7 +18,7 @@ export function GoalCard({ goal, today, businessName, businessColor }: { goal: G
         <div className="min-w-0"><p className="truncate font-semibold">{goal.title}</p>
           {businessName && <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-muted"><span className="size-2 rounded-full" style={{ backgroundColor: businessColor }} aria-hidden />{businessName}</p>}
         </div>
-        <span className="shrink-0 text-lg font-black tabular-nums tracking-[-0.03em]">{Math.round(p.pct)} %</span>
+        <span className="shrink-0 text-lg font-semibold tabular-nums tracking-[-0.035em]">{Math.round(p.pct)} %</span>
       </div>
       <ProgressBar pct={p.pct} className="mt-3" label={`Progreso de ${goal.title}`} color={p.reached ? "var(--good)" : undefined} />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 text-xs text-muted">

@@ -20,7 +20,7 @@ function Money({ label, t, prev, prevLabel }: { label: string; t: Totals; prev?:
   const cell = (name: string, cur: number, before?: number, goodUp = true) => (
     <div className="rounded-lg bg-fill p-3">
       <p className="text-xs text-muted">{name}</p>
-      <p className="text-lg font-black tabular-nums tracking-[-0.03em]">{formatEUR(cur)}</p>
+      <p className="text-lg font-semibold tabular-nums tracking-[-0.035em]">{formatEUR(cur)}</p>
       {before !== undefined && <Delta current={cur} previous={before} goodWhenUp={goodUp} />}
     </div>
   );
@@ -31,7 +31,7 @@ function Money({ label, t, prev, prevLabel }: { label: string; t: Totals; prev?:
         {cell("Ingresos", t.income, prev?.income)}
         {cell("Gastos", t.expense, prev?.expense, false)}
         {cell("Beneficio", t.profit, prev?.profit)}
-        <div className="rounded-lg bg-fill p-3"><p className="text-xs text-muted">Margen · pedidos</p><p className="text-lg font-black tabular-nums tracking-[-0.03em]">{m === null ? "—" : `${m.toLocaleString("es-ES")} %`}</p><p className="text-xs text-muted">{t.orders} pedidos</p></div>
+        <div className="rounded-lg bg-fill p-3"><p className="text-xs text-muted">Margen · pedidos</p><p className="text-lg font-semibold tabular-nums tracking-[-0.035em]">{m === null ? "—" : `${m.toLocaleString("es-ES")} %`}</p><p className="text-xs text-muted">{t.orders} pedidos</p></div>
       </div>
     </div>
   );
@@ -94,8 +94,8 @@ export function ReviewView({ data: d, id, reviewedAt, aiSummary, aiConfigured, h
       ) : (
         <Card title="Tareas">
           <div className="mb-3 grid grid-cols-2 gap-2">
-            <div className="rounded-lg bg-fill p-3"><p className="text-xs text-muted">Completadas</p><p className="text-lg font-black tabular-nums tracking-[-0.03em] text-good">{d.tasks.done}</p></div>
-            <div className="rounded-lg bg-fill p-3"><p className="text-xs text-muted">Pendientes</p><p className="text-lg font-black tabular-nums tracking-[-0.03em]">{d.tasks.open}</p></div>
+            <div className="rounded-lg bg-fill p-3"><p className="text-xs text-muted">Completadas</p><p className="text-lg font-semibold tabular-nums tracking-[-0.035em] text-good">{d.tasks.done}</p></div>
+            <div className="rounded-lg bg-fill p-3"><p className="text-xs text-muted">Pendientes</p><p className="text-lg font-semibold tabular-nums tracking-[-0.035em]">{d.tasks.open}</p></div>
           </div>
           <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">Las que llevan más tiempo sin hacerse</p>
           <ReviewTasks tasks={d.tasks.oldest} empty="Nada pendiente." showDate />

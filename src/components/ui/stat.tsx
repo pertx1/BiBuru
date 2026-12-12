@@ -15,7 +15,7 @@ export function Stat({
   return (
     <div className="rounded-xl border border-border bg-surface p-4">
       <p className="text-xs font-medium text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-black tabular-nums tracking-[-0.03em]">{value}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums tracking-[-0.035em]">{value}</p>
       <div className="mt-1 flex items-center gap-1.5 text-xs">
         {variation != null && variation !== 0 && (
           <span className={cn("inline-flex items-center gap-0.5 font-medium", good ? "text-good" : "text-danger")}>

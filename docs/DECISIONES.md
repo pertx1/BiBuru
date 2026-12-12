@@ -383,3 +383,18 @@ Sustituye a «Diseño estilo Apple» a petición (guía de estilo con verde bosq
   Rejilla punteada, ejes en Inter 500 con cifras tabulares, burbuja de detalle `.chart-tip` (pastilla bosque, texto blanco).
   Cifras grandes en Inter 900 (`font-black`, −0,03em); insignias de icono en círculo (lima / bosque); variaciones como píldora tintada.
   `--good` claro `#2e6b0a` (6,0:1), `--bad` `#cb272f`. Barras de listas y progreso por defecto en `--accent-strong`.
+
+## Diseño monocromo (12/12)
+Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo shadcn/ui). Solo tokens y unas pocas piezas:
+- **Colores**: lienzo `#f5f5f5`, tarjetas blancas con línea `#e5e5e5` + sombra casi imperceptible (`--card-shadow`), tinta `#0a0a0a`,
+  secundario `#6b6b6b` (5,3:1 sobre blanco, 4,9:1 sobre el lienzo; el `#737373` de la guía no llegaba a 4,5:1 sobre el lienzo).
+  Botón principal y lo activo: negro `#171717` con texto `#fafafa` (17:1). Único color: rojo `#d4000a` para error/borrar y pérdidas
+  (5,1:1 sobre el lienzo). Lo «bueno» ya no es verde: va en tinta.
+- **Oscuro**: fondo `#0a0a0a`, tarjetas `#171717`, secundario `#a1a1a1` (6,9:1), botón principal blanco con texto negro, rojo `#ff6467`.
+- **Navegación**: barra lateral `#fafafa` sin línea; barra inferior blanca translúcida con línea fina y la pestaña activa en negro.
+- **Letra**: Geist variable autoalojada (`@fontsource-variable/geist`, `ss01`/`cv11`). Títulos `.font-display` (600, −0,045em); cifras grandes
+  `font-semibold tracking-[-0.035em]`.
+- **Esquinas**: tarjetas 24 px, anidado 10 px, campos 18 px, botones y chips en cápsula.
+- **Gráficos** monocromos y sin degradados: ingresos = línea tinta con área gris suave; gastos = línea gris DISCONTINUA sin relleno
+  (se distinguen por forma y luminancia); barras: ingresos tinta, gastos gris claro, beneficio gris oscuro. Burbuja `.chart-tip`
+  negra (blanca en oscuro). Como texto, `text-income` = tinta y `text-expense` = gris secundario (el gris de la línea no llega a 4,5:1).

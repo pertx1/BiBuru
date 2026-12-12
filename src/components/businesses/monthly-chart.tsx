@@ -19,9 +19,9 @@ export default function MonthlyChart({ data }: { data: MonthPoint[] }) {
           <YAxis tickLine={false} axisLine={false} fontSize={12} stroke="var(--muted)" width={56} tickFormatter={(v: number) => `${v}€`} />
           <Tooltip
             formatter={(v) => formatEUR(Math.round(Number(v) * 100))}
-            contentStyle={{ background: "var(--nav)", border: "none", borderRadius: 10, fontSize: 12 }}
-            labelStyle={{ color: "#fff", fontWeight: 600 }}
-            itemStyle={{ color: "#fff" }}
+            contentStyle={{ background: "var(--tip-bg)", border: "none", borderRadius: 10, fontSize: 12 }}
+            labelStyle={{ color: "var(--tip-fg)", fontWeight: 600 }}
+            itemStyle={{ color: "var(--tip-fg)" }}
             cursor={{ fill: "var(--fill)" }}
           />
           <Legend iconType="circle" wrapperStyle={{ fontSize: 12, fontWeight: 500 }} />

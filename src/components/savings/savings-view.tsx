@@ -54,18 +54,18 @@ export function SavingsView({ data, today, month, openApartar }: { data: Data; t
       <section aria-label="Resumen" className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <div className="col-span-2 rounded-xl bg-surface p-4 md:col-span-1 md:order-3">
           <p className="flex items-center gap-1.5 text-sm text-muted"><Wallet className="size-4" aria-hidden /> Disponible para gastar</p>
-          <p className={cn("mt-1 text-[1.9rem] font-black tabular-nums tracking-[-0.03em]", data.totals.available < 0 && "text-bad")}>{euros(data.totals.available)}</p>
+          <p className={cn("mt-1 text-[1.9rem] font-semibold tabular-nums tracking-[-0.035em]", data.totals.available < 0 && "text-bad")}>{euros(data.totals.available)}</p>
           <p className="text-xs text-muted">Beneficio neto − ahorro{data.totals.income || data.totals.expense ? " (± tus movimientos personales)" : ""}</p>
         </div>
         <div className="rounded-xl bg-surface p-4 md:order-1">
           <p className="text-sm text-muted">Beneficio neto</p>
-          <p className={cn("mt-1 text-xl font-black tabular-nums tracking-[-0.03em]", data.totals.profit < 0 && "text-bad")}>{euros(data.totals.profit)}</p>
+          <p className={cn("mt-1 text-xl font-semibold tabular-nums tracking-[-0.035em]", data.totals.profit < 0 && "text-bad")}>{euros(data.totals.profit)}</p>
           <p className="text-xs text-muted">de todos los negocios, desde el principio</p>
           {(data.totals.income > 0 || data.totals.expense > 0) && <p className="text-xs text-muted tabular-nums">Personal: {[data.totals.income > 0 && `+${euros(data.totals.income)}`, data.totals.expense > 0 && `−${euros(data.totals.expense)}`].filter(Boolean).join(" / ")}</p>}
         </div>
         <div className="rounded-xl bg-surface p-4 md:order-2">
           <p className="flex items-center gap-1.5 text-sm text-muted"><PiggyBank className="size-4" aria-hidden /> Ahorro</p>
-          <p className="mt-1 text-xl font-black tabular-nums tracking-[-0.03em]">{euros(data.totals.saved)}</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums tracking-[-0.035em]">{euros(data.totals.saved)}</p>
           <p className="text-xs text-muted">en {live.length} {live.length === 1 ? "hucha" : "huchas"}</p>
         </div>
       </section>

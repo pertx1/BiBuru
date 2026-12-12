@@ -20,7 +20,7 @@ type Biz = { id: string; name: string; color: string };
 const WEEKDAYS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
 const MONTH_NAMES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const HOUR_PX = 48, FIRST_H = 6, LAST_H = 23;
-const ACCENT = "#163300";
+const ACCENT = "#525252";
 
 const dayNum = (iso: string) => String(+iso.slice(8, 10));
 const dowOf = (iso: string) => (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7;

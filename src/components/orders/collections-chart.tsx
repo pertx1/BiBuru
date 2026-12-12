@@ -18,7 +18,7 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Row }
   );
 }
 
-/** Cobrado (bosque, con área) frente a pendiente (rojo, solo línea) por mes: mismo estilo que el Resumen financiero. */
+/** Cobrado (línea con área) frente a pendiente (gris discontinua) por mes: mismo estilo que el Resumen financiero. */
 export default function CollectionsChart({ data }: { data: Row[] }) {
   const rows = data.map((d) => ({ ...d, c: d.collected / 100, p: d.pending / 100 }));
   return (
@@ -31,7 +31,7 @@ export default function CollectionsChart({ data }: { data: Row[] }) {
             <YAxis tickFormatter={shortEuros} tickLine={false} axisLine={false} fontSize={11} stroke="var(--muted)" width={40} tickCount={5} />
             <Tooltip content={<Tip />} cursor={{ stroke: "var(--muted)", strokeOpacity: 0.4 }} />
             <Area dataKey="c" name="Cobrado" type="monotone" stroke="var(--chart-income)" strokeWidth={2.5} fill="var(--chart-income-area)" fillOpacity={1} dot={false} isAnimationActive={false} />
-            <Area dataKey="p" name="Pendiente" type="monotone" stroke="var(--chart-expense)" strokeWidth={2} fill="none" dot={false} isAnimationActive={false} />
+            <Area dataKey="p" name="Pendiente" type="monotone" stroke="var(--chart-expense)" strokeWidth={2} strokeDasharray="5 4" fill="none" dot={false} isAnimationActive={false} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

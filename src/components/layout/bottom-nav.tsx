@@ -15,7 +15,7 @@ function Tab({ item, pathname, dot, pending }: { item: NavItem; pathname: string
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold text-nav-foreground/80 transition-colors",
+        "flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold text-foreground/75 transition-colors",
         active && "bg-accent text-accent-foreground",
       )}
     >
@@ -36,7 +36,7 @@ export function BottomNav({ inboxCount, tabs, showCapture }: { inboxCount: numbe
   return (
     <nav
       aria-label="Navegación principal"
-      // Barra flotante en cápsula verde bosque; la pestaña activa, en lima.
+      // Barra flotante en cápsula blanca translúcida; la pestaña activa, en negro.
       className="glass fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-0.5 rounded-full p-1.5 md:hidden"
     >
       {!showCapture && mobileTabItems(tabs).map((i, n) => <Tab key={i.href} item={i} pathname={pathname} dot={dotOn(i.href)} pending={n === 0 ? capture.pending : 0} />)}

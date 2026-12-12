@@ -16,7 +16,7 @@ export function Sidebar({ inboxCount }: { inboxCount: number }) {
       <div className="flex items-center gap-2 px-2 py-1">
         {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático */}
         <img src="/brand/mascot.svg" alt="" width={32} height={32} className="size-8" />
-        <span className="font-display text-2xl text-[var(--accent)]">BiBuru</span>
+        <span className="font-display text-2xl text-foreground">BiBuru</span>
       </div>
       <button type="button" onClick={capture.open} className="flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground hover:opacity-90">
         <Plus className="size-4" aria-hidden /> Captura rápida
@@ -24,11 +24,11 @@ export function Sidebar({ inboxCount }: { inboxCount: number }) {
       <button
         type="button"
         onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
-        className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-nav-foreground/75 hover:bg-white/15"
+        className="flex items-center gap-2 rounded-full bg-fill px-4 py-2 text-sm text-muted hover:bg-fill-strong"
       >
         <Search className="size-4" aria-hidden />
         <span className="flex-1 text-left">Buscar…</span>
-        <kbd className="rounded-full bg-white/10 px-2 text-xs">Ctrl K</kbd>
+        <kbd className="rounded-full bg-surface px-2 text-xs">Ctrl K</kbd>
       </button>
       <nav className="flex flex-col gap-0.5" aria-label="Secciones">
         {sidebarItems.map(({ href, label, icon: Icon }) => (
@@ -37,7 +37,7 @@ export function Sidebar({ inboxCount }: { inboxCount: number }) {
             href={href}
             aria-current={isActive(pathname, href) ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-medium text-nav-foreground/75 hover:bg-white/10 hover:text-nav-foreground",
+              "flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-medium text-muted hover:bg-fill hover:text-foreground",
               isActive(pathname, href) && "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground",
             )}
           >

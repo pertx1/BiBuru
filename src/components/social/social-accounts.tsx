@@ -46,7 +46,7 @@ export function SocialAccounts({ accounts, businesses, configured, result, nowMs
                   <button type="button" aria-label="Actualizar estadísticas" disabled={pending} onClick={() => run(() => refreshSocialStats(a.id), "Estadísticas actualizadas")} className="flex size-11 items-center justify-center rounded-lg hover:bg-surface-2 md:size-9"><RefreshCw className={cn("size-4", pending && "animate-spin")} aria-hidden /></button>
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="text-xl font-black tabular-nums tracking-[-0.03em]">{a.followers_count != null ? a.followers_count.toLocaleString("es-ES") : "—"}<span className="ml-1 text-xs font-normal text-muted">seguidores</span></span>
+                  <span className="text-xl font-semibold tabular-nums tracking-[-0.035em]">{a.followers_count != null ? a.followers_count.toLocaleString("es-ES") : "—"}<span className="ml-1 text-xs font-normal text-muted">seguidores</span></span>
                   {a.deltaToday != null && <span className={cn("text-xs font-semibold", a.deltaToday >= 0 ? "text-good" : "text-bad")}>{signed(a.deltaToday)} hoy</span>}
                   {a.deltaWeek != null && <span className={cn("text-xs font-semibold", a.deltaWeek >= 0 ? "text-good" : "text-bad")}>{signed(a.deltaWeek)} esta semana</span>}
                 </div>

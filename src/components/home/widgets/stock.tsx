@@ -13,7 +13,7 @@ export async function StockMissingWidget({ w, ctx }: WidgetProps) {
   const href = biz ? `/negocios/${biz.id}/stock` : targets[0] ? `/negocios/${targets[0].id}/stock` : "/negocios";
   return (
     <WidgetCard title={`Stock que falta${biz ? ` · ${biz.name}` : ""}`} href={href}>
-      <p className={`text-[1.65rem] font-black tabular-nums tracking-[-0.03em] ${all.length ? "text-bad" : ""}`}>{all.length}<span className="ml-1 text-sm font-normal text-muted">{all.length === 1 ? "artículo" : "artículos"}</span></p>
+      <p className={`text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em] ${all.length ? "text-bad" : ""}`}>{all.length}<span className="ml-1 text-sm font-normal text-muted">{all.length === 1 ? "artículo" : "artículos"}</span></p>
       {all.length === 0 ? <p className="text-sm text-muted">No falta nada. 🎉</p> : (
         <ul className="mt-1 flex flex-col divide-y divide-border">
           {shown.map((l) => (
