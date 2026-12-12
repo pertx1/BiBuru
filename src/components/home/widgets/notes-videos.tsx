@@ -61,7 +61,7 @@ function VideoList({ rows, size }: { rows: VideoRow[]; size: string }) {
             {/* eslint-disable-next-line @next/next/no-img-element -- miniatura externa pequeña */}
             {size !== "s" && (v.thumbnail_url ? <img src={v.thumbnail_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-9 w-14 shrink-0 rounded-md object-cover" /> : <span className="h-9 w-14 shrink-0 rounded-md bg-surface-2" />)}
             <span className="min-w-0 flex-1"><span className="line-clamp-2 leading-snug">{v.title}</span>{v.channel && size !== "s" ? <span className="block truncate text-xs text-muted">{v.channel}</span> : null}</span>
-            {v.utility ? <span className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-amber-500"><Star className="size-3 fill-current" aria-hidden />{v.utility}</span> : null}
+            {v.utility ? <span className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-foreground"><Star className="size-3 fill-current" aria-hidden />{v.utility}</span> : null}
           </Link>
         </li>
       ))}
@@ -99,7 +99,7 @@ export async function VideoIdeasWidget({ w }: WidgetProps) {
           {ideas.map(({ video, idea }, i) => (
             <li key={`${video.id}-${i}`}>
               <Link href={`/favoritos?abrir=${video.id}`} className="flex gap-2 text-sm">
-                <Lightbulb className="mt-0.5 size-4 shrink-0 text-amber-500" aria-hidden />
+                <Lightbulb className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
                 <span className="min-w-0"><span className="line-clamp-2">{idea}</span><span className="block truncate text-xs text-muted">{video.title}</span></span>
               </Link>
             </li>

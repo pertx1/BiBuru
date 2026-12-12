@@ -171,7 +171,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
 
   return (
     <form ref={formRef} action={submit} onSubmit={checkGarments} onChange={(e) => { dirty.current = true; saveDraft(e.currentTarget); }} className="flex flex-col gap-4">
-      {draft && <p className="flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm">Borrador recuperado.
+      {draft && <p className="flex items-center justify-between gap-2 rounded-lg bg-fill px-3 py-2 text-sm">Borrador recuperado.
         <button type="button" className="min-h-11 md:min-h-10 text-xs font-semibold underline" onClick={onDiscard}>Descartar</button></p>}
       <div className="grid grid-cols-2 gap-3">
         <Field label="Fecha" htmlFor="o-date"><Input id="o-date" name="order_date" type="date" defaultValue={v("order_date", order?.order_date ?? today)} required /></Field>
@@ -224,7 +224,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
             {stock && (() => {
               const eff = effectsOf(l);
               return (
-                <p className={`col-span-6 flex items-start gap-1.5 text-xs ${eff.length ? "text-muted" : "text-amber-700 dark:text-amber-400"}`}>
+                <p className={`col-span-6 flex items-start gap-1.5 text-xs ${eff.length ? "text-muted" : "text-foreground"}`}>
                   {eff.length ? <Link2 className="mt-0.5 size-3.5 shrink-0" aria-hidden /> : <Link2Off className="mt-0.5 size-3.5 shrink-0" aria-hidden />}
                   <span>{eff.length ? effectsText(eff) : legacy ? "Pedido anterior: no descuenta del stock" : "Sin vincular al stock: esta línea no descuenta. Elige el artículo arriba."}</span>
                 </p>

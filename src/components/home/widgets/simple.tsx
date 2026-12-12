@@ -39,7 +39,7 @@ export async function AgendaTodayWidget({ w, ctx }: WidgetProps) {
         <ul className="flex flex-col gap-2">
           {shown.map((e) => (
             <li key={e.key} className="flex min-w-0 gap-2 text-sm">
-              {e.reminder ? <Bell className="mt-0.5 size-4 shrink-0 text-amber-500" aria-hidden /> : <CalendarDays className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />}
+              {e.reminder ? <Bell className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden /> : <CalendarDays className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />}
               <span className="min-w-0"><span className="block truncate font-medium">{e.title}</span><span className="text-xs tabular-nums text-muted">{e.label}</span></span>
             </li>
           ))}

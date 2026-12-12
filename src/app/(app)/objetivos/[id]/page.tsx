@@ -47,7 +47,7 @@ export default async function ObjetivoPage({ params }: { params: Promise<{ id: s
       <section className="mb-5 rounded-xl border border-border bg-surface p-4">
         <div className="flex items-baseline justify-between"><span className="text-3xl font-semibold tabular-nums">{Math.round(p.pct)} %</span>
           <span className="text-sm text-muted tabular-nums">{goal.measure_type === "milestones" ? `${goal.live.milestonesDone ?? 0} de ${goal.live.milestonesTotal ?? 0} hitos` : `${fmt(p.value)} de ${fmt(p.target)}`}</span></div>
-        <ProgressBar pct={p.pct} className="mt-3 h-3" color={p.reached ? "#16a34a" : undefined} />
+        <ProgressBar pct={p.pct} className="mt-3 h-3" color={p.reached ? "var(--good)" : undefined} />
         {pc && <p className="mt-2 text-xs text-muted">{{ ahead: "Vas por delante del tiempo previsto.", ontrack: "Vas en ritmo.", behind: "Vas con retraso respecto al tiempo transcurrido." }[pc]}</p>}
       </section>
 

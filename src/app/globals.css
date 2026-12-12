@@ -205,3 +205,5 @@ body {
 /* Como texto, los colores de gráfico pasan a tinta y gris legible (el gris de la línea de gastos no llega a 4,5:1). */
 .text-income { color: var(--foreground); }
 .text-expense { color: var(--muted); }
+/* Iconos Lucide de trazo fino (1,75 px), como la guía; heredan tinta o gris del texto. */
+svg.lucide { stroke-width: 1.75; }

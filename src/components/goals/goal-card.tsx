@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/dates";
 import { formatGoalValue, pace, progressPct } from "@/lib/tasks/goals";
 import { ProgressBar } from "./progress-bar";
 
-const PACE_TEXT = { ahead: ["Va por delante", "text-emerald-600 dark:text-emerald-400"], ontrack: ["En ritmo", "text-muted"], behind: ["Va con retraso", "text-danger"] } as const;
+const PACE_TEXT = { ahead: ["Va por delante", "text-foreground"], ontrack: ["En ritmo", "text-muted"], behind: ["Va con retraso", "text-danger"] } as const;
 
 export function GoalCard({ goal, today, businessName, businessColor }: { goal: GoalView; today: string; businessName?: string; businessColor?: string }) {
   const p = progressPct(goalLike(goal), goal.live);

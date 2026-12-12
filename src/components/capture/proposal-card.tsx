@@ -41,7 +41,7 @@ export function ProposalCard({ id, text, proposal, businesses, categories }: { i
     <div className="mt-3 rounded-xl border border-accent/30 bg-accent/5 p-3">
       <p className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="rounded-full bg-accent px-2 py-0.5 font-semibold text-accent-foreground">{KIND_LABEL[p.kind]}</span>
-        {p.confidence < 0.6 && <span className="text-amber-700 dark:text-amber-400">Poco segura: revísalo</span>}
+        {p.confidence < 0.6 && <span className="text-foreground">Poco segura: revísalo</span>}
         {biz && <span className="rounded-full border border-border bg-surface px-2 py-0.5">{biz}</span>}
         {p.date && <span className="rounded-full border border-border bg-surface px-2 py-0.5">{formatDate(p.date)}{p.time ? ` ${p.time}` : ""}</span>}
         {p.tags.map((t) => <span key={t} className="text-muted">#{t}</span>)}

@@ -43,7 +43,7 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
             </li>
           ))}
         </ul>
-        <form className="flex gap-2" action={(fd) => { const n = String(fd.get("name") ?? "").trim(); if (n) run(() => saveCategory({ name: n, color: "#64748b" })); }}>
+        <form className="flex gap-2" action={(fd) => { const n = String(fd.get("name") ?? "").trim(); if (n) run(() => saveCategory({ name: n, color: "#737373" })); }}>
           <Input name="name" placeholder="Nueva categoría" maxLength={60} aria-label="Nueva categoría" />
           <Button type="submit">Añadir</Button>
         </form>

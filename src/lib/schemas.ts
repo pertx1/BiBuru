@@ -39,12 +39,13 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   enviado: "Enviado", sin_llegar: "Sin llegar", cancelado: "Cancelado",
 };
 export const ORDER_STATUS_COLOR: Record<OrderStatus, string> = {
-  sin_hacer: "#64748b", en_casa: "#0f766e", en_paquete: "#d97706",
-  enviado: "#16a34a", sin_llegar: "#ea580c", cancelado: "#dc2626",
+  // Monocromo: de claro (sin hacer) a oscuro (enviado); rojo solo para lo que va mal («Sin llegar»).
+  sin_hacer: "#a3a3a3", en_casa: "#8c8c8c", en_paquete: "#6b6b6b",
+  enviado: "#404040", sin_llegar: "#d4000a", cancelado: "#737373",
 };
 
 export const BUSINESS_ICONS = ["briefcase", "shirt", "shopping-bag", "store", "palette", "camera", "code", "utensils", "dumbbell", "music", "home", "sparkles"] as const;
-export const BUSINESS_COLORS = ["#0f766e", "#2563eb", "#7c3aed", "#db2777", "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#0891b2", "#475569"];
+export const BUSINESS_COLORS = ["#404040", "#525252", "#6b6b6b", "#737373", "#8c8c8c", "#a3a3a3"]; // grises (estilo monocromo)
 
 export const businessSchema = z.object({
   id: z.uuid().optional(),

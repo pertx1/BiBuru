@@ -23,7 +23,7 @@ type Move = { id: string; label: string; kind: string; delta: number; reason: st
 type CatalogInfo = { models: string[]; designs: { name: string; kind: "standalone" | "paired" }[] };
 
 /** Mismo código de color que la tabla de Producción: rojo si falta, ámbar en 0 o por debajo del mínimo. */
-const tone = (l: StockLine) => (l.available < 0 ? "text-danger font-semibold" : l.needed ? "text-amber-600 dark:text-amber-400 font-semibold" : "");
+const tone = (l: StockLine) => (l.available < 0 ? "text-danger font-semibold" : l.needed ? "text-foreground font-semibold" : "");
 const lack = (l: StockLine) => (l.missing > 0 ? `faltan ${l.missing}` : "a 0");
 const VARIANT_LABEL: Record<string, string> = { UNICO: "Único", BLANCO: "Blanco", NEGRO: "Negro" };
 

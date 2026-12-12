@@ -117,7 +117,7 @@ export function NoteEditor({ note, folders, businesses, tags, allTags, categorie
     });
   }
 
-  const status = { saved: ["Guardado", "text-muted"], saving: ["Guardando…", "text-muted"], dirty: ["Sin guardar", "text-amber-600"], offline: ["Sin conexión · guardado en el dispositivo", "text-amber-600"] }[state];
+  const status = { saved: ["Guardado", "text-muted"], saving: ["Guardando…", "text-muted"], dirty: ["Sin guardar", "text-foreground"], offline: ["Sin conexión · guardado en el dispositivo", "text-foreground"] }[state];
 
   return (
     <div className="flex flex-col gap-3">

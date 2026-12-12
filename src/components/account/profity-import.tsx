@@ -47,7 +47,7 @@ export function ProfityImport() {
           <table className="w-full text-left"><tbody>
             {preview.totals.map((t) => <tr key={t.label} className="border-t border-border"><td className="py-1.5">{t.label}</td><td className="py-1.5 text-right tabular-nums">{t.count}</td><td className="py-1.5 text-right tabular-nums">{t.amount}</td></tr>)}
           </tbody></table>
-          {preview.warnings.map((w) => <p key={w} className="text-xs text-amber-600">⚠ {w}</p>)}
+          {preview.warnings.map((w) => <p key={w} className="text-xs text-foreground">⚠ {w}</p>)}
           <label className="flex flex-col gap-1">Negocio para pedidos y gastos<Input value={main} onChange={(e) => setMain(e.target.value)} maxLength={60} /></label>
           {preview.vinted > 0 && (
             <>
@@ -66,7 +66,7 @@ export function ProfityImport() {
       )}
 
       {result && (
-        <div className={`flex flex-col gap-2 rounded-xl border p-3 ${result.allOk ? "border-emerald-500/50" : "border-danger/50"}`}>
+        <div className={`flex flex-col gap-2 rounded-xl border p-3 ${result.allOk ? "border-border" : "border-danger/50"}`}>
           <p className="font-medium">{result.allOk ? "✔ Todo coincide. Importación completada." : "✘ Hay diferencias: revisa la tabla antes de seguir."}</p>
           <p className="text-muted">{result.summary}</p>
           <ul className="flex flex-col">

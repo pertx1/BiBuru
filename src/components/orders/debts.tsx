@@ -21,7 +21,7 @@ export function OwedSummary({ totalCents, count, oldestDays, href, active }: { t
   return (
     <Link href={href} scroll={false} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 hover:bg-surface-2" aria-current={active ? "page" : undefined}>
       <div className="min-w-0">
-        <p className="text-xs font-medium text-muted">Me deben</p>
+        <p className="text-xs font-medium uppercase tracking-[0.05em] text-muted">Me deben</p>
         <p className={`text-2xl font-semibold tabular-nums tracking-[-0.035em] ${totalCents > 0 ? "text-bad" : ""}`}>{formatEUR(totalCents)}</p>
         <p className="text-xs text-muted">{count === 0 ? "Nada pendiente de cobro" : `${count} ${count === 1 ? "pedido" : "pedidos"} · la más antigua de ${days(oldestDays)}`}</p>
       </div>
@@ -48,7 +48,7 @@ export function UnreviewedBanner({ businessId, count }: { businessId: string; co
   };
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-fill px-3 py-2 text-sm">
       <div className="flex items-center justify-between gap-2">
         <p><strong>{count} {count === 1 ? "pedido" : "pedidos"} sin revisar</strong> <span className="text-muted">· no cuentan como deuda</span></p>
         <button type="button" onClick={() => setOpen((x) => !x)} aria-expanded={open} className="min-h-11 shrink-0 px-2 text-sm font-semibold text-accent">{open ? "Cerrar" : "Revisar"}</button>

@@ -106,7 +106,7 @@ export function PushSetup({ vapidPublicKey, devices }: { vapidPublicKey: string 
       )}
       {status === "on" && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400"><Bell className="size-4" aria-hidden /> Avisos activados en este dispositivo</span>
+          <span className="inline-flex items-center gap-1.5 text-sm text-foreground"><Bell className="size-4" aria-hidden /> Avisos activados en este dispositivo</span>
           <Button variant="secondary" disabled={pending} onClick={() => start(async () => { const r = await sendTestPush(); setMsg(r.ok ? `Aviso de prueba enviado a ${r.sent} ${r.sent === 1 ? "dispositivo" : "dispositivos"}` : r.error); })}>Enviar aviso de prueba</Button>
           <Button variant="ghost" disabled={pending} onClick={disable}><BellOff className="size-4" aria-hidden /> Desactivar aquí</Button>
         </div>

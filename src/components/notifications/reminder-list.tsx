@@ -29,7 +29,7 @@ export function ReminderList({ reminders, today }: { reminders: R[]; today: stri
             <span className="min-w-0 flex-1 py-2.5 pl-2"><span className="block truncate text-sm font-medium">{r.title}</span>
               <span className="text-xs text-muted">{r.local.date === today ? "Hoy" : formatDate(r.local.date)} {r.local.time}{r.status === "sent" && " · avisado"}</span></span>
             <button type="button" aria-label="Posponer 1 hora" className="flex size-11 items-center justify-center text-muted hover:text-foreground" onClick={() => run(() => snoozeReminder(r.id, "1h"))}><Clock className="size-4" aria-hidden /></button>
-            <button type="button" aria-label="Hecho" className="flex size-11 items-center justify-center text-muted hover:text-emerald-600" onClick={() => { setGone((g) => [...g, r.id]); run(() => completeReminder(r.id)); }}><Check className="size-4" aria-hidden /></button>
+            <button type="button" aria-label="Hecho" className="flex size-11 items-center justify-center text-muted hover:text-foreground" onClick={() => { setGone((g) => [...g, r.id]); run(() => completeReminder(r.id)); }}><Check className="size-4" aria-hidden /></button>
             <button type="button" aria-label="Eliminar recordatorio" className="flex size-11 items-center justify-center text-muted hover:text-danger" onClick={() => { setGone((g) => [...g, r.id]); run(() => deleteReminder(r.id)); toast({ message: "Recordatorio eliminado" }); }}><Trash2 className="size-4" aria-hidden /></button>
           </li>
         ))}

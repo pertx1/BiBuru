@@ -20,7 +20,7 @@ export function NoticeActions({ id, done }: { kind: "reminder"; id: string; done
   if (result) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p role="status" className="inline-flex items-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-3 font-medium text-emerald-700 dark:text-emerald-400"><Check className="size-5" aria-hidden /> {result}</p>
+        <p role="status" className="inline-flex items-center gap-2 rounded-xl bg-fill px-4 py-3 font-medium text-foreground"><Check className="size-5" aria-hidden /> {result}</p>
         <Button variant="secondary" onClick={() => router.push("/tareas")}>Ir a Hoy</Button>
       </div>
     );

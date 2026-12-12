@@ -108,7 +108,7 @@ function TopicForm({ topic, pending, onSave, onDelete, onCancel }: { topic: Topi
   const [name, setName] = useState(topic?.name ?? "");
   const [description, setDescription] = useState(topic?.description ?? "");
   const [keywords, setKeywords] = useState((topic?.keywords ?? []).join(", "));
-  const [color, setColor] = useState(topic?.color ?? "#7b6cf6");
+  const [color, setColor] = useState(topic?.color ?? "#737373");
   const [active, setActive] = useState(topic?.active ?? true);
   return (
     <form className="mt-3 flex flex-col gap-2 rounded-lg border border-accent/40 p-3" onSubmit={(e) => { e.preventDefault(); onSave({ id: topic?.id, name, description, keywords: keywords.split(",").map((k) => k.trim()).filter(Boolean), color, active }); }}>

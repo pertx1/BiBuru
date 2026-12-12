@@ -24,10 +24,10 @@ export function AiSettingsForm({ hasKey, budgetEur, autoApply, spentMicros, pct,
 
   return (
     <form className="flex flex-col gap-3 text-sm" onSubmit={(e) => { e.preventDefault(); start(async () => { const b = num(budget); const r = Number.isFinite(b) ? await saveAiSettings({ budget_eur: b, auto_apply: auto, prices: pr }) : { ok: false as const, error: "Presupuesto no válido" }; setMsg(r.ok ? "Guardado" : r.error); }); }}>
-      <p className={hasKey ? "text-muted" : "text-amber-600"}>{hasKey ? "Clave de Gemini configurada en el servidor ✔" : "Falta GEMINI_API_KEY en el servidor: la IA está desactivada y la captura funciona sin ella."}</p>
+      <p className={hasKey ? "text-muted" : "text-foreground"}>{hasKey ? "Clave de Gemini configurada en el servidor ✔" : "Falta GEMINI_API_KEY en el servidor: la IA está desactivada y la captura funciona sin ella."}</p>
       <div>
         <div className="mb-1 flex justify-between"><span>Este mes: {eur(spentMicros / 1_000_000)}</span><span className="text-muted">{Math.round(pct)} %</span></div>
-        <div className="h-2 overflow-hidden rounded-full bg-surface-2"><div className={`h-full ${pct >= 100 ? "bg-danger" : pct >= 80 ? "bg-amber-500" : "bg-accent-strong"}`} style={{ width: `${Math.min(100, pct)}%` }} /></div>
+        <div className="h-2 overflow-hidden rounded-full bg-surface-2"><div className={`h-full ${pct >= 100 ? "bg-danger" : pct >= 80 ? "bg-muted" : "bg-accent-strong"}`} style={{ width: `${Math.min(100, pct)}%` }} /></div>
         {byFeature.length > 0 && <ul className="mt-2 text-xs text-muted">{byFeature.map((f) => <li key={f.feature} className="flex justify-between"><span>{FEATURES[f.feature] ?? f.feature} · {f.calls} llamadas</span><span>{eur(f.costMicros / 1_000_000)}</span></li>)}</ul>}
       </div>
       <label className="flex flex-col gap-1.5 sm:grid sm:grid-cols-[1fr_auto] sm:items-center">Presupuesto mensual (€)

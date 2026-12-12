@@ -13,8 +13,8 @@ export function Stat({
 }) {
   const good = variation == null || variation === 0 ? null : (variation > 0) === goodWhenUp;
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <p className="text-xs font-medium text-muted">{label}</p>
+    <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <p className="text-xs font-medium uppercase tracking-[0.05em] text-muted">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums tracking-[-0.035em]">{value}</p>
       <div className="mt-1 flex items-center gap-1.5 text-xs">
         {variation != null && variation !== 0 && (

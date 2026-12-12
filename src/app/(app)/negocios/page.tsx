@@ -56,7 +56,7 @@ export default async function NegociosPage({ searchParams }: { searchParams: Pro
                       <div>
                         <dt className="text-xs text-muted">Beneficio</dt>
                         <dd className="font-semibold tabular-nums">{formatEUR(cur.profit)}</dd>
-                        {v !== null && <dd className={`text-xs ${v >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-danger"}`}>{v > 0 ? "+" : ""}{v.toLocaleString("es-ES")} %</dd>}
+                        {v !== null && <dd className={`text-xs ${v >= 0 ? "text-foreground" : "text-danger"}`}>{v > 0 ? "+" : ""}{v.toLocaleString("es-ES")} %</dd>}
                       </div>
                     </dl>
                   </Link>

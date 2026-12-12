@@ -29,7 +29,9 @@ export function BusinessTabs({ id, production }: { id: string; production?: bool
   const pathname = usePathname();
   return (
     // En móvil: una fila con desplazamiento horizontal.
-    <nav aria-label="Secciones del negocio" className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] md:mx-0 md:px-0">
+    <nav aria-label="Secciones del negocio" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
+      {/* Pestañas tipo shadcn: cápsula gris con la activa en blanco. */}
+      <div className="inline-flex gap-0.5 rounded-full bg-fill p-1">
       {TABS.filter((t) => !t.production || production).map((t) => {
         const href = `/negocios/${id}${t.slug ? `/${t.slug}` : ""}`;
         const active = t.slug === "" ? pathname === href : pathname.startsWith(href);
@@ -37,14 +39,15 @@ export function BusinessTabs({ id, production }: { id: string; production?: bool
           <Link
             key={t.slug} href={href} aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-medium text-muted hover:text-foreground",
-              active && "border-accent text-foreground",
+              "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted hover:text-foreground md:min-h-8",
+              active && "bg-surface text-foreground shadow-[var(--card-shadow)] dark:bg-surface-2",
             )}
           >
             {t.label}
           </Link>
         );
       })}
+      </div>
     </nav>
   );
 }

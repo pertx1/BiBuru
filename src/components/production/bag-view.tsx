@@ -23,7 +23,7 @@ function Section({ title, items, onToggle }: { title: string; items: CheckedBagL
                 <input type="checkbox" checked={l.checked} onChange={() => onToggle(l)} className="size-5 shrink-0" />
                 <span className={cn("flex-1 text-sm", l.checked && "text-muted line-through")}>
                   <span className="font-semibold tabular-nums">{l.quantity} ×</span> {l.label}
-                  {l.changed && <span className="ml-2 rounded bg-amber-500/15 px-1.5 text-xs text-amber-700 dark:text-amber-400">ha cambiado</span>}
+                  {l.changed && <span className="ml-2 rounded bg-fill px-1.5 text-xs text-foreground">ha cambiado</span>}
                   {l.missingRuleFor && <span className="block text-xs text-danger">Falta la regla de color de DTF para {l.missingRuleFor}</span>}
                 </span>
               </label>
@@ -67,7 +67,7 @@ export function BagView({ businessId, bag }: { businessId: string; bag: Bag }) {
         <Button variant="ghost" onClick={() => start(async () => { await resetPrintBag(businessId); router.refresh(); })}><RotateCcw className="size-4" aria-hidden /> Desmarcar todo</Button>
       </div>
       {bag.warnings.length > 0 && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
+        <div className="rounded-xl border border-border bg-fill p-3 text-sm">
           <p className="mb-1 font-medium">Pedidos incompletos</p>
           <ul className="list-disc pl-5 text-xs text-muted">{bag.warnings.map((w) => <li key={w.orderId + w.problems.join()}>{w.orderRef}: {w.problems.join(", ")}</li>)}</ul>
         </div>

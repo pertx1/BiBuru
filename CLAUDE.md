@@ -244,6 +244,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
     usan `--accent-text`; barras de progreso `bg-accent-strong`.
   - Tarjetas blancas con línea fina + `--card-shadow` (regla global sin capa). `--nav` = barra lateral; chips/campos con `--fill`.
 - Letra Geist (autoalojada con `@fontsource-variable/geist`); títulos `.font-display` (600, muy apretado); cifras grandes `font-semibold tracking-[-0.035em]`. Botones en cápsula, campos 18 px, tarjetas 24 px.
+- Iconos Lucide de 1,75 px sin cuadro de color; etiquetas de cifras en mayúsculas 12 px; pestañas tipo shadcn. Nada de ámbar/verde/azul: estados, prioridades y paletas en grises, rojo solo para error/pérdida/«Sin llegar».
 - Gráficos sin degradados: ingresos línea `--chart-income` + área `--chart-income-area`, gastos línea `--chart-expense` discontinua sin relleno, beneficio `--chart-profit`; burbujas `.chart-tip` (`--tip-bg`/`--tip-fg`).
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
 

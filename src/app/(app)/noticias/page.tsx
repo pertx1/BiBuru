@@ -82,7 +82,7 @@ export default async function NoticiasPage({ searchParams }: { searchParams: Pro
           <ul className="flex flex-col gap-2">
             {results.map((r) => (
               <li key={r.id}><a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
-                <NewsImage src={r.image_url} outlet={null} color="#7b6cf6" icon="newspaper" className="!size-14" />
+                <NewsImage src={r.image_url} outlet={null} color="#737373" icon="newspaper" className="!size-14" />
                 <span className="min-w-0"><span className="line-clamp-2 text-sm font-semibold">{r.title}</span><span className="text-xs text-muted">{r.outlet ?? r.author ?? itemLabel(r.source_kind as SourceKind)} · {formatDate((r.digest_day ?? r.fetched_at).slice(0, 10))}</span></span>
               </a></li>
             ))}
@@ -94,7 +94,7 @@ export default async function NoticiasPage({ searchParams }: { searchParams: Pro
         </section>
       ) : (
         <>
-          {content!.note && <p className="rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">{content!.note}</p>}
+          {content!.note && <p className="rounded-xl bg-fill px-4 py-3 text-sm text-foreground">{content!.note}</p>}
           {content!.top.length > 0 && !filtered && (
             <section className="rounded-xl border border-border bg-surface p-4">
               <h2 className="mb-2 flex items-center gap-2 font-bold"><Sparkles className="size-4 text-accent" aria-hidden />Lo más importante hoy</h2>
@@ -116,7 +116,7 @@ export default async function NoticiasPage({ searchParams }: { searchParams: Pro
           </div>
           {content!.idea && !filtered && (
             <section className="rounded-xl border border-accent/40 bg-accent/10 p-4">
-              <h2 className="mb-1 flex items-center gap-2 font-bold"><Lightbulb className="size-5 text-amber-500" aria-hidden />Idea del día</h2>
+              <h2 className="mb-1 flex items-center gap-2 font-bold"><Lightbulb className="size-5 text-foreground" aria-hidden />Idea del día</h2>
               <p className="text-[15px] font-semibold leading-snug">{content!.idea.text}</p>
               {content!.idea.why && <p className="mt-1 text-sm text-muted">{content!.idea.why}</p>}
             </section>

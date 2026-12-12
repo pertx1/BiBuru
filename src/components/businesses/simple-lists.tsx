@@ -42,7 +42,7 @@ export function IncomesView({ businessId, incomes, today }: { businessId: string
           <li key={i.id}>
             <button type="button" onClick={() => setEditing(i)} className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 text-left hover:bg-surface-2">
               <span className="flex min-w-0 flex-col"><span className="truncate text-sm font-medium">{i.concept ?? i.source}</span><span className="text-xs text-muted">{formatDate(i.income_date)} · {i.source}</span></span>
-              <span className="shrink-0 text-sm font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">+{formatEUR(i.amount_cents)}</span>
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">+{formatEUR(i.amount_cents)}</span>
             </button>
           </li>
         ))}

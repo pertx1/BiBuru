@@ -16,7 +16,7 @@ export async function BudgetBanner() {
   if (b.level === "ok") return null;
   const eur = (m: number) => microsToEuros(m).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
   return (
-    <div role="status" className={`mb-4 rounded-xl border px-4 py-3 text-sm ${b.level === "blocked" ? "border-danger/40 bg-danger/5" : "border-amber-500/40 bg-amber-500/5"}`}>
+    <div role="status" className={`mb-4 rounded-xl border px-4 py-3 text-sm ${b.level === "blocked" ? "border-danger/40 bg-danger/5" : "border-border bg-fill"}`}>
       {b.level === "blocked"
         ? <>Has llegado al presupuesto de IA de este mes ({eur(b.budgetMicros)}). El chat, el dictado y el análisis de vídeo se pausan hasta el mes que viene; la captura sigue funcionando. </>
         : <>Llevas gastado el {Math.round(b.pct)} % del presupuesto de IA ({eur(b.spentMicros)} de {eur(b.budgetMicros)}). </>}

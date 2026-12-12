@@ -23,7 +23,7 @@ type Acc = { id: string; platform: string; username: string | null; status: stri
 
 export const POST_STATUS: Record<string, { label: string; cls: string }> = {
   borrador: { label: "Borrador", cls: "border-border text-muted" }, programada: { label: "Programada", cls: "border-accent/50 text-accent" },
-  publicando: { label: "Publicando", cls: "border-amber-500/50 text-amber-600 dark:text-amber-400" }, publicada: { label: "Hecha", cls: "border-good/50 text-good" }, error: { label: "Error", cls: "border-bad/50 text-bad" },
+  publicando: { label: "Publicando", cls: "border-border text-foreground" }, publicada: { label: "Hecha", cls: "border-good/50 text-good" }, error: { label: "Error", cls: "border-bad/50 text-bad" },
 };
 const TARGET: Record<string, string> = { pendiente: "Pendiente", publicando: "Publicando…", publicada: "Publicada", enviada: "Enviado a TikTok – pendiente de publicar en la app", avisada: "Aviso enviado", error: "Error" };
 const MODE: Record<string, string> = { direct: "publicación directa", draft: "se envía a TikTok como borrador para terminarlo allí", assisted: "te aviso a la hora con el vídeo y el texto listos" };
@@ -64,7 +64,7 @@ export function PostsView({ posts, accounts, businesses, today, openId, used, li
             <span className="block truncate text-sm font-medium">{p.title || p.caption.slice(0, 60) || "(sin texto)"}</span>
             <span className="block truncate text-xs text-muted">{when.date ? `${when.date.split("-").reverse().join("/")} ${when.time}` : "Sin fecha"} · {p.social_post_targets.map((t) => `${accById.get(t.account_id)?.platform === "tiktok" ? "TikTok" : "IG"}: ${TARGET[t.status] ?? t.status}`).join(" · ") || "sin cuentas"}</span>
           </span>
-          {p.social_post_targets.some((t) => t.status === "enviada") && <span className="shrink-0 rounded-full border border-amber-500/50 px-2 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">Publícalo en TikTok</span>}
+          {p.social_post_targets.some((t) => t.status === "enviada") && <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-foreground">Publícalo en TikTok</span>}
           <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold", POST_STATUS[p.status]?.cls)}>{POST_STATUS[p.status]?.label ?? p.status}</span>
         </button>
       </li>
@@ -80,7 +80,7 @@ export function PostsView({ posts, accounts, businesses, today, openId, used, li
           <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-2"><span className={cn("block h-full rounded-full", used / limit > 0.8 ? "bg-bad" : "bg-income")} style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} /></span>
         </div>
       </div>
-      {accounts.some((a) => a.platform === "tiktok") && <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">TikTok: mientras TikTok no audite la app, lo que se publique por la API queda <strong>privado (solo tú lo ves)</strong>. Por eso BiBuru lo envía como borrador a tu TikTok o te avisa para publicarlo tú: así sale público.</p>}
+      {accounts.some((a) => a.platform === "tiktok") && <p className="rounded-lg border border-border bg-fill p-3 text-xs">TikTok: mientras TikTok no audite la app, lo que se publique por la API queda <strong>privado (solo tú lo ves)</strong>. Por eso BiBuru lo envía como borrador a tu TikTok o te avisa para publicarlo tú: así sale público.</p>}
       <nav aria-label="Filtrar publicaciones" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
         {(Object.keys(FILTERS) as Filter[]).map((k) => {
           const n = posts.filter((p) => inFilter(p, k)).length;
@@ -267,7 +267,7 @@ function PostEditor({ post, accounts, businesses, today, metrics, onOpen, onClos
               </ul>
             )}
             {tiktokSel.some((a) => tiktokModeFor(a.scopes) === "draft") && <p className="mt-1 text-xs text-muted">TikTok (borrador): el vídeo llega a tu bandeja de TikTok sin texto (TikTok no deja mandarlo así); en BiBuru tendrás «Copiar texto para TikTok» y un aviso al móvil.</p>}
-            {tiktokSel.length > 0 && f.kind !== "reel" && <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">TikTok necesita un vídeo: elige «Reel / vídeo».</p>}
+            {tiktokSel.length > 0 && f.kind !== "reel" && <p className="mt-1 text-xs text-foreground">TikTok necesita un vídeo: elige «Reel / vídeo».</p>}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Fecha" htmlFor="sp-date"><Input id="sp-date" type="date" value={f.date} min={today} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>

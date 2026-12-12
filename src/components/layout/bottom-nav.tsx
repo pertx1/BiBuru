@@ -20,7 +20,7 @@ function Tab({ item, pathname, dot, pending }: { item: NavItem; pathname: string
       )}
     >
       <span className="relative"><item.icon className="size-[1.375rem]" strokeWidth={active ? 2.25 : 1.75} aria-hidden />{dot && <span className="absolute -right-1 -top-0.5 size-2 rounded-full bg-accent ring-2 ring-[var(--nav)]" aria-label="Hay capturas por revisar" />}
-        {!!pending && <span className="absolute -right-2.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white" aria-label={`${pending} capturas sin enviar`}>{pending}</span>}</span>
+        {!!pending && <span className="absolute -right-2.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground ring-2 ring-[var(--surface)]" aria-label={`${pending} capturas sin enviar`}>{pending}</span>}</span>
       {item.label}
     </Link>
   );
@@ -48,7 +48,7 @@ export function BottomNav({ inboxCount, tabs, showCapture }: { inboxCount: numbe
         className="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"
       >
         <Plus className="size-7" aria-hidden />
-        {capture.pending > 0 && <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-amber-500 text-[11px] font-bold text-white" aria-label={`${capture.pending} capturas sin enviar`}>{capture.pending}</span>}
+        {capture.pending > 0 && <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-accent-foreground ring-2 ring-[var(--surface)]" aria-label={`${capture.pending} capturas sin enviar`}>{capture.pending}</span>}
       </button>}
       {showCapture && tabsRight.map((i) => <Tab key={i.href} item={i} pathname={pathname} dot={dotOn(i.href)} />)}
     </nav>

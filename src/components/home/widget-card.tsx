@@ -3,12 +3,12 @@ import { ArrowDownRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { variationPct } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-/** Marco común de los widgets: tarjeta gris con borde fino, título pequeño y enlace opcional. */
+/** Marco común de los widgets: tarjeta blanca con borde fino, etiqueta pequeña en mayúsculas y enlace opcional. */
 export function WidgetCard({ title, href, children, className }: { title: string; href?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("flex h-full min-w-0 flex-col rounded-xl border border-border bg-surface p-4", className)}>
+    <section className={cn("flex h-full min-w-0 flex-col rounded-xl border border-border bg-surface p-4 sm:p-5", className)}>
       <header className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="truncate text-[13px] font-semibold text-muted">{title}</h2>
+        <h2 className="truncate text-xs font-medium uppercase tracking-[0.05em] text-muted">{title}</h2>
         {href && <Link href={href} className="-m-2 flex min-h-11 md:min-h-9 min-w-11 md:min-w-9 items-center justify-center text-muted hover:text-foreground" aria-label={`Abrir ${title}`}><ChevronRight className="size-4" aria-hidden /></Link>}
       </header>
       {children}

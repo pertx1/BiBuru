@@ -15,7 +15,7 @@ export function Sidebar({ inboxCount }: { inboxCount: number }) {
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-4 bg-nav p-3 text-nav-foreground md:flex">
       <div className="flex items-center gap-2 px-2 py-1">
         {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático */}
-        <img src="/brand/mascot.svg" alt="" width={32} height={32} className="size-8" />
+        <img src="/brand/mascot.svg" alt="" width={32} height={32} className="size-8 grayscale" />
         <span className="font-display text-2xl text-foreground">BiBuru</span>
       </div>
       <button type="button" onClick={capture.open} className="flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground hover:opacity-90">

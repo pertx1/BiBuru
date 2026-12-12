@@ -38,7 +38,7 @@ export function SocialAccounts({ accounts, businesses, configured, result, nowMs
             const left = days(a.token_expires_at);
             const warn = a.status === "expired" || a.status === "error" || (left != null && left < 7);
             return (
-              <li key={a.id} className={cn("flex flex-col gap-2 rounded-xl border bg-surface p-3", warn ? "border-amber-500/50" : "border-border")}>
+              <li key={a.id} className={cn("flex flex-col gap-2 rounded-xl border bg-surface p-3", warn ? "border-border" : "border-border")}>
                 <div className="flex items-center gap-2">
                   {/* eslint-disable-next-line @next/next/no-img-element -- avatar externo */}
                   {a.avatar_url ? <img src={a.avatar_url} alt="" className="size-9 rounded-full object-cover" referrerPolicy="no-referrer" /> : <span className="size-9 rounded-full bg-surface-2" />}
@@ -52,7 +52,7 @@ export function SocialAccounts({ accounts, businesses, configured, result, nowMs
                 </div>
                 <p className="text-xs text-muted">{ago(a.last_sync_at, nowMs)}{a.rate_limited_until && new Date(a.rate_limited_until).getTime() > nowMs ? ` · ${a.platform === "tiktok" ? "TikTok" : "Instagram"} ha puesto un límite: sigo en la próxima pasada` : a.sync_error ? ` · ${a.sync_error}` : ""}</p>
                 {warn && (
-                  <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                  <p className="flex items-start gap-1.5 text-xs text-foreground"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                     {a.status === "expired" ? "La conexión ha caducado." : a.status === "error" ? a.last_error ?? "Error de conexión." : `La conexión caduca en ${left} días; se renueva sola si la app sigue en uso.`}
                     <a href={`/api/${a.platform}/connect`} className="-my-3 ml-1 inline-flex min-h-11 items-center underline">Reconectar</a></p>
                 )}

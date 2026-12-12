@@ -25,7 +25,7 @@ export const folderSchema = z.object({
   parent_id: z.preprocess(emptyToUndef, z.uuid().nullish()),
 });
 
-export const TAG_COLORS = ["#64748b", "#0f766e", "#2563eb", "#7c3aed", "#db2777", "#dc2626", "#ea580c", "#ca8a04", "#16a34a"];
+export const TAG_COLORS = ["#737373", "#525252", "#8c8c8c", "#404040", "#a3a3a3", "#6b6b6b"];
 export const tagNameSchema = z.string().trim().min(1, "Escribe la etiqueta").max(40).transform((s) => s.replace(/^#/, "").trim()).pipe(z.string().min(1).max(40));
 
 /** ¿El texto capturado es solo un enlace? (para enviarlo a Favoritos en la Fase 7) */

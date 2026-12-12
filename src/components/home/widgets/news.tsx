@@ -24,7 +24,7 @@ export async function NewsTodayWidget({ w, ctx }: WidgetProps) {
       {!d ? waiting : !lead ? <p className="text-sm text-muted">Hoy no hay noticias nuevas en tus fuentes.</p> : (
         <>
           <Link href="/noticias" className="flex flex-col gap-2">
-            <NewsImage src={lead.imageUrl} outlet={lead.outlet ?? lead.author} color={lead.topic?.color ?? "#7b6cf6"} icon={lead.topic?.icon ?? "newspaper"} hero />
+            <NewsImage src={lead.imageUrl} outlet={lead.outlet ?? lead.author} color={lead.topic?.color ?? "#737373"} icon={lead.topic?.icon ?? "newspaper"} hero />
             <span className="line-clamp-3 font-bold leading-snug">{lead.title}</span>
             {lead.action && <span className="line-clamp-2 text-xs text-muted"><span className="font-semibold text-accent">Qué hacer: </span>{lead.action}</span>}
           </Link>
@@ -45,7 +45,7 @@ export async function NewsIdeaWidget({ ctx }: WidgetProps) {
     <WidgetCard title="Idea del día" href="/noticias">
       {!d ? waiting : !idea ? <p className="text-sm text-muted">Hoy no hay una idea clara en las noticias.</p> : (
         <div className="flex gap-2">
-          <Lightbulb className="mt-0.5 size-5 shrink-0 text-amber-500" aria-hidden />
+          <Lightbulb className="mt-0.5 size-5 shrink-0 text-foreground" aria-hidden />
           <div><p className="font-semibold leading-snug">{idea.text}</p>{idea.why && <p className="mt-1 text-xs text-muted">{idea.why}</p>}</div>
         </div>
       )}

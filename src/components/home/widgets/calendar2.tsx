@@ -51,7 +51,7 @@ export async function MonthCalendarWidget({ ctx }: WidgetProps) {
             <Link key={d} href={`/calendario?v=semana&d=${d}`} aria-label={`${formatDate(d)}${b ? `: ${b.ev} eventos, ${b.tk} tareas` : ""}`}
               className={cn("mx-auto flex size-9 flex-col items-center justify-center rounded-full tabular-nums", !inMonth && "text-muted/40", d === ctx.today && "bg-accent font-bold text-accent-foreground")}>
               {+d.slice(8)}
-              <span className="flex h-1 gap-0.5">{b?.ev ? <span className={cn("size-1 rounded-full", d === ctx.today ? "bg-accent-foreground" : "bg-accent")} /> : null}{b?.tk ? <span className="size-1 rounded-full bg-amber-500" /> : null}</span>
+              <span className="flex h-1 gap-0.5">{b?.ev ? <span className={cn("size-1 rounded-full", d === ctx.today ? "bg-accent-foreground" : "bg-accent")} /> : null}{b?.tk ? <span className="size-1 rounded-full bg-muted" /> : null}</span>
             </Link>
           );
         })}
@@ -76,7 +76,7 @@ export async function WeekGlanceWidget({ w, ctx }: WidgetProps) {
               <span className={cn("w-12 shrink-0 capitalize tabular-nums", d === ctx.today ? "font-bold text-accent" : "text-muted")}>{dayName(d)}</span>
               <span className="min-w-0 flex-1">
                 {list.length === 0 ? <span className="text-muted">—</span> : list.slice(0, per).map((i) => (
-                  <span key={i.key} className="flex min-w-0 items-center gap-1.5"><span className={cn("size-1.5 shrink-0 rounded-full", i.kind === "event" ? "bg-accent" : "bg-amber-500")} /><span className="truncate">{i.startTime && !i.allDay ? `${i.startTime} ` : ""}{i.title}</span></span>
+                  <span key={i.key} className="flex min-w-0 items-center gap-1.5"><span className={cn("size-1.5 shrink-0 rounded-full", i.kind === "event" ? "bg-accent" : "bg-muted")} /><span className="truncate">{i.startTime && !i.allDay ? `${i.startTime} ` : ""}{i.title}</span></span>
                 ))}
                 {list.length > per && <span className="text-xs text-muted">y {list.length - per} más</span>}
               </span>

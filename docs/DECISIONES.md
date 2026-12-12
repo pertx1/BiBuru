@@ -398,3 +398,8 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - **Gráficos** monocromos y sin degradados: ingresos = línea tinta con área gris suave; gastos = línea gris DISCONTINUA sin relleno
   (se distinguen por forma y luminancia); barras: ingresos tinta, gastos gris claro, beneficio gris oscuro. Burbuja `.chart-tip`
   negra (blanca en oscuro). Como texto, `text-income` = tinta y `text-expense` = gris secundario (el gris de la línea no llega a 4,5:1).
+- **Todo igual que la guía** (12/12, «los iconos y todo también»): iconos Lucide a 1,75 px (`svg.lucide`), sin cuadros de color detrás;
+  etiquetas de cifras en mayúsculas 12 px (+0,05em); tarjetas con 20 px de relleno en pantallas anchas; botones en 500; pestañas del negocio
+  como las de shadcn (cápsula gris con la activa en blanco); logo en gris. Sin ámbar, verde ni otros tonos: avisos en tinta, estados de
+  pedido en grises de claro (sin hacer) a oscuro (enviado) y rojo solo para «Sin llegar»; prioridades gris claro/medio/rojo; paletas de
+  negocios y etiquetas en grises. Los colores YA GUARDADOS de negocios, etiquetas y temas no se cambian (son datos): se cambian en Editar.

@@ -24,7 +24,7 @@ const SOURCE = { youtube: "YouTube", tiktok: "TikTok", other: "Enlace" } as cons
 
 function Stars({ n }: { n: number | null }) {
   if (!n) return null;
-  return <span className="inline-flex items-center gap-0.5 text-amber-500" role="img" aria-label={`Utilidad ${n} de 5`}>{Array.from({ length: n }, (_, i) => <Star key={i} className="size-3.5 fill-current" aria-hidden />)}</span>;
+  return <span className="inline-flex items-center gap-0.5 text-foreground" role="img" aria-label={`Utilidad ${n} de 5`}>{Array.from({ length: n }, (_, i) => <Star key={i} className="size-3.5 fill-current" aria-hidden />)}</span>;
 }
 
 /** En qué se basa el análisis (se ve en cada ficha). */
@@ -37,7 +37,7 @@ function AnalysisBadge({ v }: { v: VideoRow }) {
   const map = {
     pending: <Badge className="text-muted"><Loader2 className="size-3 animate-spin" aria-hidden /> Pendiente de analizar</Badge>,
     analyzing: <Badge className="text-muted"><Loader2 className="size-3 animate-spin" aria-hidden /> Analizando…</Badge>,
-    needs_confirm: <Badge className="border-amber-500/50 text-amber-600"><AlertTriangle className="size-3" aria-hidden /> Vídeo largo: confirma el análisis</Badge>,
+    needs_confirm: <Badge className="border-border text-foreground"><AlertTriangle className="size-3" aria-hidden /> Vídeo largo: confirma el análisis</Badge>,
     error: <Badge className="border-danger/50 text-danger"><AlertTriangle className="size-3" aria-hidden /> Error de análisis</Badge>,
   } as const;
   return map[v.analysis_status as keyof typeof map] ?? null;
@@ -134,7 +134,7 @@ function VideoSheet({ v, categories, businesses, tags, cost, onClose }: { v: Vid
         </div>
 
         {v.analysis_status === "needs_confirm" && (
-          <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-3">
+          <div className="rounded-xl border border-border bg-fill p-3">
             <p>Este vídeo dura {formatDuration(v.duration_sec)}. Analizarlo entero cuesta aproximadamente <strong>{cost != null ? eur(cost) : "?"}</strong> de tu presupuesto de IA.</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Button disabled={pending} onClick={() => run(() => confirmAnalysis(v.id, "video"), "Analizado ✔")}>Analizar entero</Button>

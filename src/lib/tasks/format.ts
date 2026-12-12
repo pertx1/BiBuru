@@ -16,7 +16,7 @@ export function dueLabel(date: string | null, time: string | null, today: string
 }
 
 export const PRIORITY_LABELS = ["Sin prioridad", "Baja", "Media", "Alta"] as const;
-export const PRIORITY_COLORS = ["", "#3b82f6", "#f59e0b", "#ef4444"] as const;
+export const PRIORITY_COLORS = ["", "#a3a3a3", "#737373", "#d4000a"] as const;
 
 const WEEKDAY_NAMES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 

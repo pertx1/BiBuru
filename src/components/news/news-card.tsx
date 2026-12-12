@@ -15,7 +15,7 @@ export function NewsCard({ item, featured, initialFeedback }: { item: DigestItem
   const toast = useToast();
   const [feedback, setFeedback] = useState(initialFeedback);
   const [pending, start] = useTransition();
-  const color = item.topic?.color ?? "#7b6cf6";
+  const color = item.topic?.color ?? "#737373";
   const payload = { itemId: item.itemId, title: item.title, url: item.url, action: item.action, summary: item.summary, outlet: item.outlet ?? item.author, business: item.business };
   const mark = (f: "useful" | "hidden") => {
     const next = feedback === f ? null : f;
@@ -33,7 +33,7 @@ export function NewsCard({ item, featured, initialFeedback }: { item: DigestItem
           <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
             {item.topic && <span className="rounded-full px-2 py-0.5" style={{ background: `${color}22`, color }}>{item.topic.name}</span>}
             <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">{item.label}</span>
-            {item.unverified && <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-amber-600 dark:text-amber-400">No contrastado</span>}
+            {item.unverified && <span className="rounded-full bg-fill px-2 py-0.5 text-foreground">No contrastado</span>}
             {item.business && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-accent">{item.business}</span>}
             {item.score != null && <span className="text-muted" aria-label={`Utilidad ${item.score} de 5`}>{"★".repeat(item.score)}</span>}
           </div>

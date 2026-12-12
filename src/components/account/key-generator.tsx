@@ -21,7 +21,7 @@ export function KeyGenerator() {
               <p className="text-xs font-medium">{k}</p>
               <div className="mt-1 flex items-center gap-2"><code className="min-w-0 flex-1 break-all rounded bg-surface-2 px-2 py-1 text-xs">{v}</code>
                 <button type="button" aria-label={`Copiar ${k}`} onClick={() => { void navigator.clipboard.writeText(v).then(() => setCopied(k)); }} className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-border hover:bg-surface-2 md:size-9"><Copy className="size-4" aria-hidden /></button></div>
-              {copied === k && <p className="mt-1 text-xs text-emerald-600">Copiada ✔</p>}
+              {copied === k && <p className="mt-1 text-xs text-foreground">Copiada ✔</p>}
             </li>
           ))}
           <li className="text-xs text-muted">Además: <code>VAPID_SUBJECT</code> = <code>mailto:</code> + tu correo.</li>
