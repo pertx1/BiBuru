@@ -136,7 +136,7 @@ export function ReviewView({ data: d, id, reviewedAt, aiSummary, aiConfigured, h
             {d.goals.map((g) => (
               <li key={g.id}><Link href={`/objetivos/${g.id}`} className="block text-sm">
                 <span className="flex justify-between gap-2"><span className="truncate">{g.title}</span><span className="tabular-nums">{g.pct} %</span></span>
-                <span className="mt-1 block h-2 overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-accent" style={{ width: `${Math.min(100, g.pct)}%` }} /></span>
+                <span className="mt-1 block h-2 overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-accent-strong" style={{ width: `${Math.min(100, g.pct)}%` }} /></span>
               </Link></li>
             ))}
           </ul>

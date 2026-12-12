@@ -25,7 +25,7 @@ const dec = (cents: number) => (cents / 100).toLocaleString("es-ES", { minimumFr
 export function JarBar({ pct, reached, className }: { pct: number; reached?: boolean; className?: string }) {
   return (
     <div className={cn("h-2 overflow-hidden rounded-full bg-fill", className)} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
-      <div className={cn("h-full rounded-full", reached ? "bg-[var(--good)]" : "bg-accent")} style={{ width: `${Math.max(pct > 0 ? 3 : 0, pct)}%` }} />
+      <div className={cn("h-full rounded-full", reached ? "bg-[var(--good)]" : "bg-accent-strong")} style={{ width: `${Math.max(pct > 0 ? 3 : 0, pct)}%` }} />
     </div>
   );
 }

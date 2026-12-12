@@ -366,3 +366,15 @@ Cada línea: qué decidí y por qué. Si quieres cambiar alguna, dímelo y lo ca
 - **Cambio (a petición): Disponible = beneficio neto − ahorrado.** Ya no hay saldo inicial ni «me pago»: lo disponible parte del beneficio neto de todos los negocios
   desde el principio (las mismas `stats_totals` que Estadísticas). «Me pago» sobraba porque ese dinero ya está en el beneficio (contaría dos veces). Siguen los ingresos y
   gastos personales que no vienen de los negocios. Las columnas/filas antiguas se quedan (migraciones solo aditivas), sin efecto en las cifras.
+
+## Diseño musgo y lima (12/12)
+Sustituye a «Diseño estilo Apple» a petición (guía de estilo con verde bosque + lima). Solo cambian tokens y unas pocas piezas:
+- **Colores** (`globals.css`): lienzo blanco, tarjetas niebla `#eef1eb`, texto obsidiana `#0e0f0c`, secundario pizarra `#6a6c6a`
+  (5,3:1 sobre blanco, 4,6:1 sobre tarjeta). Acento = lima `#9fe870` SOLO como relleno (botones, chips y pestañas activas) con texto
+  bosque `#163300` encima (9,5:1). El lima no vale como texto sobre claro: `text-accent`, `border-accent` y `ring-accent` usan
+  `--accent-text` (bosque en claro, 13,9:1; lima en oscuro, 9,9:1). Barras de progreso: `bg-accent-strong` (mismo criterio).
+- **Oscuro**: suelo de bosque `#0a1400`, tarjetas `#13200a`, secundario `#a3b398` (7,6:1), lima para lo activo.
+- **Navegación**: barra lateral y barra inferior en bosque `#163300` (`--nav`) con texto blanco y la sección activa en cápsula lima.
+- **Letra**: Inter variable autoalojada (`@fontsource-variable/inter`, sin Google Fonts: CSP `font-src 'self'`). Títulos de página con
+  `.font-display` (peso 900, −0,035em). Esquinas: campos 10 px, tarjetas 16 px, grandes 28 px; botones y chips en cápsula. Plano: sin sombras.
+- Colores de gráficos (`--chart-*`, `--good`, `--bad`) sin cambios: ya estaban validados para daltonismo.

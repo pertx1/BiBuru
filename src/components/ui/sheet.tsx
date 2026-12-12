@@ -44,15 +44,15 @@ export function Sheet({
       }}
       className={cn(
         variant === "panel"
-          ? "m-0 h-dvh max-h-dvh w-full max-w-none overflow-y-auto border-0 bg-surface p-0 pt-[env(safe-area-inset-top)] text-foreground shadow-xl backdrop:bg-black/40 md:ml-auto md:h-dvh md:w-[min(42rem,100vw)] md:border-l md:border-border md:pt-0"
-          : "m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[1.75rem] border-0 bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/40 md:m-auto md:max-w-xl md:rounded-2xl",
+          ? "m-0 h-dvh max-h-dvh w-full max-w-none overflow-y-auto border-0 bg-background p-0 pt-[env(safe-area-inset-top)] text-foreground shadow-xl backdrop:bg-black/40 md:ml-auto md:h-dvh md:w-[min(42rem,100vw)] md:border-l md:border-border md:pt-0"
+          : "m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[1.75rem] border-0 bg-background p-0 text-foreground shadow-xl backdrop:bg-black/40 md:m-auto md:max-w-xl md:rounded-2xl",
         className,
       )}
     >
       {open && variant === "sheet" && <div aria-hidden className="mx-auto mt-2 h-1.5 w-9 rounded-full bg-fill-strong md:hidden" />}
       {open && (
         <div className="flex flex-col gap-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:p-6">
-          <div className={cn("flex items-center justify-between gap-4", variant === "panel" && "sticky top-0 z-10 -mx-4 -mt-4 bg-surface/95 px-4 py-2 backdrop-blur md:-mx-6 md:-mt-6 md:px-6")}>
+          <div className={cn("flex items-center justify-between gap-4", variant === "panel" && "sticky top-0 z-10 -mx-4 -mt-4 bg-background/95 px-4 py-2 backdrop-blur md:-mx-6 md:-mt-6 md:px-6")}>
             <h2 className="text-lg font-semibold">{title}</h2>
             <button
               type="button"

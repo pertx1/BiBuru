@@ -33,7 +33,7 @@ export default async function ProyectoPage({ params }: { params: Promise<{ id: s
       <div>
         <Link href={parent ? `/proyectos/${parent.id}` : "/proyectos"} className="mb-1 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground"><ChevronLeft className="size-4" aria-hidden />{parent ? parent.name : "Proyectos"}</Link>
         <p className="text-xs text-muted">{p.trail.map((c) => c.name).join(" › ")}</p>
-        <h1 className="text-[2rem] font-bold leading-tight tracking-[-0.02em]">{p.category.name}</h1>
+        <h1 className="font-display text-[2.5rem]">{p.category.name}</h1>
       </div>
       <ProjectDescription categoryId={id} initial={p.category.description} />
 

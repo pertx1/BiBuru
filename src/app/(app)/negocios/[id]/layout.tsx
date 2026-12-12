@@ -17,7 +17,7 @@ export default async function BusinessLayout({ children, params }: { children: R
       <header className="mb-4 flex flex-wrap items-center gap-3">
         <BusinessIcon name={business.icon} color={business.color} className="size-11" />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{business.name}{business.archived && <span className="ml-2 text-sm font-normal text-muted">archivado</span>}</h1>
+          <h1 className="truncate font-display text-[2rem] leading-tight">{business.name}{business.archived && <span className="ml-2 text-sm font-normal text-muted">archivado</span>}</h1>
           {business.description && <p className="truncate text-sm text-muted">{business.description}</p>}
         </div>
         <BusinessFormButton business={business} />

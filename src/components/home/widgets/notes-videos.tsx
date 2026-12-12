@@ -135,7 +135,7 @@ export async function VideosCategoryWidget({ w }: WidgetProps) {
             <li key={r.id}>
               <Link href={`/favoritos?estado=todos&cat=${r.id}`} className="block text-sm">
                 <span className="flex justify-between gap-2"><span className="truncate">{r.name}</span><span className="tabular-nums text-muted">{r.n}</span></span>
-                <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-accent" style={{ width: `${(r.n / max) * 100}%` }} /></span>
+                <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-accent-strong" style={{ width: `${(r.n / max) * 100}%` }} /></span>
               </Link>
             </li>
           ))}

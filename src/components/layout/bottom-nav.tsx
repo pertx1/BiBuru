@@ -15,11 +15,11 @@ function Tab({ item, pathname, dot, pending }: { item: NavItem; pathname: string
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold text-foreground/80 transition-colors",
-        active && "bg-fill text-accent",
+        "flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold text-nav-foreground/80 transition-colors",
+        active && "bg-accent text-accent-foreground",
       )}
     >
-      <span className="relative"><item.icon className="size-[1.375rem]" strokeWidth={active ? 2.25 : 1.75} aria-hidden />{dot && <span className="absolute -right-1 -top-0.5 size-2 rounded-full bg-accent" aria-label="Hay capturas por revisar" />}
+      <span className="relative"><item.icon className="size-[1.375rem]" strokeWidth={active ? 2.25 : 1.75} aria-hidden />{dot && <span className="absolute -right-1 -top-0.5 size-2 rounded-full bg-accent ring-2 ring-[var(--nav)]" aria-label="Hay capturas por revisar" />}
         {!!pending && <span className="absolute -right-2.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white" aria-label={`${pending} capturas sin enviar`}>{pending}</span>}</span>
       {item.label}
     </Link>
@@ -36,7 +36,7 @@ export function BottomNav({ inboxCount, tabs, showCapture }: { inboxCount: numbe
   return (
     <nav
       aria-label="Navegación principal"
-      // Barra flotante de cristal (como la de iOS 26): solo la capa de navegación lleva el material.
+      // Barra flotante en cápsula verde bosque; la pestaña activa, en lima.
       className="glass fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-0.5 rounded-full p-1.5 md:hidden"
     >
       {!showCapture && mobileTabItems(tabs).map((i, n) => <Tab key={i.href} item={i} pathname={pathname} dot={dotOn(i.href)} pending={n === 0 ? capture.pending : 0} />)}

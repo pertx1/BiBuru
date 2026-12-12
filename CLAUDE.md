@@ -238,13 +238,14 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Comprobaciones antes de subir en el navegador (`src/lib/social/validate.ts`: formato, 50 MB, 3 s–15 min, 9:16, texto ≤ 2.200, 30 hashtags); PNG → JPEG en el móvil.
 - e2e real: `scripts/e2e/fake-social.mjs` (Instagram/TikTok falsos, `SOCIAL_API_TEST_BASE` → `socialFetch`, ignorado en Vercel) + storage en memoria en `mock-supabase.mjs` + `social-publish.mjs`. Guía: `docs/REDES-GUIA.md`.
 
-## Diseño (estilo Apple)
-- Tokens en `globals.css`:
-  - `--fill`/`--fill-strong` son los rellenos de controles; `--accent-text` es el acento usado como texto en oscuro.
-  - `.glass` es el material translucido, solo para la barra inferior.
+## Diseño (musgo y lima)
+- Tokens en `globals.css` (ver `docs/DECISIONES.md` › «Diseño musgo y lima»):
+  - `--accent` es lima y solo se usa como RELLENO (texto encima `--accent-foreground`, bosque). Como texto/borde/anillo se usa `--accent-text`
+    (las clases `text-accent`, `border-accent`, `ring-accent` ya lo hacen solas); barras de progreso con `bg-accent-strong`.
+  - `--nav` (bosque) para barra lateral e inferior, con la sección activa en cápsula lima. `--fill`/`--fill-strong` son los rellenos de controles.
   - Reglas globales sin capa: tarjetas sin borde y chips/campos con relleno. No hace falta repetir estilos en cada pantalla.
-- Botones en cápsula (`Button`); campos con `bg-fill` sin borde; claro/oscuro según el sistema (`defaultTheme="system"`).
-- Contrastes calculados en `docs/DECISIONES.md` › «Diseño estilo Apple». Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
+- Letra Inter (autoalojada con `@fontsource-variable/inter`); títulos de página con `.font-display` (900, muy apretado). Botones en cápsula; plano, sin sombras.
+- Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
 
 ## Móvil
 - `npm run test:mobile` (con la app local levantada, ver `scripts/e2e/README.md`) falla si alguna pantalla tiene scroll horizontal; informa de zonas < 44 px y letra < 16 px.

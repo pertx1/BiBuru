@@ -3,61 +3,68 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Estilo Apple (iOS): fondo agrupado gris, tarjetas blancas SIN borde, controles con relleno gris translúcido
- * (como los campos de búsqueda de iOS), botones en cápsula y un solo color de acento, reservado para lo que se pulsa.
- * Contrastes (WCAG): ver docs/DECISIONES.md · «Diseño estilo Apple».
+ * Estilo «musgo y lima» (inspirado en la guía de diseño que pasó la persona): verde bosque casi negro para el texto
+ * y las superficies oscuras (barra lateral, barra inferior), un solo lima eléctrico para lo que se pulsa y lo activo,
+ * lienzo blanco con tarjetas gris verdoso, todo en cápsula y plano (sin sombras ni degradados). Letra Inter; títulos
+ * en peso 900 y muy apretados. Contrastes (WCAG): ver docs/DECISIONES.md · «Diseño musgo y lima».
  */
 :root {
-  --background: #f2f2f7;        /* systemGroupedBackground */
-  --foreground: #111114;
-  --surface: #ffffff;           /* secondarySystemGroupedBackground */
-  --surface-2: #e9e9ef;
-  --fill: rgb(118 118 128 / 0.12);        /* tertiarySystemFill: campos, chips, botones secundarios */
-  --fill-strong: rgb(118 118 128 / 0.2);  /* al pulsar o pasar el ratón */
-  --border: #e3e3e8;            /* separadores dentro de listas */
-  --muted: #6c6c72;             /* 5,2:1 sobre blanco · 4,7:1 sobre el fondo */
-  --accent: #5e50dd;            /* 5,7:1 con texto blanco · 5,1:1 como texto sobre el fondo */
-  --accent-text: #5e50dd;
-  --accent-foreground: #ffffff;
-  --danger: #d70015;            /* 5,4:1 sobre blanco */
-  --ring: rgb(94 80 221 / 0.45);
+  --background: #ffffff;        /* lienzo */
+  --foreground: #0e0f0c;        /* obsidiana: 19:1 */
+  --surface: #eef1eb;           /* tarjetas (niebla clara) */
+  --surface-2: #e2e6de;
+  --fill: rgb(22 51 0 / 0.07);         /* campos, chips, botones secundarios */
+  --fill-strong: rgb(22 51 0 / 0.13);
+  --border: #dde2d8;
+  --muted: #6a6c6a;             /* pizarra: 5,3:1 sobre blanco · 4,6:1 sobre las tarjetas */
+  --accent: #9fe870;            /* lima: relleno de botones y lo activo (texto bosque encima, 9,5:1) */
+  --accent-text: #163300;       /* el lima no sirve como texto sobre claro: enlaces e iconos en bosque (13,9:1) */
+  --accent-strong: #163300;     /* barras de progreso y marcas finas que deben verse sobre gris */
+  --accent-foreground: #163300;
+  --danger: #cb272f;            /* 4,8:1 sobre las tarjetas */
+  --ring: rgb(22 51 0 / 0.45);
   /* Gráficos (validados para daltonismo y contraste sobre cada superficie). */
   --chart-income: #2563eb;
   --chart-expense: #dc2626;
-  --good: #1f7a35;              /* 5,4:1 */
-  --bad: #c4161c;               /* 6,0:1 */
-  --glass: rgb(255 255 255 / 0.78);
-  --glass-edge: rgb(0 0 0 / 0.06);
+  --good: #1f7a35;              /* 4,7:1 */
+  --bad: #c4161c;
+  --nav: #163300;               /* barra lateral e inferior: bosque, con lima para lo activo */
+  --nav-foreground: #ffffff;
+  --glass: rgb(22 51 0 / 0.94);
+  --glass-edge: rgb(255 255 255 / 0.08);
 }
 
 .dark {
-  --background: #000000;
-  --foreground: #f5f5f7;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
-  --fill: rgb(118 118 128 / 0.24);
-  --fill-strong: rgb(118 118 128 / 0.34);
-  --border: #2c2c2e;
-  --muted: #98989f;             /* 5,9:1 sobre #1c1c1e */
-  --accent: #5f52e4;            /* relleno de botones: 5,5:1 con texto blanco */
-  --accent-text: #9d8fff;       /* acento como texto: 6,3:1 sobre #1c1c1e */
-  --accent-foreground: #ffffff;
-  --danger: #ff6961;            /* 6,0:1 sobre #1c1c1e */
-  --ring: rgb(157 143 255 / 0.55);
+  --background: #0a1400;        /* suelo de bosque casi negro */
+  --foreground: #f3f7ee;
+  --surface: #13200a;
+  --surface-2: #1d3310;
+  --fill: rgb(159 232 112 / 0.1);
+  --fill-strong: rgb(159 232 112 / 0.18);
+  --border: #24401a;
+  --muted: #a3b398;             /* 7,6:1 sobre las tarjetas */
+  --accent: #9fe870;
+  --accent-text: #9fe870;       /* lima sobre verde oscuro: 9,9:1 */
+  --accent-strong: #9fe870;
+  --accent-foreground: #163300;
+  --danger: #ff6961;            /* 5,2:1 */
+  --ring: rgb(159 232 112 / 0.55);
   --chart-income: #3b82f6;
   --chart-expense: #ef4444;
   --good: #30d158;
   --bad: #ff6961;
-  --glass: rgb(28 28 30 / 0.82);
-  --glass-edge: rgb(255 255 255 / 0.08);
+  --nav: #163300;
+  --nav-foreground: #ffffff;
+  --glass: rgb(22 51 0 / 0.94);
+  --glass-edge: rgb(159 232 112 / 0.14);
 }
 
-/* Esquinas: tarjetas 20 px, campos 12 px; los botones son cápsulas. */
+/* Esquinas: campos 10 px, tarjetas 16 px, tarjetas grandes 28 px; botones, chips y pestañas en cápsula. */
 @theme {
   --radius-md: 0.625rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.75rem;
 }
 
 @theme inline {
@@ -71,13 +78,16 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-strong: var(--accent-strong);
+  --color-nav: var(--nav);
+  --color-nav-foreground: var(--nav-foreground);
   --color-danger: var(--danger);
   --color-ring: var(--ring);
   --color-good: var(--good);
   --color-bad: var(--bad);
   --color-income: var(--chart-income);
   --color-expense: var(--chart-expense);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, "Inter", sans-serif;
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -95,7 +105,8 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  letter-spacing: -0.01em;
+  font-feature-settings: "calt";
+  letter-spacing: -0.006em;
   /* La PWA no debe "rebotar" ni seleccionar texto al tocar la interfaz. */
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
@@ -109,7 +120,7 @@ body {
 }
 
 /*
- * Reglas globales del estilo Apple (sin capa: mandan sobre las utilidades). Así toda la app cambia a la vez
+ * Reglas globales del estilo (sin capa: mandan sobre las utilidades). Así toda la app cambia a la vez
  * sin tocar cada pantalla:
  * - Tarjetas (esquinas grandes, fondo blanco): sin borde; el contraste con el fondo gris basta (listas agrupadas de iOS).
  * - Chips, campos y botones secundarios (cápsulas o esquinas pequeñas con borde): relleno gris translúcido, sin borde.
@@ -124,8 +135,12 @@ body {
 :is(a, button, label, summary):is(.rounded-full, .rounded-lg, .rounded-md).border-border.bg-surface:hover {
   background-color: var(--fill-strong);
 }
-/* En oscuro, el acento como texto va más claro que el de los botones (contraste). */
-.dark .text-accent { color: var(--accent-text); }
+/* El lima es relleno; como texto, borde o anillo se usa --accent-text (bosque en claro, lima en oscuro). */
+.text-accent { color: var(--accent-text); }
+.border-accent { border-color: var(--accent-text); }
+.ring-accent { --tw-ring-color: var(--accent-text); }
+/* Títulos: Inter 900 muy apretado (la «voz» del estilo). */
+.font-display { font-weight: 900; letter-spacing: -0.035em; line-height: 0.95; }
 /* Contraste alto del sistema: vuelven los bordes. */
 @media (prefers-contrast: more) {
   :is(.rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-full, .rounded-lg, .rounded-md, input, select, textarea).border-border.bg-surface {
@@ -133,15 +148,15 @@ body {
   }
 }
 
-/* Cristal (Liquid Glass) solo para la capa flotante: barra inferior. Sin transparencia si el sistema lo pide. */
+/* Barra inferior flotante: cápsula verde bosque (casi opaca) con la pestaña activa en lima. */
 .glass {
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: 0 0 0 0.5px var(--glass-edge), 0 8px 32px rgb(0 0 0 / 0.12);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 0 0 1px var(--glass-edge), 0 6px 20px rgb(0 0 0 / 0.08);
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass { background: var(--nav); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* Áreas seguras del iPhone (notch y barra de inicio). */

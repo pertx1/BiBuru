@@ -41,7 +41,7 @@ export async function SavingsWidget() {
         <Card label={jar.name} icon={jar.emoji ?? "🐷"} tone="bg-fill" value={short(jar.balance)}
           sub={jar.reached ? "¡Conseguida! 🎉" : <>de {short(jar.target_cents ?? 0)}{perMonth ? <span className="hidden sm:inline"> · {short(perMonth)}/mes</span> : null}</>}>
           <span className="absolute inset-x-0 bottom-0 h-1 bg-fill" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(jar.pct)} aria-label={`${jar.name}: ${Math.round(jar.pct)} %`}>
-            <span className={cn("block h-full", jar.reached ? "bg-[var(--good)]" : "bg-accent")} style={{ width: `${jar.pct}%` }} />
+            <span className={cn("block h-full", jar.reached ? "bg-[var(--good)]" : "bg-accent-strong")} style={{ width: `${jar.pct}%` }} />
           </span>
         </Card>
       ) : (

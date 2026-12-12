@@ -14,7 +14,7 @@ export default async function LoginPage({
       <div className="flex flex-col gap-1">
         {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático */}
         <img src="/brand/mascot.svg" alt="" width={96} height={96} className="mb-2 size-24" />
-        <h1 className="text-[2.1rem] font-extrabold leading-tight tracking-tight">BiBuru</h1>
+        <h1 className="font-display text-[3rem]">BiBuru</h1>
         <p className="text-sm text-muted">Tu segundo cerebro para negocios y día a día.</p>
       </div>
       {error === "perfil" ? (
