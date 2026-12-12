@@ -147,7 +147,7 @@ body {
 :is(a, button, label, summary):is(.rounded-full, .rounded-lg, .rounded-md).border-border.bg-surface:hover {
   background-color: var(--fill-strong);
 }
-/* El lima es relleno; como texto, borde o anillo se usa --accent-text (bosque en claro, lima en oscuro). */
+/* Como texto, borde o anillo el acento usa --accent-text (tinta en claro, blanco en oscuro). */
 .text-accent { color: var(--accent-text); }
 .border-accent { border-color: var(--accent-text); }
 .ring-accent { --tw-ring-color: var(--accent-text); }
