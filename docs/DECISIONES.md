@@ -440,3 +440,14 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
   preguntas como filas, cierre con frase). Sin cejas, sin flechas pegadas al texto, sin marco de teléfono dibujado.
 - Fase 3 (pendiente): recomponer cada pantalla de la app (qué va primero, tablas antes que tarjetas), por orden de uso. Los textos con «·» del contenido se tocan ahí.
 - Las huchas guardan un emoji elegido por la persona: es contenido suyo y se mantiene.
+
+## Nueva dirección: BiBuru = negocios + creadores, fusión con Kreo (14/12)
+- Petición: el enfoque deja de ser «marcas de ropa» y pasa a ser **pequeños negocios y creadores de contenido**. Kreo (crear con IA, programar y
+  publicar, aprobar, agenda) se fusiona en BiBuru. El nombre que se queda es **BiBuru**; «Kreo» pasa a ser la sección de crear contenido dentro de BiBuru.
+- Marca nueva: cristal líquido azul (claro = «Cristal claro», oscuro = «Noche»), mascota **Buru**, la gota de cristal con ojos de luz (ficha 2 de
+  `.hallmark/estilos/fichas/`). Paleta #C3D7FC / #2875FB / #1E3FB2 / #030E50. Sustituirá al tema Furrow.
+- Lo que BiBuru ya tiene de Kreo: publicar en Instagram/TikTok, calendario de publicaciones, estadísticas de redes, IA, tareas, agenda, conector con Claude.
+- Lo que hay que traer de Kreo: YouTube, flujo de aprobación (borrador → pendiente → aprobado), límite diario por cuenta (anti-baneo), crear imágenes/vídeos
+  con IA con créditos, mejores horas y huecos libres, resumen semanal de contenido, análisis de competencia, borradores de respuesta, planificar el tiempo.
+- Las funciones de ropa (producción, DTF, bolsa, reglas) quedan como módulo opcional; al dueño no le cambia nada.
+- Pendiente: acceso al código de Kreo (está en otra cuenta) para copiar en vez de rehacer.
