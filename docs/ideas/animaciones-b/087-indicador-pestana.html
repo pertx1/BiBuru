@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>087 · La pestaña que fluye</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+html,body{height:844px;overflow:hidden}
+body{display:flex;flex-direction:column;padding:46px 20px 20px;}
+body.noche{background:var(--fondo-noche);color:#e8f0ff}
+.cab .n{display:inline-block;font:600 12px/1 var(--mono);color:var(--biburu);background:rgb(255 255 255/.6);border-radius:99px;padding:6px 10px}
+.noche .cab .n{color:#bcd5ff;background:rgb(255 255 255/.1)}
+.cab h1{font-size:27px;line-height:1.08;margin-top:12px}
+.cab p{margin:6px 0 0;font-size:15px;line-height:1.35;color:var(--muted);max-width:340px}
+.noche .cab p,.noche .sub{color:#a8bcef}
+.noche .resalte{color:#8fb0ff}
+.escena{flex:1;position:relative;display:grid;place-items:center;margin-top:14px;min-height:0}
+.pie{margin-top:10px;font:500 11.5px/1.35 var(--mono);color:var(--muted);text-align:center}
+.noche .pie{color:#8fa6dd}
+.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.05) 45%,rgb(255 255 255/.03) 60%,rgb(255 255 255/.1)),rgb(30 60 160/.28);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 18px 40px -18px rgb(0 0 0/.7)}
+.pantalla{position:relative;width:300px;height:552px;border-radius:40px;overflow:hidden;background:var(--fondo-claro);isolation:isolate;
+  box-shadow:0 0 0 7px rgb(255 255 255/.42),0 0 0 8px rgb(25 81 252/.12),0 40px 70px -40px rgb(3 14 80/.6)}
+.noche .pantalla{background:var(--fondo-noche);box-shadow:0 0 0 7px rgb(255 255 255/.07),0 0 0 8px rgb(143 176 255/.18),0 40px 70px -40px rgb(0 0 0/.9)}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.op{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;font:500 16px var(--body)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font:500 15px var(--body);white-space:nowrap}
+.q{font:600 26px/1.12 var(--display);letter-spacing:-.02em;margin:0}
+.sub{font-size:14px;color:var(--muted);margin:0}
+.track{position:relative;height:6px;border-radius:99px;background:rgb(255 255 255/.55);overflow:hidden}
+.noche .track{background:rgb(255 255 255/.12)}
+.track>i{position:absolute;inset:0;border-radius:inherit;transform-origin:left center;background:linear-gradient(90deg,#5cc8ff,#1951fc)}
+.relleno{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 10px 24px -12px rgb(25 81 252/.9)}
+.tb{display:flex;align-items:center;gap:12px;padding:22px 18px 0}
+.atras{width:36px;height:36px;display:grid;place-items:center;border-radius:99px;flex:none}
+.tb .track{flex:1}
+.tbn{font-size:12px;color:var(--muted)}
+.noche .tbn{color:#a8bcef}
+.buru{display:block;height:auto;user-select:none}
+.reloj{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;animation:reloj var(--loop) linear var(--d) infinite}
+@keyframes reloj{to{opacity:.01}}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.titulos{position:relative;height:40px;margin:44px 20px 16px}.tt{position:absolute;inset:0;font-size:30px}
+.hueco{height:150px;margin:0 16px 12px;border-radius:22px}.corto{height:90px}
+.barra{position:absolute;left:12px;right:12px;bottom:16px;height:68px;border-radius:999px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:0 6px}
+.capsula{position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 12px) / 4);border-radius:999px;background:linear-gradient(180deg,rgb(92 155 255/.9),rgb(25 81 252/.9));box-shadow:0 0 20px rgb(61 134 255/.6);
+ animation:p87-capsula var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.tab{position:relative;display:grid;justify-items:center;gap:2px;color:#a8bcef}
+.tab>span{grid-area:1/1}.ico-on{color:#fff;opacity:0}.tab small{font-size:11px;color:#fff;opacity:0}
+@keyframes p87-capsula{0%,21%{transform:none}24%{transform:translateX(50%) scaleX(1.5)}27%,46%{transform:translateX(100%)}49%{transform:translateX(150%) scaleX(1.5)}52%,71%{transform:translateX(200%)}74%{transform:translateX(250%) scaleX(1.5)}77%,94%{transform:translateX(300%)}97%{transform:translateX(150%) scaleX(2.5)}100%{transform:none}}
+.t0 .ico-on,.t0 small{animation:p87-on0 var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}@keyframes p87-on0{0%,4%{opacity:1;transform:translateY(-2px)}10%,90%{opacity:0;transform:none}96%,100%{opacity:1;transform:translateY(-2px)}}.t1 .ico-on,.t1 small{animation:p87-on1 var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}@keyframes p87-on1{0%,21%{opacity:0;transform:none}27%,46%{opacity:1;transform:translateY(-2px)}52%,100%{opacity:0;transform:none}}.t2 .ico-on,.t2 small{animation:p87-on2 var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}@keyframes p87-on2{0%,46%{opacity:0;transform:none}52%,71%{opacity:1;transform:translateY(-2px)}77%,100%{opacity:0;transform:none}}.t3 .ico-on,.t3 small{animation:p87-on3 var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}@keyframes p87-on3{0%,71%{opacity:0;transform:none}77%,96%{opacity:1;transform:translateY(-2px)}102%,100%{opacity:0;transform:none}}.tt0{animation:p87-tt0 var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}@keyframes p87-tt0{0%,21%{opacity:1;transform:none}27%,94%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}.tt1{animation:p87-tt1 var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}@keyframes p87-tt1{0%,23%{opacity:0;transform:translateY(8px)}29%,46%{opacity:1;transform:none}52%,100%{opacity:0;transform:translateY(-8px)}}.tt2{animation:p87-tt2 var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}@keyframes p87-tt2{0%,48%{opacity:0;transform:translateY(8px)}54%,71%{opacity:1;transform:none}77%,100%{opacity:0;transform:translateY(-8px)}}.tt3{animation:p87-tt3 var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}@keyframes p87-tt3{0%,73%{opacity:0;transform:translateY(8px)}79%,96%{opacity:1;transform:none}102%,100%{opacity:0;transform:translateY(-8px)}}</style></head>
+<body class="noche" style="--loop:5.6s;--d:-0.73s">
+<header class="cab"><span class="n">087</span><h1>La pestaña que <span class="resalte">fluye</span></h1><p>La cápsula de luz se estira hacia la pestaña nueva y se recoge al llegar; el icono sube un pelo y el título cambia.</p></header>
+<main class="escena"><div class="pantalla"><div class="titulos"><h2 class="tt tt0">Inicio</h2><h2 class="tt tt1">Tareas</h2><h2 class="tt tt2">Pedidos</h2><h2 class="tt tt3">Calendario</h2></div><div class="hueco cristal"></div><div class="hueco cristal corto"></div>
+ <nav class="barra cristal"><i class="capsula"></i><span class="tab t0"><span class="ico-base"><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="ico-on"><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><small>Inicio</small></span><span class="tab t1"><span class="ico-base"><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg></span><span class="ico-on"><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg></span><small>Tareas</small></span><span class="tab t2"><span class="ico-base"><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></svg></span><span class="ico-on"><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></svg></span><small>Pedidos</small></span><span class="tab t3"><span class="ico-base"><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><span class="ico-on"><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><small>Calendario</small></span></nav></div></main>
+<footer class="pie"><code>.capsula</code> (<code>@keyframes p87-capsula</code>, translateX + scaleX 1.5 a mitad) + <code>.ico-on</code> (opacity + translateY −2 px)</footer>
+
+</body></html>

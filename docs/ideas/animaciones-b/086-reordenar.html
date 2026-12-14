@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>086 · Reordenar con peso</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+html,body{height:844px;overflow:hidden}
+body{display:flex;flex-direction:column;padding:46px 20px 20px;}
+body.noche{background:var(--fondo-noche);color:#e8f0ff}
+.cab .n{display:inline-block;font:600 12px/1 var(--mono);color:var(--biburu);background:rgb(255 255 255/.6);border-radius:99px;padding:6px 10px}
+.noche .cab .n{color:#bcd5ff;background:rgb(255 255 255/.1)}
+.cab h1{font-size:27px;line-height:1.08;margin-top:12px}
+.cab p{margin:6px 0 0;font-size:15px;line-height:1.35;color:var(--muted);max-width:340px}
+.noche .cab p,.noche .sub{color:#a8bcef}
+.noche .resalte{color:#8fb0ff}
+.escena{flex:1;position:relative;display:grid;place-items:center;margin-top:14px;min-height:0}
+.pie{margin-top:10px;font:500 11.5px/1.35 var(--mono);color:var(--muted);text-align:center}
+.noche .pie{color:#8fa6dd}
+.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.05) 45%,rgb(255 255 255/.03) 60%,rgb(255 255 255/.1)),rgb(30 60 160/.28);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 18px 40px -18px rgb(0 0 0/.7)}
+.pantalla{position:relative;width:300px;height:552px;border-radius:40px;overflow:hidden;background:var(--fondo-claro);isolation:isolate;
+  box-shadow:0 0 0 7px rgb(255 255 255/.42),0 0 0 8px rgb(25 81 252/.12),0 40px 70px -40px rgb(3 14 80/.6)}
+.noche .pantalla{background:var(--fondo-noche);box-shadow:0 0 0 7px rgb(255 255 255/.07),0 0 0 8px rgb(143 176 255/.18),0 40px 70px -40px rgb(0 0 0/.9)}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.op{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;font:500 16px var(--body)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font:500 15px var(--body);white-space:nowrap}
+.q{font:600 26px/1.12 var(--display);letter-spacing:-.02em;margin:0}
+.sub{font-size:14px;color:var(--muted);margin:0}
+.track{position:relative;height:6px;border-radius:99px;background:rgb(255 255 255/.55);overflow:hidden}
+.noche .track{background:rgb(255 255 255/.12)}
+.track>i{position:absolute;inset:0;border-radius:inherit;transform-origin:left center;background:linear-gradient(90deg,#5cc8ff,#1951fc)}
+.relleno{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 10px 24px -12px rgb(25 81 252/.9)}
+.tb{display:flex;align-items:center;gap:12px;padding:22px 18px 0}
+.atras{width:36px;height:36px;display:grid;place-items:center;border-radius:99px;flex:none}
+.tb .track{flex:1}
+.tbn{font-size:12px;color:var(--muted)}
+.noche .tbn{color:#a8bcef}
+.buru{display:block;height:auto;user-select:none}
+.reloj{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;animation:reloj var(--loop) linear var(--d) infinite}
+@keyframes reloj{to{opacity:.01}}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.col{position:relative;width:330px;display:flex;flex-direction:column;gap:12px}
+.wg{position:relative;display:flex;align-items:center;gap:12px;height:60px;padding:0 14px;border-radius:18px;font-size:16px}
+.ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgb(255 255 255/.6);color:var(--biburu)}
+.asa{margin-left:auto;color:var(--muted)}
+.w0{z-index:2;animation:p86-lev var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.w0::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:0 24px 40px -14px rgb(3 14 80/.5);opacity:0;animation:p86-sombra var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.w1,.w2{animation:p86-sube var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}.w2{animation-delay:calc(var(--d) - -.06s)}
+@keyframes p86-lev{0%,10%{transform:none}18%{transform:scale(1.04) rotate(1.5deg)}42%{transform:translateY(144px) scale(1.04) rotate(1.5deg);animation-timing-function:linear(0, .012, .05 2.5%, .19 5.4%, .42 8.7%, .75 13.4%, .96 17%, 1.07 20.6%, 1.11 24%, 1.1 27.5%, 1.06 32%, 1.01 38%, .985 44%, .98 50%, .99 60%, 1)}52%,70%{transform:translateY(144px)}78%{transform:translateY(144px) scale(1.04)}92%,100%{transform:none}}
+@keyframes p86-sombra{0%,10%{opacity:0}18%,44%{opacity:1}52%,70%{opacity:0}78%,90%{opacity:1}100%{opacity:0}}
+@keyframes p86-sube{0%,22%{transform:none}38%,78%{transform:translateY(-72px)}92%,100%{transform:none}}</style></head>
+<body class="claro" style="--loop:4.4s;--d:-0.68s">
+<header class="cab"><span class="n">086</span><h1>Reordenar con <span class="resalte">peso</span></h1><p>El widget agarrado se levanta y crece un poco; los demás le hacen hueco deslizándose y al soltarlo encaja con muelle.</p></header>
+<main class="escena"><div class="col"><p class="sub">Editar Inicio</p><div class="wg cristal w0"><span class="ic"><svg class="i " viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>Resumen financiero<span class="asa"><svg class="i " viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></span></div><div class="wg cristal w1"><span class="ic"><svg class="i " viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg></span>Tareas de hoy<span class="asa"><svg class="i " viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></span></div><div class="wg cristal w2"><span class="ic"><svg class="i " viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>Ventas por mes<span class="asa"><svg class="i " viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></span></div><div class="wg cristal w3"><span class="ic"><svg class="i " viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>Ahorro<span class="asa"><svg class="i " viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></span></div></div></main>
+<footer class="pie"><code>.levantado</code> (scale 1.04 + rotate 1.5° + sombra por opacity) + <code>.wg</code> (translateY ± 72 px), muelle al soltar</footer>
+
+</body></html>

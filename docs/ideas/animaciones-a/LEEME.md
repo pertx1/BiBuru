@@ -63,3 +63,17 @@ propuestas (no existen aún en `globals.css`).
 | 048 | [La publicación sale](048-publicacion-sale.html) | A su hora, el avión de papel despega de la tarjeta y la etiqueta pasa a «Publicada». | Redes › Contenido y Calendario: cuando el cron publica (`processPost`) o con «Publicar ahora». | `.avion (translate + rotate + opacity) + .etiqueta (crossfade con scale)` |
 | 049 | [Las noticias se reparten](049-noticias-abanico.html) | Llegan apiladas como un mazo y se abren en lista con giros pequeños: el día cabe de un vistazo. | Noticias (`/noticias`): al abrir el resumen del día recién generado. | `.noticia (rotate + translateY por --i desde el mazo)` |
 | 050 | [La IA escribe](050-ia-escribe.html) | Las palabras aparecen de una en una, desenfocadas y subiendo 4 px: se lee mientras llega. | Resumen del día y sugerencia de Inicio (`ai_home_notes`), resumen de Revisión y propuestas de la bandeja. | `.palabra (opacity + filter blur + translateY, retraso --i · 55 ms)` |
+
+## Mis 5 favoritas
+
+1. **002 Buru parpadea**: una capa de párpado con `scaleY` da vida a la imagen fija sin redibujar a Buru; cuesta casi nada y se nota mucho.
+2. **019 La cifra sube contando**: cuentakilómetros solo con `translateY` en columnas de dígitos; cero repintado de texto y encaja con Red Hat Mono.
+3. **003 Buru salta al completar**: aplastar-estirar-aterrizar sincronizado con la casilla y la raya: la recompensa justa para tachar.
+4. **027 La cápsula que se desliza**: la barra inferior es lo que más se toca; la cápsula con muelle hace que todo parezca una sola pieza de cristal.
+5. **031 Tirar para refrescar con Buru**: convierte un gesto técnico en un momento de marca (Buru se estira y rebota mientras carga).
+
+## Notas
+
+- `_generar.py` regenera las 50 páginas, la galería y este LEEME desde una sola lista (las piezas comunes van inline en cada HTML).
+- 007 y 008 tapan los ojos de la imagen con un parche difuminado y dibujan ojos propios: funciona a 220 px; en tamaños pequeños mejor usar solo el párpado (002).
+- 025 (inclinación) y 007 (mirar al dedo) en la app dependerían de `deviceorientation` / `pointermove`; aquí se simulan con keyframes.

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>085 · Tu plan, al dorso</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+html,body{height:844px;overflow:hidden}
+body{display:flex;flex-direction:column;padding:46px 20px 20px;}
+body.noche{background:var(--fondo-noche);color:#e8f0ff}
+.cab .n{display:inline-block;font:600 12px/1 var(--mono);color:var(--biburu);background:rgb(255 255 255/.6);border-radius:99px;padding:6px 10px}
+.noche .cab .n{color:#bcd5ff;background:rgb(255 255 255/.1)}
+.cab h1{font-size:27px;line-height:1.08;margin-top:12px}
+.cab p{margin:6px 0 0;font-size:15px;line-height:1.35;color:var(--muted);max-width:340px}
+.noche .cab p,.noche .sub{color:#a8bcef}
+.noche .resalte{color:#8fb0ff}
+.escena{flex:1;position:relative;display:grid;place-items:center;margin-top:14px;min-height:0}
+.pie{margin-top:10px;font:500 11.5px/1.35 var(--mono);color:var(--muted);text-align:center}
+.noche .pie{color:#8fa6dd}
+.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.05) 45%,rgb(255 255 255/.03) 60%,rgb(255 255 255/.1)),rgb(30 60 160/.28);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 18px 40px -18px rgb(0 0 0/.7)}
+.pantalla{position:relative;width:300px;height:552px;border-radius:40px;overflow:hidden;background:var(--fondo-claro);isolation:isolate;
+  box-shadow:0 0 0 7px rgb(255 255 255/.42),0 0 0 8px rgb(25 81 252/.12),0 40px 70px -40px rgb(3 14 80/.6)}
+.noche .pantalla{background:var(--fondo-noche);box-shadow:0 0 0 7px rgb(255 255 255/.07),0 0 0 8px rgb(143 176 255/.18),0 40px 70px -40px rgb(0 0 0/.9)}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.op{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;font:500 16px var(--body)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font:500 15px var(--body);white-space:nowrap}
+.q{font:600 26px/1.12 var(--display);letter-spacing:-.02em;margin:0}
+.sub{font-size:14px;color:var(--muted);margin:0}
+.track{position:relative;height:6px;border-radius:99px;background:rgb(255 255 255/.55);overflow:hidden}
+.noche .track{background:rgb(255 255 255/.12)}
+.track>i{position:absolute;inset:0;border-radius:inherit;transform-origin:left center;background:linear-gradient(90deg,#5cc8ff,#1951fc)}
+.relleno{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 10px 24px -12px rgb(25 81 252/.9)}
+.tb{display:flex;align-items:center;gap:12px;padding:22px 18px 0}
+.atras{width:36px;height:36px;display:grid;place-items:center;border-radius:99px;flex:none}
+.tb .track{flex:1}
+.tbn{font-size:12px;color:var(--muted)}
+.noche .tbn{color:#a8bcef}
+.buru{display:block;height:auto;user-select:none}
+.reloj{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;animation:reloj var(--loop) linear var(--d) infinite}
+@keyframes reloj{to{opacity:.01}}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.escenario{perspective:900px}
+.volteo{position:relative;width:300px;height:420px;transform-style:preserve-3d;transform:rotateY(180deg);animation:p85-gira var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:28px 22px;border-radius:28px}
+.frente{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}.b85{transform:translateX(9%)}.frente h2{font-size:28px}
+.dorso{transform:rotateY(180deg)}.dorso h2{font-size:30px;margin-bottom:18px}
+.dorso ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.dorso li{display:flex;align-items:center;gap:12px;font-size:16px;padding:12px;border-radius:14px;background:rgb(255 255 255/.06)}.dorso li svg{color:#8fb0ff}
+@keyframes p85-gira{0%,22%{transform:none}24%{transform:scale(.97)}44%,82%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}</style></head>
+<body class="noche" style="--loop:4.4s;--d:-0.68s">
+<header class="cab"><span class="n">085</span><h1>Tu plan, <span class="resalte">al dorso</span></h1><p>La tarjeta gira en 3D y descubre por detrás el plan que Buru ha preparado con tus respuestas.</p></header>
+<main class="escena"><div class="escenario"><div class="volteo">
+ <div class="cara frente cristal"><img class="buru b85" src="../_compartido/buru.webp" width="150" height="150" alt="Buru"><h2>Tu plan está <span class="resalte">listo</span></h2><p class="sub">Toca para verlo</p></div>
+ <div class="cara dorso cristal"><h2>Tu <span class="resalte">plan</span></h2>
+  <ul><li><svg class="i " viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>3 negocios con sus cifras</li><li><svg class="i " viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Resumen cada día a las 8:00</li><li><svg class="i " viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></svg>Aviso si falta stock</li><li><svg class="i " viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Apartar el 50 % del beneficio</li></ul></div></div></div></main>
+<footer class="pie"><code>.volteo</code> (<code>@keyframes p85-gira</code>, rotateY 0 → 180° con <code>perspective</code> 900 px) + <code>backface-visibility:hidden</code></footer>
+
+</body></html>
