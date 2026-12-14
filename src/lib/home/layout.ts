@@ -3,7 +3,6 @@
  * disposición por defecto y normalización de lo guardado en `user_ui_prefs.home_widgets`.
  * Para añadir un widget: darlo de alta aquí (WIDGETS) y su componente en `src/components/home/registry.tsx`.
  */
-import { z } from "zod";
 
 export type WidgetSize = "s" | "m" | "l";
 export type WidgetGroup = "negocios" | "tareas" | "calendario" | "objetivos" | "captura" | "favoritos" | "noticias" | "redes" | "ia" | "ahorro";
@@ -141,13 +140,26 @@ export type WidgetInstance = { id: string; type: string; size: WidgetSize; setti
 
 export const MAX_WIDGETS = 40;
 
-const instanceSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]{4,40}$/i),
-  type: z.string().max(40),
-  size: z.enum(["s", "m", "l"]),
-  settings: z.record(z.string().max(40), z.string().max(80)).default({}),
-});
-export const layoutSchema = z.array(instanceSchema).max(MAX_WIDGETS);
+/**
+ * Valida una instancia guardada (mismas reglas que `layoutSchema` en `layout-schema.ts`), sin Zod:
+ * este módulo lo importa Inicio en el navegador y Zod pesa ~380 KB.
+ */
+function parseInstance(item: unknown): { id: string; type: string; size: WidgetSize; settings: Record<string, string> } | null {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  const o = item as Record<string, unknown>;
+  if (typeof o.id !== "string" || !/^[a-z0-9-]{4,40}$/i.test(o.id)) return null;
+  if (typeof o.type !== "string" || o.type.length > 40) return null;
+  if (o.size !== "s" && o.size !== "m" && o.size !== "l") return null;
+  const settings: Record<string, string> = {};
+  if (o.settings !== undefined) {
+    if (!o.settings || typeof o.settings !== "object" || Array.isArray(o.settings)) return null;
+    for (const [k, v] of Object.entries(o.settings)) {
+      if (k.length > 40 || typeof v !== "string" || v.length > 80) return null;
+      settings[k] = v;
+    }
+  }
+  return { id: o.id, type: o.type, size: o.size, settings };
+}
 
 /** Disposición por defecto (el Resumen financiero siempre el primero). */
 export const DEFAULT_LAYOUT: WidgetInstance[] = [
@@ -207,12 +219,12 @@ export function normalizeLayout(raw: unknown, opts: { fallback?: WidgetInstance[
   const seen = new Set<string>();
   const out: WidgetInstance[] = [];
   for (const item of raw.slice(0, MAX_WIDGETS)) {
-    const p = instanceSchema.safeParse(item);
-    if (!p.success) continue;
-    const meta = WIDGET_BY_TYPE.get(p.data.type);
-    if (!meta || seen.has(p.data.id) || (opts.allowed && !opts.allowed.has(meta.type))) continue;
-    seen.add(p.data.id);
-    out.push({ id: p.data.id, type: meta.type, size: meta.sizes.includes(p.data.size) ? p.data.size : meta.defaultSize, settings: cleanSettings(meta, p.data.settings) });
+    const p = parseInstance(item);
+    if (!p) continue;
+    const meta = WIDGET_BY_TYPE.get(p.type);
+    if (!meta || seen.has(p.id) || (opts.allowed && !opts.allowed.has(meta.type))) continue;
+    seen.add(p.id);
+    out.push({ id: p.id, type: meta.type, size: meta.sizes.includes(p.size) ? p.size : meta.defaultSize, settings: cleanSettings(meta, p.settings) });
   }
   return out;
 }

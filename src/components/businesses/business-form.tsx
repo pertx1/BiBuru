@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Select, Textarea } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
-import { BUSINESS_COLORS, BUSINESS_ICONS } from "@/lib/schemas";
+import { BUSINESS_COLORS, BUSINESS_ICONS } from "@/lib/constants";
 import type { Business } from "@/lib/data";
 import { cn } from "@/lib/utils";
 

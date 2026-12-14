@@ -22,7 +22,7 @@ describe("toCents", () => {
 describe("formato", () => {
   it("formatea en euros de España", () => {
     // es-ES no agrupa miles en números de 4 cifras (norma RAE).
-    expect(formatEUR(123456).replace(/\s/g, " ")).toBe("1234,56 €");
+    expect(formatEUR(123456).replace(/\s/g, " ")).toBe("1.234,56 €");
     expect(formatEUR(1234567).replace(/\s/g, " ")).toBe("12.345,67 €");
     expect(formatEUR(5).replace(/\s/g, " ")).toBe("0,05 €");
   });

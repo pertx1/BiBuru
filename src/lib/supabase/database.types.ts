@@ -1683,6 +1683,9 @@ isOneToOne: false
               "calls": number,"cost_micros": number,"feature": string,"input_tokens": number,"output_tokens": number
             }[]
                            },
+"ai_spend_total":
+{ Args: { "p_from": string,"p_to"?: string }; Returns: number
+                           },
 "antola_snapshot":
 { Args: { "p_hash": string }; Returns: Json
                            },

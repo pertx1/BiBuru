@@ -1,7 +1,7 @@
 /** Todo el dinero se maneja en céntimos enteros; solo se formatea al mostrarlo. */
 
-const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
-const eurPlain = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", useGrouping: "always" });
+const eurPlain = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });
 
 /** 1234 -> "12,34 €" */
 export function formatEUR(cents: number): string {

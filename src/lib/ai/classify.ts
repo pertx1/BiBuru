@@ -3,8 +3,8 @@ import { addDays } from "@/lib/dates";
 import { extractUrl } from "@/lib/notes/schemas";
 import { isValidISO } from "@/lib/dates";
 
-export const KINDS = ["task", "note", "idea", "expense", "order", "event", "goal", "link"] as const;
-export type Kind = (typeof KINDS)[number];
+export { KINDS, type Kind } from "./kinds";
+import { KINDS, type Kind } from "./kinds";
 
 const nullableStr = (max: number) => z.string().max(max).nullish().transform((v) => (v && v.trim() ? v.trim() : null));
 const date = z.string().nullish().transform((v) => (v && isValidISO(v) ? v : null));

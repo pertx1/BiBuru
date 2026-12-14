@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { formatDate, todayISO } from "@/lib/dates";
 import type { InboxItem } from "@/lib/notes/data";
-import { extractUrl } from "@/lib/notes/schemas";
+import { extractUrl } from "@/lib/notes/url";
 import { dueLabel } from "@/lib/tasks/format";
 import { parseQuickTask } from "@/lib/tasks/quick-parse";
 import { describeRecurrence } from "@/lib/tasks/recurrence";

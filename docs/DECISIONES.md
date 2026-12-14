@@ -408,3 +408,16 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - A petición («estos iconos de dibujos… al estilo ese»), la barra lateral, la inferior, «Más» y Ajustes → Navegación usan iconos geométricos en vez de los más ilustrados:
   Asistente = bocadillo, Tareas = círculo con check, Proyectos = carpeta, Noticias = RSS, Redes = arroba, Ahorro = cartera, Notas = hoja, Favoritos = marcador, Ajustes = deslizadores.
   Trazo 1,5 px (2 px la pestaña activa de la barra inferior). Todo en `nav-items.ts`.
+
+### Optimizar y preparar para enseñar/vender (14/12)
+- **Zod fuera del navegador** (~380 KB sin comprimir: Zod 4 arrastra todos sus idiomas). Los componentes de cliente importan solo módulos sin Zod:
+  `lib/constants.ts` (estados de pedido, iconos/colores de negocio), `lib/tasks/priority.ts`, `lib/ai/kinds.ts`, `lib/notes/url.ts`, `lib/env-public.ts`
+  (cliente de Supabase y `proxy.ts`) y `lib/home/layout.ts` valida a mano (el esquema para las Server Actions está en `layout-schema.ts`). Los módulos
+  originales reexportan lo movido. Resultado (JS sin comprimir): Inicio 1,43 MB → 1,04 MB; Tareas 939 → 547 KB; Negocios 922 → 533 KB; Favoritos/Redes/Gastos 1,2 MB → ~0,6 MB.
+  Regla: un componente `"use client"` no importa nada que importe `zod`.
+- **Tope global de IA**: con el registro abierto todas las cuentas comparten la clave de Gemini. `runAi` comprueba también el gasto de TODAS las cuentas
+  del mes (`ai_spend_total`, security definer, solo service_role) contra `AI_GLOBAL_MONTHLY_CENTS` (por defecto 1000 = 10 €; 0 = sin tope). Si no se puede consultar, manda el presupuesto de cada cuenta.
+- **Portada pública `/conoce`**: quien entra en `/` sin sesión la ve (el resto de rutas siguen yendo a `/login`). Capturas reales con datos de ejemplo
+  (`scripts/demo/seed-demo.sql` → `landing-shots.mjs` → `to-webp.py`, WebP de 30–55 KB en `public/conoce/`). `/login?modo=crear` abre «Crear cuenta».
+- Importes siempre con separador de miles («5.755,74 €», `useGrouping: "always"`): en un panel con cifras juntas, mezclar «5755» y «23.448» parecía un error.
+- Widget de Ahorro en el móvil: dos tarjetas arriba y la hucha a lo ancho (antes se cortaban las tres cifras).

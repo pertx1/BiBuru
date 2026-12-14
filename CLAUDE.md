@@ -314,3 +314,10 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Aviso el último día del mes a las 19:30 (`planSavingsPush`, ventana hasta las 22:00, clave `savings:<AAAA-MM>`): 50 % del beneficio del mes de todos los negocios.
 - Huchas sin meta (`target_cents` null, migración `20261203000001`): «Ahorro general» (`GENERAL_JAR`), donde va lo apartado sin objetivo; sin barra ni «conseguida» y fuera del widget.
 - Conector: `ver_ahorro` (disponible, total y cada objetivo ahorrado / meta / %), `apartar_ahorro(importe, concepto, fecha, objetivo?)` (objetivo «AirPods Max 306 €» con `parseGoal`: busca la hucha o la crea con esa meta; sin objetivo → «Ahorro general»; nunca es gasto de un negocio), `crear_hucha`, `apartar_a_hucha`, `sacar_de_hucha`, `apuntar_movimiento_personal` (`src/lib/mcp/savings-tools.ts`).
+
+## Rendimiento y portada pública
+- Ningún componente `"use client"` importa (ni directa ni indirectamente) un módulo con `zod`: constantes en `lib/constants.ts`, `tasks/priority.ts`, `ai/kinds.ts`,
+  `notes/url.ts`, `env-public.ts`; `home/layout.ts` sin Zod (esquema de servidor en `layout-schema.ts`). Ver `docs/DECISIONES.md` › «Optimizar y preparar».
+- Tope de IA de todas las cuentas: `AI_GLOBAL_MONTHLY_CENTS` (por defecto 10 €; `ai_spend_total` solo service_role), además del presupuesto de cada cuenta.
+- `/conoce` = portada pública (sin sesión, `/` redirige allí). Capturas: `scripts/demo/seed-demo.sql` + `landing-shots.mjs` + `to-webp.py`. Importes con separador de miles siempre.
+

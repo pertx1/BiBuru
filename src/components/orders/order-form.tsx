@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import type { Order, Product } from "@/lib/data";
 import { formatDecimal, formatEUR, orderTotals, toCents } from "@/lib/money";
-import { ORDER_STATUSES, ORDER_STATUS_LABEL } from "@/lib/schemas";
+import { ORDER_STATUSES, ORDER_STATUS_LABEL } from "@/lib/constants";
 import type { OrderWithPayments } from "@/lib/orders/data";
 import { effectsText, resolveLineStock, type StockLinkContext } from "@/lib/stock/link";
 import { GARMENT_KINDS, GARMENT_KIND_LABEL, isHoodieModel, type Catalog } from "@/lib/production/catalog";

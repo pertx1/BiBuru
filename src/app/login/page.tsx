@@ -4,9 +4,9 @@ import { signOut } from "./actions";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; motivo?: string }>;
+  searchParams: Promise<{ error?: string; motivo?: string; modo?: string }>;
 }) {
-  const { error, motivo } = await searchParams;
+  const { error, motivo, modo } = await searchParams;
   // Referencia del proyecto de Supabase (es pública: va en la URL que usa el navegador). Sirve para comprobar que es el mismo.
   const projectRef = (() => { try { return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname.split(".")[0]; } catch { return "?"; } })();
   return (
@@ -15,7 +15,7 @@ export default async function LoginPage({
         {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático */}
         <img src="/brand/mascot.svg" alt="" width={96} height={96} className="mb-2 size-24 grayscale" />
         <h1 className="font-display text-[3rem]">BiBuru</h1>
-        <p className="text-sm text-muted">Tu segundo cerebro para negocios y día a día.</p>
+        <p className="text-sm text-muted">Tu segundo cerebro para negocios y día a día. <a href="/conoce" className="font-medium text-foreground underline underline-offset-4">¿Qué es?</a></p>
       </div>
       {error === "perfil" ? (
         <div role="alert" className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger/5 p-4 text-sm">
@@ -29,7 +29,7 @@ export default async function LoginPage({
           <form action={signOut}><button type="submit" className="min-h-11 rounded-lg border border-border bg-surface px-4 font-medium">Cerrar sesión y volver</button></form>
         </div>
       ) : (
-        <LoginForm linkError={error === "enlace"} />
+        <LoginForm linkError={error === "enlace"} initialMode={modo === "crear" ? "crear" : "entrar"} />
       )}
     </main>
   );

@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
-import { getPublicEnv } from "@/lib/env";
+import { getPublicEnv } from "@/lib/env-public";
 import type { Database } from "./database.types";
 
 export function createClient() {

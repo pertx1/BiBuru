@@ -32,7 +32,7 @@ describe("progreso de objetivos", () => {
     expect(progressPct(g, { milestonesDone: 3, milestonesTotal: 3 })).toMatchObject({ pct: 100, reached: true });
   });
   it("formato", () => {
-    expect(formatGoalValue("euros", 123456).replace(/\s/g, " ")).toBe("1234,56 €");
+    expect(formatGoalValue("euros", 123456).replace(/\s/g, " ")).toBe("1.234,56 €");
     expect(formatGoalValue("percent", 7550)).toBe("75,5 %");
     expect(formatGoalValue("number", 1250)).toBe("12,5");
     expect(parseFixed("1.500,5")).toBe(150050);

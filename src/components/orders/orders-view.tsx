@@ -13,7 +13,7 @@ import { formatDate } from "@/lib/dates";
 import { formatEUR } from "@/lib/money";
 import type { OrderWithPayments } from "@/lib/orders/data";
 import { PAY_CLASS, PAY_LABEL, payStatus } from "@/lib/orders/payments";
-import { ORDER_STATUSES, ORDER_STATUS_COLOR, ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/schemas";
+import { ORDER_STATUSES, ORDER_STATUS_COLOR, ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/constants";
 import type { StockLinkContext } from "@/lib/stock/link";
 import { cn } from "@/lib/utils";
 import { OrderForm } from "./order-form";

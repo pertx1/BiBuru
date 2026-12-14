@@ -8,12 +8,7 @@ import { nowLocal } from "@/lib/dates";
 import { REPEATS, type Repeat } from "./repeat";
 import { computeTaskTiming, REMINDER_BEFORE_OPTIONS, REMINDER_MODES, timingColumns, type ReminderMode } from "./timing";
 
-export const PRIORITIES = [3, 2, 1] as const;
-export const PRIORITY_META: Record<number, { label: string; emoji: string; ring: string; text: string }> = {
-  3: { label: "Alta", emoji: "🔴", ring: "border-danger", text: "text-danger" },
-  2: { label: "Media", emoji: "🟡", ring: "border-amber-500", text: "text-amber-600 dark:text-amber-400" },
-  1: { label: "Baja", emoji: "⚪", ring: "border-muted/60", text: "text-muted" },
-};
+export { PRIORITIES, PRIORITY_META } from "./priority";
 
 const hm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora no válida (HH:MM)");
 const blankToNull = (v: unknown) => (v === "" || v === undefined ? null : v);

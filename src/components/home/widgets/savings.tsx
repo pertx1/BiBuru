@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PiggyBank, Wallet } from "lucide-react";
+import { Coins, Wallet } from "lucide-react";
 import { getContext } from "@/lib/context";
 import { nowLocal } from "@/lib/dates";
 import { euros, widgetJar } from "@/lib/savings/calc";
@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 const short = (cents: number) => (cents % 100 === 0 ? euros(cents).replace(/,00(?=\s*€)/, "") : euros(cents));
 
 /** Tarjeta como las del Resumen financiero (etiqueta, icono, cifra y una línea), pero más fina. */
-function Card({ label, icon, tone, value, sub, valueClass, children }: { label: string; icon: React.ReactNode; tone: string; value: string; sub: React.ReactNode; valueClass?: string; children?: React.ReactNode }) {
+function Card({ label, icon, tone, value, sub, valueClass, children, className }: { label: string; icon: React.ReactNode; tone: string; value: string; sub: React.ReactNode; valueClass?: string; children?: React.ReactNode; className?: string }) {
   return (
-    <div className="relative min-w-0 overflow-hidden rounded-xl border border-border bg-surface px-2.5 py-2.5 sm:px-4 sm:py-3">
+    <div className={cn("relative min-w-0 overflow-hidden rounded-xl border border-border bg-surface px-3 py-2.5 sm:px-4 sm:py-3", className)}>
       <div className="flex items-start justify-between gap-1 sm:gap-1.5">
         <p className="truncate text-[11px] font-medium uppercase tracking-[0.05em] text-muted sm:text-xs">{label}</p>
         <span className={cn("flex size-5 shrink-0 items-center justify-center text-xs text-muted sm:text-sm [&_svg]:size-3.5 sm:[&_svg]:size-4", tone)} aria-hidden>{icon}</span>
@@ -33,19 +33,19 @@ export async function SavingsWidget() {
   const live = data.jars.filter((j) => j.status !== "archived").length;
   const perMonth = jar?.perMonth && !jar.late ? Math.ceil(jar.perMonth / 100) * 100 : null;
   return (
-    <Link href="/ahorro" aria-label="Ahorro: abrir" className="grid grid-cols-3 gap-2 rounded-xl transition-opacity hover:opacity-90 sm:gap-3">
+    <Link href="/ahorro" aria-label="Ahorro: abrir" className="grid grid-cols-2 gap-2 rounded-xl sm:grid-cols-3 transition-opacity hover:opacity-90 sm:gap-3">
       <Card label="Disponible" icon={<Wallet className="size-4" />} tone="" value={short(data.totals.available)} valueClass={data.totals.available < 0 ? "text-bad" : undefined}
-        sub={<><span className="sm:hidden">para gastar</span><span className="hidden sm:inline">beneficio − ahorro</span></>} />
-      <Card label="Ahorro" icon={<PiggyBank className="size-4" />} tone="" value={short(data.totals.saved)} sub={`en ${live} ${live === 1 ? "hucha" : "huchas"}`} />
+        sub={"beneficio − ahorro"} />
+      <Card label="Ahorro" icon={<Coins className="size-4" />} tone="" value={short(data.totals.saved)} sub={`en ${live} ${live === 1 ? "hucha" : "huchas"}`} />
       {jar ? (
-        <Card label={jar.name} icon={jar.emoji ?? "🐷"} tone="bg-fill" value={short(jar.balance)}
-          sub={jar.reached ? "¡Conseguida! 🎉" : <>de {short(jar.target_cents ?? 0)}{perMonth ? <span className="hidden sm:inline"> · {short(perMonth)}/mes</span> : null}</>}>
+        <Card className="col-span-2 sm:col-span-1" label={jar.name} icon={jar.emoji ?? "🐷"} tone="bg-fill" value={short(jar.balance)}
+          sub={jar.reached ? "¡Conseguida! 🎉" : <>de {short(jar.target_cents ?? 0)}{perMonth ? <> · {short(perMonth)}/mes</> : null}</>}>
           <span className="absolute inset-x-0 bottom-0 h-1 bg-fill" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(jar.pct)} aria-label={`${jar.name}: ${Math.round(jar.pct)} %`}>
             <span className={cn("block h-full", jar.reached ? "bg-[var(--good)]" : "bg-accent-strong")} style={{ width: `${jar.pct}%` }} />
           </span>
         </Card>
       ) : (
-        <Card label="Huchas" icon="🐷" tone="bg-fill" value="—" sub="Crea una hucha" />
+        <Card className="col-span-2 sm:col-span-1" label="Huchas" icon="🐷" tone="bg-fill" value="—" sub="Crea una hucha" />
       )}
     </Link>
   );

@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { formatEUR } from "@/lib/money";
 import type { OrderRef, TaskRef } from "@/lib/review/build";
-import { PRIORITY_META } from "@/lib/tasks/input";
+import { PRIORITY_META } from "@/lib/tasks/priority";
 import { cn } from "@/lib/utils";
 
 /** Tareas de la revisión: completar (con «Deshacer»), pasar a mañana o abrir, sin salir de aquí. */

@@ -7,7 +7,7 @@ import { useState, useTransition } from "react";
 import { completeTask, rescheduleTasks, restoreDueDate, uncompleteTask } from "@/app/(app)/tareas/actions";
 import { useToast } from "@/components/ui/toast";
 import { addDays } from "@/lib/dates";
-import { PRIORITY_META } from "@/lib/tasks/input";
+import { PRIORITY_META } from "@/lib/tasks/priority";
 import { cn } from "@/lib/utils";
 
 export type NoDateTask = { id: string; title: string; priority: number; business: { name: string; color: string } | null };

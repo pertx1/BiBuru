@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { formatDate } from "@/lib/dates";
 import { FILTER_KEYS, PAY_LABEL } from "@/lib/orders/payments";
-import { ORDER_STATUSES, ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/schemas";
+import { ORDER_STATUSES, ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const storageKey = (businessId: string) => `biburu:order-filters:${businessId}`;

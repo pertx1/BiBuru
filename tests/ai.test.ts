@@ -49,6 +49,12 @@ d("IA: consumo, precios y chat", () => {
     expect(r.rowCount).toBe(0);
   });
 
+  it("ai_spend_total suma todas las cuentas y solo la puede usar el servidor (service_role)", async () => {
+    const total = await q("select ai_spend_total(now() - interval '30 days', now() + interval '1 day') as t");
+    expect(Number(total.rows[0].t)).toBe(2 * (5000 + 2500 + 40000));
+    await expect(as(ids.alice, (c) => c.query("select ai_spend_total(now() - interval '30 days')"))).rejects.toThrow(/permission denied/);
+  });
+
   it("ai_recent_calls cuenta las llamadas del último minuto", async () => {
     const r = await as(ids.alice, (c) => c.query("select ai_recent_calls($1, 60) n", [ids.aWs]));
     expect(r.rows[0].n).toBe("3");

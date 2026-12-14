@@ -9,7 +9,8 @@ import { Field, Select } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { KINDS, type Kind, type Proposal } from "@/lib/ai/classify";
+import { KINDS, type Kind } from "@/lib/ai/kinds";
+import type { Proposal } from "@/lib/ai/classify";
 import { formatDate } from "@/lib/dates";
 import { formatEUR } from "@/lib/money";
 

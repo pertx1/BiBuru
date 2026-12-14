@@ -9,7 +9,7 @@ import { requestLogin, signInWithPassword, signUpWithPassword, verifyCode, type 
 type Mode = "entrar" | "crear" | "codigo";
 const TABS: [Mode, string][] = [["entrar", "Entrar"], ["crear", "Crear cuenta"], ["codigo", "Código por correo"]];
 
-export function LoginForm({ linkError }: { linkError: boolean }) {
+export function LoginForm({ linkError, initialMode = "entrar" }: { linkError: boolean; initialMode?: Mode }) {
   const [emailState, emailAction, emailPending] = useActionState<LoginState, FormData>(requestLogin, {
     step: "email",
     error: linkError ? "El enlace no es válido o ha caducado. Pide otro." : undefined,
@@ -18,7 +18,7 @@ export function LoginForm({ linkError }: { linkError: boolean }) {
     step: "code",
   });
 
-  const [mode, setMode] = useState<Mode>("entrar");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [inState, inAction, inPending] = useActionState<PasswordState, FormData>(signInWithPassword, {});
   const [upState, upAction, upPending] = useActionState<PasswordState, FormData>(signUpWithPassword, {});
 

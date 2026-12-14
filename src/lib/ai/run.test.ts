@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fakeProvider } from "./fake";
 import { AiError } from "./provider";
-import { AiBlockedError, runAi, type AiContext } from "./run";
+import { AiBlockedError, globalCapMicros, runAi, type AiContext } from "./run";
 
 /** Cliente Supabase mínimo en memoria: solo lo que usa runAi. */
 function fakeDb(opts: { spentMicros?: number; recent?: number; price?: { in: number; out: number } } = {}) {
@@ -21,6 +21,30 @@ function fakeDb(opts: { spentMicros?: number; recent?: number; price?: { in: num
 
 const base = { workspaceId: "w", userId: "u", timezone: "Europe/Madrid", models: { fast: "f", video: "v" }, sleep: async () => {} };
 const req = { model: "f", contents: [{ role: "user" as const, parts: [{ text: "hola" }] }] };
+
+describe("tope global de IA (todas las cuentas)", () => {
+  it("por defecto 10 €/mes; 0 = sin tope; valores raros = sin tope", () => {
+    expect(globalCapMicros(undefined)).toBe(10_000_000);
+    expect(globalCapMicros("")).toBe(10_000_000);
+    expect(globalCapMicros("2500")).toBe(25_000_000);
+    expect(globalCapMicros("0")).toBe(0);
+    expect(globalCapMicros("abc")).toBe(0);
+  });
+
+  it("bloquea a cualquiera cuando el gasto de todas las cuentas llega al tope, sin llamar al modelo", async () => {
+    const { db } = fakeDb();
+    const provider = fakeProvider(() => ({ text: "x" }));
+    const ctx = { ...base, supabase: db, budgetCents: 1000, provider, globalCapMicros: 10_000_000, globalSpend: async () => 10_000_000 };
+    await expect(runAi(ctx, "chat", req)).rejects.toMatchObject({ reason: "global" });
+    expect(provider.requests).toHaveLength(0);
+  });
+
+  it("si no se puede saber el gasto global (null) deja pasar: manda el presupuesto de cada cuenta", async () => {
+    const { db } = fakeDb();
+    const provider = fakeProvider(() => ({ text: "ok", usage: { inputTokens: 1, outputTokens: 1 } }));
+    await expect(runAi({ ...base, supabase: db, budgetCents: 1000, provider, globalCapMicros: 1, globalSpend: async () => null }, "chat", req)).resolves.toMatchObject({ text: "ok" });
+  });
+});
 
 describe("runAi", () => {
   it("registra el consumo y calcula el coste con el precio configurado", async () => {

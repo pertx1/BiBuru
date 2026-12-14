@@ -42,8 +42,8 @@ export function progressPct(g: GoalLike, live: Live): { pct: number; reached: bo
   return { pct: Math.max(0, Math.min(100, Math.round(raw * 10) / 10)), reached: value >= target, value, target };
 }
 
-const nf = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
-const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+const nf = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2, useGrouping: "always" });
+const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", useGrouping: "always" });
 
 export function formatGoalValue(measure: GoalMeasure, v: number): string {
   switch (measure) {

@@ -13,7 +13,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import type { TaskWithSubs } from "@/lib/tasks/data";
 import { relativeDay } from "@/lib/tasks/format";
-import { PRIORITY_META } from "@/lib/tasks/input";
+import { PRIORITY_META } from "@/lib/tasks/priority";
 import { cn } from "@/lib/utils";
 
 export type BizOption = { id: string; name: string; color: string; icon?: string };

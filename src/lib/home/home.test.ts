@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chartStart, pickTotals, shortEuros } from "./finance";
-import { BUSINESS_WIDGETS, DEFAULT_LAYOUT, cleanSettings, defaultBusinessLayout, layoutSchema, newInstance, normalizeBusinessLayout, normalizeLayout, seedLayout, WIDGET_BY_TYPE, withBusiness } from "./layout";
+import { BUSINESS_WIDGETS, DEFAULT_LAYOUT, cleanSettings, defaultBusinessLayout, newInstance, normalizeBusinessLayout, normalizeLayout, seedLayout, WIDGET_BY_TYPE, withBusiness } from "./layout";
+import { layoutSchema } from "./layout-schema";
 import { DEFAULT_TABS, maxTabs, moreSections, normalizeTabs, splitTabs } from "./nav";
 import { homeRange, pairSeries } from "./period";
 

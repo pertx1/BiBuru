@@ -1,9 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasAccess } from "@/lib/allowed-emails";
-import { getPublicEnv } from "@/lib/env";
+import { getPublicEnv } from "@/lib/env-public";
 
-const PUBLIC_PATHS = ["/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/mcp", "/.well-known"];
+const PUBLIC_PATHS = ["/conoce", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/mcp", "/.well-known"];
 
 /**
  * Refresca la sesión de Supabase en cada petición y manda a /login a quien no
@@ -38,7 +38,8 @@ export async function proxy(request: NextRequest) {
 
   if (!allowed && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    // La portada sin sesión es la presentación pública; el resto de pantallas, al acceso.
+    url.pathname = pathname === "/" && !email ? "/conoce" : "/login";
     url.search = "";
     return NextResponse.redirect(url);
   }

@@ -20,10 +20,31 @@ export type AiContext = {
   sleep?: (ms: number) => Promise<void>; // inyectable para tests
   now?: () => Date;
   onWarn?: (state: BudgetState) => Promise<void>; // p. ej. enviar el aviso del 80 %
+  globalCapMicros?: number;                         // tope de todas las cuentas (por defecto AI_GLOBAL_MONTHLY_CENTS)
+  globalSpend?: (now: Date) => Promise<number | null>; // inyectable para tests
 };
 
 export class AiBlockedError extends Error {
-  constructor(readonly reason: "blocked" | "would_exceed" | "busy" | "disabled", message: string) { super(message); }
+  constructor(readonly reason: "blocked" | "would_exceed" | "busy" | "disabled" | "global", message: string) { super(message); }
+}
+
+/** Tope de gasto de IA de TODAS las cuentas juntas (comparten la clave de Gemini). Por defecto 10 €/mes; 0 = sin tope. */
+export function globalCapMicros(env: string | undefined = process.env.AI_GLOBAL_MONTHLY_CENTS): number {
+  const n = env === undefined || env.trim() === "" ? 1000 : Number(env);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) * 10_000 : 0;
+}
+
+/** Gasto de todas las cuentas desde el día 1 del mes (UTC). null si no se puede saber (sin clave de servicio): no bloquea. */
+async function realGlobalSpend(now: Date): Promise<number | null> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  try {
+    const { createAdminClient } = await import("@/lib/supabase/admin");
+    const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+    const { data, error } = await createAdminClient().rpc("ai_spend_total", { p_from: from, p_to: now.toISOString() });
+    return error ? null : Number(data ?? 0);
+  } catch {
+    return null;
+  }
 }
 
 const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -64,6 +85,13 @@ export async function runAi(ctx: AiContext, feature: Feature, req: AiRequest, op
   const allowed = canSpend(budget, opts.estimatedMicros ?? 0);
   if (!allowed.ok) {
     throw new AiBlockedError(allowed.reason, allowed.reason === "blocked" ? BLOCKED_MESSAGE : "Esta operación costaría más de lo que te queda de presupuesto este mes.");
+  }
+  const cap = ctx.globalCapMicros ?? globalCapMicros();
+  if (cap > 0) {
+    const total = await (ctx.globalSpend ?? realGlobalSpend)(ctx.now?.() ?? new Date());
+    if (total !== null && total + (opts.estimatedMicros ?? 0) >= cap) {
+      throw new AiBlockedError("global", "La IA ha llegado al límite de este mes para todas las cuentas. Vuelve a estar disponible el día 1.");
+    }
   }
 
   const limit = ctx.maxPerMinute ?? Number(process.env.AI_MAX_RPM ?? 10);
