@@ -330,3 +330,11 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   el asistente de configuración y PROFITY (y sus acciones lo comprueban) y puede ENCENDER «Módulo de producción» (otra cuenta lo conserva si ya estaba activo).
 - Ajustes en cinco bloques con atajos arriba: Cuenta, Avisos, Apariencia y menú, Funciones, Avanzado. Se mantienen `#sin-negocio`, `#revisiones`, `#redes`, `#claude`, `#widgets`.
   «Listas de YouTube» va dentro de «YouTube y vídeos». Objetivos NO se fusiona con Revisión (cambiaría la navegación del dueño).
+
+## Onboarding (cuenta, 15/12)
+- `/bienvenida` (fuera de `(app)`): `src/components/onboarding/onboarding.tsx` (cliente, sin zod) + `bienvenida/actions.ts` (`saveOnboardingProgress`, `finishOnboarding`).
+  `(app)/layout.tsx` redirige allí si `getContext().onboarded` es falso. Plan y pasos pendientes en `docs/PLAN-ONBOARDING.md`.
+- Catálogo puro `src/lib/onboarding/catalog.ts` (usos, tipos, módulos, colores), lógica pura `plan.ts` (pasos, módulos por tipo, objetivo, primeros pasos; tests),
+  esquema Zod solo de servidor `schema.ts`. Columnas nuevas en `profiles` y `businesses` (migración `20261215000001`); las cuentas antiguas ya cuentan como hechas.
+- `finishOnboarding` reclama `onboarding_step = 'building'` con compare-and-set (sin `.or()` en UPDATE: PostgREST falla) y nunca llama a `revalidatePath`.
+- e2e: `ONBOARDING=1 bash scripts/e2e/up.sh` deja al usuario de prueba sin onboarding.

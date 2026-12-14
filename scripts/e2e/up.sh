@@ -4,7 +4,7 @@
 set -euo pipefail
 export PGPASSWORD=postgres
 if [ -z "${KEEP_DB:-}" ]; then bash scripts/db-setup.sh; fi
-psql -h localhost -U postgres -d biburu_test -q <<'SQL' >/dev/null
+PGOPTIONS="-c biburu.onboarding=${ONBOARDING:-0}" psql -h localhost -U postgres -d biburu_test -q <<'SQL' >/dev/null
 do $$ begin
   if not exists (select from pg_roles where rolname='authenticator') then create role authenticator login password 'postgres' noinherit; end if;
   if not exists (select from pg_roles where rolname='service_role') then create role service_role nologin bypassrls; end if;
@@ -15,6 +15,8 @@ grant all on all tables in schema public to service_role;
 grant all on all sequences in schema public to service_role;
 grant execute on all functions in schema public to service_role;
 insert into auth.users (email) values ('yo@example.com') on conflict do nothing;
+-- La cuenta de pruebas entra directa (sin la bienvenida); ONBOARDING=1 la deja pendiente para probarla.
+update public.profiles set onboarded_at = now() where onboarded_at is null and current_setting('biburu.onboarding', true) is distinct from '1';
 SQL
 USER_ID=$(psql -h localhost -U postgres -d biburu_test -Atc "select id from auth.users where email='yo@example.com'")
 cat > /tmp/pgrst.conf <<CONF

@@ -13,7 +13,7 @@ export const getContext = cache(async () => {
   const userId = data?.claims?.sub;
   if (!userId) redirect("/login");
 
-  const load = () => supabase.from("profiles").select("default_workspace_id, timezone, display_name").eq("user_id", userId).maybeSingle();
+  const load = () => supabase.from("profiles").select("default_workspace_id, timezone, display_name, onboarded_at").eq("user_id", userId).maybeSingle();
   let { data: profile, error } = await load();
   let fix: { message: string } | null = null;
   if (!profile?.default_workspace_id) {
@@ -34,5 +34,6 @@ export const getContext = cache(async () => {
     workspaceId: profile.default_workspace_id,
     timezone: profile.timezone,
     displayName: profile.display_name,
+    onboarded: profile.onboarded_at !== null,
   };
 });

@@ -62,9 +62,21 @@ Tareas, notas, captura, calendario y búsqueda son de la persona, no del perfil:
 - Los widgets de Inicio que dependen de un módulo apagado no se ofrecen.
 
 ## Orden de trabajo
-1. Marca Buru y tema de cristal en toda la app (la base visual del onboarding).
-2. Migración + lógica pura + tests.
-3. Onboarding de perfil (sirve también para «Nuevo negocio»).
-4. Onboarding de cuenta + «Primeros pasos».
+1. ✅ Marca Buru y tema de cristal en toda la app (la base visual del onboarding).
+2. ✅ Migración + lógica pura + tests (`20261215000001_onboarding.sql`, `src/lib/onboarding/`).
+3. Onboarding de perfil (sirve también para «Nuevo negocio»). Hecho dentro del de cuenta (nombre, color, tipo, módulos, objetivo);
+   falta lanzarlo solo desde «Nuevo negocio».
+4. ✅ Onboarding de cuenta + «Primeros pasos» (`/bienvenida`, 15/12).
 5. Navegación y pestañas según módulos.
 6. Módulo Contenido con lo de Kreo (YouTube, aprobación, límites, mejores horas, estudio de IA…).
+
+## Cómo quedó el onboarding de cuenta (15/12)
+Inspirado en dos apps que gustan (UpGrade y Milionegle): una pregunta por pantalla, barra de progreso, la palabra clave en azul,
+pausas con Buru, frases de «¿Te identificas?» con Sí/No, maqueta de la pantalla de bloqueo con el aviso de Buru, «Preparando tu BiBuru»
+con lista y %, compromiso firmado y, al final, lo que se ha creado.
+
+Pasos: bienvenida (3 diapositivas) → nombre → para qué → en qué punto estás → 4 frases Sí/No → pausa «tu primer perfil» →
+nombre y color → tipo → módulos → objetivo (cifra grande + barra logarítmica, se puede saltar) → avisos (hora del resumen, permiso) →
+preparando → compromiso → listo. Se saltan los pasos de perfil si solo es «organizarme yo».
+- La firma solo guarda que se firmó, nunca el dibujo.
+- `finishOnboarding` reclama el paso (`building`) con compare-and-set: dos pulsaciones no crean dos negocios.

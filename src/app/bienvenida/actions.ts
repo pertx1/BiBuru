@@ -1,0 +1,90 @@
+"use server";
+
+import { getContext } from "@/lib/context";
+import { isOwner } from "@/lib/owner-server";
+import { KINDS } from "@/lib/onboarding/catalog";
+import { firstSteps, goalFor, needsBusiness } from "@/lib/onboarding/plan";
+import { answersSchema, progressSchema } from "@/lib/onboarding/schema";
+import type { Json } from "@/lib/supabase/database.types";
+
+type Result = { ok: true; created: string[] } | { ok: false; error: string };
+
+/** Guarda por dónde va (si cierra la app, sigue ahí). Nunca falla en voz alta: es solo comodidad. */
+export async function saveOnboardingProgress(input: unknown): Promise<void> {
+  const p = progressSchema.safeParse(input);
+  if (!p.success) return;
+  const { supabase, userId } = await getContext();
+  const a = p.data.answers;
+  const patch: { onboarding_step: string; onboarding: Json; display_name?: string; use_cases?: string[] } = { onboarding_step: p.data.step, onboarding: a as Json };
+  if (a.name) patch.display_name = a.name;
+  if (a.useCases) patch.use_cases = a.useCases;
+  await supabase.from("profiles").update(patch).eq("user_id", userId).is("onboarded_at", null);
+}
+
+/**
+ * Termina el onboarding: guarda el perfil de la persona y crea su primer perfil (negocio, marca o canal) con sus módulos,
+ * la meta y los «Primeros pasos». Se reclama antes (onboarding_step = 'building') para no crear nada dos veces.
+ */
+export async function finishOnboarding(input: unknown): Promise<Result> {
+  const p = answersSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Revisa las respuestas" };
+  const a = p.data;
+  const { supabase, userId, workspaceId } = await getContext();
+
+  // Compare-and-set sobre el paso actual (sin `or` en un UPDATE: PostgREST lo resuelve mal).
+  const { data: current } = await supabase.from("profiles").select("onboarding_step, onboarded_at").eq("user_id", userId).maybeSingle();
+  if (!current || current.onboarded_at || current.onboarding_step === "building") return { ok: true, created: [] }; // ya hecho o en marcha en otra pestaña
+  let claim = supabase.from("profiles")
+    .update({ onboarding_step: "building", display_name: a.name, use_cases: a.useCases, daily_digest_time: a.digestTime, onboarding: { stage: a.stage, statements: a.statements } as Json })
+    .eq("user_id", userId).is("onboarded_at", null);
+  claim = current.onboarding_step === null ? claim.is("onboarding_step", null) : claim.eq("onboarding_step", current.onboarding_step);
+  const { data: claimed, error: claimErr } = await claim.select("id");
+  if (claimErr) { console.error("[onboarding] claim:", claimErr.message); return { ok: false, error: "No se pudo guardar. Inténtalo otra vez." }; }
+  if (!claimed?.length) return { ok: true, created: [] }; // otra pestaña ganó la carrera
+
+  const created: string[] = [];
+  try {
+    let businessId: string | null = null;
+    const biz = needsBusiness(a.useCases) ? a.business : null;
+    if (biz) {
+      const owner = await isOwner();
+      const modules = owner ? biz.modules : biz.modules.filter((m) => m !== "production");
+      const kind = KINDS.find((k) => k.id === biz.kind);
+      const spec = goalFor(modules);
+      const goalTitle = spec && a.goal ? spec.title(a.goal) : null;
+      const { data, error } = await supabase.from("businesses").insert({
+        workspace_id: workspaceId, user_id: userId, name: biz.name, color: biz.color, icon: kind?.icon ?? "briefcase",
+        kind: biz.kind, modules, onboarded_at: new Date().toISOString(), goal_hint: goalTitle, production_enabled: modules.includes("production"),
+      }).select("id").single();
+      if (error) throw new Error(`negocio: ${error.message}`);
+      businessId = data.id;
+      created.push(`Tu perfil «${biz.name}»`);
+
+      if (spec && a.goal && goalTitle) {
+        const revenue = spec.type === "revenue";
+        const { error: gErr } = await supabase.from("goals").insert({
+          workspace_id: workspaceId, user_id: userId, business_id: businessId, title: goalTitle,
+          measure_type: revenue ? "euros" : "number", target_value: a.goal * 100, auto_source: revenue ? "income" : null,
+          period_start: revenue ? new Date().toISOString().slice(0, 10) : null,
+        });
+        if (gErr) console.error("[onboarding] objetivo:", gErr.message); else created.push(`Tu objetivo: ${goalTitle.toLowerCase()}`);
+      }
+    }
+
+    const steps = firstSteps({ useCases: a.useCases, statements: a.statements, business: biz });
+    if (steps.length) {
+      const { error } = await supabase.from("tasks").insert(steps.map((title) => ({ workspace_id: workspaceId, user_id: userId, title, priority: 2, business_id: businessId })));
+      if (error) console.error("[onboarding] primeros pasos:", error.message); else created.push(`${steps.length} primeros pasos en Tareas`);
+    }
+    created.push(`Resumen diario a las ${a.digestTime}`);
+
+    const { error: doneErr } = await supabase.from("profiles").update({ onboarding_step: "done", onboarded_at: new Date().toISOString() }).eq("user_id", userId);
+    if (doneErr) throw new Error(`perfil: ${doneErr.message}`);
+  } catch (e) {
+    console.error("[onboarding] terminar:", e instanceof Error ? e.message : e);
+    await supabase.from("profiles").update({ onboarding_step: "notify" }).eq("user_id", userId).is("onboarded_at", null);
+    return { ok: false, error: "No se pudo preparar todo. Inténtalo otra vez." };
+  }
+  // Sin revalidatePath: re-renderizaría /bienvenida (ya hecha → a Inicio) y se saltaría la promesa. «Entrar» hace refresh.
+  return { ok: true, created };
+}

@@ -8,8 +8,12 @@ import { ToastProvider } from "@/components/ui/toast";
 import { countInbox } from "@/lib/notes/data";
 import { getUiPrefs } from "@/lib/home/prefs";
 import { DEFAULT_TABS } from "@/lib/home/nav";
+import { redirect } from "next/navigation";
+import { getContext } from "@/lib/context";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  // Cuenta nueva sin terminar el onboarding: primero la bienvenida (las cuentas de antes ya cuentan como hechas).
+  if (!(await getContext()).onboarded) redirect("/bienvenida");
   const [inboxCount, nav] = await Promise.all([countInbox().catch(() => 0), getUiPrefs().catch(() => ({ tabs: DEFAULT_TABS, showCapture: false }))]);
   return (
     <ToastProvider>

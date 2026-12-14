@@ -464,3 +464,12 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - A petición («métele mejor al glass y el fondo claro más azulito»): fondo claro azul hielo con luces grandes (cielo, agua, bruma, BiBuru), tarjetas de cristal muy transparentes con reflejo y filo de luz, chips seleccionados con la cápsula brillante.
 - Todo con reglas globales y tokens: ninguna pantalla cambió de clases, así el cambio es reversible desde `globals.css`.
 - Segunda vuelta (14/12, «absolutamente todo glass en el claro, que se note más»): en el tema claro TODA superficie es cristal (surface, surface-2, fill, selectores de color, citas del calendario, hojas y diálogos, esqueletos) con reglas `html:not(.dark)` de baja especificidad en `globals.css`; fondo más azul con más luces, cristal más transparente y filo de luz más grueso. Noche se queda como estaba.
+
+## Onboarding de cuenta en `/bienvenida` (15/12)
+- Migración `20261215000001_onboarding.sql` (aditiva): `profiles.use_cases/onboarding_step/onboarding/onboarded_at`,
+  `businesses.kind/modules/onboarded_at/brand/goal_hint`. Las cuentas y negocios que ya existían quedan como hechos (y con todos los módulos):
+  al dueño no le cambia nada.
+- El layout de la app manda a `/bienvenida` a quien no tenga `onboarded_at`. Cada paso se guarda al avanzar (se sigue donde se quedó).
+- Al terminar crea el negocio (Producción solo si `isOwner()`), el objetivo (euros con ingresos automáticos o número), 3–5 tareas
+  «Primeros pasos» y la hora del resumen. Sin `revalidatePath`: re-renderizaría `/bienvenida`, cuyo redirect se saltaba las pantallas finales.
+- `scripts/e2e/up.sh` marca al usuario de prueba como hecho salvo con `ONBOARDING=1`.
