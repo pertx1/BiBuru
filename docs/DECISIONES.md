@@ -421,3 +421,11 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
   (`scripts/demo/seed-demo.sql` → `landing-shots.mjs` → `to-webp.py`, WebP de 30–55 KB en `public/conoce/`). `/login?modo=crear` abre «Crear cuenta».
 - Importes siempre con separador de miles («5.755,74 €», `useGrouping: "always"`): en un panel con cifras juntas, mezclar «5755» y «23.448» parecía un error.
 - Widget de Ahorro en el móvil: dos tarjetas arriba y la hucha a lo ancho (antes se cortaban las tres cifras).
+
+## Ocultar lo del dueño y ordenar Ajustes (14/12)
+- Pasos 1–3 de «preparar para vender poco a poco», con la condición de que al dueño no le cambie nada.
+- Dueño = `OWNER_EMAILS`; si está vacía, `ALLOWED_EMAILS`; si también, todos. Así, antes de configurar nada, todo sigue igual para todos.
+- Ocultos para otras cuentas: asistente de configuración (claves VAPID, etc.), importar desde PROFITY y activar el módulo de producción (Akerra).
+  No hacen falta redirecciones: las pantallas de producción ya dependen de `production_enabled`, que otra cuenta no puede encender.
+- Ajustes en bloques (Cuenta / Avisos / Apariencia y menú / Funciones / Avanzado) con atajos; las dos secciones de YouTube, juntas.
+- Objetivos se queda aparte de Revisión: fusionarlos movía pantallas del dueño. Se reconsiderará con los módulos opcionales (paso 4).

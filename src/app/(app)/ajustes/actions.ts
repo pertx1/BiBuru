@@ -3,11 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContext } from "@/lib/context";
+import { isOwner } from "@/lib/owner-server";
 import { webPushSender } from "@/lib/notifications/push";
 import { newWidgetToken } from "@/lib/widget/data";
 import { newMcpToken } from "@/lib/mcp/token";
 import { buildWidgetScript } from "@/lib/widget/script";
 import type { ActionResult } from "@/lib/schemas";
+
+const OWNER_ONLY = "Esta opción no está disponible en tu cuenta.";
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora no válida");
 
@@ -140,6 +143,7 @@ export async function deleteAccount(confirmEmail: string): Promise<ActionResult>
  */
 export async function generateSetupKeys(): Promise<ActionResult & { keys?: Record<string, string> }> {
   await getContext(); // exige sesión
+  if (!(await isOwner())) return { ok: false, error: OWNER_ONLY };
   const { randomBytes } = await import("node:crypto");
   const webpush = (await import("web-push")).default;
   const v = webpush.generateVAPIDKeys();
@@ -171,6 +175,7 @@ async function profityPlanFrom(text: string, separateVinted: boolean) {
 /** Paso 1: lee el JSON de PROFITY y enseña qué se va a importar (no escribe nada). */
 export async function previewProfityImport(text: string): Promise<ActionResult & { preview?: ProfityPreview }> {
   await getContext();
+  if (!(await isOwner())) return { ok: false, error: OWNER_ONLY };
   const r = await profityPlanFrom(String(text ?? ""), true);
   if ("error" in r) return { ok: false, error: r.error! };
   const { expectedTotals } = await import("@/lib/profity-import");
@@ -200,6 +205,7 @@ export async function runProfityImport(text: string, names: z.infer<typeof impor
   const n = importNames.safeParse(names);
   if (!n.success) return { ok: false, error: "Indica el nombre del negocio." };
   const { supabase, workspaceId, userId } = await getContext();
+  if (!(await isOwner())) return { ok: false, error: OWNER_ONLY };
   const r = await profityPlanFrom(String(text ?? ""), n.data.separateVinted);
   if ("error" in r) return { ok: false, error: r.error! };
   try {

@@ -321,3 +321,9 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Tope de IA de todas las cuentas: `AI_GLOBAL_MONTHLY_CENTS` (por defecto 10 €; `ai_spend_total` solo service_role), además del presupuesto de cada cuenta.
 - `/conoce` = portada pública (sin sesión, `/` redirige allí). Capturas: `scripts/demo/seed-demo.sql` + `landing-shots.mjs` + `to-webp.py`. Importes con separador de miles siempre.
 
+
+## Cuentas de otros (preparar para vender)
+- `isOwnerEmail` (`src/lib/owner.ts`, servidor: `isOwner()` en `owner-server.ts`): `OWNER_EMAILS`, si no `ALLOWED_EMAILS`, si no todos. Solo el dueño ve en Ajustes
+  el asistente de configuración y PROFITY (y sus acciones lo comprueban) y puede ENCENDER «Módulo de producción» (otra cuenta lo conserva si ya estaba activo).
+- Ajustes en cinco bloques con atajos arriba: Cuenta, Avisos, Apariencia y menú, Funciones, Avanzado. Se mantienen `#sin-negocio`, `#revisiones`, `#redes`, `#claude`, `#widgets`.
+  «Listas de YouTube» va dentro de «YouTube y vídeos». Objetivos NO se fusiona con Revisión (cambiaría la navegación del dueño).

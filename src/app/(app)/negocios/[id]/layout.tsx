@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import { BusinessFormButton } from "@/components/businesses/business-form";
 import { BusinessIcon } from "@/components/businesses/business-icon";
 import { BusinessTabs } from "@/components/businesses/business-tabs";
+import { isOwner } from "@/lib/owner-server";
 import { getBusiness } from "@/lib/data";
 import { z } from "zod";
 
 export default async function BusinessLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const business = await getBusiness(id);
+  const [business, owner] = await Promise.all([getBusiness(id), isOwner()]);
   if (!business) notFound();
   return (
     <>
@@ -20,7 +21,7 @@ export default async function BusinessLayout({ children, params }: { children: R
           <h1 className="truncate font-display text-[2rem] leading-tight">{business.name}{business.archived && <span className="ml-2 text-sm font-normal text-muted">archivado</span>}</h1>
           {business.description && <p className="truncate text-sm text-muted">{business.description}</p>}
         </div>
-        <BusinessFormButton business={business} />
+        <BusinessFormButton business={business} canProduction={owner} />
       </header>
       <BusinessTabs id={id} production={business.production_enabled} />
       <div className="mt-5">{children}</div>

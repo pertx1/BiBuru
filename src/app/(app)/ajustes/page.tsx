@@ -28,6 +28,7 @@ import { ReviewSettings } from "@/components/review/review-settings";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/login/actions";
+import { isOwnerEmail } from "@/lib/owner";
 
 export const metadata = { title: "Ajustes" };
 
@@ -47,16 +48,35 @@ async function mcpStatus() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border border-border bg-surface p-4">
-      <h2 className="mb-3 text-sm font-semibold">{title}</h2>
+      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
       {children}
     </section>
   );
 }
 
+/** Bloque de Ajustes: título pequeño en mayúsculas y sus secciones. */
+function Group({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <div id={id} className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="mt-2 text-xs font-medium uppercase tracking-wide text-muted">{title}</h2>
+      {children}
+    </div>
+  );
+}
+
+const GROUPS = [
+  { id: "cuenta", label: "Cuenta" },
+  { id: "avisos", label: "Avisos" },
+  { id: "apariencia", label: "Apariencia y menú" },
+  { id: "funciones", label: "Funciones" },
+  { id: "avanzado", label: "Avanzado" },
+] as const;
+
 export default async function AjustesPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const sp = await searchParams;
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
+  const owner = isOwnerEmail(auth.user?.email);
   const { data: profile } = await supabase
     .from("profiles")
     .select("*")
@@ -87,63 +107,84 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title="Ajustes" />
+      <nav aria-label="Secciones de Ajustes" className="mb-4 flex max-w-xl flex-wrap gap-2">
+        {GROUPS.map((g) => (
+          <a key={g.id} href={`#${g.id}`} className="inline-flex min-h-11 items-center rounded-full bg-fill px-3 text-sm md:min-h-8">{g.label}</a>
+        ))}
+      </nav>
       <div className="flex max-w-xl flex-col gap-4">
-        <Section title="Cuenta">
-          <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
-            <dt className="text-muted">Correo</dt>
-            <dd>{auth.user?.email}</dd>
-            <dt className="text-muted">Zona horaria</dt>
-            <dd>{profile?.timezone ?? "Europe/Madrid"}</dd>
-            <dt className="text-muted">Presupuesto IA</dt>
-            <dd>{((profile?.ai_monthly_budget_cents ?? 1000) / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })} / mes</dd>
-          </dl>
-        </Section>
-        {unassigned.length > 0 && <div id="sin-negocio" className="scroll-mt-20"><Section title="Cuentas sin negocio"><UnassignedAccounts accounts={unassigned} businesses={businesses} /></Section></div>}
-        <Section title="Avisos en este dispositivo"><PushSetup vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} devices={devices ?? []} /></Section>
-        {p && (
-          <Section title="Qué avisos quieres">
-            <NotificationSettingsForm initial={{
-              task_reminders_enabled: p.task_reminders_enabled, event_lead_minutes: p.event_lead_minutes, quiet_hours_start: p.quiet_hours_start, quiet_hours_end: p.quiet_hours_end,
-              daily_digest_enabled: p.daily_digest_enabled, daily_digest_time: p.daily_digest_time, overdue_alert_enabled: p.overdue_alert_enabled, overdue_alert_time: p.overdue_alert_time,
-              weekly_review_enabled: p.weekly_review_enabled, weekly_review_dow: p.weekly_review_dow, weekly_review_time: p.weekly_review_time,
-            }} />
+        <Group id="cuenta" title="Cuenta">
+          <Section title="Tu cuenta">
+            <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
+              <dt className="text-muted">Correo</dt>
+              <dd>{auth.user?.email}</dd>
+              <dt className="text-muted">Zona horaria</dt>
+              <dd>{profile?.timezone ?? "Europe/Madrid"}</dd>
+              <dt className="text-muted">Presupuesto IA</dt>
+              <dd>{((profile?.ai_monthly_budget_cents ?? 1000) / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })} / mes</dd>
+            </dl>
           </Section>
-        )}
-        {p && (
-          <div id="revisiones" className="scroll-mt-20"><Section title="Revisiones (diaria, semanal y mensual)">
-            <ReviewSettings initial={{
-              review_daily_enabled: p.review_daily_enabled, review_daily_time: p.review_daily_time.slice(0, 5),
-              review_weekly_enabled: p.review_weekly_enabled, review_weekly_dow: p.review_weekly_dow, review_weekly_time: p.review_weekly_time.slice(0, 5),
-              review_monthly_enabled: p.review_monthly_enabled, review_monthly_time: p.review_monthly_time.slice(0, 5),
-            }} />
+          <Section title="Tus datos"><DataSettings email={auth.user?.email ?? ""} /></Section>
+          <Section title="Instalar la app"><InstallGuide /></Section>
+        </Group>
+
+        <Group id="avisos" title="Avisos">
+          <Section title="Avisos en este dispositivo"><PushSetup vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} devices={devices ?? []} /></Section>
+          {p && (
+            <Section title="Qué avisos quieres">
+              <NotificationSettingsForm initial={{
+                task_reminders_enabled: p.task_reminders_enabled, event_lead_minutes: p.event_lead_minutes, quiet_hours_start: p.quiet_hours_start, quiet_hours_end: p.quiet_hours_end,
+                daily_digest_enabled: p.daily_digest_enabled, daily_digest_time: p.daily_digest_time, overdue_alert_enabled: p.overdue_alert_enabled, overdue_alert_time: p.overdue_alert_time,
+                weekly_review_enabled: p.weekly_review_enabled, weekly_review_dow: p.weekly_review_dow, weekly_review_time: p.weekly_review_time,
+              }} />
+            </Section>
+          )}
+          {p && (
+            <div id="revisiones" className="scroll-mt-20"><Section title="Revisiones (diaria, semanal y mensual)">
+              <ReviewSettings initial={{
+                review_daily_enabled: p.review_daily_enabled, review_daily_time: p.review_daily_time.slice(0, 5),
+                review_weekly_enabled: p.review_weekly_enabled, review_weekly_dow: p.review_weekly_dow, review_weekly_time: p.review_weekly_time.slice(0, 5),
+                review_monthly_enabled: p.review_monthly_enabled, review_monthly_time: p.review_monthly_time.slice(0, 5),
+              }} />
+            </Section></div>
+          )}
+        </Group>
+
+        <Group id="apariencia" title="Apariencia y menú">
+          <Section title="Tema"><ThemeToggle /></Section>
+          <Section title="Navegación"><NavSettings {...await getUiPrefs().then((u) => ({ tabs: u.tabs, showCapture: u.showCapture }))} /></Section>
+        </Group>
+
+        <Group id="funciones" title="Funciones">
+          <Section title="Inteligencia artificial">
+            <BudgetBanner />
+            <AiSettingsForm hasKey={hasGeminiKey()} budgetEur={budgetCents / 100} autoApply={p?.ai_auto_apply ?? false} spentMicros={budget.spentMicros} pct={budget.pct} byFeature={budget.byFeature} prices={prices} />
+          </Section>
+          <Section title="Noticias">
+            <NewsSettings settings={{ enabled: p?.news_enabled ?? true, time: (p?.news_time ?? "08:00").slice(0, 5), weekends: p?.news_weekends ?? true }} topics={newsTopics ?? []} sources={(newsSources ?? []) as SourceView[]} />
+          </Section>
+          <div id="redes" className="scroll-mt-20"><Section title="Redes">
+            <SocialSettings initial={{ social_alerts_enabled: p?.social_alerts_enabled ?? false }} />
           </Section></div>
-        )}
-        <Section title="Inteligencia artificial">
-          <BudgetBanner />
-          <AiSettingsForm hasKey={hasGeminiKey()} budgetEur={budgetCents / 100} autoApply={p?.ai_auto_apply ?? false} spentMicros={budget.spentMicros} pct={budget.pct} byFeature={budget.byFeature} prices={prices} />
-        </Section>
-        <Section title="Listas de YouTube (sin Google Cloud)">
-          <PlaylistFeeds feeds={(feeds ?? []).map((f) => ({ id: f.id, title: f.title, lastCheckedAt: f.last_checked_at, lastError: f.last_error, lastAdded: f.last_added }))} />
-        </Section>
-        <Section title="YouTube y vídeos">
-          <YoutubeSettings configured={!!googleConfig() && !!process.env.TOKEN_ENCRYPTION_KEY} longMinutes={p?.video_long_minutes ?? 20} flash={sp.google}
-            status={integ ? { email: integ.account_email, lastSyncAt: integ.last_sync_at, lastError: integ.last_sync_error, lastAdded: integ.last_sync_added, likes: integ.sync_likes, playlists: Array.isArray(integ.sync_playlists) ? (integ.sync_playlists as { id: string; title: string }[]) : [] } : null} />
-        </Section>
-        <div id="redes" className="scroll-mt-20"><Section title="Redes">
-          <SocialSettings initial={{ social_alerts_enabled: p?.social_alerts_enabled ?? false }} />
-        </Section></div>
-        <Section title="Apariencia"><ThemeToggle /></Section>
-        <Section title="Noticias">
-          <NewsSettings settings={{ enabled: p?.news_enabled ?? true, time: (p?.news_time ?? "08:00").slice(0, 5), weekends: p?.news_weekends ?? true }} topics={newsTopics ?? []} sources={(newsSources ?? []) as SourceView[]} />
-        </Section>
-        <Section title="Navegación"><NavSettings {...await getUiPrefs().then((u) => ({ tabs: u.tabs, showCapture: u.showCapture }))} /></Section>
-        <Section title="Instalar la app"><InstallGuide /></Section>
-        <div id="claude" className="scroll-mt-20"><Section title="Conectar Claude"><ClaudeConnector status={await mcpStatus()} /></Section></div>
-        <div id="widgets" className="scroll-mt-20"><Section title="Widgets de iPhone"><WidgetSetup {...await widgetStatus()} /></Section></div>
-        <Section title="Asistente de configuración"><KeyGenerator /></Section>
-        <Section title="Importar desde PROFITY"><ProfityImport /></Section>
-        <Section title="Tus datos"><DataSettings email={auth.user?.email ?? ""} /></Section>
-        <form action={signOut}>
+          {unassigned.length > 0 && <div id="sin-negocio" className="scroll-mt-20"><Section title="Cuentas sin negocio"><UnassignedAccounts accounts={unassigned} businesses={businesses} /></Section></div>}
+          <Section title="YouTube y vídeos">
+            <YoutubeSettings configured={!!googleConfig() && !!process.env.TOKEN_ENCRYPTION_KEY} longMinutes={p?.video_long_minutes ?? 20} flash={sp.google}
+              status={integ ? { email: integ.account_email, lastSyncAt: integ.last_sync_at, lastError: integ.last_sync_error, lastAdded: integ.last_sync_added, likes: integ.sync_likes, playlists: Array.isArray(integ.sync_playlists) ? (integ.sync_playlists as { id: string; title: string }[]) : [] } : null} />
+            <div className="mt-4 border-t border-border pt-4">
+              <h4 className="mb-3 text-sm font-medium">Listas de YouTube sin Google Cloud</h4>
+              <PlaylistFeeds feeds={(feeds ?? []).map((f) => ({ id: f.id, title: f.title, lastCheckedAt: f.last_checked_at, lastError: f.last_error, lastAdded: f.last_added }))} />
+            </div>
+          </Section>
+        </Group>
+
+        <Group id="avanzado" title="Avanzado">
+          <div id="claude" className="scroll-mt-20"><Section title="Conectar Claude"><ClaudeConnector status={await mcpStatus()} /></Section></div>
+          <div id="widgets" className="scroll-mt-20"><Section title="Widgets de iPhone"><WidgetSetup {...await widgetStatus()} /></Section></div>
+          {owner && <Section title="Asistente de configuración"><KeyGenerator /></Section>}
+          {owner && <Section title="Importar desde PROFITY"><ProfityImport /></Section>}
+        </Group>
+
+        <form action={signOut} className="mt-2">
           <Button type="submit" variant="secondary">Cerrar sesión</Button>
         </form>
       </div>

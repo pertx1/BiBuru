@@ -6,6 +6,7 @@ import { PeriodSelector } from "@/components/businesses/period-selector";
 import { StatsPanel } from "@/components/businesses/stats-panel";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
+import { isOwner } from "@/lib/owner-server";
 import { getTotalsWithPrevious, listBusinesses } from "@/lib/data";
 import { formatEUR, variationPct } from "@/lib/money";
 import { periodFromParams, type PeriodSearchParams } from "@/lib/period-params";
@@ -16,13 +17,13 @@ export default async function NegociosPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const { preset, period } = periodFromParams(sp);
   const showArchived = sp.archivados === "1";
-  const [businesses, totals] = await Promise.all([listBusinesses(showArchived), getTotalsWithPrevious(period)]);
+  const [businesses, totals, owner] = await Promise.all([listBusinesses(showArchived), getTotalsWithPrevious(period), isOwner()]);
 
   return (
     <>
       <PageHeader title="Negocios" subtitle="Todos tus negocios de un vistazo." />
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <BusinessFormButton />
+        <BusinessFormButton canProduction={owner} />
         <Link href={showArchived ? "/negocios" : "/negocios?archivados=1"} className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-2">
           {showArchived ? "Ocultar archivados" : "Ver archivados"}
         </Link>

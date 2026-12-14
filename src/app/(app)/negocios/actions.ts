@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { isOwner } from "@/lib/owner-server";
 import { getContext } from "@/lib/context";
 import { loadStockLinkContext, syncStockTasks } from "@/lib/stock/service";
 import { resolveLineStock } from "@/lib/stock/link";
@@ -32,6 +33,11 @@ export async function saveBusiness(_prev: ActionResult | null, fd: FormData): Pr
   const { supabase, workspaceId, userId } = await getContext();
   const { id, ...v } = parsed.data;
   const description = v.description ?? null;
+  // Solo el dueño activa producción; otra cuenta puede mantenerla si ya estaba activa, pero no encenderla.
+  if (v.production_enabled && !(await isOwner())) {
+    const { data: prev } = id ? await supabase.from("businesses").select("production_enabled").eq("id", id).eq("workspace_id", workspaceId).maybeSingle() : { data: null };
+    v.production_enabled = prev?.production_enabled ?? false;
+  }
   if (id) {
     const { error } = await supabase.from("businesses").update({ ...v, description }).eq("id", id).eq("workspace_id", workspaceId);
     if (error) return dbError("business.update", error);

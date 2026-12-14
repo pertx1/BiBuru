@@ -17,7 +17,8 @@ const ICON_LABELS: Record<string, string> = {
   code: "Código", utensils: "Cubiertos", dumbbell: "Pesa", music: "Música", home: "Casa", sparkles: "Destellos",
 };
 
-export function BusinessFormButton({ business }: { business?: Business }) {
+/** `canProduction`: solo el dueño puede activar el módulo de producción (si ya está activo, se sigue viendo). */
+export function BusinessFormButton({ business, canProduction = true }: { business?: Business; canProduction?: boolean }) {
   const [open, setOpen] = useState(false);
   const [color, setColor] = useState(business?.color ?? BUSINESS_COLORS[0]);
   const router = useRouter();
@@ -53,10 +54,10 @@ export function BusinessFormButton({ business }: { business?: Business }) {
               {BUSINESS_ICONS.map((i) => <option key={i} value={i}>{ICON_LABELS[i]}</option>)}
             </Select>
           </Field>
-          <label className="flex min-h-11 items-start gap-3 text-sm">
+          {(canProduction || business?.production_enabled) && <label className="flex min-h-11 items-start gap-3 text-sm">
             <input type="checkbox" name="production_enabled" defaultChecked={business?.production_enabled} className="mt-1 size-5" />
             <span><span className="font-medium">Módulo de producción</span><br /><span className="text-xs text-muted">Stock de prendas y DTF, bolsa para la imprenta, reglas de color y facturas (como en PROFITY).</span></span>
-          </label>
+          </label>}
           <fieldset>
             <legend className="mb-1.5 text-sm font-medium">Color</legend>
             <div className="flex flex-wrap gap-2">
