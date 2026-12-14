@@ -451,3 +451,10 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
   con IA con créditos, mejores horas y huecos libres, resumen semanal de contenido, análisis de competencia, borradores de respuesta, planificar el tiempo.
 - Las funciones de ropa (producción, DTF, bolsa, reglas) quedan como módulo opcional; al dueño no le cambia nada.
 - Pendiente: acceso al código de Kreo (está en otra cuenta) para copiar en vez de rehacer.
+- TikTok, 100 % legal (a petición: «busca una legal»): se deja de bajar vídeos de TikTok (página pública con cookies y respaldo tikwm.com, contra sus
+  condiciones). Ahora: oEmbed oficial de TikTok (título, autor, portada) → la IA analiza texto + portada; para el vídeo entero, «Subir el vídeo» (lo sube
+  la persona). `TIKTOK_FETCH_FALLBACK` ya no se usa; `scripts/e2e/tiktok-video.mjs` se quita (probaba la descarga). `tiktok_fetch` = si el oEmbed respondió.
+- Respuestas a los choques de la fusión: vender implica pagar Vercel Pro + Supabase Pro (se acepta, la regla de 0 € fijos queda para el uso propio);
+  Stripe y términos legales a nombre de los padres con gestoría (como Bertakoa).
+- Onboarding (a petición): uno potente al crear la cuenta y otro por cada perfil/negocio nuevo que lo personaliza (tipo, módulos, redes, objetivos).
+  Diseño en `docs/PLAN-ONBOARDING.md`.
