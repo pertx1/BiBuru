@@ -14,13 +14,13 @@
  * Los nombres de siempre (--background, --accent…) apuntan a los del tema, así ninguna pantalla cambia de clases.
  */
 :root {
-  --color-paper: #d6e6ff;            /* fondo: azul hielo */
+  --color-paper: #bcd5ff;            /* fondo: azul cielo */
   --color-paper-2: #ffffff;          /* tarjeta sólida (bajo el cristal) */
   --color-paper-3: #dce8ff;          /* hundido / hover */
   --color-ink: #0a1a4a;              /* texto: azul noche */
   --color-ink-2: #1b2b63;
   --color-muted: #3d4d7a;
-  --color-rule: #d6e2fb;
+  --color-rule: rgb(255 255 255 / 0.7);
   --color-field: #b8c9ee;
   --color-accent: #1951fc;           /* BiBuru */
   --color-accent-2: #3781fc;         /* Cielo (degradado de las cápsulas) */
@@ -35,26 +35,26 @@
   --color-grid: #dfe8fb;
   --color-sheet: #ffffff;
   --color-nav: rgb(255 255 255 / 0.55);
-  --color-glow-1: #5b9bff;           /* Cielo */
-  --color-glow-2: #7fd4ff;           /* Agua */
+  --color-glow-1: #3d86ff;           /* Cielo */
+  --color-glow-2: #5cc8ff;           /* Agua */
   --color-glow-3: #1951fc;           /* BiBuru */
-  --color-glow-4: #a8c4ff;           /* Bruma */
-  --color-wash-1: #dce9ff;
-  --color-wash-2: #b9d3ff;
-  --glass-fill: rgb(255 255 255 / 0.4);
-  --glass-fill-strong: rgb(255 255 255 / 0.6);
+  --color-glow-4: #8fb0ff;           /* Bruma */
+  --color-wash-1: #d2e3ff;
+  --color-wash-2: #a4c4ff;
+  --glass-fill: rgb(255 255 255 / 0.3);
+  --glass-fill-strong: rgb(255 255 255 / 0.45);
   --glass-line: rgb(255 255 255 / 0.85);
-  --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1) 50%, rgb(255 255 255 / 0.3));
-  --glass-hi: rgb(255 255 255 / 0.95);
-  --glass-lo: rgb(255 255 255 / 0.3);
-  --glass-blur: 28px;
+  --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.12) 42%, rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.4));
+  --glass-hi: rgb(255 255 255 / 1);
+  --glass-lo: rgb(255 255 255 / 0.45);
+  --glass-blur: 30px;
   --font-display-face: "Funnel Display Variable", "Funnel Display", "Funnel Sans Variable", ui-sans-serif, sans-serif;
   --font-body-face: "Funnel Sans Variable", "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
   --font-outlier-face: "Red Hat Mono Variable", "Red Hat Mono", ui-monospace, monospace;
   --radius-card: 20px;
   --radius-entry: 24px;
   --radius-pill: 999px;
-  --shadow-lift: inset 1.5px 1.5px 0 -0.5px var(--glass-hi), inset -1px -1px 0 var(--glass-lo), 0 2px 6px rgb(10 26 74 / 0.06), 0 24px 48px -18px rgb(25 81 252 / 0.45);
+  --shadow-lift: inset 2px 2px 0 -0.5px var(--glass-hi), inset -1.5px -1.5px 0 -0.5px var(--glass-lo), inset 0 1px 18px rgb(255 255 255 / 0.45), 0 2px 8px rgb(10 26 74 / 0.06), 0 30px 60px -20px rgb(25 81 252 / 0.6);
   --key-edge: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(10 26 74 / 0.08);
   --tracking-display: -0.03em;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -88,7 +88,7 @@
   --tip-fg: #ffffff;
   --glass: var(--glass-fill-strong);
   --glass-edge: var(--glass-line);
-  --card-shadow: inset 1.5px 1.5px 0 -0.5px var(--glass-hi), inset -1px -1px 0 var(--glass-lo), inset 0 0 0 1px rgb(255 255 255 / 0.45), inset 0 0 24px rgb(255 255 255 / 0.25), 0 2px 6px rgb(10 26 74 / 0.05), 0 24px 48px -22px rgb(25 81 252 / 0.45);
+  --card-shadow: inset 2px 2px 0 -0.5px var(--glass-hi), inset -1.5px -1.5px 0 -0.5px var(--glass-lo), inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 0 1px 18px rgb(255 255 255 / 0.45), 0 2px 8px rgb(10 26 74 / 0.06), 0 30px 60px -24px rgb(25 81 252 / 0.6);
 
   /* Valores del modo «Noche»; .dark los conecta. */
   --dk-color-paper: #020a2c;
@@ -237,7 +237,9 @@ body {
     radial-gradient(40rem 34rem at 104% 6%, color-mix(in oklab, var(--color-glow-2) 85%, transparent), transparent 68%),
     radial-gradient(38rem 32rem at 18% 72%, color-mix(in oklab, var(--color-glow-4) 85%, transparent), transparent 70%),
     radial-gradient(52rem 40rem at 78% 108%, color-mix(in oklab, var(--color-glow-3) 45%, transparent), transparent 70%),
-    radial-gradient(30rem 24rem at 55% 40%, color-mix(in oklab, var(--color-glow-2) 35%, transparent), transparent 70%),
+    radial-gradient(30rem 24rem at 55% 40%, color-mix(in oklab, var(--color-glow-2) 55%, transparent), transparent 70%),
+    radial-gradient(26rem 22rem at 92% 62%, color-mix(in oklab, var(--color-glow-1) 55%, transparent), transparent 70%),
+    radial-gradient(22rem 18rem at 35% 18%, rgb(255 255 255 / 0.55), transparent 70%),
     linear-gradient(160deg, var(--color-wash-1), var(--color-wash-2)),
     var(--background);
   background-attachment: fixed;
@@ -271,16 +273,16 @@ body {
   border-color: transparent;
   background-image: var(--glass-sheen);
   box-shadow: var(--card-shadow);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(2);
+  backdrop-filter: blur(var(--glass-blur)) saturate(2);
 }
 :is(a, button, label, summary):is(.rounded-full, .rounded-lg, .rounded-md).border-border.bg-surface {
   background-color: var(--glass-fill-strong);
   background-image: var(--glass-sheen);
   border-color: var(--glass-line);
   box-shadow: inset 1px 1px 0 var(--glass-hi), inset -1px -1px 0 var(--glass-lo), 0 6px 16px -10px rgb(25 81 252 / 0.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.8);
-  backdrop-filter: blur(16px) saturate(1.8);
+  -webkit-backdrop-filter: blur(16px) saturate(2);
+  backdrop-filter: blur(16px) saturate(2);
 }
 :is(a, button, label, summary):is(.rounded-full, .rounded-lg, .rounded-md).border-border.bg-surface:hover {
   background-color: color-mix(in oklab, var(--glass-fill-strong), white 25%);
@@ -338,6 +340,74 @@ h1, h2, h3 { font-family: var(--font-display-face); }
   -webkit-backdrop-filter: blur(32px) saturate(1.9);
   backdrop-filter: blur(32px) saturate(1.9);
   box-shadow: inset 0 0 0 1px var(--glass-edge), var(--shadow-lift);
+}
+
+/*
+ * Tema claro: TODO es cristal (a petición, 14/12). Cualquier superficie —tarjetas sin borde, fondos hundidos (surface-2),
+ * rellenos (fill), selectores de color, hojas y menús— pasa a cristal blanco translúcido con desenfoque y filo de luz.
+ * Las reglas de tarjeta y cápsula de arriba son más específicas y mandan donde ya aplican. Noche no cambia.
+ */
+html:not(.dark) {
+  --glass-edge-sm: inset 1.5px 1.5px 0 -0.5px var(--glass-hi), inset -1px -1px 0 var(--glass-lo), inset 0 0 0 1px rgb(255 255 255 / 0.5), inset 0 1px 10px rgb(255 255 255 / 0.35), 0 6px 18px -8px rgb(25 81 252 / 0.45);
+}
+html:where(:not(.dark)) .bg-surface:where(:not(input, select, textarea, .key-primary)) {
+  background-color: var(--glass-fill);
+  background-image: var(--glass-sheen);
+  box-shadow: var(--glass-edge-sm);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(2);
+  backdrop-filter: blur(var(--glass-blur)) saturate(2);
+}
+html:where(:not(.dark)) :is(.bg-surface-2, .bg-fill, .bg-fill-strong, .bg-background):where(:not(body, dialog, input, select, textarea)) {
+  background-color: rgb(255 255 255 / 0.32);
+  background-image: var(--glass-sheen);
+  box-shadow: var(--glass-edge-sm);
+  -webkit-backdrop-filter: blur(18px) saturate(2);
+  backdrop-filter: blur(18px) saturate(2);
+}
+html:not(.dark) .bg-fill-strong:where(:not(input, select, textarea)) { background-color: rgb(255 255 255 / 0.5); }
+/* Grupos segmentados y pistas (la bandeja que lleva dentro la opción activa): cristal hundido, sin sombra hacia fuera. */
+html:not(.dark) :is(div, nav).rounded-full.bg-fill,
+html:not(.dark) :is(div, nav, span).bg-fill:is(.h-1, .h-1\.5, .h-2, .h-2\.5, .h-3) {
+  background-color: rgb(255 255 255 / 0.3);
+  box-shadow: inset 0 1px 3px rgb(10 26 74 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.55);
+}
+/* Superficies semitransparentes de siempre (cabeceras pegajosas, barras): cristal fuerte. */
+html:not(.dark) :is(.bg-surface\/90, .bg-surface\/95, .bg-background\/95) {
+  background-color: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(2);
+  backdrop-filter: blur(24px) saturate(2);
+}
+/* Selectores de color (estado del pedido, cobro…): cristal teñido. */
+html:not(.dark) select:not(.border-border) {
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  -webkit-backdrop-filter: blur(12px) saturate(2);
+  backdrop-filter: blur(12px) saturate(2);
+}
+/* Hojas, diálogos y paneles: lámina de cristal sobre la página desenfocada. */
+html:not(.dark) dialog.bg-background {
+  background-color: rgb(236 244 255 / 0.62);
+  background-image: var(--glass-sheen);
+  box-shadow: inset 1.5px 1.5px 0 -0.5px var(--glass-hi), inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 30px 60px -20px rgb(25 81 252 / 0.45);
+  -webkit-backdrop-filter: blur(40px) saturate(1.9);
+  backdrop-filter: blur(40px) saturate(1.9);
+}
+html:not(.dark) dialog::backdrop {
+  background: rgb(25 60 160 / 0.16);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+/* Citas del calendario: cristal blanco con su color solo en la barra de la izquierda. */
+html:not(.dark) .cal-chip {
+  background-color: rgb(255 255 255 / 0.55) !important;
+  border-top: 0 !important; border-right: 0 !important; border-bottom: 0 !important;
+  box-shadow: var(--glass-edge-sm);
+  -webkit-backdrop-filter: blur(12px) saturate(2);
+  backdrop-filter: blur(12px) saturate(2);
+}
+/* Esqueletos de carga: cristal que respira. */
+html:not(.dark) .skeleton { background: rgb(255 255 255 / 0.45); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6); }
+@media (prefers-reduced-transparency: reduce) {
+  html:not(.dark) :is(.bg-surface, .bg-surface-2, .bg-fill, .bg-fill-strong, .bg-background, dialog) { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--color-paper-2); }
 }
 
 /* Áreas seguras del iPhone (notch y barra de inicio). */

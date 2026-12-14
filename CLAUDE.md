@@ -243,6 +243,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   - Tarjetas (`rounded-xl+ border-border bg-surface`): blanco translúcido (`--glass-fill`) + reflejo `--glass-sheen` + desenfoque 28 px + filo de luz (`--glass-hi`/`--glass-lo` en `--card-shadow`). Reglas globales: ninguna pantalla cambia de clases.
   - Azul BiBuru #1951FC como RELLENO de lo principal con texto blanco: `.key-primary` (degradado cielo → BiBuru con brillo); los chips `bg-accent border-accent` lo reciben solos. Como texto, `--accent-text`. Verde = va bien, rojo = error/pérdida.
   - Botones, chips y enlaces-botón en cápsula (999 px); campos 12 px; tarjetas 20 px; barra lateral y barra inferior = `.glass` flotante.
+  - En el claro TODO es cristal (reglas `html:not(.dark)`: surface-2, fill, selectores, `.cal-chip`, hojas `dialog`); Noche aparte.
   - `prefers-reduced-transparency` y `prefers-contrast` quitan el cristal.
 - Letra Funnel Display (títulos, cifras grandes) y Funnel Sans (cuerpo), autoalojadas; `.num` en Red Hat Mono. Marca en minúscula «biburu» con Buru (`public/brand/buru*.webp`, iconos en `public/icons`).
 - Iconos Lucide de 1,75 px. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio azul.

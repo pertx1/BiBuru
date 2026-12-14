@@ -89,7 +89,7 @@ export function CalendarClient({
   function ChipButton({ i, c, compact }: { i: CalItem; c: string; compact?: boolean }) {
     return (
       <button type="button" onClick={(e) => { e.stopPropagation(); void openItem(i); }}
-        className={cn("flex w-full items-center gap-1 truncate rounded px-1.5 text-left", compact ? "min-h-5 text-[11px]" : "min-h-11 text-sm md:min-h-8", i.done && "opacity-50 line-through")}
+        className={cn("cal-chip flex w-full items-center gap-1 truncate rounded px-1.5 text-left", compact ? "min-h-5 text-[11px]" : "min-h-11 text-sm md:min-h-8", i.done && "opacity-50 line-through")}
         style={i.kind === "event" ? { backgroundColor: `${c}26`, color: "inherit", borderLeft: `3px solid ${c}` } : { border: `1px solid ${c}`, borderLeftWidth: 3 }}>
         {i.kind === "task" && <CheckSquare className="size-3 shrink-0" aria-hidden />}
         {i.startTime && <span className="shrink-0 tabular-nums text-muted">{i.startTime}</span>}
