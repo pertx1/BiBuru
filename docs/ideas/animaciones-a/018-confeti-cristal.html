@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>018 · Confeti de cristal</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+:root{--muelle:cubic-bezier(.34,1.56,.64,1);--suave:cubic-bezier(.2,.8,.2,1);--seno:cubic-bezier(.45,0,.55,1);--snap:0s;--linea:rgb(11 22 64/.1)}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden;padding:50px 20px 22px}
+body.noche{background:var(--fondo-noche);color:#e9f0ff;--muted:#a9b8ea;--linea:rgb(255 255 255/.12)}
+body.noche .resalte,body.noche .pie code{color:#8fb0ff}
+body.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.04) 45%,rgb(255 255 255/.1)),rgb(30 56 140/.32);border-color:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.28),0 18px 40px -18px rgb(0 0 0/.7)}
+.cab{flex:none}
+.cab .n{display:inline-block;font-size:13px;color:var(--muted);padding:3px 10px;border-radius:999px;background:rgb(255 255 255/.32);border:1px solid rgb(255 255 255/.6);margin-bottom:10px}
+body.noche .cab .n{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.18)}
+.cab h1{font-size:30px;line-height:1.08}
+.cab p{margin:8px 0 0;font-size:16px;line-height:1.4;color:var(--muted);max-width:33ch}
+.escena{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:0;width:100%}
+.pie{flex:none;font:12.5px/1.45 var(--mono);color:var(--muted);text-align:center;margin-top:8px}
+.pie code{color:var(--biburu);font:inherit}
+.ic{flex:none;display:block}
+.parado *,.parado *::before,.parado *::after{animation-play-state:paused!important}
+/* Buru */
+.buru{position:relative;width:var(--s);height:var(--s);transform-origin:50% 82%}
+.buru .cuerpo{position:absolute;inset:0;transform:translateX(11%)}
+.buru img{width:100%;height:100%;display:block}
+.buru .par{position:absolute;top:18.6%;width:6.6%;height:10.4%;border-radius:30% 30% 55% 55%/30% 30% 70% 70%;background:linear-gradient(180deg,#b9cdf0,#a7bfea 80%,#93aee3);box-shadow:inset 0 -1.5px 0 rgb(30 64 170/.45);transform:scaleY(0);transform-origin:50% 0}
+.buru .par.i{left:25.4%}.buru .par.d{left:45.6%}
+.buru .tapa{position:absolute;top:17.8%;width:8.4%;height:12%;border-radius:45%;background:#b2c8ee;filter:blur(1.6px)}
+.buru .tapa.i{left:24.6%}.buru .tapa.d{left:44.7%}
+.buru .mirada{position:absolute;inset:0}
+.buru .ojo{position:absolute;top:19.5%;width:5.1%;height:8.6%;border-radius:999px;background:#fff;box-shadow:0 0 calc(var(--s)*.02) calc(var(--s)*.008) rgb(255 255 255/.9),0 0 calc(var(--s)*.05) rgb(150 205 255/.9)}
+.buru .ojo.i{left:26.2%}.buru .ojo.d{left:46.4%}
+.suelo{width:calc(var(--s,160px)*.5);height:14px;border-radius:50%;background:radial-gradient(closest-side,rgb(25 81 252/.35),transparent);margin-top:-6px}
+/* piezas comunes */
+.fila{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:58px;font-size:16px}
+.fila .t{flex:1;min-width:0;position:relative}
+.fila small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.caja{flex:none;position:relative;width:26px;height:26px;border-radius:9px;border:1.75px solid var(--bruma);display:grid;place-items:center;color:#fff}
+.caja i{position:absolute;inset:-1.75px;border-radius:9px;background:linear-gradient(180deg,#5c9bff,#1951fc);transform:scale(0)}
+.caja .ck{position:relative;opacity:0}
+.caja.hecha i{transform:scale(1)}.caja.hecha .ck{opacity:1}
+.raya{position:absolute;left:-2px;right:-2px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;background:rgb(255 255 255/.45);border:1px solid rgb(255 255 255/.7);white-space:nowrap}
+.chip.azul{background:linear-gradient(180deg,#5c9bff,#1951fc);color:#fff;border-color:transparent}
+.chip.verde{background:rgb(11 138 99/.14);color:#0a6e4f;border-color:rgb(11 138 99/.25)}
+.chip.rojo{background:rgb(217 45 74/.12);color:#b4203b;border-color:rgb(217 45 74/.25)}
+body.noche .chip{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.2)}
+body.noche .chip.verde{color:#6fe0b6;background:rgb(11 138 99/.25)}
+body.noche .chip.rojo{color:#ff9aac;background:rgb(217 45 74/.22)}
+.dedo{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgb(255 255 255/.5);border:1.5px solid rgb(255 255 255/.95);box-shadow:0 8px 20px -6px rgb(25 81 252/.6);pointer-events:none;z-index:20}
+.lbl{font-size:13.5px;color:var(--muted)}
+.cifra{font-family:var(--display);font-weight:600;letter-spacing:-.02em}
+
+.foco{position:relative;width:100%}
+.obj{padding:20px;text-align:center;animation:late18 2.8s cubic-bezier(.34,1.56,.64,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes late18{0%,4%{transform:none}10%{transform:scale(1.05)}18%,100%{transform:none}}
+.obj b{display:block;font:600 40px var(--display);color:var(--biburu)}
+.obj p{margin:4px 0 14px;color:var(--muted)}
+.barra{height:12px;border-radius:99px;background:linear-gradient(90deg,#5c9bff,#1951fc);box-shadow:0 0 18px rgb(61 134 255/.6)}
+.esq{position:absolute;left:50%;top:40%;width:var(--w);height:var(--w);margin:calc(var(--w)/-2);border-radius:3px;z-index:5;animation:estalla 2.8s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+.esq.k0{background:linear-gradient(135deg,rgb(255 255 255/.95),rgb(255 255 255/.35));border:1px solid #fff;box-shadow:0 4px 10px -4px rgb(25 81 252/.5)}
+.esq.k1{background:linear-gradient(135deg,#8fd4ff,#3d86ff);opacity:.9}
+.esq.k2{background:linear-gradient(135deg,#bcd5ff,#1951fc);border-radius:50% 0}
+@keyframes estalla{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.2)}4%{opacity:1}32%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(calc(var(--x)*1.25),calc(var(--y) + 300px)) rotate(calc(var(--r)*2.2)) scale(.8)}}
+</style></head>
+<body style="--snap:0.5s">
+<header class="cab"><span class="n num">018</span><h1>Confeti de <span class="resalte">cristal</span></h1><p>Al llegar al objetivo saltan esquirlas translúcidas que giran y caen con gravedad.</p></header>
+<main class="escena"><div class="foco"><div class="cristal obj"><span class="lbl">Objetivo de diciembre</span><b class="num">100 / 100</b><p>pedidos enviados</p><div class="barra"></div></div><i class="esq k0" style="--x:-91px;--y:-75px;--r:-211deg;--w:9px"></i><i class="esq k1" style="--x:118px;--y:-6px;--r:-201deg;--w:18px"></i><i class="esq k2" style="--x:-115px;--y:-24px;--r:168deg;--w:9px"></i><i class="esq k0" style="--x:-150px;--y:-49px;--r:-200deg;--w:18px"></i><i class="esq k1" style="--x:-127px;--y:23px;--r:-197deg;--w:18px"></i><i class="esq k2" style="--x:45px;--y:-95px;--r:-34deg;--w:9px"></i><i class="esq k0" style="--x:32px;--y:-106px;--r:169deg;--w:11px"></i><i class="esq k1" style="--x:31px;--y:-143px;--r:-75deg;--w:9px"></i><i class="esq k2" style="--x:63px;--y:-140px;--r:121deg;--w:9px"></i><i class="esq k0" style="--x:26px;--y:-101px;--r:-199deg;--w:18px"></i><i class="esq k1" style="--x:-168px;--y:-28px;--r:177deg;--w:13px"></i><i class="esq k2" style="--x:-31px;--y:-172px;--r:110deg;--w:13px"></i><i class="esq k0" style="--x:-117px;--y:-43px;--r:-11deg;--w:9px"></i><i class="esq k1" style="--x:54px;--y:-133px;--r:91deg;--w:16px"></i><i class="esq k2" style="--x:-167px;--y:-96px;--r:-140deg;--w:18px"></i><i class="esq k0" style="--x:-67px;--y:-149px;--r:-105deg;--w:16px"></i><i class="esq k1" style="--x:-71px;--y:-165px;--r:-181deg;--w:18px"></i><i class="esq k2" style="--x:64px;--y:-160px;--r:61deg;--w:13px"></i><i class="esq k0" style="--x:130px;--y:-89px;--r:207deg;--w:9px"></i><i class="esq k1" style="--x:195px;--y:5px;--r:225deg;--w:9px"></i><i class="esq k2" style="--x:-152px;--y:75px;--r:196deg;--w:13px"></i><i class="esq k0" style="--x:162px;--y:-89px;--r:95deg;--w:9px"></i></div></main>
+<footer class="pie"><code>.esquirla</code> · ?parado congela el fotograma</footer>
+<script>if(/parado/.test(location.search))document.documentElement.classList.add("parado")</script>
+</body></html>

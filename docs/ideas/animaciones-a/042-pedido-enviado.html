@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>042 · El pedido pasa a enviado</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+:root{--muelle:cubic-bezier(.34,1.56,.64,1);--suave:cubic-bezier(.2,.8,.2,1);--seno:cubic-bezier(.45,0,.55,1);--snap:0s;--linea:rgb(11 22 64/.1)}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden;padding:50px 20px 22px}
+body.noche{background:var(--fondo-noche);color:#e9f0ff;--muted:#a9b8ea;--linea:rgb(255 255 255/.12)}
+body.noche .resalte,body.noche .pie code{color:#8fb0ff}
+body.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.04) 45%,rgb(255 255 255/.1)),rgb(30 56 140/.32);border-color:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.28),0 18px 40px -18px rgb(0 0 0/.7)}
+.cab{flex:none}
+.cab .n{display:inline-block;font-size:13px;color:var(--muted);padding:3px 10px;border-radius:999px;background:rgb(255 255 255/.32);border:1px solid rgb(255 255 255/.6);margin-bottom:10px}
+body.noche .cab .n{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.18)}
+.cab h1{font-size:30px;line-height:1.08}
+.cab p{margin:8px 0 0;font-size:16px;line-height:1.4;color:var(--muted);max-width:33ch}
+.escena{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:0;width:100%}
+.pie{flex:none;font:12.5px/1.45 var(--mono);color:var(--muted);text-align:center;margin-top:8px}
+.pie code{color:var(--biburu);font:inherit}
+.ic{flex:none;display:block}
+.parado *,.parado *::before,.parado *::after{animation-play-state:paused!important}
+/* Buru */
+.buru{position:relative;width:var(--s);height:var(--s);transform-origin:50% 82%}
+.buru .cuerpo{position:absolute;inset:0;transform:translateX(11%)}
+.buru img{width:100%;height:100%;display:block}
+.buru .par{position:absolute;top:18.6%;width:6.6%;height:10.4%;border-radius:30% 30% 55% 55%/30% 30% 70% 70%;background:linear-gradient(180deg,#b9cdf0,#a7bfea 80%,#93aee3);box-shadow:inset 0 -1.5px 0 rgb(30 64 170/.45);transform:scaleY(0);transform-origin:50% 0}
+.buru .par.i{left:25.4%}.buru .par.d{left:45.6%}
+.buru .tapa{position:absolute;top:17.8%;width:8.4%;height:12%;border-radius:45%;background:#b2c8ee;filter:blur(1.6px)}
+.buru .tapa.i{left:24.6%}.buru .tapa.d{left:44.7%}
+.buru .mirada{position:absolute;inset:0}
+.buru .ojo{position:absolute;top:19.5%;width:5.1%;height:8.6%;border-radius:999px;background:#fff;box-shadow:0 0 calc(var(--s)*.02) calc(var(--s)*.008) rgb(255 255 255/.9),0 0 calc(var(--s)*.05) rgb(150 205 255/.9)}
+.buru .ojo.i{left:26.2%}.buru .ojo.d{left:46.4%}
+.suelo{width:calc(var(--s,160px)*.5);height:14px;border-radius:50%;background:radial-gradient(closest-side,rgb(25 81 252/.35),transparent);margin-top:-6px}
+/* piezas comunes */
+.fila{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:58px;font-size:16px}
+.fila .t{flex:1;min-width:0;position:relative}
+.fila small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.caja{flex:none;position:relative;width:26px;height:26px;border-radius:9px;border:1.75px solid var(--bruma);display:grid;place-items:center;color:#fff}
+.caja i{position:absolute;inset:-1.75px;border-radius:9px;background:linear-gradient(180deg,#5c9bff,#1951fc);transform:scale(0)}
+.caja .ck{position:relative;opacity:0}
+.caja.hecha i{transform:scale(1)}.caja.hecha .ck{opacity:1}
+.raya{position:absolute;left:-2px;right:-2px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;background:rgb(255 255 255/.45);border:1px solid rgb(255 255 255/.7);white-space:nowrap}
+.chip.azul{background:linear-gradient(180deg,#5c9bff,#1951fc);color:#fff;border-color:transparent}
+.chip.verde{background:rgb(11 138 99/.14);color:#0a6e4f;border-color:rgb(11 138 99/.25)}
+.chip.rojo{background:rgb(217 45 74/.12);color:#b4203b;border-color:rgb(217 45 74/.25)}
+body.noche .chip{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.2)}
+body.noche .chip.verde{color:#6fe0b6;background:rgb(11 138 99/.25)}
+body.noche .chip.rojo{color:#ff9aac;background:rgb(217 45 74/.22)}
+.dedo{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgb(255 255 255/.5);border:1.5px solid rgb(255 255 255/.95);box-shadow:0 8px 20px -6px rgb(25 81 252/.6);pointer-events:none;z-index:20}
+.lbl{font-size:13.5px;color:var(--muted)}
+.cifra{font-family:var(--display);font-weight:600;letter-spacing:-.02em}
+
+.ped{width:100%;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.top h2{font-size:22px}
+.top p{margin:4px 0 0;color:var(--muted)}
+.estado{position:relative;width:104px;height:32px}
+.estado .chip{position:absolute;right:0;top:0}
+.e1{animation:e1 4.4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}.e2{animation:e2 4.4s cubic-bezier(.34,1.56,.64,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes e1{0%,44%{opacity:1;transform:none}50%,90%{opacity:0;transform:scale(.8)}100%{opacity:1}}
+@keyframes e2{0%,46%{opacity:0;transform:scale(.6)}54%{opacity:1;transform:scale(1.12)}60%,90%{opacity:1;transform:none}96%,100%{opacity:0}}
+.pasos{position:relative;display:flex;justify-content:space-between;margin:42px 6px 8px}
+.linea{position:absolute;left:12px;right:12px;top:11px;height:3px;border-radius:3px;background:rgb(25 81 252/.15)}
+.l1{position:absolute;left:12px;width:calc(50% - 12px);top:11px;height:3px;background:var(--biburu)}
+.l2{position:absolute;left:50%;width:calc(50% - 12px);top:11px;height:3px;background:var(--biburu);transform-origin:0 50%;animation:tramo42 4.4s cubic-bezier(.45,0,.55,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes tramo42{0%,14%{transform:scaleX(0)}46%,90%{transform:scaleX(1);opacity:1}96%,100%{opacity:0;transform:scaleX(1)}}
+.paso{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--muted);width:24px}
+.paso span{white-space:nowrap}
+.paso i{width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#5c9bff,#1951fc);box-shadow:0 0 0 4px rgb(25 81 252/.15)}
+.paso.ult i{background:rgb(255 255 255/.7);border:2px solid rgb(25 81 252/.3);position:relative}
+.paso.ult i::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:linear-gradient(180deg,#5c9bff,#1951fc);animation:punto42 4.4s cubic-bezier(.34,1.56,.64,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes punto42{0%,44%{transform:scale(0)}52%,90%{transform:scale(1);opacity:1}96%,100%{opacity:0}}
+.furgo{position:absolute;left:50%;top:-34px;margin-left:-14px;color:var(--biburu);animation:furgo 4.4s cubic-bezier(.45,0,.55,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes furgo{0%,14%{transform:translateX(0);opacity:1}46%{transform:translateX(calc(50vw - 48px))}52%,100%{opacity:0;transform:translateX(calc(50vw - 30px))}}
+.furgo svg{animation:bache 0.3s ease-in-out infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes bache{0%,100%{transform:none}50%{transform:translateY(-1.5px)}}
+</style></head>
+<body style="--snap:0.9s">
+<header class="cab"><span class="n num">042</span><h1>El pedido pasa a <span class="resalte">enviado</span></h1><p>La furgoneta recorre el tramo, el último punto se enciende y el estado cambia con un saltito.</p></header>
+<main class="escena"><div class="cristal ped"><div class="top"><div><span class="lbl">Pedido #1042 · Instagram</span><h2>2 × Camiseta negra M</h2><p class="num">48,00 € · pagado</p></div><span class="estado"><span class="chip e1">Hecho</span><span class="chip azul e2"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Enviado</span></span></div><div class="pasos"><i class="linea"></i><i class="l1"></i><i class="l2"></i><span class="furgo"><svg class="ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></span><div class="paso"><i></i><span>Sin hacer</span></div><div class="paso"><i></i><span>Hecho</span></div><div class="paso ult"><i></i><span>Enviado</span></div></div></div></main>
+<footer class="pie"><code>.tramo-on</code> · ?parado congela el fotograma</footer>
+<script>if(/parado/.test(location.search))document.documentElement.classList.add("parado")</script>
+</body></html>

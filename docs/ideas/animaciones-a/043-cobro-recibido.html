@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>043 · Cobro recibido</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+:root{--muelle:cubic-bezier(.34,1.56,.64,1);--suave:cubic-bezier(.2,.8,.2,1);--seno:cubic-bezier(.45,0,.55,1);--snap:0s;--linea:rgb(11 22 64/.1)}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden;padding:50px 20px 22px}
+body.noche{background:var(--fondo-noche);color:#e9f0ff;--muted:#a9b8ea;--linea:rgb(255 255 255/.12)}
+body.noche .resalte,body.noche .pie code{color:#8fb0ff}
+body.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.04) 45%,rgb(255 255 255/.1)),rgb(30 56 140/.32);border-color:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.28),0 18px 40px -18px rgb(0 0 0/.7)}
+.cab{flex:none}
+.cab .n{display:inline-block;font-size:13px;color:var(--muted);padding:3px 10px;border-radius:999px;background:rgb(255 255 255/.32);border:1px solid rgb(255 255 255/.6);margin-bottom:10px}
+body.noche .cab .n{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.18)}
+.cab h1{font-size:30px;line-height:1.08}
+.cab p{margin:8px 0 0;font-size:16px;line-height:1.4;color:var(--muted);max-width:33ch}
+.escena{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:0;width:100%}
+.pie{flex:none;font:12.5px/1.45 var(--mono);color:var(--muted);text-align:center;margin-top:8px}
+.pie code{color:var(--biburu);font:inherit}
+.ic{flex:none;display:block}
+.parado *,.parado *::before,.parado *::after{animation-play-state:paused!important}
+/* Buru */
+.buru{position:relative;width:var(--s);height:var(--s);transform-origin:50% 82%}
+.buru .cuerpo{position:absolute;inset:0;transform:translateX(11%)}
+.buru img{width:100%;height:100%;display:block}
+.buru .par{position:absolute;top:18.6%;width:6.6%;height:10.4%;border-radius:30% 30% 55% 55%/30% 30% 70% 70%;background:linear-gradient(180deg,#b9cdf0,#a7bfea 80%,#93aee3);box-shadow:inset 0 -1.5px 0 rgb(30 64 170/.45);transform:scaleY(0);transform-origin:50% 0}
+.buru .par.i{left:25.4%}.buru .par.d{left:45.6%}
+.buru .tapa{position:absolute;top:17.8%;width:8.4%;height:12%;border-radius:45%;background:#b2c8ee;filter:blur(1.6px)}
+.buru .tapa.i{left:24.6%}.buru .tapa.d{left:44.7%}
+.buru .mirada{position:absolute;inset:0}
+.buru .ojo{position:absolute;top:19.5%;width:5.1%;height:8.6%;border-radius:999px;background:#fff;box-shadow:0 0 calc(var(--s)*.02) calc(var(--s)*.008) rgb(255 255 255/.9),0 0 calc(var(--s)*.05) rgb(150 205 255/.9)}
+.buru .ojo.i{left:26.2%}.buru .ojo.d{left:46.4%}
+.suelo{width:calc(var(--s,160px)*.5);height:14px;border-radius:50%;background:radial-gradient(closest-side,rgb(25 81 252/.35),transparent);margin-top:-6px}
+/* piezas comunes */
+.fila{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:58px;font-size:16px}
+.fila .t{flex:1;min-width:0;position:relative}
+.fila small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.caja{flex:none;position:relative;width:26px;height:26px;border-radius:9px;border:1.75px solid var(--bruma);display:grid;place-items:center;color:#fff}
+.caja i{position:absolute;inset:-1.75px;border-radius:9px;background:linear-gradient(180deg,#5c9bff,#1951fc);transform:scale(0)}
+.caja .ck{position:relative;opacity:0}
+.caja.hecha i{transform:scale(1)}.caja.hecha .ck{opacity:1}
+.raya{position:absolute;left:-2px;right:-2px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;background:rgb(255 255 255/.45);border:1px solid rgb(255 255 255/.7);white-space:nowrap}
+.chip.azul{background:linear-gradient(180deg,#5c9bff,#1951fc);color:#fff;border-color:transparent}
+.chip.verde{background:rgb(11 138 99/.14);color:#0a6e4f;border-color:rgb(11 138 99/.25)}
+.chip.rojo{background:rgb(217 45 74/.12);color:#b4203b;border-color:rgb(217 45 74/.25)}
+body.noche .chip{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.2)}
+body.noche .chip.verde{color:#6fe0b6;background:rgb(11 138 99/.25)}
+body.noche .chip.rojo{color:#ff9aac;background:rgb(217 45 74/.22)}
+.dedo{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgb(255 255 255/.5);border:1.5px solid rgb(255 255 255/.95);box-shadow:0 8px 20px -6px rgb(25 81 252/.6);pointer-events:none;z-index:20}
+.lbl{font-size:13.5px;color:var(--muted)}
+.cifra{font-family:var(--display);font-weight:600;letter-spacing:-.02em}
+
+.escena{perspective:700px}
+.deuda{width:100%;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.deuda .val{position:relative;width:120px;height:34px;text-align:right}
+.deuda .val span{position:absolute;right:0;top:0;font:600 26px var(--display)}
+.d1{animation:d1 4.4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}.d2{animation:d2 4.4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes d1{0%,40%,100%{opacity:1;transform:none}46%,92%{opacity:0;transform:translateY(-10px)}}
+@keyframes d2{0%,40%,100%{opacity:0;transform:translateY(10px)}46%,92%{opacity:1;transform:none}}
+.ped{width:100%;padding:6px 0;position:relative}
+.ped .fila+.fila{border-top:1px solid var(--linea)}
+.ets{position:relative;width:104px;height:32px;perspective:300px}
+.ets .chip{position:absolute;right:0;top:0;backface-visibility:hidden}
+.et1{animation:et1 4.4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}.et2{animation:et2 4.4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes et1{0%,34%{transform:none}40%,94%{transform:rotateX(90deg)}100%{transform:none}}
+@keyframes et2{0%,40%{transform:rotateX(-90deg)}46%,92%{transform:none}98%,100%{transform:rotateX(-90deg)}}
+.mon{position:absolute;right:30px;top:16px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--display);color:var(--biburu);background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff 60%,#a9c3f5);box-shadow:0 6px 12px -6px rgb(25 81 252/.7);z-index:4;animation:mon43 4.4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes mon43{0%,6%{opacity:0;transform:translate(-60px,170px) rotateY(0)}12%{opacity:1}34%{opacity:1;transform:translate(0,0) rotateY(720deg) scale(.9)}40%,100%{opacity:0;transform:translate(0,0) rotateY(720deg) scale(.4)}}
+</style></head>
+<body style="--snap:0.8s">
+<header class="cab"><span class="n num">043</span><h1>Cobro <span class="resalte">recibido</span></h1><p>Una moneda gira hasta el pedido, la etiqueta voltea de «Sin pagar» a «Pagado» y la deuda baja.</p></header>
+<main class="escena"><div class="cristal deuda"><span><span class="lbl">Quién me debe</span><br><b>3 pedidos</b></span><span class="val num"><span class="d1">96,00 €</span><span class="d2">72,00 €</span></span></div><div class="cristal ped"><span class="mon">€</span><div class="fila"><div class="t">Pedido #1037<small>Tienda de Bilbao · 24,00 €</small></div><span class="ets"><span class="chip rojo et1">Sin pagar</span><span class="chip verde et2"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Pagado</span></span></div><div class="fila"><div class="t">Pedido #1033<small>Ane · 48,00 €</small></div><span class="chip rojo">Sin pagar</span></div><div class="fila"><div class="t">Pedido #1029<small>Feria Durango · 24,00 €</small></div><span class="chip rojo">Sin pagar</span></div></div></main>
+<footer class="pie"><code>.moneda</code> · ?parado congela el fotograma</footer>
+<script>if(/parado/.test(location.search))document.documentElement.classList.add("parado")</script>
+</body></html>

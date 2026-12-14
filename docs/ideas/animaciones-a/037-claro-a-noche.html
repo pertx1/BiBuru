@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>037 · De Cristal a Noche</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+:root{--muelle:cubic-bezier(.34,1.56,.64,1);--suave:cubic-bezier(.2,.8,.2,1);--seno:cubic-bezier(.45,0,.55,1);--snap:0s;--linea:rgb(11 22 64/.1)}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden;padding:50px 20px 22px}
+body.noche{background:var(--fondo-noche);color:#e9f0ff;--muted:#a9b8ea;--linea:rgb(255 255 255/.12)}
+body.noche .resalte,body.noche .pie code{color:#8fb0ff}
+body.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.04) 45%,rgb(255 255 255/.1)),rgb(30 56 140/.32);border-color:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.28),0 18px 40px -18px rgb(0 0 0/.7)}
+.cab{flex:none}
+.cab .n{display:inline-block;font-size:13px;color:var(--muted);padding:3px 10px;border-radius:999px;background:rgb(255 255 255/.32);border:1px solid rgb(255 255 255/.6);margin-bottom:10px}
+body.noche .cab .n{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.18)}
+.cab h1{font-size:30px;line-height:1.08}
+.cab p{margin:8px 0 0;font-size:16px;line-height:1.4;color:var(--muted);max-width:33ch}
+.escena{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:0;width:100%}
+.pie{flex:none;font:12.5px/1.45 var(--mono);color:var(--muted);text-align:center;margin-top:8px}
+.pie code{color:var(--biburu);font:inherit}
+.ic{flex:none;display:block}
+.parado *,.parado *::before,.parado *::after{animation-play-state:paused!important}
+/* Buru */
+.buru{position:relative;width:var(--s);height:var(--s);transform-origin:50% 82%}
+.buru .cuerpo{position:absolute;inset:0;transform:translateX(11%)}
+.buru img{width:100%;height:100%;display:block}
+.buru .par{position:absolute;top:18.6%;width:6.6%;height:10.4%;border-radius:30% 30% 55% 55%/30% 30% 70% 70%;background:linear-gradient(180deg,#b9cdf0,#a7bfea 80%,#93aee3);box-shadow:inset 0 -1.5px 0 rgb(30 64 170/.45);transform:scaleY(0);transform-origin:50% 0}
+.buru .par.i{left:25.4%}.buru .par.d{left:45.6%}
+.buru .tapa{position:absolute;top:17.8%;width:8.4%;height:12%;border-radius:45%;background:#b2c8ee;filter:blur(1.6px)}
+.buru .tapa.i{left:24.6%}.buru .tapa.d{left:44.7%}
+.buru .mirada{position:absolute;inset:0}
+.buru .ojo{position:absolute;top:19.5%;width:5.1%;height:8.6%;border-radius:999px;background:#fff;box-shadow:0 0 calc(var(--s)*.02) calc(var(--s)*.008) rgb(255 255 255/.9),0 0 calc(var(--s)*.05) rgb(150 205 255/.9)}
+.buru .ojo.i{left:26.2%}.buru .ojo.d{left:46.4%}
+.suelo{width:calc(var(--s,160px)*.5);height:14px;border-radius:50%;background:radial-gradient(closest-side,rgb(25 81 252/.35),transparent);margin-top:-6px}
+/* piezas comunes */
+.fila{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:58px;font-size:16px}
+.fila .t{flex:1;min-width:0;position:relative}
+.fila small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.caja{flex:none;position:relative;width:26px;height:26px;border-radius:9px;border:1.75px solid var(--bruma);display:grid;place-items:center;color:#fff}
+.caja i{position:absolute;inset:-1.75px;border-radius:9px;background:linear-gradient(180deg,#5c9bff,#1951fc);transform:scale(0)}
+.caja .ck{position:relative;opacity:0}
+.caja.hecha i{transform:scale(1)}.caja.hecha .ck{opacity:1}
+.raya{position:absolute;left:-2px;right:-2px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;background:rgb(255 255 255/.45);border:1px solid rgb(255 255 255/.7);white-space:nowrap}
+.chip.azul{background:linear-gradient(180deg,#5c9bff,#1951fc);color:#fff;border-color:transparent}
+.chip.verde{background:rgb(11 138 99/.14);color:#0a6e4f;border-color:rgb(11 138 99/.25)}
+.chip.rojo{background:rgb(217 45 74/.12);color:#b4203b;border-color:rgb(217 45 74/.25)}
+body.noche .chip{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.2)}
+body.noche .chip.verde{color:#6fe0b6;background:rgb(11 138 99/.25)}
+body.noche .chip.rojo{color:#ff9aac;background:rgb(217 45 74/.22)}
+.dedo{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgb(255 255 255/.5);border:1.5px solid rgb(255 255 255/.95);box-shadow:0 8px 20px -6px rgb(25 81 252/.6);pointer-events:none;z-index:20}
+.lbl{font-size:13.5px;color:var(--muted)}
+.cifra{font-family:var(--display);font-weight:600;letter-spacing:-.02em}
+
+.marco{position:relative;width:100%;height:500px;border-radius:30px;overflow:hidden;box-shadow:0 20px 50px -24px rgb(25 81 252/.6)}
+.pant{position:absolute;inset:0;padding:22px 18px;display:flex;flex-direction:column;gap:12px;background:var(--fondo-claro)}
+.pant.n{background:var(--fondo-noche);color:#e9f0ff;--muted:#a9b8ea;animation:noche37 5s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes noche37{0%,28%{opacity:0}42%,78%{opacity:1}92%,100%{opacity:0}}
+.cab3{display:flex;justify-content:space-between;align-items:center}
+.cab3 b{font:600 26px var(--display)}
+.interr{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.5);border:1px solid #fff;color:var(--biburu)}
+.n .interr{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.25);color:#bcd5ff}
+.interr i{position:absolute;display:grid}
+.sol{animation:sol37 5s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}.lun{animation:lun37 5s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes sol37{0%,26%{opacity:1;transform:none}38%,80%{opacity:0;transform:rotate(90deg) scale(.5)}92%,100%{opacity:1;transform:none}}
+@keyframes lun37{0%,28%{opacity:0;transform:rotate(-90deg) scale(.5)}40%,78%{opacity:1;transform:none}90%,100%{opacity:0;transform:rotate(-90deg) scale(.5)}}
+.cr{border-radius:20px;padding:14px 16px;background:var(--glass-sheen),var(--glass-fill);border:1px solid rgb(255 255 255/.7);box-shadow:var(--glass-edge)}
+.n .cr{background:linear-gradient(135deg,rgb(255 255 255/.18),rgb(255 255 255/.04)),rgb(30 56 140/.35);border-color:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.25)}
+.cr .cifra{font-size:30px}
+.fila2{display:flex;align-items:center;gap:12px}
+.cr-c{color:var(--biburu)}.n .cr-c{color:#8fb0ff}
+.bm{margin:auto auto 0}
+.n .bm{filter:brightness(.92)}
+.onda-tema{position:absolute;right:40px;top:44px;width:60px;height:60px;margin:-30px;border-radius:50%;background:radial-gradient(circle,rgb(5 12 46/.6),rgb(5 12 46/0) 70%);opacity:0;z-index:3;animation:onda37 5s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes onda37{0%,28%{opacity:0;transform:scale(.2)}32%{opacity:1}46%,100%{opacity:0;transform:scale(18)}}
+</style></head>
+<body style="--snap:1.3s">
+<header class="cab"><span class="n num">037</span><h1>De Cristal a <span class="resalte">Noche</span></h1><p>El sol gira hasta luna, una onda sale del interruptor y la pantalla funde al azul profundo.</p></header>
+<main class="escena"><div class="marco"><div class="pant d"><div class="cab3"><b>Inicio</b><span class="interr"><i class="sol"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i><i class="lun"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></i></span></div><div class="cr"><span class="lbl">Beneficio · diciembre</span><div class="cifra num">1.932,10 €</div></div><div class="cr fila2"><span class="cr-c"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg></span><span>3 tareas para hoy</span></div><div class="cr fila2"><span class="cr-c"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><span>2 pedidos sin hacer</span></div><div class="buru bm" style="--s:110px"><div class="cuerpo"><img src="../_compartido/buru.webp" alt=""><i class="par i"></i><i class="par d"></i></div></div></div><div class="pant n"><div class="cab3"><b>Inicio</b><span class="interr"><i class="sol"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i><i class="lun"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></i></span></div><div class="cr"><span class="lbl">Beneficio · diciembre</span><div class="cifra num">1.932,10 €</div></div><div class="cr fila2"><span class="cr-c"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg></span><span>3 tareas para hoy</span></div><div class="cr fila2"><span class="cr-c"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><span>2 pedidos sin hacer</span></div><div class="buru bm" style="--s:110px"><div class="cuerpo"><img src="../_compartido/buru.webp" alt=""><i class="par i"></i><i class="par d"></i></div></div></div><i class="onda-tema"></i></div></main>
+<footer class="pie"><code>.tema-noche</code> · ?parado congela el fotograma</footer>
+<script>if(/parado/.test(location.search))document.documentElement.classList.add("parado")</script>
+</body></html>

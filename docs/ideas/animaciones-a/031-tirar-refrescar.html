@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>031 · Tirar para refrescar</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+:root{--muelle:cubic-bezier(.34,1.56,.64,1);--suave:cubic-bezier(.2,.8,.2,1);--seno:cubic-bezier(.45,0,.55,1);--snap:0s;--linea:rgb(11 22 64/.1)}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden;padding:50px 20px 22px}
+body.noche{background:var(--fondo-noche);color:#e9f0ff;--muted:#a9b8ea;--linea:rgb(255 255 255/.12)}
+body.noche .resalte,body.noche .pie code{color:#8fb0ff}
+body.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.04) 45%,rgb(255 255 255/.1)),rgb(30 56 140/.32);border-color:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.28),0 18px 40px -18px rgb(0 0 0/.7)}
+.cab{flex:none}
+.cab .n{display:inline-block;font-size:13px;color:var(--muted);padding:3px 10px;border-radius:999px;background:rgb(255 255 255/.32);border:1px solid rgb(255 255 255/.6);margin-bottom:10px}
+body.noche .cab .n{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.18)}
+.cab h1{font-size:30px;line-height:1.08}
+.cab p{margin:8px 0 0;font-size:16px;line-height:1.4;color:var(--muted);max-width:33ch}
+.escena{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:0;width:100%}
+.pie{flex:none;font:12.5px/1.45 var(--mono);color:var(--muted);text-align:center;margin-top:8px}
+.pie code{color:var(--biburu);font:inherit}
+.ic{flex:none;display:block}
+.parado *,.parado *::before,.parado *::after{animation-play-state:paused!important}
+/* Buru */
+.buru{position:relative;width:var(--s);height:var(--s);transform-origin:50% 82%}
+.buru .cuerpo{position:absolute;inset:0;transform:translateX(11%)}
+.buru img{width:100%;height:100%;display:block}
+.buru .par{position:absolute;top:18.6%;width:6.6%;height:10.4%;border-radius:30% 30% 55% 55%/30% 30% 70% 70%;background:linear-gradient(180deg,#b9cdf0,#a7bfea 80%,#93aee3);box-shadow:inset 0 -1.5px 0 rgb(30 64 170/.45);transform:scaleY(0);transform-origin:50% 0}
+.buru .par.i{left:25.4%}.buru .par.d{left:45.6%}
+.buru .tapa{position:absolute;top:17.8%;width:8.4%;height:12%;border-radius:45%;background:#b2c8ee;filter:blur(1.6px)}
+.buru .tapa.i{left:24.6%}.buru .tapa.d{left:44.7%}
+.buru .mirada{position:absolute;inset:0}
+.buru .ojo{position:absolute;top:19.5%;width:5.1%;height:8.6%;border-radius:999px;background:#fff;box-shadow:0 0 calc(var(--s)*.02) calc(var(--s)*.008) rgb(255 255 255/.9),0 0 calc(var(--s)*.05) rgb(150 205 255/.9)}
+.buru .ojo.i{left:26.2%}.buru .ojo.d{left:46.4%}
+.suelo{width:calc(var(--s,160px)*.5);height:14px;border-radius:50%;background:radial-gradient(closest-side,rgb(25 81 252/.35),transparent);margin-top:-6px}
+/* piezas comunes */
+.fila{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:58px;font-size:16px}
+.fila .t{flex:1;min-width:0;position:relative}
+.fila small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.caja{flex:none;position:relative;width:26px;height:26px;border-radius:9px;border:1.75px solid var(--bruma);display:grid;place-items:center;color:#fff}
+.caja i{position:absolute;inset:-1.75px;border-radius:9px;background:linear-gradient(180deg,#5c9bff,#1951fc);transform:scale(0)}
+.caja .ck{position:relative;opacity:0}
+.caja.hecha i{transform:scale(1)}.caja.hecha .ck{opacity:1}
+.raya{position:absolute;left:-2px;right:-2px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;background:rgb(255 255 255/.45);border:1px solid rgb(255 255 255/.7);white-space:nowrap}
+.chip.azul{background:linear-gradient(180deg,#5c9bff,#1951fc);color:#fff;border-color:transparent}
+.chip.verde{background:rgb(11 138 99/.14);color:#0a6e4f;border-color:rgb(11 138 99/.25)}
+.chip.rojo{background:rgb(217 45 74/.12);color:#b4203b;border-color:rgb(217 45 74/.25)}
+body.noche .chip{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.2)}
+body.noche .chip.verde{color:#6fe0b6;background:rgb(11 138 99/.25)}
+body.noche .chip.rojo{color:#ff9aac;background:rgb(217 45 74/.22)}
+.dedo{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgb(255 255 255/.5);border:1.5px solid rgb(255 255 255/.95);box-shadow:0 8px 20px -6px rgb(25 81 252/.6);pointer-events:none;z-index:20}
+.lbl{font-size:13.5px;color:var(--muted)}
+.cifra{font-family:var(--display);font-weight:600;letter-spacing:-.02em}
+
+.escena{justify-content:flex-start}
+.zona{position:relative;width:100%;flex:1;overflow:hidden}
+.zona .buru{position:absolute;left:50%;top:6px;margin-left:-38px;transform-origin:50% 0;animation:tirab 4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes tirab{0%,8%{opacity:0;transform:scale(.3)}34%{opacity:1;transform:scale(1,1.18)}40%{transform:scale(1.06,.92)}46%{transform:translateY(-10px)}52%{transform:none}58%{transform:translateY(-10px)}64%{transform:none}70%{transform:translateY(-10px)}76%{transform:none;opacity:1}84%,100%{opacity:0;transform:scale(.3)}}
+.textos{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:14px;color:var(--muted)}
+.textos span{position:absolute;left:0;right:0}
+.tx1{animation:tx1 4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}.tx2{animation:tx2 4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes tx1{0%,18%{opacity:0}26%,36%{opacity:1}40%,100%{opacity:0}}
+@keyframes tx2{0%,38%{opacity:0}42%,74%{opacity:1}80%,100%{opacity:0}}
+.lista{position:relative;z-index:2;display:flex;flex-direction:column;gap:10px;animation:tiral 4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes tiral{0%,8%{transform:none}34%{transform:translateY(128px)}40%,76%{transform:translateY(118px)}86%,100%{transform:none}}
+.zona .dedo{left:50%;top:180px;animation:dedo31 4s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+@keyframes dedo31{0%,6%{opacity:0;transform:none}10%{opacity:1;transform:none}34%{opacity:1;transform:translateY(128px)}40%,100%{opacity:0;transform:translateY(128px)}}
+</style></head>
+<body style="--snap:1s">
+<header class="cab"><span class="n num">031</span><h1>Tirar para <span class="resalte">refrescar</span></h1><p>La lista baja con el dedo, Buru crece y se estira; al soltar rebota mientras carga.</p></header>
+<main class="escena"><div class="zona"><div class="buru " style="--s:76px"><div class="cuerpo"><img src="../_compartido/buru.webp" alt=""><i class="par i"></i><i class="par d"></i></div></div><div class="textos"><span class="tx1">Suelta para actualizar</span><span class="tx2">Actualizando…</span></div><div class="lista"><div class="cristal fila"><div class="t">Pedido #1042<small>Sin hacer · Instagram</small></div><span class="num">48,00 €</span></div><div class="cristal fila"><div class="t">Pedido #1041<small>Hecho · web</small></div><span class="num">32,00 €</span></div><div class="cristal fila"><div class="t">Pedido #1040<small>Enviado</small></div><span class="num">96,50 €</span></div><div class="cristal fila"><div class="t">Pedido #1039<small>Enviado</small></div><span class="num">24,00 €</span></div><div class="cristal fila"><div class="t">Pedido #1038<small>Enviado</small></div><span class="num">61,00 €</span></div></div><span class="dedo"></span></div></main>
+<footer class="pie"><code>.ptr-buru</code> · ?parado congela el fotograma</footer>
+<script>if(/parado/.test(location.search))document.documentElement.classList.add("parado")</script>
+</body></html>
