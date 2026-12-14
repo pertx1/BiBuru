@@ -8,7 +8,7 @@ body{display:flex;flex-direction:column;height:100vh;overflow:hidden;padding:50p
 body.noche{background:var(--fondo-noche);color:#e9f0ff;--muted:#a9b8ea;--linea:rgb(255 255 255/.12)}
 body.noche .resalte,body.noche .pie code{color:#8fb0ff}
 body.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.04) 45%,rgb(255 255 255/.1)),rgb(30 56 140/.32);border-color:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.28),0 18px 40px -18px rgb(0 0 0/.7)}
-.cab{flex:none}
+.cab{flex:none;position:relative;z-index:5}
 .cab .n{display:inline-block;font-size:13px;color:var(--muted);padding:3px 10px;border-radius:999px;background:rgb(255 255 255/.32);border:1px solid rgb(255 255 255/.6);margin-bottom:10px}
 body.noche .cab .n{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.18)}
 .cab h1{font-size:30px;line-height:1.08}
@@ -53,7 +53,7 @@ body.noche .chip.rojo{color:#ff9aac;background:rgb(217 45 74/.22)}
 .cols{width:100%;display:flex;flex-direction:column;gap:10px;position:relative}
 .cols h3{font-size:15px;color:var(--muted);font-family:var(--body);font-weight:600;margin:6px 4px 0}
 .hueco{height:58px;border-radius:20px;border:1.5px dashed rgb(25 81 252/.25)}
-.carril{position:relative;border-radius:20px;z-index:3;animation:baja 3.6s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
+.carril{position:relative;border-radius:20px;z-index:3;overflow:hidden;animation:baja 3.6s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
 .fondo{position:absolute;inset:0;border-radius:20px;background:linear-gradient(270deg,#3d86ff,#5cc8ff);color:#fff;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 20px;font-weight:600;animation:fondo16 3.6s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
 .carril .cristal{position:relative;animation:izq16 3.6s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
 .fecha{position:relative;display:inline-block;width:90px;height:18px}
@@ -61,11 +61,11 @@ body.noche .chip.rojo{color:#ff9aac;background:rgb(217 45 74/.22)}
 .f1{animation:f1 3.6s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}.f2{animation:f2 3.6s cubic-bezier(.2,.8,.2,1) infinite both;animation-delay:calc(0s - var(--snap));}
 @keyframes izq16{0%,8%{transform:none}26%{transform:translateX(-38%)}34%,86%{transform:none}100%{transform:none}}
 @keyframes fondo16{0%,30%{opacity:1}36%,100%{opacity:0}}
-@keyframes baja{0%,32%{transform:none;opacity:1}52%{transform:translateY(222px) scale(.98)}58%,86%{transform:translateY(204px)}90%{transform:translateY(204px);opacity:0}91%{transform:none;opacity:0}100%{opacity:1}}
+@keyframes baja{0%,32%{transform:none;opacity:1}52%{transform:translateY(252px) scale(.98)}58%,86%{transform:translateY(240px)}90%{transform:translateY(240px);opacity:0}91%{transform:none;opacity:0}100%{opacity:1}}
 @keyframes f1{0%,40%,100%{opacity:1}46%,90%{opacity:0}}
 @keyframes f2{0%,40%,100%{opacity:0}46%,90%{opacity:1}}
 </style></head>
-<body style="--snap:0.95s">
+<body style="--snap:0.5s">
 <header class="cab"><span class="n num">016</span><h1>Posponer a <span class="resalte">mañana</span></h1><p>Desliza a la izquierda, aparece el reloj y la tarjeta baja sola a la sección de mañana.</p></header>
 <main class="escena"><div class="cols"><h3>Hoy</h3><div class="cristal fila"><span class="caja "><i></i><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div class="t">Llamar a la gestoría<small>Hoy · 12:00</small></div></div><div class="carril"><div class="fondo"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Mañana</div><div class="cristal fila"><span class="caja "><i></i><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div class="t">Fotos de las sudaderas<small class="fecha"><i class="f1">Hoy</i><i class="f2">Mañana · 15/12</i></small></div></div></div><div class="cristal fila"><span class="caja "><i></i><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div class="t">Cerrar caja de la semana<small>Hoy</small></div></div><h3>Mañana</h3><div class="cristal fila"><span class="caja "><i></i><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div class="t">Ir a correos<small>Mañana · 15/12</small></div></div><div class="hueco"></div></div></main>
 <footer class="pie"><code>.pospone</code> · ?parado congela el fotograma</footer>

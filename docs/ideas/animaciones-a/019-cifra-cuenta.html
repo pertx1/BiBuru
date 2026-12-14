@@ -8,7 +8,7 @@ body{display:flex;flex-direction:column;height:100vh;overflow:hidden;padding:50p
 body.noche{background:var(--fondo-noche);color:#e9f0ff;--muted:#a9b8ea;--linea:rgb(255 255 255/.12)}
 body.noche .resalte,body.noche .pie code{color:#8fb0ff}
 body.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.04) 45%,rgb(255 255 255/.1)),rgb(30 56 140/.32);border-color:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.28),0 18px 40px -18px rgb(0 0 0/.7)}
-.cab{flex:none}
+.cab{flex:none;position:relative;z-index:5}
 .cab .n{display:inline-block;font-size:13px;color:var(--muted);padding:3px 10px;border-radius:999px;background:rgb(255 255 255/.32);border:1px solid rgb(255 255 255/.6);margin-bottom:10px}
 body.noche .cab .n{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.18)}
 .cab h1{font-size:30px;line-height:1.08}
@@ -57,11 +57,11 @@ body.noche .chip.rojo{color:#ff9aac;background:rgb(217 45 74/.22)}
 .rollo i{font-style:normal;height:1em;display:block}
 .sep{display:inline-block}
 .eur{font-size:.6em;margin-left:.12em}
-@keyframes rueda{0%,6%{transform:translateY(0)}52%,88%{transform:translateY(calc((10 + var(--n))*-1em))}94%{opacity:0;transform:translateY(calc((10 + var(--n))*-1em))}95%{opacity:0;transform:translateY(0)}100%{opacity:1}}
+@keyframes rueda{0%,6%{transform:translateY(0)}52%,88%{opacity:1;transform:translateY(calc((10 + var(--n))*-1em))}94%{opacity:0;transform:translateY(calc((10 + var(--n))*-1em))}95%{opacity:0;transform:translateY(0)}100%{opacity:1}}
 .dif{animation:dif19 4s cubic-bezier(.34,1.56,.64,1) infinite both;animation-delay:calc(0s - var(--snap));}
 @keyframes dif19{0%,48%{opacity:0;transform:translateY(10px) scale(.9)}58%,88%{opacity:1;transform:none}96%,100%{opacity:0}}
 </style></head>
-<body style="--snap:0.9s">
+<body style="--snap:2s">
 <header class="cab"><span class="n num">019</span><h1>La cifra <span class="resalte">sube contando</span></h1><p>Cada dígito rueda como un cuentakilómetros: solo transform, sin repintar el texto.</p></header>
 <main class="escena"><div class="cristal kpi"><span class="lbl">Ingresos de diciembre</span><div class="grande"><span class="col" style="--n:4;--i:0"><span class="rollo"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span><span class="sep">.</span><span class="col" style="--n:2;--i:1"><span class="rollo"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span><span class="col" style="--n:8;--i:2"><span class="rollo"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span><span class="col" style="--n:6;--i:3"><span class="rollo"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span><span class="sep">,</span><span class="col" style="--n:4;--i:4"><span class="rollo"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span><span class="col" style="--n:0;--i:5"><span class="rollo"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span><span class="eur">€</span></div><span class="chip verde dif"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>+12 % frente a noviembre</span></div></main>
 <footer class="pie"><code>.col</code> · ?parado congela el fotograma</footer>
