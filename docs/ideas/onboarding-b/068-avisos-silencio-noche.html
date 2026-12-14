@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Horas de silencio</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+body{min-height:100vh}
+.app{min-height:100vh;display:flex;flex-direction:column;padding:0 20px 26px;position:relative;overflow:hidden}
+.sb{display:flex;justify-content:space-between;align-items:center;height:46px;padding:0 10px 0 14px;font:600 16px var(--body);letter-spacing:-.01em}
+.sbi{display:flex;gap:6px;align-items:center}
+.top{display:flex;align-items:center;gap:10px;height:48px}
+.atras{width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;background:none;border:0;color:inherit;border-radius:999px}
+.prog{flex:1;height:6px;border-radius:999px;background:rgb(255 255 255 / .45);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--cielo),var(--biburu))}
+.buru{display:block;object-fit:contain;filter:drop-shadow(0 18px 24px rgb(25 81 252 / .35))}
+.buru.mini{filter:none}
+.sub{color:var(--muted);font-size:15px;line-height:1.45;margin:8px 0 0}
+.h1{font:600 30px/1.12 var(--display);letter-spacing:-.025em;margin:0}
+.cuerpo{flex:1;display:flex;flex-direction:column}
+.pie{display:flex;flex-direction:column;gap:6px;padding-top:12px}
+.tecla{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.link{min-height:44px;background:none;border:0;font:500 15px var(--body);color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;font:500 15px var(--body);color:var(--tinta);background:var(--glass-sheen),var(--glass-fill);border:1px solid rgb(255 255 255 / .7);box-shadow:var(--glass-edge);white-space:nowrap}
+.chip.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255 / .6),0 8px 18px -10px rgb(25 81 252 / .9)}
+.ic{flex:none}
+.c{text-align:center}
+.ok{color:var(--bueno)}
+body.noche{background:var(--fondo-noche);color:#eaf0ff;--muted:#aebde6;--tinta:#eaf0ff}
+.noche .cristal,.noche .chip{background:linear-gradient(135deg,rgb(255 255 255 / .16),rgb(255 255 255 / .03) 45%,rgb(255 255 255 / .08)),rgb(14 30 92 / .45);border-color:rgb(255 255 255 / .16);box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 18px 40px -20px rgb(0 0 0 / .7)}
+.noche .chip.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);border-color:transparent}
+.noche .resalte{color:#86a9ff}
+.noche .prog{background:rgb(255 255 255 / .14)}
+.noche .ok{color:#4fd6a4}
+.noche .buru{filter:drop-shadow(0 18px 30px rgb(60 130 255 / .45))}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes late{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
+.flota{animation:flota 4s ease-in-out infinite}
+
+
+.reloj{position:relative;width:300px;height:300px;margin:26px auto 0}
+.reloj .c2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.reloj b{font:700 44px/1 var(--display)}
+.reloj span{color:var(--muted);font-size:14px;margin-top:6px}
+.mango{position:absolute;width:44px;height:44px;margin:-22px;border-radius:99px;display:grid;place-items:center;background:#fff;color:#1440d0;box-shadow:0 6px 16px rgb(0 0 0 / .4)}
+.horas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.hh{padding:14px 16px}
+.hh span{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.hh b{display:block;font:600 24px var(--display);margin-top:4px}
+.dias{display:flex;justify-content:space-between;margin-top:14px}
+.dias span{width:42px;height:42px;border-radius:99px;display:grid;place-items:center;font:600 14px var(--body)}
+.exc{font-size:14px;color:var(--muted);margin-top:14px;line-height:1.45}
+</style>
+</head>
+<body class="noche">
+<main class="app"><div class="sb"><span>9:41</span><span class="sbi"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.9 5.6 2.3l1.1-1.1A9.4 9.4 0 0 0 7.5.6 9.4 9.4 0 0 0 .8 3.4l1.1 1.1a7.8 7.8 0 0 1 5.6-2.3Zm0 3.2c1.3 0 2.5.5 3.4 1.4L12 5.7a6.3 6.3 0 0 0-9 0l1.1 1.1c.9-.9 2.1-1.4 3.4-1.4Zm0 3.1c.5 0 .9.2 1.2.5L7.5 10.2 6.3 9c.3-.3.7-.5 1.2-.5Z" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="23" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg></span></div><div class="top"><button class="atras" aria-label="Atrás"><svg class="ic " style="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="prog"><i style="width:84%"></i></div><img class="buru mini" src="../_compartido/buru.webp" alt="Buru" width="28" height="28" style=""></div>
+<div class="cuerpo">
+<h1 class="h1 c" style="margin-top:8px">¿Cuándo <span class="resalte">descansas</span>?</h1>
+<p class="sub c">En esas horas Buru no te molesta. Ni con pedidos.</p>
+<div class="reloj">
+<svg width="300" height="300" viewBox="0 0 300 300"><circle cx="150" cy="150" r="118" fill="none" stroke="rgb(255 255 255 / .1)" stroke-width="26"/>
+<path d="M91.0 47.8 A118 118 0 0 1 252.2 209.0" fill="none" stroke="#3d6bff" stroke-width="26" stroke-linecap="round"/><text x="150.0" y="65.0" text-anchor="middle" font-size="13" fill="#aebde6" font-family="Red Hat Mono">00</text><text x="240.0" y="155.0" text-anchor="middle" font-size="13" fill="#aebde6" font-family="Red Hat Mono">06</text><text x="150.0" y="245.0" text-anchor="middle" font-size="13" fill="#aebde6" font-family="Red Hat Mono">12</text><text x="60.0" y="155.0" text-anchor="middle" font-size="13" fill="#aebde6" font-family="Red Hat Mono">18</text></svg>
+<span class="mango" style="left:91.0px;top:47.8px"><svg class="ic " style="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+<span class="mango" style="left:252.2px;top:209.0px"><svg class="ic " style="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
+<div class="c2"><b>10 h</b><span>sin avisos</span></div>
+</div>
+<div class="horas"><div class="hh cristal"><span><svg class="ic " style="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Desde</span><b class="num" style="font-family:var(--display)">22:00</b></div><div class="hh cristal"><span><svg class="ic " style="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>Hasta</span><b class="num" style="font-family:var(--display)">08:00</b></div></div>
+<div class="dias"><span class="chip on">L</span><span class="chip on">M</span><span class="chip on">X</span><span class="chip on">J</span><span class="chip on">V</span><span class="chip">S</span><span class="chip">D</span></div>
+<p class="exc">Sábado y domingo, silencio todo el día. Lo que llegue te espera el lunes en el resumen.</p>
+</div>
+<div class="pie"><button class="tecla">Guardar mis horas</button></div></main>
+</body>
+</html>

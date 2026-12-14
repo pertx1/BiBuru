@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>069 · Cambiar de negocio</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+html,body{height:844px;overflow:hidden}
+body{display:flex;flex-direction:column;padding:46px 20px 20px;}
+body.noche{background:var(--fondo-noche);color:#e8f0ff}
+.cab .n{display:inline-block;font:600 12px/1 var(--mono);color:var(--biburu);background:rgb(255 255 255/.6);border-radius:99px;padding:6px 10px}
+.noche .cab .n{color:#bcd5ff;background:rgb(255 255 255/.1)}
+.cab h1{font-size:27px;line-height:1.08;margin-top:12px}
+.cab p{margin:6px 0 0;font-size:15px;line-height:1.35;color:var(--muted);max-width:340px}
+.noche .cab p,.noche .sub{color:#a8bcef}
+.noche .resalte{color:#8fb0ff}
+.escena{flex:1;position:relative;display:grid;place-items:center;margin-top:14px;min-height:0}
+.pie{margin-top:10px;font:500 11.5px/1.35 var(--mono);color:var(--muted);text-align:center}
+.noche .pie{color:#8fa6dd}
+.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.05) 45%,rgb(255 255 255/.03) 60%,rgb(255 255 255/.1)),rgb(30 60 160/.28);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 18px 40px -18px rgb(0 0 0/.7)}
+.pantalla{position:relative;width:300px;height:552px;border-radius:40px;overflow:hidden;background:var(--fondo-claro);isolation:isolate;
+  box-shadow:0 0 0 7px rgb(255 255 255/.42),0 0 0 8px rgb(25 81 252/.12),0 40px 70px -40px rgb(3 14 80/.6)}
+.noche .pantalla{background:var(--fondo-noche);box-shadow:0 0 0 7px rgb(255 255 255/.07),0 0 0 8px rgb(143 176 255/.18),0 40px 70px -40px rgb(0 0 0/.9)}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.op{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;font:500 16px var(--body)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font:500 15px var(--body);white-space:nowrap}
+.q{font:600 26px/1.12 var(--display);letter-spacing:-.02em;margin:0}
+.sub{font-size:14px;color:var(--muted);margin:0}
+.track{position:relative;height:6px;border-radius:99px;background:rgb(255 255 255/.55);overflow:hidden}
+.noche .track{background:rgb(255 255 255/.12)}
+.track>i{position:absolute;inset:0;border-radius:inherit;transform-origin:left center;background:linear-gradient(90deg,#5cc8ff,#1951fc)}
+.relleno{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 10px 24px -12px rgb(25 81 252/.9)}
+.tb{display:flex;align-items:center;gap:12px;padding:22px 18px 0}
+.atras{width:36px;height:36px;display:grid;place-items:center;border-radius:99px;flex:none}
+.tb .track{flex:1}
+.tbn{font-size:12px;color:var(--muted)}
+.noche .tbn{color:#a8bcef}
+.buru{display:block;height:auto;user-select:none}
+.reloj{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;animation:reloj var(--loop) linear var(--d) infinite}
+@keyframes reloj{to{opacity:.01}}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cont{position:relative;width:340px;height:560px}
+.sel{position:relative;z-index:3;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 18px;border-radius:999px;font:600 20px var(--display);color:var(--tinta)}
+.punto{width:12px;height:12px;border-radius:99px;background:var(--biburu)}
+.nombres{display:grid}.nombres>span{grid-area:1/1}
+.n1{animation:p69-n1 var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both;opacity:0}.n2{animation:p69-n2 var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.chev{display:grid;animation:p69-chev var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.panel-neg{position:absolute;z-index:2;top:66px;left:0;width:280px;padding:8px;border-radius:22px;background-color:rgb(255 255 255/.6);transform-origin:30px 0;animation:p69-panel var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.neg{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:14px;font-size:16px;animation:p69-neg var(--loop) cubic-bezier(.2,.8,.2,1) calc(var(--d) - var(--i) * -.04s) infinite both}
+.neg i{width:10px;height:10px;border-radius:99px}.neg:nth-child(3){background:rgb(25 81 252/.1)}.marcado{margin-left:auto;color:var(--biburu)}
+.nuevo{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;color:var(--biburu);font-size:15px;border-top:1px solid rgb(25 81 252/.12);margin-top:4px}
+.fondo-cifras{position:absolute;top:96px;left:0;right:0;display:flex;flex-direction:column;gap:12px;animation:p69-fondo var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.fondo-cifras .w{padding:18px;border-radius:20px}.fondo-cifras b{display:block;font:600 28px var(--display);margin-top:4px}
+@keyframes p69-chev{0%,10%{transform:none}22%,58%{transform:rotate(180deg)}68%,100%{transform:none}}
+@keyframes p69-panel{0%,10%{transform:translateY(-8px) scaleY(.9);opacity:0}22%,58%{transform:none;opacity:1}68%,100%{transform:translateY(-8px) scaleY(.94);opacity:0}}
+@keyframes p69-neg{0%,12%{transform:translateY(-6px);opacity:0}24%,58%{transform:none;opacity:1}66%,100%{opacity:0}}
+@keyframes p69-n1{0%,60%{opacity:1;transform:none}70%,94%{opacity:0;transform:translateY(-10px)}100%{opacity:1;transform:none}}
+@keyframes p69-n2{0%,60%{opacity:0;transform:translateY(10px)}70%,94%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes p69-fondo{0%,10%{opacity:1;filter:blur(0)}22%,58%{opacity:.35;filter:blur(3px)}68%,100%{opacity:1;filter:blur(0)}}</style></head>
+<body class="claro" style="--loop:4.4s;--d:-0.53s">
+<header class="cab"><span class="n">069</span><h1>Cambiar de <span class="resalte">negocio</span></h1><p>La flecha gira, el panel se despliega desde arriba con las opciones escalonadas y el nombre cambia con fundido.</p></header>
+<main class="escena"><div class="cont">
+ <button class="sel cristal"><i class="punto"></i><span class="nombres"><span class="n1">Tienda Lúa</span><span class="n2">Estudio Nube</span></span><span class="chev"><svg class="i " viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+ <div class="panel-neg cristal"><div class="neg" style="--i:0"><i style="background:#8fb0ff"></i>Todos los negocios</div><div class="neg" style="--i:1"><i style="background:#1951fc"></i>Tienda Lúa</div><div class="neg" style="--i:2"><i style="background:#5cc8ff"></i>Estudio Nube<span class=marcado><svg class="i " viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="neg" style="--i:3"><i style="background:#0b8a63"></i>Taller Brisa</div><div class="nuevo"><svg class="i " viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Añadir negocio</div></div>
+ <div class="fondo-cifras"><div class="w cristal"><span class="sub">Ventas de diciembre</span><b class="num">2.418,90 €</b></div><div class="w cristal"><span class="sub">Pedidos sin enviar</span><b class="num">7</b></div></div>
+</div></main>
+<footer class="pie"><code>.panel-neg</code> (scaleY .9 + translateY −8 px + opacity, origen arriba) + <code>.neg</code> escalonadas + <code>.chev</code> (rotate 180°)</footer>
+
+</body></html>

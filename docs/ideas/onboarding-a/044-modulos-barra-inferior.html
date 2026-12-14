@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu barra de abajo</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+.scr{position:relative;height:844px;overflow:hidden;display:flex;flex-direction:column}
+.sb{position:absolute;top:0;left:0;right:0;height:48px;display:flex;justify-content:space-between;align-items:center;padding:0 28px 0 34px;font:600 15px var(--body);z-index:20}
+.sb svg{height:12px;width:auto}
+.top{display:flex;align-items:center;gap:12px;padding:54px 16px 0 12px;position:relative;z-index:5}
+.atras{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;flex:none;border:0;background:transparent;color:inherit}
+.barra{flex:1;height:6px;border-radius:99px;background:rgb(255 255 255 / .5);overflow:hidden}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,#5c9bff,#1951fc);border-radius:99px}
+.paso{font:500 13px var(--mono);color:var(--muted);min-width:34px;text-align:right}
+.noche .barra{background:rgb(255 255 255 / .12)} .noche .barra i{background:linear-gradient(90deg,#5cc8ff,#3d86ff)}
+.noche .paso{color:#a9b8e6}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pie{position:absolute;left:20px;right:20px;bottom:30px;display:flex;flex-direction:column;gap:6px;z-index:6}
+.pie .tecla{width:100%}
+.enlace{background:none;border:0;font:500 15px var(--body);color:var(--muted);min-height:44px}
+.noche .enlace{color:#a9b8e6}
+.sub{font-size:16px;color:var(--muted);line-height:1.45;margin:0}
+.noche .sub{color:#a9b8e6}
+.noche .resalte{color:#86abff}
+body.noche{background:var(--fondo-noche);color:#eaf0ff}
+.cn{background:linear-gradient(135deg,rgb(255 255 255 / .16),rgb(255 255 255 / .03) 45%,rgb(255 255 255 / .07)),rgb(24 48 140 / .32);border:1px solid rgb(255 255 255 / .14);box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 20px 40px -20px rgb(0 0 0 / .7);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border-radius:20px}
+.flota{animation:flota 4.5s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-9px)}}
+.tecla-b{background:#fff;color:var(--biburu);border-radius:999px;border:0;font:600 16px var(--body);min-height:52px;padding:0 24px;box-shadow:0 12px 28px -12px rgb(3 14 80 / .6)}
+.kbd{position:absolute;left:0;right:0;bottom:0;height:268px;background:rgb(214 222 240 / .78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:10px 4px 34px;display:flex;flex-direction:column;gap:11px;z-index:8}
+.kbd .f{display:flex;justify-content:center;gap:6px}
+.kbd b{flex:0 0 33px;height:43px;border-radius:6px;background:#fff;display:grid;place-items:center;font:400 21px var(--body);color:#0b1640;box-shadow:0 1px 0 rgb(0 0 0 / .25)}
+.kbd b.w{flex:0 0 44px;background:#adb6cc;font-size:14px}
+.kbd b.sp{flex:1 1 auto;max-width:190px;font-size:15px}
+.kbd b.ok{flex:0 0 88px;background:#1951fc;color:#fff;font-size:15px}
+
+
+.esc{padding:24px 22px 0}
+h1{font-size:30px;line-height:1.06}
+.esc .sub{margin-top:6px;font-size:15px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pool span{min-height:46px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:8px;font:500 15px var(--body)}
+.pool span svg{color:var(--biburu)}
+.pool span.us{opacity:.4}
+.mano{margin:40px 0 0;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.barra2{position:absolute;left:14px;right:14px;bottom:118px;padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border-radius:30px}
+.barra2 div{min-height:58px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 11.5px var(--body)}
+.barra2 .on{background:var(--biburu);color:#fff}
+.barra2 .hueco{border:1.5px dashed var(--biburu);color:var(--biburu);background:rgb(25 81 252 / .06);animation:lat 1.6s ease-in-out infinite}
+@keyframes lat{50%{background:rgb(25 81 252 / .16)}}
+.barra2 .fijo{color:var(--muted)}
+.vol{position:absolute;left:170px;bottom:196px;padding:10px 14px;border-radius:999px;display:flex;gap:8px;align-items:center;font:500 15px var(--body);transform:rotate(-6deg);box-shadow:0 20px 30px -12px rgb(3 14 80 / .5);z-index:7}
+.vol svg{color:var(--biburu)}
+</style></head>
+<body class="claro"><main class="scr">
+<div class="sb"><span>9:41</span><svg viewBox="0 0 64 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3.2a9 9 0 0 1 11.5 0l-1.3 1.4a7 7 0 0 0-8.9 0zM32.4 5.8a5.5 5.5 0 0 1 6.7 0l-1.3 1.4a3.6 3.6 0 0 0-4.1 0zM35.75 9.6l1.6-1.5a1.6 1.6 0 0 0-3.2 0z"/><rect x="46" y="0.5" width="16" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="48" y="2.5" width="11" height="7" rx="1.6"/></svg></div>
+
+<div class="top"><button class="atras" aria-label="Atrás"><svg class="ic " style="width:22px;height:22px" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="barra"><i style="width:76%"></i></div><span class="paso">7/9</span></div>
+<div class="esc">
+  <h1>Elige tu <span class="resalte">barra de abajo</span></h1><p class="sub">Hasta 4 secciones a un toque. El resto, en «Más».</p>
+  <div class="pool">
+    <span class="cristal us"><svg class="ic " style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg> Pedidos</span><span class="cristal us"><svg class="ic " style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg> Tareas</span><span class="cristal"><svg class="ic " style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/></svg> Stock</span><span class="cristal"><svg class="ic " style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg> Gastos</span><span class="cristal"><svg class="ic " style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Calendario</span><span class="cristal"><svg class="ic " style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/></svg> Notas</span><span class="cristal"><svg class="ic " style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg> Redes</span><span class="cristal"><svg class="ic " style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/></svg> Ahorro</span>
+  </div>
+</div>
+<div class="vol cristal"><svg class="ic " style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg> Redes</div>
+<div class="barra2 cristal">
+  <div class="on"><svg class="ic " style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Inicio</div><div class="on"><svg class="ic " style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>Pedidos</div><div class="on"><svg class="ic " style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>Tareas</div><div class="hueco"><svg class="ic " style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Suelta</div><div class="fijo"><svg class="ic " style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>Más</div>
+</div>
+<div class="pie"><button class="tecla">Guardar mi barra</button></div>
+
+</main></body></html>
