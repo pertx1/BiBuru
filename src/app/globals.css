@@ -1,46 +1,62 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Furrow (deal 2/3, seed personal-panel-run-several-cc36·7e42a5a9·2026-12-14·r0) · redesign: full
- * nav: kept (barra lateral + barra inferior, más de 7 destinos) · signature: el libro de pedidos y cifras en Red Hat Mono · states: loading, empty, error, full (los que ya tiene la app)
- * axes: light/grotesk-sans/warm · posture: committed · contrast: pass · modes: light+dark · v2.0.0 */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Cristal (custom, marca Buru: cristal líquido azul; por petición) · redesign: full
+ * nav: kept (barra lateral + barra inferior flotante de cristal) · signature: Buru, la gota de cristal, y las tarjetas de cristal sobre luces azules · states: loading, empty, error, full
+ * axes: light+dark/grotesk-sans/cool · posture: committed · contrast: pass · modes: light+dark · v2.0.0 */
 /* Hallmark · pre-emit critique: P2 H- E2 S2 R2 V2 · weakest: densidad de las 43 pantallas, primero el sistema y luego cada pantalla por orden de uso */
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Tema «Furrow» (Hallmark): papel manila cálido, tinta casi negra en reglas finas, un naranja mandarina como relleno de lo
- * principal (nunca como texto) y un verde para lo que va bien. Red Hat Display en títulos, Red Hat Text en el cuerpo y
- * Red Hat Mono en las cifras que se copian (importes, fechas, horas). Teclas moldeadas de 6 px, tarjetas de 10 px.
+ * Tema «Cristal» (marca Buru, 14/12): cristal líquido azul. Claro = «Cristal claro» (fondo hielo con luces azules, tarjetas
+ * de cristal blanco), oscuro = «Noche» (azul noche con brillo, cristal oscuro). Azul BiBuru #1951FC como relleno de lo
+ * principal (con texto blanco) y, en un tono que pasa 4,5:1, como texto de enlace. Funnel Display en títulos y cifras
+ * grandes, Funnel Sans en el cuerpo, Red Hat Mono en las cifras que se copian. Cápsulas redondas y tarjetas de 20 px.
  * Los nombres de siempre (--background, --accent…) apuntan a los del tema, así ninguna pantalla cambia de clases.
  */
 :root {
-  --color-paper: oklch(96% 0.011 85);
-  --color-paper-2: oklch(99.5% 0.005 85);
-  --color-paper-3: oklch(92% 0.016 85);
-  --color-ink: oklch(18% 0.006 60);
-  --color-ink-2: oklch(28% 0.008 60);
-  --color-muted: oklch(44% 0.012 60);
-  --color-rule: oklch(88% 0.013 85);
-  --color-field: oklch(78% 0.018 80);
-  --color-accent: oklch(70% 0.19 40);
-  --color-accent-ink: oklch(18% 0.006 60);
-  --color-accent-soft: oklch(91% 0.05 50);
-  --color-focus: oklch(60% 0.19 40);
-  --color-green: oklch(48% 0.11 150);
-  --color-green-soft: oklch(92% 0.04 150);
-  --color-error: oklch(52% 0.19 27);
-  --color-contour: oklch(62% 0.07 58);
-  --color-grid: oklch(90% 0.014 85);
-  --color-sheet: oklch(99.3% 0.004 85);
-  --color-nav: oklch(93.5% 0.014 85);
-  --font-display-face: "Red Hat Display Variable", "Red Hat Display", "Red Hat Text Variable", ui-sans-serif, sans-serif;
-  --font-body-face: "Red Hat Text Variable", "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #d6e6ff;            /* fondo: azul hielo */
+  --color-paper-2: #ffffff;          /* tarjeta sólida (bajo el cristal) */
+  --color-paper-3: #dce8ff;          /* hundido / hover */
+  --color-ink: #0a1a4a;              /* texto: azul noche */
+  --color-ink-2: #1b2b63;
+  --color-muted: #3d4d7a;
+  --color-rule: #d6e2fb;
+  --color-field: #b8c9ee;
+  --color-accent: #1951fc;           /* BiBuru */
+  --color-accent-2: #3781fc;         /* Cielo (degradado de las cápsulas) */
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #dbe7ff;
+  --color-accent-text: #1546e0;      /* azul como texto (5,9:1 sobre blanco) */
+  --color-focus: #1951fc;
+  --color-green: #0b8a63;
+  --color-green-soft: #d8f3e9;
+  --color-error: #d0343c;
+  --color-contour: #8aa6e8;
+  --color-grid: #dfe8fb;
+  --color-sheet: #ffffff;
+  --color-nav: rgb(255 255 255 / 0.55);
+  --color-glow-1: #5b9bff;           /* Cielo */
+  --color-glow-2: #7fd4ff;           /* Agua */
+  --color-glow-3: #1951fc;           /* BiBuru */
+  --color-glow-4: #a8c4ff;           /* Bruma */
+  --color-wash-1: #dce9ff;
+  --color-wash-2: #b9d3ff;
+  --glass-fill: rgb(255 255 255 / 0.4);
+  --glass-fill-strong: rgb(255 255 255 / 0.6);
+  --glass-line: rgb(255 255 255 / 0.85);
+  --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1) 50%, rgb(255 255 255 / 0.3));
+  --glass-hi: rgb(255 255 255 / 0.95);
+  --glass-lo: rgb(255 255 255 / 0.3);
+  --glass-blur: 28px;
+  --font-display-face: "Funnel Display Variable", "Funnel Display", "Funnel Sans Variable", ui-sans-serif, sans-serif;
+  --font-body-face: "Funnel Sans Variable", "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
   --font-outlier-face: "Red Hat Mono Variable", "Red Hat Mono", ui-monospace, monospace;
-  --radius-card: 10px;
-  --radius-entry: 14px;
-  --radius-pill: 6px;
-  --shadow-lift: 0 1px 1px oklch(18% 0.006 60 / 0.1), 0 2px 4px -1px oklch(18% 0.006 60 / 0.1), 0 24px 44px -20px oklch(18% 0.006 60 / 0.42);
-  --key-edge: inset 0 1px 0 var(--color-sheet), 0 1px 1px var(--color-rule);
-  --tracking-display: -0.035em;
+  --radius-card: 20px;
+  --radius-entry: 24px;
+  --radius-pill: 999px;
+  --shadow-lift: inset 1.5px 1.5px 0 -0.5px var(--glass-hi), inset -1px -1px 0 var(--glass-lo), 0 2px 6px rgb(10 26 74 / 0.06), 0 24px 48px -18px rgb(25 81 252 / 0.45);
+  --key-edge: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(10 26 74 / 0.08);
+  --tracking-display: -0.03em;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-micro: 120ms;
   --dur-short: 220ms;
@@ -48,20 +64,20 @@
   /* Nombres de la app → tema */
   --background: var(--color-paper);
   --foreground: var(--color-ink);
-  --surface: var(--color-paper-2);
+  --surface: var(--glass-fill);
   --surface-2: var(--color-paper-3);
-  --fill: oklch(18% 0.006 60 / 0.05);
-  --fill-strong: oklch(18% 0.006 60 / 0.09);
+  --fill: rgb(25 81 252 / 0.06);
+  --fill-strong: rgb(25 81 252 / 0.11);
   --border: var(--color-rule);
   --muted: var(--color-muted);
-  --accent: var(--color-accent);          /* relleno: botón principal, lo seleccionado; encima, tinta */
-  --accent-text: var(--color-ink);        /* el mandarina nunca es texto: como texto, borde o anillo, tinta */
+  --accent: var(--color-accent);          /* relleno: botón principal, lo seleccionado; encima, blanco */
+  --accent-text: var(--color-accent-text);/* el azul como texto, borde o anillo */
   --accent-strong: var(--color-accent);   /* barras de progreso */
   --accent-foreground: var(--color-accent-ink);
   --danger: var(--color-error);
   --ring: var(--color-focus);
   --chart-income: var(--color-ink);
-  --chart-income-area: oklch(18% 0.006 60 / 0.06);
+  --chart-income-area: rgb(25 81 252 / 0.08);
   --chart-expense: var(--color-contour);
   --chart-profit: var(--color-accent);
   --good: var(--color-green);
@@ -69,44 +85,57 @@
   --nav: var(--color-nav);
   --nav-foreground: var(--color-ink);
   --tip-bg: var(--color-ink);
-  --tip-fg: var(--color-paper);
-  --glass: oklch(99.5% 0.005 85 / 0.9);
-  --glass-edge: var(--color-rule);
-  --card-shadow: 0 0 0 1px var(--color-rule), 0 1px 2px oklch(18% 0.006 60 / 0.05);
+  --tip-fg: #ffffff;
+  --glass: var(--glass-fill-strong);
+  --glass-edge: var(--glass-line);
+  --card-shadow: inset 1.5px 1.5px 0 -0.5px var(--glass-hi), inset -1px -1px 0 var(--glass-lo), inset 0 0 0 1px rgb(255 255 255 / 0.45), inset 0 0 24px rgb(255 255 255 / 0.25), 0 2px 6px rgb(10 26 74 / 0.05), 0 24px 48px -22px rgb(25 81 252 / 0.45);
 
-  /* Valores del modo oscuro (re-derivados, mismo tono); .dark los conecta. */
-  --dk-color-paper: oklch(17% 0.01 60);
-  --dk-color-paper-2: oklch(21% 0.011 60);
-  --dk-color-paper-3: oklch(25% 0.012 60);
-  --dk-color-ink: oklch(94% 0.012 85);
-  --dk-color-ink-2: oklch(86% 0.012 85);
-  --dk-color-muted: oklch(73% 0.014 75);
-  --dk-color-rule: oklch(31% 0.012 60);
-  --dk-color-field: oklch(42% 0.014 60);
-  --dk-color-accent: oklch(74% 0.16 42);
-  --dk-color-accent-ink: oklch(18% 0.006 60);
-  --dk-color-accent-soft: oklch(32% 0.06 45);
-  --dk-color-focus: oklch(74% 0.16 42);
-  --dk-color-green: oklch(74% 0.13 150);
-  --dk-color-green-soft: oklch(30% 0.05 150);
-  --dk-color-error: oklch(70% 0.17 25);
-  --dk-color-contour: oklch(66% 0.06 58);
-  --dk-color-grid: oklch(26% 0.012 60);
-  --dk-color-sheet: oklch(24% 0.011 60);
-  --dk-color-nav: oklch(19% 0.01 60);
-  --dk-fill: oklch(94% 0.012 85 / 0.07);
-  --dk-fill-strong: oklch(94% 0.012 85 / 0.12);
-  --dk-chart-income-area: oklch(94% 0.012 85 / 0.08);
-  --dk-glass: oklch(21% 0.011 60 / 0.9);
-  --dk-key-edge: inset 0 1px 0 oklch(94% 0.012 85 / 0.06), 0 0 0 0 transparent;
+  /* Valores del modo «Noche»; .dark los conecta. */
+  --dk-color-paper: #020a2c;
+  --dk-color-paper-2: #0a1a4f;
+  --dk-color-paper-3: #12245f;
+  --dk-color-ink: #eaf1ff;
+  --dk-color-ink-2: #c9d7f7;
+  --dk-color-muted: #9fb2dc;
+  --dk-color-rule: rgb(255 255 255 / 0.1);
+  --dk-color-field: rgb(255 255 255 / 0.2);
+  --dk-color-accent: #3781fc;
+  --dk-color-accent-2: #5b9bff;
+  --dk-color-accent-ink: #ffffff;
+  --dk-color-accent-soft: rgb(55 129 252 / 0.22);
+  --dk-color-accent-text: #8fb8ff;
+  --dk-color-focus: #8fb8ff;
+  --dk-color-green: #4fd1a5;
+  --dk-color-green-soft: rgb(79 209 165 / 0.16);
+  --dk-color-error: #ff7b80;
+  --dk-color-contour: #6f8fd6;
+  --dk-color-grid: rgb(255 255 255 / 0.07);
+  --dk-color-sheet: #0e2060;
+  --dk-color-nav: rgb(6 18 64 / 0.6);
+  --dk-color-glow-1: #1d4cff;
+  --dk-color-glow-2: #0a74d9;
+  --dk-color-glow-3: #1951fc;
+  --dk-color-glow-4: #0d2f9e;
+  --dk-color-wash-1: #041241;
+  --dk-color-wash-2: #020822;
+  --dk-glass-fill: rgb(255 255 255 / 0.07);
+  --dk-glass-fill-strong: rgb(18 38 112 / 0.55);
+  --dk-glass-line: rgb(255 255 255 / 0.14);
+  --dk-glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.02) 50%, rgb(255 255 255 / 0.06));
+  --dk-glass-hi: rgb(255 255 255 / 0.28);
+  --dk-glass-lo: rgb(255 255 255 / 0.06);
+  --dk-fill: rgb(255 255 255 / 0.06);
+  --dk-fill-strong: rgb(255 255 255 / 0.11);
+  --dk-chart-income-area: rgb(143 184 255 / 0.1);
+  --dk-key-edge: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.3);
   /* Burbuja de gráficos */
-  --tip-good: oklch(80% 0.12 150);
-  --tip-bad: oklch(78% 0.13 27);
-  --dk-tip-good: oklch(45% 0.11 150);
-  --dk-tip-bad: oklch(50% 0.19 27);
+  --tip-good: #7ee6c1;
+  --tip-bad: #ffb0b3;
+  --dk-tip-good: #0b8a63;
+  --dk-tip-bad: #d0343c;
 }
 
-/* Oscuro: el mismo sistema re-derivado (nunca invertido); el tono no se mueve, las tarjetas son más claras que el fondo. */
+/* Noche: el mismo sistema re-derivado (nunca invertido); el cristal se aclara sobre el azul noche. */
 .dark {
   --color-paper: var(--dk-color-paper);
   --color-paper-2: var(--dk-color-paper-2);
@@ -117,8 +146,10 @@
   --color-rule: var(--dk-color-rule);
   --color-field: var(--dk-color-field);
   --color-accent: var(--dk-color-accent);
+  --color-accent-2: var(--dk-color-accent-2);
   --color-accent-ink: var(--dk-color-accent-ink);
   --color-accent-soft: var(--dk-color-accent-soft);
+  --color-accent-text: var(--dk-color-accent-text);
   --color-focus: var(--dk-color-focus);
   --color-green: var(--dk-color-green);
   --color-green-soft: var(--dk-color-green-soft);
@@ -127,23 +158,36 @@
   --color-grid: var(--dk-color-grid);
   --color-sheet: var(--dk-color-sheet);
   --color-nav: var(--dk-color-nav);
+  --color-glow-1: var(--dk-color-glow-1);
+  --color-glow-2: var(--dk-color-glow-2);
+  --color-glow-3: var(--dk-color-glow-3);
+  --glass-fill: var(--dk-glass-fill);
+  --glass-fill-strong: var(--dk-glass-fill-strong);
+  --glass-line: var(--dk-glass-line);
+  --glass-sheen: var(--dk-glass-sheen);
+  --glass-hi: var(--dk-glass-hi);
+  --glass-lo: var(--dk-glass-lo);
+  --color-glow-4: var(--dk-color-glow-4);
+  --color-wash-1: var(--dk-color-wash-1);
+  --color-wash-2: var(--dk-color-wash-2);
   --fill: var(--dk-fill);
   --fill-strong: var(--dk-fill-strong);
   --chart-income-area: var(--dk-chart-income-area);
-  --glass: var(--dk-glass);
   --key-edge: var(--dk-key-edge);
-  --card-shadow: inset 0 0 0 1px var(--color-rule);
-  --shadow-lift: inset 0 0 0 1px var(--color-rule);
+  --tip-bg: #eaf1ff;
+  --tip-fg: #0a1a4a;
+  --card-shadow: inset 1.5px 1.5px 0 -0.5px var(--glass-hi), inset -1px -1px 0 var(--glass-lo), inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 48px -24px rgb(0 0 0 / 0.75);
+  --shadow-lift: inset 1.5px 1.5px 0 -0.5px var(--glass-hi), inset -1px -1px 0 var(--glass-lo), 0 24px 48px -18px rgb(0 0 0 / 0.75);
 }
 
-/* Esquinas del tema: teclas y campos 6 px, tarjetas 10 px, fichas abiertas 14 px. */
+/* Esquinas del tema: campos 12 px, tarjetas 20 px, fichas abiertas 24 px; botones y chips, cápsula. */
 @theme {
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.375rem;
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.875rem;
-  --radius-3xl: 0.875rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
 }
 
 @theme inline {
@@ -176,9 +220,10 @@
 
 html {
   color-scheme: light;
-  scrollbar-color: var(--color-field) var(--color-paper);
-  accent-color: var(--color-accent);  /* casillas, radios y deslizadores nativos con el mandarina */
+  scrollbar-color: var(--color-field) transparent;
+  accent-color: var(--color-accent);  /* casillas, radios y deslizadores nativos en azul */
   -webkit-text-size-adjust: 100%;
+  background: var(--background);
 }
 html.dark {
   color-scheme: dark;
@@ -186,7 +231,16 @@ html.dark {
 html, body { overflow-x: clip; }
 
 body {
-  background: var(--background);
+  /* Luces azules fijas detrás del cristal (no se mueven al hacer scroll; en Noche, brillo azul profundo). */
+  background:
+    radial-gradient(46rem 38rem at -4% -8%, color-mix(in oklab, var(--color-glow-1) 80%, transparent), transparent 68%),
+    radial-gradient(40rem 34rem at 104% 6%, color-mix(in oklab, var(--color-glow-2) 85%, transparent), transparent 68%),
+    radial-gradient(38rem 32rem at 18% 72%, color-mix(in oklab, var(--color-glow-4) 85%, transparent), transparent 70%),
+    radial-gradient(52rem 40rem at 78% 108%, color-mix(in oklab, var(--color-glow-3) 45%, transparent), transparent 70%),
+    radial-gradient(30rem 24rem at 55% 40%, color-mix(in oklab, var(--color-glow-2) 35%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--color-wash-1), var(--color-wash-2)),
+    var(--background);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-body-face);
   -webkit-font-smoothing: antialiased;
@@ -194,8 +248,8 @@ body {
   /* La PWA no debe "rebotar" ni seleccionar texto al tocar la interfaz. */
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
+  min-height: 100dvh;
 }
-.dark body { font-weight: 350; }
 ::selection { background: color-mix(in oklab, var(--color-accent) 24%, transparent); color: var(--color-ink); }
 
 @layer base {
@@ -209,52 +263,81 @@ body {
 /*
  * Reglas globales del estilo (sin capa: mandan sobre las utilidades). Así toda la app cambia a la vez
  * sin tocar cada pantalla:
- * - Tarjetas (bg-surface + border-border, 10–14 px): papel blanco con regla fina de tinta clara.
- * - Chips y botones secundarios: teclas moldeadas de 6 px (papel blanco, regla, borde superior iluminado).
- * - Campos: blancos con borde visible, 6 px.
+ * - Tarjetas (bg-surface + border-border, redondeadas): cristal (blanco translúcido + desenfoque) con filo de luz.
+ * - Chips y botones secundarios: cápsulas de cristal.
+ * - Campos: blancos (o cristal en Noche), 12 px, borde azul claro.
  */
 :is(.rounded-xl, .rounded-2xl, .rounded-3xl).border-border.bg-surface {
   border-color: transparent;
+  background-image: var(--glass-sheen);
   box-shadow: var(--card-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
 }
 :is(a, button, label, summary):is(.rounded-full, .rounded-lg, .rounded-md).border-border.bg-surface {
-  background-color: var(--surface);
-  box-shadow: var(--key-edge);
+  background-color: var(--glass-fill-strong);
+  background-image: var(--glass-sheen);
+  border-color: var(--glass-line);
+  box-shadow: inset 1px 1px 0 var(--glass-hi), inset -1px -1px 0 var(--glass-lo), 0 6px 16px -10px rgb(25 81 252 / 0.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
 }
 :is(a, button, label, summary):is(.rounded-full, .rounded-lg, .rounded-md).border-border.bg-surface:hover {
-  background-color: var(--color-paper-3);
+  background-color: color-mix(in oklab, var(--glass-fill-strong), white 25%);
 }
 :is(a, button, summary):is(.rounded-full, .rounded-lg, .rounded-md).border-border.bg-surface:active { transform: translateY(1px); }
-:is(input, select, textarea).border-border.bg-surface { border-color: var(--color-field); }
-/* Teclas y fichas: las cápsulas de antes pasan a 6 px (los puntos, barras y avatares, que no son controles, siguen redondos). */
+:is(input, select, textarea).border-border.bg-surface { border-color: var(--glass-line); background-color: rgb(255 255 255 / 0.62); box-shadow: inset 0 1px 3px rgb(10 26 74 / 0.08), 0 0 0 1px color-mix(in oklab, var(--color-field) 60%, transparent); }
+.dark :is(input, select, textarea).border-border.bg-surface { background-color: rgb(255 255 255 / 0.06); }
+/* Botones, enlaces-botón y chips: cápsulas (los grupos segmentados, bandeja redonda con la opción activa como cápsula). */
+:is(a, button, summary, label).rounded-md:not([role="switch"]):not(nav *):not(aside *):not(.rounded-none) { border-radius: var(--radius-pill); }
 :is(a, button, summary, label, input, select).rounded-full:not([role="switch"]) { border-radius: var(--radius-pill); }
-/* Grupos segmentados (pestañas, tipo de movimiento): bandeja de 8 px con la opción activa como tecla. */
-:is(div, nav).rounded-full.bg-fill { border-radius: 8px; }
-/* Como texto, borde o anillo el acento usa tinta: el mandarina es solo relleno. */
+:is(div, nav).rounded-full.bg-fill { border-radius: var(--radius-pill); }
+/* El azul como texto, borde o anillo usa el tono legible. */
 .text-accent { color: var(--accent-text); }
 .border-accent { border-color: var(--accent-text); }
 .ring-accent { --tw-ring-color: var(--accent-text); }
-/* Títulos: Red Hat Display 600, apretado. */
+/* Títulos: Funnel Display 600, apretado. */
 .font-display { font-family: var(--font-display-face); font-weight: 600; letter-spacing: var(--tracking-display); line-height: 1.05; }
 h1, h2, h3 { font-family: var(--font-display-face); }
-/* Cifras grandes (la cifra que se mira): Red Hat Display 600, tabular. */
-.tabular-nums:is(.text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, [class*="tracking-[-0.03"], [class*="tracking-[-0.04"]) { font-family: var(--font-display-face); font-weight: 600; letter-spacing: -0.03em; }
+/* Cifras grandes (la cifra que se mira): Funnel Display 600, tabular. */
+.tabular-nums:is(.text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, [class*="tracking-[-0.03"], [class*="tracking-[-0.04"]) { font-family: var(--font-display-face); font-weight: 600; letter-spacing: -0.025em; }
 /* Cifras que se copian sueltas (fechas, horas, referencias): Red Hat Mono, un paso más pequeñas. Solo con la clase .num. */
 .num { font-family: var(--font-outlier-face); font-variant-numeric: tabular-nums; font-size: 0.94em; letter-spacing: -0.01em; }
-/* Una lista con regla: línea de tinta arriba y reglas finas entre filas. */
-.ruled { border-top: 1px solid var(--color-ink); }
+/* Una lista con regla: reglas finas entre filas. */
+.ruled { border-top: 1px solid var(--color-rule); }
 .ruled > * + * { border-top: 1px solid var(--color-rule); }
-/* Contraste alto del sistema: vuelven los bordes. */
+/* Contraste alto del sistema: vuelven los bordes y se quita el desenfoque. */
 @media (prefers-contrast: more) {
   :is(.rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-full, .rounded-lg, .rounded-md, input, select, textarea).border-border.bg-surface {
     border-color: var(--muted);
+    background-color: var(--color-paper-2);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-fill: var(--color-paper-2); --glass-fill-strong: var(--color-paper-2); }
+}
 
-/* Barra inferior flotante: papel blanco sólido con regla fina (la elevación es el papel, sin cristal); la pestaña activa, en mandarina con tinta. */
+/* Cápsula principal con brillo (botón primario y pestaña activa). */
+.key-primary {
+  background-image: linear-gradient(180deg, var(--color-accent-2), var(--color-accent));
+  color: var(--color-accent-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 8px 20px -8px color-mix(in oklab, var(--color-accent) 70%, transparent);
+}
+.key-primary:hover { filter: brightness(1.05); }
+/* Chips y pestañas seleccionadas en toda la app (border-accent + bg-accent): la misma cápsula con brillo. */
+:is(a, button, label, summary).bg-accent.border-accent {
+  border-color: transparent;
+  background-image: linear-gradient(180deg, var(--color-accent-2), var(--color-accent));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 16px -8px color-mix(in oklab, var(--color-accent) 70%, transparent);
+}
+
+/* Barra inferior flotante y menús: cristal fuerte con filo de luz. */
 .glass {
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--glass-edge), var(--shadow-lift);
+  background: var(--glass-sheen), var(--glass);
+  -webkit-backdrop-filter: blur(32px) saturate(1.9);
+  backdrop-filter: blur(32px) saturate(1.9);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), var(--shadow-lift);
 }
 
 /* Áreas seguras del iPhone (notch y barra de inicio). */
@@ -277,7 +360,7 @@ h1, h2, h3 { font-family: var(--font-display-face); }
 .recharts-cartesian-axis-tick text { font-family: var(--font-outlier-face); font-weight: 400; font-variant-numeric: tabular-nums; }
 .recharts-legend-item-text { color: var(--muted) !important; font-weight: 500; }
 .chart-tip {
-  border-radius: 0.375rem;
+  border-radius: 0.75rem;
   background: var(--tip-bg);
   color: var(--tip-fg);
   padding: 0.5rem 0.75rem;
@@ -295,6 +378,6 @@ h1, h2, h3 { font-family: var(--font-display-face); }
 /* Como texto, los colores de gráfico pasan a tinta y gris legible. */
 .text-income { color: var(--foreground); }
 .text-expense { color: var(--muted); }
-.text-profit { color: var(--foreground); }
+.text-profit { color: var(--accent-text); }
 /* Iconos Lucide de trazo fino (1,75 px); heredan tinta o gris del texto. */
 svg.lucide { stroke-width: 1.75; }

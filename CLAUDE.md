@@ -238,18 +238,14 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Comprobaciones antes de subir en el navegador (`src/lib/social/validate.ts`: formato, 50 MB, 3 s–15 min, 9:16, texto ≤ 2.200, 30 hashtags); PNG → JPEG en el móvil.
 - e2e real: `scripts/e2e/fake-social.mjs` (Instagram/TikTok falsos, `SOCIAL_API_TEST_BASE` → `socialFetch`, ignorado en Vercel) + storage en memoria en `mock-supabase.mjs` + `social-publish.mjs`. Guía: `docs/REDES-GUIA.md`.
 
-## Diseño (tema Furrow, Hallmark; ver `DESIGN.md`)
-- Sistema bloqueado en `DESIGN.md` (lo leen las siguientes pasadas de Hallmark) y tokens en `globals.css`: papel manila cálido, tinta casi negra, mandarina
-  como RELLENO de lo principal (botón, pestaña/sección activa, barras de progreso; nunca como texto: `text-accent`/`border-accent` = tinta vía `--accent-text`),
-  verde = lo que va bien (`--good`), rojo = error/pérdida/«Sin llegar» (`--danger`, `--bad`). Ningún otro color.
-  - Los nombres de siempre (`--background`, `--surface`, `--accent`, `--muted`, `--nav`…) apuntan a los del tema: las pantallas no cambian de clases.
-  - Oscuro re-derivado (no invertido): valores `--dk-*` en `:root`, conectados en `.dark`. Sin sombras en oscuro (anillo fino).
-- Letra Red Hat (autoalojada, `@fontsource-variable/red-hat-{display,text,mono}`): títulos Display 600 apretado (`.font-display` y h1–h3), cuerpo Text,
-  cifras grandes en Display (automático con `tabular-nums` + `text-xl`… o `tracking-[-0.03…]`), cifras que se copian sueltas con `.num` (Mono).
-- Teclas moldeadas de 6 px (primaria mandarina con tinta, secundaria blanca con regla y borde superior iluminado, se hunden 1 px), campos blancos con borde
-  `--color-field`, tarjetas 10 px con regla fina (`--card-shadow`), fichas 14 px. Las `rounded-full` de botones/enlaces/etiquetas pasan a 6 px por regla global.
-- Etiquetas en letra normal, un paso más pequeñas, sin mayúsculas ni espaciado. Cabecera de página = título sobre regla de tinta de 1 px; listas `.ruled`.
-- Iconos Lucide de 1,75 px (navegación 1,5 px) sin cuadro de color. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio mandarina.
+## Diseño (tema Cristal, marca Buru, 14/12; ver `DESIGN.md`)
+- Cristal líquido azul. Tokens en `globals.css`: claro «Cristal claro» (fondo azul hielo `--color-paper` + luces fijas `--color-glow-1..4` y `--color-wash-*` en `body`), oscuro «Noche» (`--dk-*` conectados en `.dark`).
+  - Tarjetas (`rounded-xl+ border-border bg-surface`): blanco translúcido (`--glass-fill`) + reflejo `--glass-sheen` + desenfoque 28 px + filo de luz (`--glass-hi`/`--glass-lo` en `--card-shadow`). Reglas globales: ninguna pantalla cambia de clases.
+  - Azul BiBuru #1951FC como RELLENO de lo principal con texto blanco: `.key-primary` (degradado cielo → BiBuru con brillo); los chips `bg-accent border-accent` lo reciben solos. Como texto, `--accent-text`. Verde = va bien, rojo = error/pérdida.
+  - Botones, chips y enlaces-botón en cápsula (999 px); campos 12 px; tarjetas 20 px; barra lateral y barra inferior = `.glass` flotante.
+  - `prefers-reduced-transparency` y `prefers-contrast` quitan el cristal.
+- Letra Funnel Display (títulos, cifras grandes) y Funnel Sans (cuerpo), autoalojadas; `.num` en Red Hat Mono. Marca en minúscula «biburu» con Buru (`public/brand/buru*.webp`, iconos en `public/icons`).
+- Iconos Lucide de 1,75 px. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio azul.
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
 - Portada `/conoce`: Narrative Workflow (4 pasos con capturas reales), ficha «Tarea nueva» calculada con `parseQuickTask` real (`revalidate` diario).
   Capturas: `seed-demo.sql` (incluye stock) → `landing-shots.mjs` (escritorio sin barra lateral) → `to-webp.py`. Linter: `sloplint.mjs --render --url …/conoce` limpio.

@@ -458,3 +458,8 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
   Stripe y términos legales a nombre de los padres con gestoría (como Bertakoa).
 - Onboarding (a petición): uno potente al crear la cuenta y otro por cada perfil/negocio nuevo que lo personaliza (tipo, módulos, redes, objetivos).
   Diseño en `docs/PLAN-ONBOARDING.md`.
+
+## Marca Buru y tema «Cristal» (14/12)
+- Sustituye a Furrow (papel manila + mandarina). Mascota Buru (gota de cristal azul) como logo e icono de la app; marca en minúscula «biburu».
+- A petición («métele mejor al glass y el fondo claro más azulito»): fondo claro azul hielo con luces grandes (cielo, agua, bruma, BiBuru), tarjetas de cristal muy transparentes con reflejo y filo de luz, chips seleccionados con la cápsula brillante.
+- Todo con reglas globales y tokens: ninguna pantalla cambió de clases, así el cambio es reversible desde `globals.css`.

@@ -1,3 +1,5 @@
+> **Actualizado 14/12: el sistema vigente es «Cristal» (marca Buru).** Lo que sigue sobre Furrow es histórico; la fuente de verdad son los tokens de `src/app/globals.css` y la sección «Diseño» de `CLAUDE.md`.
+
 # Design: BiBuru
 
 The locked system. Every Hallmark run reads this first and pages share it. Change it on purpose; the file is the rule.

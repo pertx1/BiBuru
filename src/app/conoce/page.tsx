@@ -98,8 +98,8 @@ export default function ConocePage() {
       <header className="sticky top-0 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-2 rounded-xl bg-surface/90 pl-4 pr-2 shadow-[var(--card-shadow)] backdrop-blur">
           <Link href="/conoce" className="flex min-h-11 items-center gap-2" aria-label="BiBuru, inicio">
-            <img src="/brand/mascot.svg" alt="" width={28} height={28} className="size-7" />
-            <span className="font-display text-xl">BiBuru</span>
+            <img src="/brand/buru-128.webp" alt="" width={32} height={32} className="size-8" />
+            <span className="font-display text-xl lowercase">biburu</span>
           </Link>
           <nav className="flex items-center gap-1 text-sm font-medium" aria-label="Principal">
             <a href="#como" className="hidden min-h-10 items-center rounded-md px-3 text-muted hover:text-foreground sm:inline-flex">Cómo funciona</a>

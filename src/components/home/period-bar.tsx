@@ -10,11 +10,11 @@ export function PeriodBar({ period, compare, basePath = "/" }: { period: HomePer
     <nav aria-label="Periodo de los widgets de negocio" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0 [scrollbar-width:none]">
       {HOME_PERIODS.map((p) => (
         <Link key={p.key} href={href(p.key, compare)} scroll={false} aria-current={p.key === period ? "true" : undefined}
-          className={cn(chip, p.key === period ? "border-accent bg-accent font-semibold text-accent-foreground" : "border-border bg-surface")}>{p.label}</Link>
+          className={cn(chip, p.key === period ? "key-primary border-transparent bg-accent font-semibold text-accent-foreground" : "border-border bg-surface")}>{p.label}</Link>
       ))}
       <Link href={href(period, !compare)} scroll={false} role="switch" aria-checked={compare}
-        className={cn(chip, "gap-1.5", compare ? "border-foreground bg-surface text-foreground" : "border-border bg-surface text-muted")}>
-        <span className={cn("size-3 rounded-[3px] border", compare ? "border-foreground bg-accent" : "border-muted")} aria-hidden />Comparar
+        className={cn(chip, "gap-1.5", compare ? "border-border bg-surface font-semibold text-foreground" : "border-border bg-surface text-muted")}>
+        <span className={cn("size-3 rounded-[4px] border", compare ? "border-accent bg-accent" : "border-muted")} aria-hidden />Comparar
       </Link>
     </nav>
   );

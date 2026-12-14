@@ -12,9 +12,9 @@ export default async function LoginPage({
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-8 px-6 pt-safe pb-safe">
       <div className="flex flex-col gap-1">
-        {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático */}
-        <img src="/brand/mascot.svg" alt="" width={96} height={96} className="mb-2 size-24 grayscale" />
-        <h1 className="font-display text-[3rem]">BiBuru</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
+        <img src="/brand/buru.webp" alt="" width={128} height={128} className="mb-1 size-32 drop-shadow-[0_18px_30px_rgb(25_81_252/0.35)]" />
+        <h1 className="font-display text-[3rem] lowercase">biburu</h1>
         <p className="text-sm text-muted">Tu segundo cerebro para negocios y día a día. <a href="/conoce" className="font-medium text-foreground underline underline-offset-4">¿Qué es?</a></p>
       </div>
       {error === "perfil" ? (
