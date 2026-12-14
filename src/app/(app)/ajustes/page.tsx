@@ -58,7 +58,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Group({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <div id={id} className="flex scroll-mt-20 flex-col gap-4">
-      <h2 className="mt-2 text-xs font-medium uppercase tracking-wide text-muted">{title}</h2>
+      <h2 className="mt-4 font-display text-xl">{title}</h2>
       {children}
     </div>
   );

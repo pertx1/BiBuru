@@ -14,7 +14,7 @@ function Card({ label, icon, tone, value, sub, valueClass, children, className }
   return (
     <div className={cn("relative min-w-0 overflow-hidden rounded-xl border border-border bg-surface px-3 py-2.5 sm:px-4 sm:py-3", className)}>
       <div className="flex items-start justify-between gap-1 sm:gap-1.5">
-        <p className="truncate text-[11px] font-medium uppercase tracking-[0.05em] text-muted sm:text-xs">{label}</p>
+        <p className="truncate text-xs font-medium text-muted sm:text-sm">{label}</p>
         <span className={cn("flex size-5 shrink-0 items-center justify-center text-xs text-muted sm:text-sm [&_svg]:size-3.5 sm:[&_svg]:size-4", tone)} aria-hidden>{icon}</span>
       </div>
       <p className={cn("truncate text-lg font-semibold tabular-nums tracking-[-0.035em] sm:text-xl", valueClass)}>{value}</p>

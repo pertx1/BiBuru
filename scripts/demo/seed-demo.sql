@@ -66,4 +66,13 @@ select :'ws', :'uid', id, case when name = 'Viaje a Japón' then 96000 else 1310
 
 insert into goals (workspace_id, user_id, business_id, title, measure_type, target_value, auto_source, period_start, deadline, status)
 values (:'ws', :'uid', :'b1', 'Facturar 5.000 € este trimestre', 'euros', 500000, 'income', date_trunc('quarter', current_date)::date, (date_trunc('quarter', current_date) + interval '3 months - 1 day')::date, 'active');
+insert into stock_items (workspace_id, user_id, business_id, name, variant, quantity, min_quantity) values
+  (:'ws', :'uid', :'b1', 'Sudadera Ola', 'Negra S', 6, 3),
+  (:'ws', :'uid', :'b1', 'Sudadera Ola', 'Negra M', 2, 4),
+  (:'ws', :'uid', :'b1', 'Sudadera Ola', 'Negra L', 5, 3),
+  (:'ws', :'uid', :'b1', 'Camiseta Monte', 'Blanca M', 14, 6),
+  (:'ws', :'uid', :'b1', 'Camiseta Monte', 'Blanca L', 9, 6),
+  (:'ws', :'uid', :'b1', 'Gorra Norte', 'Única', 0, 2),
+  (:'ws', :'uid', :'b1', 'Tinta blanca', '1 kg', 3, 1)
+on conflict (business_id, name, variant) do nothing;
 commit;

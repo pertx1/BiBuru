@@ -19,7 +19,8 @@ const cookie = "base64-" + Buffer.from(JSON.stringify(session)).toString("base64
 const biz = process.env.BIZ;
 const shots = [
   ["escritorio-inicio", "/", { width: 1280, height: 800 }],
-  ["escritorio-estadisticas", `/negocios/${biz}/estadisticas?periodo=custom&desde=${new Date(Date.now() - 210 * 864e5).toISOString().slice(0, 8)}01&hasta=${new Date().toISOString().slice(0, 10)}`, { width: 1280, height: 800 }],
+  ["escritorio-estadisticas", `/negocios/${biz}/estadisticas?periodo=custom&desde=${new Date(Date.now() - 210 * 864e5).toISOString().slice(0, 8)}01&hasta=${new Date().toISOString().slice(0, 10)}`, { width: 1280, height: 800 }, true],
+  ["escritorio-stock", `/negocios/${biz}/stock`, { width: 1280, height: 800 }, true],
   ["movil-inicio", "/", { width: 390, height: 844 }],
   ["movil-tareas", "/tareas", { width: 390, height: 844 }],
   ["movil-pedidos", `/negocios/${biz}/pedidos`, { width: 390, height: 844 }],
@@ -27,13 +28,14 @@ const shots = [
 ];
 mkdirSync("/tmp/conoce", { recursive: true });
 const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
-for (const [name, path, vp] of shots) {
+for (const [name, path, vp, noSidebar] of shots) {
   const ctx = await browser.newContext({ viewport: vp, locale: "es-ES", colorScheme: "light", deviceScaleFactor: 2 });
   await ctx.addCookies([{ name: "sb-localhost-auth-token", value: cookie, domain: "localhost", path: "/" }]);
   const page = await ctx.newPage();
   await page.goto("http://localhost:3100" + path, { waitUntil: "networkidle" });
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `/tmp/conoce/${name}.png` });
+  // Sin la barra lateral (240 px) las cifras se leen mejor en la portada.
+  await page.screenshot({ path: `/tmp/conoce/${name}.png`, ...(noSidebar ? { clip: { x: 240, y: 0, width: vp.width - 240, height: vp.height } } : {}) });
   await ctx.close();
   console.log("OK", name);
 }

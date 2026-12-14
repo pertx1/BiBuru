@@ -20,7 +20,7 @@ export function Field({
 }
 
 const control =
-  "min-h-11 w-full rounded-[1.125rem] border border-transparent bg-fill px-3 text-base placeholder:text-muted focus:border-accent focus:outline-none md:min-h-9 md:text-sm";
+  "min-h-11 w-full rounded-md border border-[var(--color-field)] bg-surface px-3 text-base placeholder:text-muted focus:border-[var(--color-focus)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_oklab,var(--color-focus)_30%,transparent)] md:min-h-10 md:text-sm";
 
 export function Select({ className, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return <select className={cn(control, "pr-8", className)} {...props} />;

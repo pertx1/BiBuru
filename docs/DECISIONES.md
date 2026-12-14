@@ -429,3 +429,14 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
   No hacen falta redirecciones: las pantallas de producción ya dependen de `production_enabled`, que otra cuenta no puede encender.
 - Ajustes en bloques (Cuenta / Avisos / Apariencia y menú / Funciones / Avanzado) con atajos; las dos secciones de YouTube, juntas.
 - Objetivos se queda aparte de Revisión: fusionarlos movía pantallas del dueño. Se reconsiderará con los módulos opcionales (paso 4).
+
+## Rediseño con Hallmark: tema Furrow (14/12)
+- Petición: «/hallmark redesign all», rediseño completo y estilo nuevo (se preguntó; se eligió «todo» y «estilo nuevo» frente a mantener el monocromo).
+- Tema repartido por Hallmark: Furrow (de Console, Furrow y Cobalt). Motivo: cuaderno de registros de trabajo, claro para el día a día, cifras con unidad;
+  Console es oscuro de base y Cobalt, demasiado técnico.
+- Fase 1 (sistema, cambia las 48 pantallas a la vez): tokens nuevos mapeados a los nombres de la app, Red Hat Display/Text/Mono, teclas de 6 px, campos con borde,
+  tarjetas con regla, etiquetas sin mayúsculas, barra lateral con sección activa como tecla blanca con filo mandarina, barra inferior sólida (sin cristal).
+- Fase 2: portada `/conoce` recompuesta (Narrative Workflow, hero Counter con la ficha de una tarea real, 4 pasos con capturas reales, conexiones como filas,
+  preguntas como filas, cierre con frase). Sin cejas, sin flechas pegadas al texto, sin marco de teléfono dibujado.
+- Fase 3 (pendiente): recomponer cada pantalla de la app (qué va primero, tablas antes que tarjetas), por orden de uso. Los textos con «·» del contenido se tocan ahí.
+- Las huchas guardan un emoji elegido por la persona: es contenido suyo y se mantiene.

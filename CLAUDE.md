@@ -167,7 +167,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Gráficos mensuales (`finance-summary`, `sales-monthly`): el ajuste «6» = desde el principio, mínimo 6 meses (`resolveChartMonths` + `chartMonths`, primer día con pedidos/gastos/ingresos); muestran el total del periodo.
 - Cada widget va envuelto en `WidgetBoundary` + `Suspense` (aislado). El periodo de Inicio va en la URL (`?periodo=&comparar=0`); `homeRange` da actual y anterior.
 - Cifras de negocio de Inicio: siempre `stats_totals` / `stats_monthly` / `stats_daily` (las mismas que Estadísticas). Colores de gráficos en tokens
-  `--chart-income` / `--chart-expense` / `--chart-profit` / `--good` / `--bad` (ver «Diseño monocromo»).
+  `--chart-income` / `--chart-expense` / `--chart-profit` / `--good` / `--bad` (ver «Diseño»).
 - Barra inferior: hasta 5 secciones + «Más» (fijo). El botón + de captura es opcional (`user_ui_prefs.show_capture_button`, apagado por
   defecto; con él caben 4). Sin él, las capturas pendientes de enviar se marcan en la primera pestaña.
 - Arrastrar: `@dnd-kit` con asa (`touch-none`) para que funcione con el dedo en iOS; el DnD nativo de HTML5 no sirve en táctil.
@@ -238,15 +238,21 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Comprobaciones antes de subir en el navegador (`src/lib/social/validate.ts`: formato, 50 MB, 3 s–15 min, 9:16, texto ≤ 2.200, 30 hashtags); PNG → JPEG en el móvil.
 - e2e real: `scripts/e2e/fake-social.mjs` (Instagram/TikTok falsos, `SOCIAL_API_TEST_BASE` → `socialFetch`, ignorado en Vercel) + storage en memoria en `mock-supabase.mjs` + `social-publish.mjs`. Guía: `docs/REDES-GUIA.md`.
 
-## Diseño (monocromo)
-- Tokens en `globals.css` (ver `docs/DECISIONES.md` › «Diseño monocromo»): blanco/negro/grises; el único color es el rojo (`--danger`, `--bad`).
-  - `--accent` = negro (blanco en oscuro) para el botón principal y lo activo, texto encima `--accent-foreground`. `text-accent`/`border-accent`/`ring-accent`
-    usan `--accent-text`; barras de progreso `bg-accent-strong`.
-  - Tarjetas blancas con línea fina + `--card-shadow` (regla global sin capa). `--nav` = barra lateral; chips/campos con `--fill`.
-- Letra Geist (autoalojada con `@fontsource-variable/geist`); títulos `.font-display` (600, muy apretado); cifras grandes `font-semibold tracking-[-0.035em]`. Botones en cápsula, campos 18 px, tarjetas 24 px.
-- Iconos Lucide de 1,75 px sin cuadro de color (navegación: geométricos y sobrios —casa, bocadillo, círculo con check, carpeta, RSS, arroba, cartera, marcador, deslizadores—, 1,5 px; sin hucha, megáfono ni chispas); etiquetas de cifras en mayúsculas 12 px; pestañas tipo shadcn. Nada de ámbar/verde/azul: estados, prioridades y paletas en grises, rojo solo para error/pérdida/«Sin llegar».
-- Gráficos sin degradados: ingresos línea `--chart-income` + área `--chart-income-area`, gastos línea `--chart-expense` discontinua sin relleno, beneficio `--chart-profit`; burbujas `.chart-tip` (`--tip-bg`/`--tip-fg`).
+## Diseño (tema Furrow, Hallmark; ver `DESIGN.md`)
+- Sistema bloqueado en `DESIGN.md` (lo leen las siguientes pasadas de Hallmark) y tokens en `globals.css`: papel manila cálido, tinta casi negra, mandarina
+  como RELLENO de lo principal (botón, pestaña/sección activa, barras de progreso; nunca como texto: `text-accent`/`border-accent` = tinta vía `--accent-text`),
+  verde = lo que va bien (`--good`), rojo = error/pérdida/«Sin llegar» (`--danger`, `--bad`). Ningún otro color.
+  - Los nombres de siempre (`--background`, `--surface`, `--accent`, `--muted`, `--nav`…) apuntan a los del tema: las pantallas no cambian de clases.
+  - Oscuro re-derivado (no invertido): valores `--dk-*` en `:root`, conectados en `.dark`. Sin sombras en oscuro (anillo fino).
+- Letra Red Hat (autoalojada, `@fontsource-variable/red-hat-{display,text,mono}`): títulos Display 600 apretado (`.font-display` y h1–h3), cuerpo Text,
+  cifras grandes en Display (automático con `tabular-nums` + `text-xl`… o `tracking-[-0.03…]`), cifras que se copian sueltas con `.num` (Mono).
+- Teclas moldeadas de 6 px (primaria mandarina con tinta, secundaria blanca con regla y borde superior iluminado, se hunden 1 px), campos blancos con borde
+  `--color-field`, tarjetas 10 px con regla fina (`--card-shadow`), fichas 14 px. Las `rounded-full` de botones/enlaces/etiquetas pasan a 6 px por regla global.
+- Etiquetas en letra normal, un paso más pequeñas, sin mayúsculas ni espaciado. Cabecera de página = título sobre regla de tinta de 1 px; listas `.ruled`.
+- Iconos Lucide de 1,75 px (navegación 1,5 px) sin cuadro de color. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio mandarina.
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
+- Portada `/conoce`: Narrative Workflow (4 pasos con capturas reales), ficha «Tarea nueva» calculada con `parseQuickTask` real (`revalidate` diario).
+  Capturas: `seed-demo.sql` (incluye stock) → `landing-shots.mjs` (escritorio sin barra lateral) → `to-webp.py`. Linter: `sloplint.mjs --render --url …/conoce` limpio.
 
 ## Móvil
 - `npm run test:mobile` (con la app local levantada, ver `scripts/e2e/README.md`) falla si alguna pantalla tiene scroll horizontal; informa de zonas < 44 px y letra < 16 px.

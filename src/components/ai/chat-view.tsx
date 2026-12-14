@@ -72,7 +72,7 @@ export function ChatView({ conversationId: initialId, initial, autoSend }: { con
               )}
               {m.pending && (
                 <div className="mt-2 rounded-xl border border-border bg-background p-3" role="group" aria-label="Confirmación">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">{m.actionStatus === "done" ? "Guardado" : m.actionStatus === "cancelled" ? "Cancelado" : "Confirma antes de guardar"}</p>
+                  <p className="text-sm font-medium text-muted">{m.actionStatus === "done" ? "Guardado" : m.actionStatus === "cancelled" ? "Cancelado" : "Confirma antes de guardar"}</p>
                   <p className="mt-1 text-sm">{m.pending.summary}</p>
                   {m.actionStatus === "pending" && (
                     <div className="mt-2 flex gap-2">

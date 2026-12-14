@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { ThemeProvider } from "@/components/theme-provider";
-import "@fontsource-variable/geist";
+import "@fontsource-variable/red-hat-display";
+import "@fontsource-variable/red-hat-text";
+import "@fontsource-variable/red-hat-mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,8 +20,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover", // usa toda la pantalla del iPhone; respetamos áreas seguras en CSS
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f5f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f2ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#1d1a17" },
   ],
 };
 

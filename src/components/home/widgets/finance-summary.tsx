@@ -10,7 +10,7 @@ function Kpi({ label, value, month, icon, tone, valueClass }: { label: string; v
   return (
     <div className="min-w-[78%] snap-start rounded-xl border border-border bg-surface p-4 sm:min-w-0 sm:p-5">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-[0.05em] text-muted">{label}</p>
+        <p className="text-sm font-medium text-muted">{label}</p>
         <span className={cn("flex shrink-0 text-muted [&_svg]:size-4", tone)} aria-hidden>{icon}</span>
       </div>
       <p className={cn("mt-1 text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]", valueClass)}>{formatEUR(value)}</p>

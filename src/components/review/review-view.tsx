@@ -26,7 +26,7 @@ function Money({ label, t, prev, prevLabel }: { label: string; t: Totals; prev?:
   );
   return (
     <div>
-      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">{label}{prevLabel ? ` · frente a la ${prevLabel}` : ""}</p>
+      <p className="mb-2 text-sm font-medium text-muted">{label}{prevLabel ? ` · frente a la ${prevLabel}` : ""}</p>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {cell("Ingresos", t.income, prev?.income)}
         {cell("Gastos", t.expense, prev?.expense, false)}
@@ -75,7 +75,7 @@ export function ReviewView({ data: d, id, reviewedAt, aiSummary, aiConfigured, h
           )}
           {!daily && d.orders.topProducts.length > 0 && (
             <>
-              <p className="mb-1 mt-3 text-xs font-medium uppercase tracking-wide text-muted">Más vendidos</p>
+              <p className="mb-1 mt-3 text-sm font-medium text-muted">Más vendidos</p>
               <ol className="flex flex-col gap-1 text-sm">{d.orders.topProducts.map((p, i) => <li key={p.label} className="flex justify-between gap-2"><span className="truncate">{i + 1}. {p.label}</span><span className="shrink-0 tabular-nums text-muted">{p.units} ud · {formatEUR(p.revenue)}</span></li>)}</ol>
             </>
           )}
@@ -97,7 +97,7 @@ export function ReviewView({ data: d, id, reviewedAt, aiSummary, aiConfigured, h
             <div className="rounded-lg bg-fill p-3"><p className="text-xs text-muted">Completadas</p><p className="text-lg font-semibold tabular-nums tracking-[-0.035em] text-good">{d.tasks.done}</p></div>
             <div className="rounded-lg bg-fill p-3"><p className="text-xs text-muted">Pendientes</p><p className="text-lg font-semibold tabular-nums tracking-[-0.035em]">{d.tasks.open}</p></div>
           </div>
-          <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">Las que llevan más tiempo sin hacerse</p>
+          <p className="mb-1 text-sm font-medium text-muted">Las que llevan más tiempo sin hacerse</p>
           <ReviewTasks tasks={d.tasks.oldest} empty="Nada pendiente." showDate />
         </Card>
       )}

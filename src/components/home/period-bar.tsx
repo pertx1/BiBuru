@@ -13,8 +13,8 @@ export function PeriodBar({ period, compare, basePath = "/" }: { period: HomePer
           className={cn(chip, p.key === period ? "border-accent bg-accent font-semibold text-accent-foreground" : "border-border bg-surface")}>{p.label}</Link>
       ))}
       <Link href={href(period, !compare)} scroll={false} role="switch" aria-checked={compare}
-        className={cn(chip, "gap-1.5", compare ? "border-accent text-accent" : "border-border bg-surface text-muted")}>
-        <span className={cn("size-2 rounded-full", compare ? "bg-accent" : "bg-muted")} aria-hidden />Comparar
+        className={cn(chip, "gap-1.5", compare ? "border-foreground bg-surface text-foreground" : "border-border bg-surface text-muted")}>
+        <span className={cn("size-3 rounded-[3px] border", compare ? "border-foreground bg-accent" : "border-muted")} aria-hidden />Comparar
       </Link>
     </nav>
   );

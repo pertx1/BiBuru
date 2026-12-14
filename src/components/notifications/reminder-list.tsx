@@ -21,7 +21,7 @@ export function ReminderList({ reminders, today }: { reminders: R[]; today: stri
 
   return (
     <section aria-label="Recordatorios" className="mb-5">
-      <h2 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-muted">Recordatorios · {list.length}</h2>
+      <h2 className="mb-1.5 px-1 text-sm font-medium text-muted">Recordatorios · {list.length}</h2>
       <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
         {list.map((r) => (
           <li key={r.id} className="flex items-center gap-1 pl-3">
