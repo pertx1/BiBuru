@@ -64,5 +64,5 @@ const miles=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const sal=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
 function bucle(fn){const r=document.querySelector('.reloj');if(RM||!r){fn(1,true);return}
  const f=()=>{const a=r.getAnimations()[0];if(a){const p=a.effect.getComputedTiming().progress;if(p!=null)fn(p,false)}requestAnimationFrame(f)};f()}
-</script><script>const t=document.getElementById('pct'),b=document.getElementById('bar');bucle(p=>{let v=p>=.97?0:Math.min(1,p/.86);v=RM?1:v;const n=Math.round(sal(v)*100);t.textContent=n===100?'¡Listo!':n+' %';b.style.transform='scaleX('+sal(v)+')'})</script>
+</script><script>const t=document.getElementById('pct'),b=document.getElementById('bar');bucle(p=>{let v=p>=.97?0:Math.min(1,p/.86);v=RM?1:v;const n=Math.round(v*100);t.textContent=n===100?'¡Listo!':n+' %';b.style.transform='scaleX('+v+')'})</script>
 </body></html>

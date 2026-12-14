@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>078 · Error con sacudida</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+html,body{height:844px;overflow:hidden}
+body{display:flex;flex-direction:column;padding:46px 20px 20px;}
+body.noche{background:var(--fondo-noche);color:#e8f0ff}
+.cab .n{display:inline-block;font:600 12px/1 var(--mono);color:var(--biburu);background:rgb(255 255 255/.6);border-radius:99px;padding:6px 10px}
+.noche .cab .n{color:#bcd5ff;background:rgb(255 255 255/.1)}
+.cab h1{font-size:27px;line-height:1.08;margin-top:12px}
+.cab p{margin:6px 0 0;font-size:15px;line-height:1.35;color:var(--muted);max-width:340px}
+.noche .cab p,.noche .sub{color:#a8bcef}
+.noche .resalte{color:#8fb0ff}
+.escena{flex:1;position:relative;display:grid;place-items:center;margin-top:14px;min-height:0}
+.pie{margin-top:10px;font:500 11.5px/1.35 var(--mono);color:var(--muted);text-align:center}
+.noche .pie{color:#8fa6dd}
+.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.05) 45%,rgb(255 255 255/.03) 60%,rgb(255 255 255/.1)),rgb(30 60 160/.28);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 18px 40px -18px rgb(0 0 0/.7)}
+.pantalla{position:relative;width:300px;height:552px;border-radius:40px;overflow:hidden;background:var(--fondo-claro);isolation:isolate;
+  box-shadow:0 0 0 7px rgb(255 255 255/.42),0 0 0 8px rgb(25 81 252/.12),0 40px 70px -40px rgb(3 14 80/.6)}
+.noche .pantalla{background:var(--fondo-noche);box-shadow:0 0 0 7px rgb(255 255 255/.07),0 0 0 8px rgb(143 176 255/.18),0 40px 70px -40px rgb(0 0 0/.9)}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.op{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;font:500 16px var(--body)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font:500 15px var(--body);white-space:nowrap}
+.q{font:600 26px/1.12 var(--display);letter-spacing:-.02em;margin:0}
+.sub{font-size:14px;color:var(--muted);margin:0}
+.track{position:relative;height:6px;border-radius:99px;background:rgb(255 255 255/.55);overflow:hidden}
+.noche .track{background:rgb(255 255 255/.12)}
+.track>i{position:absolute;inset:0;border-radius:inherit;transform-origin:left center;background:linear-gradient(90deg,#5cc8ff,#1951fc)}
+.relleno{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 10px 24px -12px rgb(25 81 252/.9)}
+.tb{display:flex;align-items:center;gap:12px;padding:22px 18px 0}
+.atras{width:36px;height:36px;display:grid;place-items:center;border-radius:99px;flex:none}
+.tb .track{flex:1}
+.tbn{font-size:12px;color:var(--muted)}
+.noche .tbn{color:#a8bcef}
+.buru{display:block;height:auto;user-select:none}
+.reloj{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;animation:reloj var(--loop) linear var(--d) infinite}
+@keyframes reloj{to{opacity:.01}}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cont{width:340px;display:flex;flex-direction:column;gap:12px}.cont .q{margin-bottom:12px}
+.campo-w{position:relative;animation:p78-tiembla var(--loop) linear var(--d) infinite both}
+.campo{min-height:58px;border-radius:16px;display:flex;align-items:center;gap:12px;padding:0 16px;color:var(--muted)}
+.ph{font-size:17px}
+.filo-rojo{position:absolute;inset:-3px;border-radius:19px;border:2px solid var(--malo);box-shadow:0 0 18px rgb(217 45 74/.35);opacity:0;animation:p78-filo var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.aviso{display:flex;align-items:center;gap:8px;margin:0;color:var(--malo);font-size:15px;font-weight:600;opacity:0;animation:p78-aviso var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.toca{margin-top:90px;animation:p78-toca var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+@keyframes p78-toca{0%,14%{transform:none}18%{transform:scale(.95)}24%,100%{transform:none}}
+@keyframes p78-tiembla{0%,20%{transform:none}22%{transform:translateX(-10px)}25%{transform:translateX(9px)}28%{transform:translateX(-7px)}31%{transform:translateX(5px)}34%{transform:translateX(-3px)}37%{transform:translateX(2px)}40%,100%{transform:none}}
+@keyframes p78-filo{0%,20%{opacity:0}24%,82%{opacity:1}92%,100%{opacity:0}}
+@keyframes p78-aviso{0%,26%{opacity:0;transform:translateY(-6px)}36%,82%{opacity:1;transform:none}92%,100%{opacity:0}}</style></head>
+<body class="claro" style="--loop:3.6s;--d:-0.33s">
+<header class="cab"><span class="n">078</span><h1>Error con <span class="resalte">sacudida</span></h1><p>Si falta un dato, el campo tiembla de lado (cada vez menos), se enciende el filo rojo y baja el aviso. Sin modales.</p></header>
+<main class="escena"><div class="cont"><h2 class="q">¿A qué <span class="resalte">correo</span> te avisamos?</h2>
+ <div class="campo-w"><div class="campo cristal"><svg class="i " viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="ph">nombre@correo.es</span></div><i class="filo-rojo"></i></div>
+ <p class="aviso"><svg class="i " viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>Escribe un correo para seguir.</p>
+ <button class="tecla toca">Continuar</button></div></main>
+<footer class="pie"><code>@keyframes p78-tiembla</code> (translateX ±10 → ±2 px, 420 ms) + <code>.filo-rojo</code> (opacity) + <code>.aviso</code> (translateY −6 px)</footer>
+
+</body></html>

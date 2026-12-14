@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Negocio nuevo: vista previa</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+body{min-height:100vh}
+.app{min-height:100vh;display:flex;flex-direction:column;padding:0 20px 26px;position:relative;overflow:hidden}
+.sb{display:flex;justify-content:space-between;align-items:center;height:46px;padding:0 10px 0 14px;font:600 16px var(--body);letter-spacing:-.01em}
+.sbi{display:flex;gap:6px;align-items:center}
+.top{display:flex;align-items:center;gap:10px;height:48px}
+.atras{width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;background:none;border:0;color:inherit;border-radius:999px}
+.prog{flex:1;height:6px;border-radius:999px;background:rgb(255 255 255 / .45);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--cielo),var(--biburu))}
+.buru{display:block;object-fit:contain;filter:drop-shadow(0 18px 24px rgb(25 81 252 / .35))}
+.buru.mini{filter:none}
+.sub{color:var(--muted);font-size:15px;line-height:1.45;margin:8px 0 0}
+.h1{font:600 30px/1.12 var(--display);letter-spacing:-.025em;margin:0}
+.cuerpo{flex:1;display:flex;flex-direction:column}
+.pie{display:flex;flex-direction:column;gap:6px;padding-top:12px}
+.tecla{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.link{min-height:44px;background:none;border:0;font:500 15px var(--body);color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;font:500 15px var(--body);color:var(--tinta);background:var(--glass-sheen),var(--glass-fill);border:1px solid rgb(255 255 255 / .7);box-shadow:var(--glass-edge);white-space:nowrap}
+.chip.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255 / .6),0 8px 18px -10px rgb(25 81 252 / .9)}
+.ic{flex:none}
+.c{text-align:center}
+.ok{color:var(--bueno)}
+body.noche{background:var(--fondo-noche);color:#eaf0ff;--muted:#aebde6;--tinta:#eaf0ff}
+.noche .cristal,.noche .chip{background:linear-gradient(135deg,rgb(255 255 255 / .16),rgb(255 255 255 / .03) 45%,rgb(255 255 255 / .08)),rgb(14 30 92 / .45);border-color:rgb(255 255 255 / .16);box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 18px 40px -20px rgb(0 0 0 / .7)}
+.noche .chip.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);border-color:transparent}
+.noche .resalte{color:#86a9ff}
+.noche .prog{background:rgb(255 255 255 / .14)}
+.noche .ok{color:#4fd6a4}
+.noche .buru{filter:drop-shadow(0 18px 30px rgb(60 130 255 / .45))}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes late{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
+.flota{animation:flota 4s ease-in-out infinite}
+
+
+.perfiles{display:flex;gap:8px;margin:16px -20px 0;padding:0 20px;overflow:hidden}
+.prev{margin-top:16px;padding:16px;border-radius:24px}
+.prev .t{display:flex;justify-content:space-between;align-items:center;font:600 15px var(--body)}
+.prev .t small{font-weight:400;color:var(--muted);font-size:13px}
+.mod{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid rgb(11 22 64 / .07)}
+.mod:last-child{border:0;padding-bottom:0}
+.mod .q{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgb(25 81 252 / .1);color:var(--biburu)}
+.mod b{display:block;font-size:15px}
+.mod span{font-size:13px;color:var(--muted)}
+.fuera{margin-top:12px;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fuera s{padding:4px 10px;border-radius:99px;background:rgb(255 255 255 / .45)}
+</style>
+</head>
+<body>
+<main class="app"><div class="sb"><span>9:41</span><span class="sbi"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.9 5.6 2.3l1.1-1.1A9.4 9.4 0 0 0 7.5.6 9.4 9.4 0 0 0 .8 3.4l1.1 1.1a7.8 7.8 0 0 1 5.6-2.3Zm0 3.2c1.3 0 2.5.5 3.4 1.4L12 5.7a6.3 6.3 0 0 0-9 0l1.1 1.1c.9-.9 2.1-1.4 3.4-1.4Zm0 3.1c.5 0 .9.2 1.2.5L7.5 10.2 6.3 9c.3-.3.7-.5 1.2-.5Z" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="23" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg></span></div><div class="top"><button class="atras" aria-label="Atrás"><svg class="ic " style="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="prog"><i style="width:66%"></i></div><img class="buru mini" src="../_compartido/buru.webp" alt="Buru" width="28" height="28" style=""></div>
+<div class="cuerpo">
+<h1 class="h1">Así sería <span class="resalte">Bertakoa</span></h1>
+<div class="perfiles"><span class="chip on"><svg class="ic " style="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>Tienda física</span><span class="chip"><svg class="ic " style="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Online</span><span class="chip"><svg class="ic " style="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Creador</span><span class="chip"><svg class="ic " style="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>Servicios</span></div>
+<div class="prev cristal">
+<div class="t">Te enciendo<small>4 piezas</small></div>
+<div class="mod"><span class="q"><svg class="ic " style="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><div><b>Caja del día</b><span>Lo que entra en efectivo y con tarjeta</span></div></div>
+<div class="mod"><span class="q"><svg class="ic " style="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/></svg></span><div><b>Stock</b><span>Avisa al bajar del mínimo</span></div></div>
+<div class="mod"><span class="q"><svg class="ic " style="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><div><b>Proveedores</b><span>Pedidos y facturas que pagar</span></div></div>
+<div class="mod"><span class="q"><svg class="ic " style="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><div><b>Horario y festivos</b><span>Para que Buru no te avise cerrado</span></div></div>
+</div>
+<div class="fuera">Apagado de momento: <s>Redes</s><s>Envíos</s><s>Producción</s></div>
+</div>
+<div class="pie"><button class="tecla">Así me vale</button><button class="link">Elegir piezas a mano</button></div></main>
+</body>
+</html>
