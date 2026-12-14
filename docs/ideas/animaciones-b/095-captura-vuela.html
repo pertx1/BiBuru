@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>095 · La idea vuela a la Bandeja</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+html,body{height:844px;overflow:hidden}
+body{display:flex;flex-direction:column;padding:46px 20px 20px;}
+body.noche{background:var(--fondo-noche);color:#e8f0ff}
+.cab .n{display:inline-block;font:600 12px/1 var(--mono);color:var(--biburu);background:rgb(255 255 255/.6);border-radius:99px;padding:6px 10px}
+.noche .cab .n{color:#bcd5ff;background:rgb(255 255 255/.1)}
+.cab h1{font-size:27px;line-height:1.08;margin-top:12px}
+.cab p{margin:6px 0 0;font-size:15px;line-height:1.35;color:var(--muted);max-width:340px}
+.noche .cab p,.noche .sub{color:#a8bcef}
+.noche .resalte{color:#8fb0ff}
+.escena{flex:1;position:relative;display:grid;place-items:center;margin-top:14px;min-height:0}
+.pie{margin-top:10px;font:500 11.5px/1.35 var(--mono);color:var(--muted);text-align:center}
+.noche .pie{color:#8fa6dd}
+.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.05) 45%,rgb(255 255 255/.03) 60%,rgb(255 255 255/.1)),rgb(30 60 160/.28);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 18px 40px -18px rgb(0 0 0/.7)}
+.pantalla{position:relative;width:300px;height:552px;border-radius:40px;overflow:hidden;background:var(--fondo-claro);isolation:isolate;
+  box-shadow:0 0 0 7px rgb(255 255 255/.42),0 0 0 8px rgb(25 81 252/.12),0 40px 70px -40px rgb(3 14 80/.6)}
+.noche .pantalla{background:var(--fondo-noche);box-shadow:0 0 0 7px rgb(255 255 255/.07),0 0 0 8px rgb(143 176 255/.18),0 40px 70px -40px rgb(0 0 0/.9)}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.op{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;font:500 16px var(--body)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font:500 15px var(--body);white-space:nowrap}
+.q{font:600 26px/1.12 var(--display);letter-spacing:-.02em;margin:0}
+.sub{font-size:14px;color:var(--muted);margin:0}
+.track{position:relative;height:6px;border-radius:99px;background:rgb(255 255 255/.55);overflow:hidden}
+.noche .track{background:rgb(255 255 255/.12)}
+.track>i{position:absolute;inset:0;border-radius:inherit;transform-origin:left center;background:linear-gradient(90deg,#5cc8ff,#1951fc)}
+.relleno{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 10px 24px -12px rgb(25 81 252/.9)}
+.tb{display:flex;align-items:center;gap:12px;padding:22px 18px 0}
+.atras{width:36px;height:36px;display:grid;place-items:center;border-radius:99px;flex:none}
+.tb .track{flex:1}
+.tbn{font-size:12px;color:var(--muted)}
+.noche .tbn{color:#a8bcef}
+.buru{display:block;height:auto;user-select:none}
+.reloj{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;animation:reloj var(--loop) linear var(--d) infinite}
+@keyframes reloj{to{opacity:.01}}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.captura{position:absolute;left:14px;right:14px;top:60px;padding:16px;border-radius:24px;display:flex;flex-direction:column;gap:12px}
+.campo{min-height:80px;padding:12px;border-radius:14px;background:rgb(255 255 255/.55);font-size:17px}
+.texto{animation:p95-texto var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both;display:block}
+.guardar{align-self:flex-end;min-height:46px;animation:p95-toca var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.capsula-vuela{position:absolute;left:30px;top:118px;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:99px;font-size:14px;opacity:0;transform-origin:center;animation:p95-arco var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.barra{position:absolute;left:12px;right:12px;bottom:16px;height:62px;border-radius:999px;display:flex;justify-content:space-around;align-items:center;color:var(--muted)}
+.tab-bandeja{position:relative;color:var(--biburu);animation:p95-bote var(--loop) linear(0, .012, .05 2.5%, .19 5.4%, .42 8.7%, .75 13.4%, .96 17%, 1.07 20.6%, 1.11 24%, 1.1 27.5%, 1.06 32%, 1.01 38%, .985 44%, .98 50%, .99 60%, 1) var(--d) infinite both}
+.mas1{position:absolute;right:-10px;top:-8px;width:18px;height:18px;border-radius:99px;background:var(--malo);color:#fff;font:700 11px/18px var(--body);font-style:normal;text-align:center;animation:p95-mas var(--loop) linear(0, .012, .05 2.5%, .19 5.4%, .42 8.7%, .75 13.4%, .96 17%, 1.07 20.6%, 1.11 24%, 1.1 27.5%, 1.06 32%, 1.01 38%, .985 44%, .98 50%, .99 60%, 1) var(--d) infinite both}
+@keyframes p95-toca{0%,16%{transform:none}20%{transform:scale(.94)}26%,100%{transform:none}}
+@keyframes p95-texto{0%,20%{opacity:1}26%,90%{opacity:0}96%,100%{opacity:1}}
+@keyframes p95-arco{0%,20%{opacity:0;transform:none}24%{opacity:1;transform:scale(1.04)}36%{transform:translate(150px,120px) scale(.8);animation-timing-function:cubic-bezier(.5,0,.8,.4)}48%{opacity:1;transform:translate(110px,370px) scale(.35)}50%,100%{opacity:0;transform:translate(110px,370px) scale(.2)}}
+@keyframes p95-bote{0%,47%{transform:none}52%{transform:scale(1.3)}62%,100%{transform:none}}
+@keyframes p95-mas{0%,48%{transform:scale(0)}58%,90%{transform:none}96%,100%{transform:scale(0)}}</style></head>
+<body class="claro" style="--loop:3.8s;--d:-0.83s">
+<header class="cab"><span class="n">095</span><h1>La idea vuela a la <span class="resalte">Bandeja</span></h1><p>Al guardar, lo escrito se encoge en una cápsula, viaja en arco hasta la Bandeja y el icono la recibe con un bote.</p></header>
+<main class="escena"><div class="pantalla">
+ <div class="captura cristal"><p class="sub">Captura rápida</p><div class="campo"><span class="texto">Comprar bolsas kraft para los envíos</span></div><button class="tecla guardar">Guardar</button></div>
+ <span class="capsula-vuela relleno"><svg class="i " viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Comprar bolsas kraft…</span>
+ <nav class="barra cristal"><span><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg></span><span class="tab-bandeja"><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><i class="mas1">1</i></span><span><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><span><svg class="i " viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span></nav></div></main>
+<footer class="pie"><code>.capsula-vuela</code> (<code>@keyframes p95-arco</code>: translate en 3 puntos + scale .4) + <code>.tab-bandeja</code> (scale 1.2 al llegar)</footer>
+
+</body></html>

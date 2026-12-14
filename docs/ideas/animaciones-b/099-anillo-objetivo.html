@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>099 · El anillo se cierra</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+html,body{height:844px;overflow:hidden}
+body{display:flex;flex-direction:column;padding:46px 20px 20px;}
+body.noche{background:var(--fondo-noche);color:#e8f0ff}
+.cab .n{display:inline-block;font:600 12px/1 var(--mono);color:var(--biburu);background:rgb(255 255 255/.6);border-radius:99px;padding:6px 10px}
+.noche .cab .n{color:#bcd5ff;background:rgb(255 255 255/.1)}
+.cab h1{font-size:27px;line-height:1.08;margin-top:12px}
+.cab p{margin:6px 0 0;font-size:15px;line-height:1.35;color:var(--muted);max-width:340px}
+.noche .cab p,.noche .sub{color:#a8bcef}
+.noche .resalte{color:#8fb0ff}
+.escena{flex:1;position:relative;display:grid;place-items:center;margin-top:14px;min-height:0}
+.pie{margin-top:10px;font:500 11.5px/1.35 var(--mono);color:var(--muted);text-align:center}
+.noche .pie{color:#8fa6dd}
+.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.2),rgb(255 255 255/.05) 45%,rgb(255 255 255/.03) 60%,rgb(255 255 255/.1)),rgb(30 60 160/.28);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 18px 40px -18px rgb(0 0 0/.7)}
+.pantalla{position:relative;width:300px;height:552px;border-radius:40px;overflow:hidden;background:var(--fondo-claro);isolation:isolate;
+  box-shadow:0 0 0 7px rgb(255 255 255/.42),0 0 0 8px rgb(25 81 252/.12),0 40px 70px -40px rgb(3 14 80/.6)}
+.noche .pantalla{background:var(--fondo-noche);box-shadow:0 0 0 7px rgb(255 255 255/.07),0 0 0 8px rgb(143 176 255/.18),0 40px 70px -40px rgb(0 0 0/.9)}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.op{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;font:500 16px var(--body)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font:500 15px var(--body);white-space:nowrap}
+.q{font:600 26px/1.12 var(--display);letter-spacing:-.02em;margin:0}
+.sub{font-size:14px;color:var(--muted);margin:0}
+.track{position:relative;height:6px;border-radius:99px;background:rgb(255 255 255/.55);overflow:hidden}
+.noche .track{background:rgb(255 255 255/.12)}
+.track>i{position:absolute;inset:0;border-radius:inherit;transform-origin:left center;background:linear-gradient(90deg,#5cc8ff,#1951fc)}
+.relleno{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 10px 24px -12px rgb(25 81 252/.9)}
+.tb{display:flex;align-items:center;gap:12px;padding:22px 18px 0}
+.atras{width:36px;height:36px;display:grid;place-items:center;border-radius:99px;flex:none}
+.tb .track{flex:1}
+.tbn{font-size:12px;color:var(--muted)}
+.noche .tbn{color:#a8bcef}
+.buru{display:block;height:auto;user-select:none}
+.reloj{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;animation:reloj var(--loop) linear var(--d) infinite}
+@keyframes reloj{to{opacity:.01}}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cont{width:330px;padding:24px;text-align:center}
+.anillo{position:relative;width:220px;height:220px;margin:18px auto}
+.pista{position:absolute;inset:0;border-radius:50%;border:16px solid rgb(255 255 255/.1)}
+.mitad{position:absolute;top:0;width:110px;height:220px;overflow:hidden}.der{left:110px}.izq{left:0}
+.semi{position:absolute;top:0;width:110px;height:220px;overflow:hidden}
+.s-der{left:-110px;transform-origin:100% 50%;transform:rotate(180deg);animation:p99-der var(--loop) linear var(--d) infinite both}
+.s-izq{left:110px;transform-origin:0 50%;transform:rotate(79deg);animation:p99-izq var(--loop) cubic-bezier(.2,.7,.3,1) var(--d) infinite both}
+.aro{position:absolute;top:0;width:220px;height:220px;border-radius:50%;border:16px solid #5c9bff;box-shadow:0 0 18px rgb(92 200 255/.5),inset 0 0 18px rgb(92 200 255/.35)}
+.s-der .aro{left:0}.s-izq .aro{left:-110px}
+.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8fb0ff}
+.centro b{font:600 50px var(--display);color:#fff;letter-spacing:-.03em}
+.lleva{margin:0;color:#a8bcef}.lleva b{color:#fff}
+@keyframes p99-der{0%,8%{transform:rotate(0)}38%,88%{transform:rotate(180deg);opacity:1}96%{transform:rotate(180deg);opacity:0}100%{transform:rotate(0);opacity:0}}
+@keyframes p99-izq{0%,38%{transform:rotate(0)}58%,88%{transform:rotate(79deg);opacity:1}96%{transform:rotate(79deg);opacity:0}100%{transform:rotate(0);opacity:0}}</style></head>
+<body class="noche" style="--loop:4.6s;--d:-0.83s">
+<header class="cab"><span class="n">099</span><h1>El anillo se <span class="resalte">cierra</span></h1><p>El progreso del objetivo recorre el anillo con dos mitades que giran (solo transform) y el porcentaje cuenta a la vez.</p></header>
+<main class="escena"><div class="cont cristal"><p class="sub">Ventas de diciembre</p>
+ <div class="anillo"><i class="pista"></i>
+  <div class="mitad der"><div class="semi s-der"><i class="aro"></i></div></div>
+  <div class="mitad izq"><div class="semi s-izq"><i class="aro"></i></div></div>
+  <div class="centro"><b class="num" id="pc">72 %</b><span><svg class="i " viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span></div></div>
+ <p class="lleva"><b class="num" id="ll">1.440,00 €</b> de 2.000,00 €</p></div></main>
+<footer class="pie">Dos <code>.semi</code> dentro de mitades con overflow hidden, <code>rotate(0 → 180°)</code> y <code>rotate(0 → 79°)</code> en serie + % por JS</footer>
+<i class="reloj" aria-hidden="true"></i><script>
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const eur=c=>{const s=c<0?'−':'';c=Math.abs(Math.round(c));const e=Math.floor(c/100),d=String(c%100).padStart(2,'0');return s+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+d+' €'};
+const miles=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const sal=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+function bucle(fn){const r=document.querySelector('.reloj');if(RM||!r){fn(1,true);return}
+ const f=()=>{const a=r.getAnimations()[0];if(a){const p=a.effect.getComputedTiming().progress;if(p!=null)fn(p,false)}requestAnimationFrame(f)};f()}
+</script><script>const a=document.getElementById('pc'),b=document.getElementById('ll');bucle(p=>{let f;if(RM)f=.72;else if(p<.08||p>.96)f=0;else if(p<.38)f=(p-.08)/.3*.5;else if(p<.58)f=.5+.22*sal((p-.38)/.2);else f=.72;
+a.textContent=Math.round(f*100)+' %';b.textContent=eur(f*200000)})</script>
+</body></html>

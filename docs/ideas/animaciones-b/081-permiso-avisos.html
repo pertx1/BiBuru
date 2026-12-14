@@ -44,12 +44,12 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 .dialogo{position:absolute;left:30px;right:30px;top:230px;border-radius:18px;background:rgb(40 52 92/.88);backdrop-filter:blur(30px);color:#fff;text-align:center;overflow:hidden;
  box-shadow:0 30px 60px -20px rgb(0 0 0/.7);animation:p81-dialogo var(--loop) linear(0, .012, .05 2.5%, .19 5.4%, .42 8.7%, .75 13.4%, .96 17%, 1.07 20.6%, 1.11 24%, 1.1 27.5%, 1.06 32%, 1.01 38%, .985 44%, .98 50%, .99 60%, 1) var(--d) infinite both}
 .dialogo b{display:block;padding:18px 16px 4px;font-size:16px}.dialogo p{margin:0 16px 16px;font-size:13px;opacity:.75}
-.bt{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgb(255 255 255/.15)}.bt span{padding:13px;font-size:16px;color:#8fb0ff}.bt .si{font-weight:700;border-left:1px solid rgb(255 255 255/.15);animation:p81-si var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
+.bt{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgb(255 255 255/.15)}.bt span{padding:13px;font-size:16px;color:#8fb0ff}.bt .si{position:relative;font-weight:700;border-left:1px solid rgb(255 255 255/.15)}.bt .si::before{content:"";position:absolute;inset:0;background:rgb(255 255 255/.12);opacity:0;animation:p81-si var(--loop) cubic-bezier(.2,.8,.2,1) var(--d) infinite both}
 @keyframes p81-tilin{0%,4%{transform:none}8%{transform:rotate(16deg)}13%{transform:rotate(-14deg)}18%{transform:rotate(10deg)}23%{transform:rotate(-7deg)}28%{transform:rotate(4deg)}33%,100%{transform:none}}
 @keyframes p81-onda{0%,4%{opacity:0;transform:none}6%{opacity:.8}36%,100%{opacity:0;transform:scale(1.7)}}
 @keyframes p81-dialogo{0%,36%{transform:scale(.9);opacity:0}46%,88%{transform:none;opacity:1}96%,100%{transform:scale(.96);opacity:0}}
-@keyframes p81-si{0%,64%,74%,100%{background:transparent}68%{background:rgb(255 255 255/.12)}}</style></head>
-<body class="noche" style="--loop:4.4s;--d:0.07s">
+@keyframes p81-si{0%,64%,74%,100%{opacity:0}68%{opacity:1}}</style></head>
+<body class="noche" style="--loop:4.4s;--d:-1.58s">
 <header class="cab"><span class="n">081</span><h1>La campana <span class="resalte">suena</span></h1><p>La campana se balancea con ondas de luz y, justo después, aparece el permiso del sistema con un muelle.</p></header>
 <main class="escena"><div class="cont">
  <div class="circulo cristal"><i class="onda"></i><i class="onda o2"></i><span class="campana"><svg class="i " viewBox="0 0 24 24" width="64" height="64" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></span></div>
