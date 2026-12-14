@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>058 · Mejores horas en reloj</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+:root{--acc:var(--biburu);--line:rgb(11 22 64/.1);--soft:rgb(255 255 255/.35)}
+body{min-height:844px;position:relative;font-size:16px;line-height:1.4}
+body.noche{background:var(--fondo-noche);color:#eaf0ff;--tinta:#eaf0ff;--muted:#a9b8e8;--acc:#8fb0ff;--line:rgb(255 255 255/.12);--soft:rgb(255 255 255/.08)}
+body.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.17),rgb(255 255 255/.03) 45%,rgb(255 255 255/.08)),rgb(18 38 120/.36);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 18px 40px -18px rgb(0 0 0/.7)}
+body.noche .resalte{color:var(--acc)}
+.ic{flex:none;display:block}
+.sb{height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0;font:600 15px var(--body)}
+.sb .r{display:flex;gap:6px;align-items:center}
+.wrap{padding:0 16px}
+.muted{color:var(--muted)}
+.acc{color:var(--acc)}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:600 15px var(--body);color:inherit;background:var(--glass-sheen),var(--glass-fill);border:1px solid rgb(255 255 255/.7);box-shadow:var(--glass-edge);white-space:nowrap}
+body.noche .btn{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.2)}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:inherit;background:var(--glass-sheen),var(--glass-fill);border:1px solid rgb(255 255 255/.7);box-shadow:var(--glass-edge);flex:none}
+body.noche .iconbtn{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.18)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font:500 15px var(--body);background:rgb(255 255 255/.4);border:1px solid rgb(255 255 255/.75);white-space:nowrap;color:inherit}
+body.noche .chip{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.16)}
+.chip.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1px 0 rgb(255 255 255/.5)}
+.tag{display:inline-flex;align-items:center;gap:4px;font:600 12px var(--body);padding:3px 9px;border-radius:999px;background:rgb(25 81 252/.12);color:var(--biburu)}
+body.noche .tag{background:rgb(143 176 255/.16);color:#bcd0ff}
+.tag.ok{background:rgb(11 138 99/.14);color:var(--bueno)} body.noche .tag.ok{color:#5fe0b2;background:rgb(95 224 178/.14)}
+.tag.bad{background:rgb(217 45 74/.12);color:var(--malo)} body.noche .tag.bad{color:#ff8fa3;background:rgb(255 143 163/.14)}
+.tag.warn{background:rgb(230 150 20/.16);color:#8a5400} body.noche .tag.warn{color:#ffcf7a;background:rgb(255 207 122/.14)}
+.tabbar{position:absolute;left:16px;right:16px;bottom:22px;height:66px;display:flex;justify-content:space-around;align-items:center;padding:0 6px;border-radius:999px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;min-height:52px;border-radius:999px;font:500 11px var(--body);color:var(--muted);text-decoration:none}
+.tabbar a.on{color:var(--acc);background:rgb(25 81 252/.1)}
+body.noche .tabbar a.on{background:rgb(143 176 255/.14)}
+.h1{font:600 30px/1.1 var(--display);letter-spacing:-.02em;margin:0}
+.h2{font:600 20px/1.2 var(--display);letter-spacing:-.01em;margin:0}
+.lbl{font:500 13px var(--body);color:var(--muted)}
+.big{font:600 44px/1 var(--display);letter-spacing:-.03em}
+.thumb{border-radius:14px;background:linear-gradient(160deg,#5cc8ff,#1951fc);position:relative;overflow:hidden}
+.t1{background:linear-gradient(160deg,#8fb0ff,#1e3fb2)}.t2{background:linear-gradient(160deg,#5cc8ff,#2875fb)}.t3{background:linear-gradient(200deg,#c3d7fc,#3d86ff)}.t4{background:linear-gradient(160deg,#1e3fb2,#030e50)}.t5{background:linear-gradient(140deg,#bcd5ff,#5cc8ff 70%)}
+.net{width:26px;height:26px;border-radius:999px;display:grid;place-items:center;background:rgb(255 255 255/.75);color:var(--tinta)}
+body.noche .net{background:rgb(255 255 255/.14);color:#eaf0ff}
+.sep{height:1px;background:var(--line)}
+.sheet-grip{width:40px;height:5px;border-radius:9px;background:rgb(11 22 64/.18);margin:8px auto 4px}
+body.noche .sheet-grip{background:rgb(255 255 255/.25)}
+.sw{width:51px;height:31px;border-radius:999px;background:rgb(11 22 64/.15);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.2)}
+.sw.on{background:linear-gradient(180deg,#5c9bff,#1951fc)}
+.sw.on::after{left:22px}
+body.noche .sw{background:rgb(255 255 255/.18)}
+body.noche .sw.on{background:linear-gradient(180deg,#5c9bff,#1951fc)}
+
+
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.14)}
+.seg a{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;font:600 14px var(--body);color:var(--muted)}
+.seg a.on{background:rgb(255 255 255/.16);color:#fff}
+.frase{padding:16px}.frase p{margin:0;font-size:16px;line-height:1.5}
+.huecos{display:flex;gap:8px;flex-wrap:wrap}
+.pie{position:absolute;left:16px;right:16px;bottom:30px}
+</style></head>
+<body class="noche">
+<div class="sb"><span>9:41</span><span class="r"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0M3.6 7a6 6 0 0 1 8.8 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".45"/></svg></span></div><header class="wrap between" style="margin-top:4px"><a class="iconbtn"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><div class="seg"><a class="on"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3c.4 2.4 2 4 4.5 4.2v3.2c-1.7 0-3.2-.5-4.5-1.4V15a6 6 0 1 1-6-6v3.3A2.8 2.8 0 1 0 12.3 15V3z"/></svg>TikTok</a><a><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.4 6.6h.01"/></svg>IG</a><a><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>YT</a></div></header>
+    <div class="wrap" style="text-align:center;margin-top:10px"><svg viewBox="0 0 300 300" width="320" height="320" style="margin:0 auto;display:block"><path d="M152.1,80.0 L152.2,75.0 A75.0,75.0 0 0 1 167.2,77.0 L166.1,81.9 A70,70 0 0 0 152.1,80.0Z" fill="rgb(143 176 255 / .22)"/><path d="M170.1,83.0 L170.9,80.6 A72.5,72.5 0 0 1 184.4,86.2 L183.2,88.4 A70,70 0 0 0 170.1,83.0Z" fill="rgb(143 176 255 / .22)"/><path d="M186.8,90.5 L187.6,89.2 A71.5,71.5 0 0 1 199.0,97.9 L198.0,99.0 A70,70 0 0 0 186.8,90.5Z" fill="rgb(143 176 255 / .22)"/><path d="M201.0,102.0 L201.7,101.3 A71.0,71.0 0 0 1 210.4,112.7 L209.5,113.2 A70,70 0 0 0 201.0,102.0Z" fill="rgb(143 176 255 / .22)"/><path d="M211.6,116.8 L212.5,116.4 A71.0,71.0 0 0 1 218.0,129.6 L217.0,129.9 A70,70 0 0 0 211.6,116.8Z" fill="rgb(143 176 255 / .22)"/><path d="M218.1,133.9 L220.6,133.3 A72.5,72.5 0 0 1 222.5,147.8 L220.0,147.9 A70,70 0 0 0 218.1,133.9Z" fill="rgb(143 176 255 / .22)"/><path d="M220.0,152.1 L227.5,152.3 A77.5,77.5 0 0 1 225.4,167.8 L218.1,166.1 A70,70 0 0 0 220.0,152.1Z" fill="rgb(143 176 255 / .22)"/><path d="M217.0,170.1 L231.4,174.5 A85.0,85.0 0 0 1 224.9,190.3 L211.6,183.2 A70,70 0 0 0 217.0,170.1Z" fill="rgb(143 176 255 / .22)"/><path d="M209.5,186.8 L228.7,198.6 A92.5,92.5 0 0 1 217.3,213.4 L201.0,198.0 A70,70 0 0 0 209.5,186.8Z" fill="rgb(143 176 255 / .55)"/><path d="M198.0,201.0 L211.7,215.5 A90.0,90.0 0 0 1 197.3,226.6 L186.8,209.5 A70,70 0 0 0 198.0,201.0Z" fill="rgb(143 176 255 / .55)"/><path d="M183.2,211.6 L191.5,227.1 A87.5,87.5 0 0 1 175.2,233.8 L170.1,217.0 A70,70 0 0 0 183.2,211.6Z" fill="rgb(143 176 255 / .55)"/><path d="M166.1,218.1 L170.7,237.6 A90.0,90.0 0 0 1 152.7,240.0 L152.1,220.0 A70,70 0 0 0 166.1,218.1Z" fill="rgb(143 176 255 / .55)"/><path d="M147.9,220.0 L147.0,250.0 A100.0,100.0 0 0 1 127.0,247.3 L133.9,218.1 A70,70 0 0 0 147.9,220.0Z" fill="rgb(143 176 255 / .55)"/><path d="M129.9,217.0 L122.0,243.4 A97.5,97.5 0 0 1 103.8,235.9 L116.8,211.6 A70,70 0 0 0 129.9,217.0Z" fill="rgb(143 176 255 / .55)"/><path d="M113.2,209.5 L102.7,226.6 A90.0,90.0 0 0 1 88.3,215.5 L102.0,201.0 A70,70 0 0 0 113.2,209.5Z" fill="rgb(143 176 255 / .55)"/><path d="M99.0,198.0 L85.2,211.0 A89.0,89.0 0 0 1 74.3,196.8 L90.5,186.8 A70,70 0 0 0 99.0,198.0Z" fill="rgb(143 176 255 / .55)"/><path d="M88.4,183.2 L68.5,193.8 A92.5,92.5 0 0 1 61.4,176.6 L83.0,170.1 A70,70 0 0 0 88.4,183.2Z" fill="rgb(143 176 255 / .55)"/><path d="M81.9,166.1 L51.7,173.2 A101.0,101.0 0 0 1 49.0,153.0 L80.0,152.1 A70,70 0 0 0 81.9,166.1Z" fill="rgb(143 176 255 / .55)"/><path d="M80.0,147.9 L37.6,146.6 A112.5,112.5 0 0 1 40.5,124.2 L81.9,133.9 A70,70 0 0 0 80.0,147.9Z" fill="#5cc8ff"/><path d="M83.0,129.9 L35.1,115.5 A120.0,120.0 0 0 1 44.3,93.1 L88.4,116.8 A70,70 0 0 0 83.0,129.9Z" fill="#5cc8ff"/><path d="M90.5,113.2 L52.2,89.5 A115.0,115.0 0 0 1 66.3,71.2 L99.0,102.0 A70,70 0 0 0 90.5,113.2Z" fill="#5cc8ff"/><path d="M102.0,99.0 L78.0,73.6 A105.0,105.0 0 0 1 94.8,60.7 L113.2,90.5 A70,70 0 0 0 102.0,99.0Z" fill="rgb(143 176 255 / .55)"/><path d="M116.8,88.4 L106.2,68.5 A92.5,92.5 0 0 1 123.4,61.4 L129.9,83.0 A70,70 0 0 0 116.8,88.4Z" fill="rgb(143 176 255 / .55)"/><path d="M133.9,81.9 L131.6,72.1 A80.0,80.0 0 0 1 147.6,70.0 L147.9,80.0 A70,70 0 0 0 133.9,81.9Z" fill="rgb(143 176 255 / .22)"/><text x="150" y="16" text-anchor="middle" fill="#a9b8e8" font-size="12" font-family="Red Hat Mono">0</text><text x="288" y="154" text-anchor="middle" fill="#a9b8e8" font-size="12" font-family="Red Hat Mono">6</text><text x="150" y="292" text-anchor="middle" fill="#a9b8e8" font-size="12" font-family="Red Hat Mono">12</text><text x="12" y="154" text-anchor="middle" fill="#a9b8e8" font-size="12" font-family="Red Hat Mono">18</text>
+    <circle cx="150" cy="150" r="62" fill="rgb(255 255 255 / .06)" stroke="rgb(255 255 255 / .15)"/>
+    <text x="150" y="140" text-anchor="middle" fill="#a9b8e8" font-size="12" font-family="Funnel Sans">tu mejor hora</text>
+    <text x="150" y="172" text-anchor="middle" fill="#fff" font-size="34" font-weight="600" font-family="Funnel Display">19:30</text></svg></div>
+    <div class="wrap"><div class="cristal frase"><p>Entre las <b>19:00 y las 21:00</b> tu público de TikTok ve <b class="acc">2,4 veces más</b> vídeos que a mediodía. Los martes, un poco antes.</p></div>
+    <div class="lbl" style="margin:16px 0 8px">Esta semana tienes libres</div>
+    <div class="huecos"><a class="chip">Mar 18:45</a><a class="chip">Mié 19:30</a><a class="chip">Vie 20:00</a></div></div>
+    <div class="pie"><a class="tecla" style="width:100%"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Programar en el mejor hueco</a></div>
+</body></html>

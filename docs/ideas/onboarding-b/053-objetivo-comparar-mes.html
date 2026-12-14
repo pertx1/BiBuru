@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Objetivo frente a tu mes</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+body{min-height:100vh}
+.app{min-height:100vh;display:flex;flex-direction:column;padding:0 20px 26px;position:relative;overflow:hidden}
+.sb{display:flex;justify-content:space-between;align-items:center;height:46px;padding:0 10px 0 14px;font:600 16px var(--body);letter-spacing:-.01em}
+.sbi{display:flex;gap:6px;align-items:center}
+.top{display:flex;align-items:center;gap:10px;height:48px}
+.atras{width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;background:none;border:0;color:inherit;border-radius:999px}
+.prog{flex:1;height:6px;border-radius:999px;background:rgb(255 255 255 / .45);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--cielo),var(--biburu))}
+.buru{display:block;object-fit:contain;filter:drop-shadow(0 18px 24px rgb(25 81 252 / .35))}
+.buru.mini{filter:none}
+.sub{color:var(--muted);font-size:15px;line-height:1.45;margin:8px 0 0}
+.h1{font:600 30px/1.12 var(--display);letter-spacing:-.025em;margin:0}
+.cuerpo{flex:1;display:flex;flex-direction:column}
+.pie{display:flex;flex-direction:column;gap:6px;padding-top:12px}
+.tecla{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.link{min-height:44px;background:none;border:0;font:500 15px var(--body);color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;font:500 15px var(--body);color:var(--tinta);background:var(--glass-sheen),var(--glass-fill);border:1px solid rgb(255 255 255 / .7);box-shadow:var(--glass-edge);white-space:nowrap}
+.chip.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255 / .6),0 8px 18px -10px rgb(25 81 252 / .9)}
+.ic{flex:none}
+.c{text-align:center}
+.ok{color:var(--bueno)}
+body.noche{background:var(--fondo-noche);color:#eaf0ff;--muted:#aebde6;--tinta:#eaf0ff}
+.noche .cristal,.noche .chip{background:linear-gradient(135deg,rgb(255 255 255 / .16),rgb(255 255 255 / .03) 45%,rgb(255 255 255 / .08)),rgb(14 30 92 / .45);border-color:rgb(255 255 255 / .16);box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 18px 40px -20px rgb(0 0 0 / .7)}
+.noche .chip.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);border-color:transparent}
+.noche .resalte{color:#86a9ff}
+.noche .prog{background:rgb(255 255 255 / .14)}
+.noche .ok{color:#4fd6a4}
+.noche .buru{filter:drop-shadow(0 18px 30px rgb(60 130 255 / .45))}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes late{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
+.flota{animation:flota 4s ease-in-out infinite}
+
+
+.blq{padding:18px;margin-top:18px}
+.fila{margin-top:14px}
+.fila:first-child{margin-top:0}
+.fila .t{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.fila .t b{color:var(--tinta);font:600 17px var(--display)}
+.barra{height:16px;border-radius:999px;background:rgb(255 255 255 / .5);margin-top:8px;overflow:hidden}
+.barra i{display:block;height:100%;border-radius:inherit}
+.real i{background:#8fb0ff}
+.obj i{background:linear-gradient(90deg,#5c9bff,#1951fc)}
+.dif{display:flex;align-items:baseline;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgb(11 22 64 / .1);font-size:14px;color:var(--muted)}
+.dif b{font:700 22px var(--display);color:var(--biburu)}
+.sube{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.op{padding:14px 10px;text-align:center;border-radius:18px}
+.op b{display:block;font:700 20px var(--display)}
+.op span{font-size:13px;color:var(--muted)}
+.op.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent}
+.op.on span{color:#dbe6ff}
+.lbl{font:600 15px var(--body);margin:22px 0 0}
+</style>
+</head>
+<body>
+<main class="app"><div class="sb"><span>9:41</span><span class="sbi"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.2 0 4.2.9 5.6 2.3l1.1-1.1A9.4 9.4 0 0 0 7.5.6 9.4 9.4 0 0 0 .8 3.4l1.1 1.1a7.8 7.8 0 0 1 5.6-2.3Zm0 3.2c1.3 0 2.5.5 3.4 1.4L12 5.7a6.3 6.3 0 0 0-9 0l1.1 1.1c.9-.9 2.1-1.4 3.4-1.4Zm0 3.1c.5 0 .9.2 1.2.5L7.5 10.2 6.3 9c.3-.3.7-.5 1.2-.5Z" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="23" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".5"/></svg></span></div><div class="top"><button class="atras" aria-label="Atrás"><svg class="ic " style="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><div class="prog"><i style="width:76%"></i></div><img class="buru mini" src="../_compartido/buru.webp" alt="Buru" width="28" height="28" style=""></div>
+<div class="cuerpo">
+<h1 class="h1" style="margin-top:12px">Partimos de <span class="resalte">tu mes</span> real</h1>
+<p class="sub">Akerra lleva esto en diciembre. Elige cuánto quieres subir.</p>
+<div class="blq cristal">
+<div class="fila real"><div class="t"><span>Diciembre, hasta hoy</span><b class="num">1.380 €</b></div><div class="barra"><i style="width:57%"></i></div></div>
+<div class="fila obj"><div class="t"><span>Tu objetivo</span><b class="num">2.400 €</b></div><div class="barra"><i style="width:100%"></i></div></div>
+<div class="dif"><b class="num">+1.020 €</b> en 17 días · unos 60 € al día</div>
+</div>
+<p class="lbl">¿Cuánto más que ahora?</p>
+<div class="sube">
+<div class="op cristal"><b>+20 %</b><span>1.660 €</span></div>
+<div class="op cristal on"><b>+74 %</b><span>2.400 €</span></div>
+<div class="op cristal"><b>×2</b><span>2.760 €</span></div>
+</div>
+<p class="sub" style="margin-top:14px;font-size:14px">Sin datos todavía, Buru empieza con 1.000 € y lo ajusta en tu primera revisión.</p>
+</div>
+<div class="pie"><button class="tecla">Usar 2.400 € al mes</button><button class="link">Escribir otra cifra</button></div></main>
+</body>
+</html>

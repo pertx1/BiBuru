@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>054 · Guion por escenas</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+:root{--acc:var(--biburu);--line:rgb(11 22 64/.1);--soft:rgb(255 255 255/.35)}
+body{min-height:844px;position:relative;font-size:16px;line-height:1.4}
+body.noche{background:var(--fondo-noche);color:#eaf0ff;--tinta:#eaf0ff;--muted:#a9b8e8;--acc:#8fb0ff;--line:rgb(255 255 255/.12);--soft:rgb(255 255 255/.08)}
+body.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.17),rgb(255 255 255/.03) 45%,rgb(255 255 255/.08)),rgb(18 38 120/.36);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 18px 40px -18px rgb(0 0 0/.7)}
+body.noche .resalte{color:var(--acc)}
+.ic{flex:none;display:block}
+.sb{height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0;font:600 15px var(--body)}
+.sb .r{display:flex;gap:6px;align-items:center}
+.wrap{padding:0 16px}
+.muted{color:var(--muted)}
+.acc{color:var(--acc)}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:600 15px var(--body);color:inherit;background:var(--glass-sheen),var(--glass-fill);border:1px solid rgb(255 255 255/.7);box-shadow:var(--glass-edge);white-space:nowrap}
+body.noche .btn{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.18);box-shadow:inset 0 1px 0 rgb(255 255 255/.2)}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:inherit;background:var(--glass-sheen),var(--glass-fill);border:1px solid rgb(255 255 255/.7);box-shadow:var(--glass-edge);flex:none}
+body.noche .iconbtn{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.18)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font:500 15px var(--body);background:rgb(255 255 255/.4);border:1px solid rgb(255 255 255/.75);white-space:nowrap;color:inherit}
+body.noche .chip{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.16)}
+.chip.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1px 0 rgb(255 255 255/.5)}
+.tag{display:inline-flex;align-items:center;gap:4px;font:600 12px var(--body);padding:3px 9px;border-radius:999px;background:rgb(25 81 252/.12);color:var(--biburu)}
+body.noche .tag{background:rgb(143 176 255/.16);color:#bcd0ff}
+.tag.ok{background:rgb(11 138 99/.14);color:var(--bueno)} body.noche .tag.ok{color:#5fe0b2;background:rgb(95 224 178/.14)}
+.tag.bad{background:rgb(217 45 74/.12);color:var(--malo)} body.noche .tag.bad{color:#ff8fa3;background:rgb(255 143 163/.14)}
+.tag.warn{background:rgb(230 150 20/.16);color:#8a5400} body.noche .tag.warn{color:#ffcf7a;background:rgb(255 207 122/.14)}
+.tabbar{position:absolute;left:16px;right:16px;bottom:22px;height:66px;display:flex;justify-content:space-around;align-items:center;padding:0 6px;border-radius:999px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;min-height:52px;border-radius:999px;font:500 11px var(--body);color:var(--muted);text-decoration:none}
+.tabbar a.on{color:var(--acc);background:rgb(25 81 252/.1)}
+body.noche .tabbar a.on{background:rgb(143 176 255/.14)}
+.h1{font:600 30px/1.1 var(--display);letter-spacing:-.02em;margin:0}
+.h2{font:600 20px/1.2 var(--display);letter-spacing:-.01em;margin:0}
+.lbl{font:500 13px var(--body);color:var(--muted)}
+.big{font:600 44px/1 var(--display);letter-spacing:-.03em}
+.thumb{border-radius:14px;background:linear-gradient(160deg,#5cc8ff,#1951fc);position:relative;overflow:hidden}
+.t1{background:linear-gradient(160deg,#8fb0ff,#1e3fb2)}.t2{background:linear-gradient(160deg,#5cc8ff,#2875fb)}.t3{background:linear-gradient(200deg,#c3d7fc,#3d86ff)}.t4{background:linear-gradient(160deg,#1e3fb2,#030e50)}.t5{background:linear-gradient(140deg,#bcd5ff,#5cc8ff 70%)}
+.net{width:26px;height:26px;border-radius:999px;display:grid;place-items:center;background:rgb(255 255 255/.75);color:var(--tinta)}
+body.noche .net{background:rgb(255 255 255/.14);color:#eaf0ff}
+.sep{height:1px;background:var(--line)}
+.sheet-grip{width:40px;height:5px;border-radius:9px;background:rgb(11 22 64/.18);margin:8px auto 4px}
+body.noche .sheet-grip{background:rgb(255 255 255/.25)}
+.sw{width:51px;height:31px;border-radius:999px;background:rgb(11 22 64/.15);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.2)}
+.sw.on{background:linear-gradient(180deg,#5c9bff,#1951fc)}
+.sw.on::after{left:22px}
+body.noche .sw{background:rgb(255 255 255/.18)}
+body.noche .sw.on{background:linear-gradient(180deg,#5c9bff,#1951fc)}
+
+
+.barra{display:flex;gap:3px;margin-top:16px;height:36px}
+.barra span{display:grid;place-items:center;font:600 11px var(--body);border-radius:8px;background:rgb(143 176 255/.18);color:#cfdcff}
+.barra span:first-child{background:linear-gradient(180deg,#5c9bff,#1951fc);color:#fff;border-radius:999px 8px 8px 999px}
+.barra span:last-child{border-radius:8px 999px 999px 8px}
+.esc{display:grid;grid-template-columns:56px 1fr;gap:8px;margin-bottom:10px}
+.tl{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:14px}
+.tl .num{font-size:12px;color:var(--muted)}
+.tl i{flex:1;width:1px;background:rgb(255 255 255/.2)}
+.c{padding:8px 8px 12px 16px}
+.c b{font:600 17px var(--display)}
+.c p{margin:2px 0 8px;font-size:14px;color:#cdd8fb;padding-right:8px}
+.rot{display:inline-flex;gap:6px;align-items:center;font:500 13px var(--body);padding:5px 10px;border-radius:9px;background:rgb(255 255 255/.1)}
+.pie{position:absolute;left:16px;right:16px;bottom:30px;display:flex;gap:10px}
+</style></head>
+<body class="noche">
+<div class="sb"><span>9:41</span><span class="r"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0M3.6 7a6 6 0 0 1 8.8 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".45"/></svg></span></div><header class="wrap between" style="margin-top:4px"><a class="iconbtn"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><span class="tag"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4M5 17v4M3 19h4"/></svg>Generado con IA</span><a class="iconbtn"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg></a></header>
+    <div class="wrap" style="margin-top:16px"><div class="lbl">Reel · TikTok e Instagram</div><h1 class="h1">Guion de 30 s</h1>
+    <div class="barra"><span style="flex:3">Gancho</span><span style="flex:9">Proceso</span><span style="flex:12">Producto</span><span style="flex:6">CTA</span></div>
+    <div style="margin-top:18px"><div class="esc"><div class="tl"><span class="num">0–3 s</span><i></i></div><div class="cristal c"><div class="between"><b>Gancho</b><a class="iconbtn" style="width:44px;height:44px"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></a></div><p>Primer plano de la tinta cayendo sobre la tela.</p><div class="rot"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>«Esto no lo hace una máquina»</div></div></div><div class="esc"><div class="tl"><span class="num">3–12 s</span><i></i></div><div class="cristal c"><div class="between"><b>Proceso</b><a class="iconbtn" style="width:44px;height:44px"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></a></div><p>Manos de Oier pasando la rasqueta. Plano cenital.</p><div class="rot"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>Hernani · 1 a 1</div></div></div><div class="esc"><div class="tl"><span class="num">12–24 s</span><i></i></div><div class="cristal c"><div class="between"><b>Producto</b><a class="iconbtn" style="width:44px;height:44px"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></a></div><p>Maialen se pone la sudadera y gira.</p><div class="rot"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>Eguzkilore negra</div></div></div><div class="esc"><div class="tl"><span class="num">24–30 s</span><i></i></div><div class="cristal c"><div class="between"><b>Llamada</b><a class="iconbtn" style="width:44px;height:44px"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></a></div><p>Pantalla final con el enlace.</p><div class="rot"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>Quedan 40 · enlace en la bio</div></div></div></div></div>
+    <div class="pie"><a class="btn" style="flex:none;width:52px;padding:0"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg></a><a class="tecla" style="flex:1"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>Enviar a aprobación</a></div>
+</body></html>
