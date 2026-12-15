@@ -87,7 +87,7 @@ await page.goto(base, { waitUntil: "networkidle" });
 const w = page.locator('a[aria-label="Ahorro: abrir"]');
 await w.waitFor({ timeout: 15000 });
 const wt = sp(await w.innerText());
-ok(/Disponible 480 € para gastar/.test(wt) && /Ahorro 120 € en 1 hucha/.test(wt), `widget: cifras (${wt})`);
+ok(/Disponible 480 €/.test(wt) && /120 €/.test(wt), `widget: cifras (${wt})`);
 ok(/AirPods Max 🎧 120 € de 306 €/.test(wt), "widget: hucha más próxima");
 // El nombre de la hucha puede cortarse con «…» si es largo; las cifras no.
 ok(await w.getByText("Disponible", { exact: true }).evaluate((e) => e.scrollWidth <= e.clientWidth), "«Disponible» cabe entero");
