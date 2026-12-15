@@ -120,7 +120,9 @@ export function CalendarClient({
                 className={cn("flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-2xl p-1 transition-transform duration-[var(--dur-micro)] active:scale-95 md:min-h-28 md:items-stretch md:justify-start md:rounded-none md:border-b md:border-r md:border-border md:text-left md:hover:bg-surface-2 md:active:scale-100",
                   (idx + 1) % 7 === 0 && "md:border-r-0", !inMonth && "text-muted md:bg-surface-2/50", picked && "cal-pick")}>
                 <span className={cn("inline-flex size-7 items-center justify-center rounded-full text-[15px] font-medium tabular-nums md:mb-0.5 md:size-6 md:text-xs md:font-normal",
-                  d === today && !picked && "text-accent ring-1 ring-accent md:bg-accent md:font-semibold md:text-accent-foreground md:ring-0")}>{dayNum(d)}</span>
+                  d === today && !picked && "text-accent ring-1 ring-accent md:ring-0",
+                  /* En escritorio no hay día elegido a la vista: hoy siempre en azul. */
+                  d === today && "md:bg-accent md:font-semibold md:text-accent-foreground")}>{dayNum(d)}</span>
                 {/* móvil: puntos de color; escritorio: chips */}
                 <div className="flex h-1.5 gap-0.5 md:hidden">{dayItems.slice(0, 3).map((i) => <span key={i.key} className="size-1.5 rounded-full" style={{ backgroundColor: colorOf(i) }} />)}</div>
                 <div className="hidden flex-col gap-0.5 md:flex">
@@ -153,8 +155,9 @@ export function CalendarClient({
             {list.map((i) => (
               <li key={i.key}>
                 <button type="button" onClick={() => void openItem(i)} className={cn("flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left hover:bg-fill", i.done && "opacity-60")}>
-                  <span className="num w-11 shrink-0 text-sm text-muted">{i.startTime ?? "todo"}</span>
-                  <span className="size-10 shrink-0 rounded-xl" style={{ background: `linear-gradient(135deg, ${colorOf(i)}55, ${colorOf(i)})` }} aria-hidden />
+                  {i.startTime ? <span className="num w-12 shrink-0 text-sm text-muted">{i.startTime}</span> : <span className="w-12 shrink-0 text-xs leading-tight text-muted">Todo el día</span>}
+                  {/* Raya del color del negocio (antes, un bloque de 40 px que pesaba más que el título). */}
+                  <span className="h-9 w-1 shrink-0 rounded-full" style={{ background: colorOf(i) }} aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className={cn("block truncate font-semibold", i.done && "line-through")}>{i.title}</span>
                     <span className="block truncate text-xs text-muted">{KIND[i.kind]}{i.location ? ` · ${i.location}` : ""}{i.businessId && bizById.get(i.businessId) ? ` · ${bizById.get(i.businessId)!.name}` : ""}</span>

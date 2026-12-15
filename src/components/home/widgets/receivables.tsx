@@ -5,7 +5,7 @@ import { formatEUR } from "@/lib/money";
 import { listDueOrders } from "@/lib/orders/data";
 import { debtors, receivables } from "@/lib/orders/payments";
 import { BigNum, WidgetCard } from "../widget-card";
-import { businessOf, type WidgetProps } from "../types";
+import { businessOf, type WidgetProps, bizLabel } from "../types";
 
 /** «Pendiente de cobro»: lo que me deben (pedidos revisados con algo sin cobrar), quién y desde cuándo. */
 export async function PendingReceivablesWidget({ w, ctx }: WidgetProps) {
@@ -24,7 +24,7 @@ export async function PendingReceivablesWidget({ w, ctx }: WidgetProps) {
   const bizOf = (orders: { business_id: string; order_date: string }[]) => payTo.get([...orders].sort((a, b) => b.order_date.localeCompare(a.order_date))[0]?.business_id ?? "");
   const href = biz ? `/negocios/${biz.id}/pedidos?vista=deudas` : ctx.businesses[0] ? `/negocios/${ctx.businesses[0].id}/pedidos?vista=deudas` : "/negocios";
   return (
-    <WidgetCard title={`Me deben${biz ? ` · ${biz.name}` : ""}`} href={href}>
+    <WidgetCard title={`Me deben${bizLabel(biz, ctx)}`} href={href}>
       <BigNum value={formatEUR(r.totalCents).replace(/,00(?=\s*€)/, "")} className={r.totalCents > 0 ? "text-bad" : undefined} />
       <p className="mt-1 text-xs text-muted">{r.count === 0 ? "Nadie te debe nada. 🎉" : `${r.count} ${r.count === 1 ? "pedido" : "pedidos"} · el más antiguo de hace ${r.oldestDays} ${r.oldestDays === 1 ? "día" : "días"}`}</p>
       {w.size !== "s" && who.length > 0 && (

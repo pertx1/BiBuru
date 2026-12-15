@@ -9,7 +9,7 @@ export function HomeCapture() {
   return (
     <button type="button" onClick={open} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-border bg-surface px-4 text-left text-muted shadow-sm hover:bg-surface-2">
       <Plus className="size-5 text-accent" aria-hidden />
-      <span className="flex-1 text-base">Apunta una idea, tarea, gasto, enlace…</span>
+      <span className="min-w-0 flex-1 truncate text-base">Apunta una idea, tarea o gasto…</span>
       <Mic className="size-5" aria-hidden />
     </button>
   );

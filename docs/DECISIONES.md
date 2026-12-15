@@ -658,3 +658,17 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 - Bandeja: título «Bandeja», fechas «hoy / ayer / 12 dic» y menos aire entre texto y botones. La captura a pantalla completa ya no deja ver letras de la lista de detrás.
 - Ahorro: las huchas enseñan el nombre entero (cifras «960 € de 2.500 €» y % bajo la barra); la cuenta del disponible alineada en dos columnas; el anillo del detalle ya no se desborda; ancho máximo en escritorio.
 - Ajustes: los siete días de «Días sin avisos» en una fila; el bloque de borrar cuenta sin hueco vacío; «Eventos con hora» no repite la antelación del selector.
+### 16/12 · Pulido visual: inicio-general
+- **Común (ui/layout)**: `PageHeader` con título y buscar en la misma fila (centrados) y el subtítulo debajo a todo el ancho (antes, con subtítulo largo el botón bajaba).
+  Input, Select y Textarea de `ui/` comparten `.field-control` (relleno blanco de los campos): el Select ya no coge el tinte azul de los selectores de color.
+  `ui/EmptyState` sin recuadro punteado (icono en burbuja). Hojas de Inicio sin doble relleno.
+- **Inicio**: el anillo del beneficio arriba con su cabecera (en escritorio flotaba en medio) y «de 2.030 € el mes pasado» en euros redondos; Ingresos/Gastos también redondos.
+  Ahorro: sin iconos en móvil (el nombre de la hucha ya no se corta). Bandeja = «Bandeja» en el widget pequeño; la agenda deja dos líneas al título; la captura no salta de línea.
+  En edición, un widget pequeño no enseña el botón de tamaño en móvil (no cabían cuatro botones; el tamaño está en sus ajustes).
+- **Resumen del negocio**: sin « · Taller Norte» repetido en cada widget (`HomeCtx.fixedBusiness` + `bizLabel`), sin cabecera «Resumen» (ya es la pestaña) y «Editar resumen» abajo junto a «Archivar».
+- **Negocios**: sin raya de color a la izquierda (el icono ya lleva el color), variación en verde/rojo, fechas libres plegadas en «Elegir fechas» (también en Estadísticas).
+- **Redes**: espacio de archivos en una línea («0 MB de 500 MB», con coma) y la barra solo si se usa algo; el aviso de TikTok plegado en «¿por qué?»;
+  «Modo descanso» como botón ligero (cabe en la fila de «Crear para hoy»); «Más detalles» no se parte; Estadísticas vacía con `EmptyState`.
+- **Calendario**: en escritorio hoy siempre en azul (antes, al estar elegido, no se marcaba); la lista del día con hora o «Todo el día» y una raya del color del negocio en vez de un bloque de 40 px.
+- **Bienvenida**: las tarjetas de «¿Para qué?» con el texto siempre bajo el icono. **Login**: pestaña «Con código» (no partía en dos líneas). **Portada**: capturas nuevas con el tema Cristal
+  (`landing-shots.mjs` recorta 264 px de barra lateral y acepta `OUT`; `to-webp.py` acepta `IN`). Conviene volver a sacarlas cuando se junten los pulidos de las demás pantallas.

@@ -26,7 +26,8 @@ const shots = [
   ["movil-pedidos", `/negocios/${biz}/pedidos`, { width: 390, height: 844 }],
   ["movil-ahorro", "/ahorro", { width: 390, height: 844 }],
 ];
-mkdirSync("/tmp/conoce", { recursive: true });
+const OUT = process.env.OUT ?? "/tmp/conoce";
+mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
 for (const [name, path, vp, noSidebar] of shots) {
   const ctx = await browser.newContext({ viewport: vp, locale: "es-ES", colorScheme: "light", deviceScaleFactor: 2 });
@@ -34,8 +35,8 @@ for (const [name, path, vp, noSidebar] of shots) {
   const page = await ctx.newPage();
   await page.goto("http://localhost:3100" + path, { waitUntil: "networkidle" });
   await page.waitForTimeout(1200);
-  // Sin la barra lateral (240 px) las cifras se leen mejor en la portada.
-  await page.screenshot({ path: `/tmp/conoce/${name}.png`, ...(noSidebar ? { clip: { x: 240, y: 0, width: vp.width - 240, height: vp.height } } : {}) });
+  // Sin la barra lateral (240 px + 12 px de margen a cada lado) las cifras se leen mejor en la portada.
+  await page.screenshot({ path: `${OUT}/${name}.png`, ...(noSidebar ? { clip: { x: 264, y: 0, width: vp.width - 264, height: vp.height } } : {}) });
   await ctx.close();
   console.log("OK", name);
 }

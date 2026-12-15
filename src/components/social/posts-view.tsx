@@ -29,7 +29,7 @@ export const POST_STATUS: Record<string, { label: string; cls: string }> = {
 };
 const TARGET: Record<string, string> = { pendiente: "Pendiente", publicando: "Publicando…", publicada: "Publicada", enviada: "Enviado a TikTok – pendiente de publicar en la app", avisada: "Aviso enviado", error: "Error" };
 const MODE: Record<string, string> = { direct: "publicación directa", draft: "se envía a TikTok como borrador para terminarlo allí", assisted: "te aviso a la hora con el vídeo y el texto listos" };
-const mb = (b: number) => `${(b / 1024 / 1024).toFixed(b > 100 * 1024 * 1024 ? 0 : 1)} MB`;
+const mb = (b: number) => `${(b / 1024 / 1024).toLocaleString("es-ES", { maximumFractionDigits: b > 100 * 1024 * 1024 ? 0 : 1 })} MB`;
 const local = (iso: string | null) => {
   if (!iso) return { date: "", time: "" };
   const d = new Date(iso);
@@ -95,12 +95,18 @@ export function PostsView({ posts, accounts, businesses, today, openId, used, li
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button disabled={pending} onClick={() => start(async () => { const r = await createDraft({ businessId }); if (r.ok) { setOpen(r.id); router.refresh(); } else toast({ message: r.error }); })}><ImagePlus className="size-4" aria-hidden /> Nueva publicación</Button>
-        <div className="min-w-48 flex-1 text-right text-xs text-muted md:flex-none">
-          Espacio para archivos: {mb(used)} de {mb(limit)} · quedan {mb(Math.max(0, limit - used))}
-          <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-2"><span className={cn("block h-full rounded-full", used / limit > 0.8 ? "bg-bad" : "bg-income")} style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} /></span>
+        {/* Espacio: una línea discreta; la barra solo cuando ya se usa algo. */}
+        <div className="min-w-0 text-right text-xs text-muted tabular-nums">
+          {mb(used)} de {mb(limit)} para archivos
+          {used > 0 && <span className="mt-1 block h-1.5 w-full min-w-32 overflow-hidden rounded-full bg-surface-2"><span className={cn("block h-full rounded-full", used / limit > 0.8 ? "bg-bad" : "bg-accent-strong")} style={{ width: `${Math.max(2, Math.min(100, (used / limit) * 100))}%` }} /></span>}
         </div>
       </div>
-      {accounts.some((a) => a.platform === "tiktok") && <p className="rounded-2xl border border-border bg-fill p-3 text-xs">TikTok: mientras TikTok no audite la app, lo que se publique por la API queda <strong>privado (solo tú lo ves)</strong>. Por eso BiBuru lo envía como borrador a tu TikTok o te avisa para publicarlo tú: así sale público.</p>}
+      {accounts.some((a) => a.platform === "tiktok") && (
+        <details className="group -mt-3 text-xs text-muted">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 md:min-h-8 [&::-webkit-details-marker]:hidden">TikTok sale como borrador o con aviso · <span className="text-accent underline underline-offset-2">¿por qué?</span></summary>
+          <p className="mt-1 rounded-2xl bg-fill p-3">Mientras TikTok no audite la app, lo que se publique por la API queda <strong className="text-foreground">privado (solo tú lo ves)</strong>. Por eso BiBuru lo envía como borrador a tu TikTok o te avisa para publicarlo tú: así sale público.</p>
+        </details>
+      )}
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <ContentCalendar posts={posts} platformOf={platformOf} today={today} businessId={businessId} metrics={metrics} onOpen={setOpen} />
         {buffer}

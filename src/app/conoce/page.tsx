@@ -140,10 +140,10 @@ export default function ConocePage() {
               </div>
             </Stage>
             <Stage n={2} title="El stock baja solo." text="Cada pedido resta lo que usa. Si algo baja del mínimo, aparece la tarea «Pedir…»." flip>
-              <Shot src="/conoce/escritorio-stock.webp" alt="Stock de un negocio: lo que tienes, lo reservado por pedidos y lo que hay que pedir" w={1600} h={1231} />
+              <Shot src="/conoce/escritorio-stock.webp" alt="Stock de un negocio: lo que tienes, lo reservado por pedidos y lo que hay que pedir" w={1600} h={1260} />
             </Stage>
             <Stage n={3} title="Ves cuánto ganas." text="Ingresos, gastos y beneficio por negocio y por mes. Un gasto compartido cuenta en cada negocio por su parte.">
-              <Shot src="/conoce/escritorio-estadisticas.webp" alt="Estadísticas de un negocio: ingresos, gastos y beneficio por mes" w={1600} h={1231} />
+              <Shot src="/conoce/escritorio-estadisticas.webp" alt="Estadísticas de un negocio: ingresos, gastos y beneficio por mes" w={1600} h={1260} />
             </Stage>
             <Stage n={4} title="Apartas lo tuyo." text="Lo que puedes gastar de verdad y huchas con objetivo. Aparte de los negocios: solo lo ves tú." flip>
               <div className="mx-auto max-w-[19rem]">

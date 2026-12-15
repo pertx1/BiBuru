@@ -54,7 +54,7 @@ export function BufferPanel({ text, days, target, firstGap, rests, today, busine
       </ul>
       <div className="flex flex-wrap items-center gap-2">
         {firstGap && <CreateInGap day={firstGap} today={today} businessId={businessId} basePath={basePath} />}
-        <Button type="button" variant="secondary" onClick={() => setRestOpen((o) => !o)} aria-expanded={restOpen}>
+        <Button type="button" variant="ghost" className="px-3" onClick={() => setRestOpen((o) => !o)} aria-expanded={restOpen}>
           <Moon className="size-4" aria-hidden /> Modo descanso{rests.length ? ` (${rests.length})` : ""}
         </Button>
       </div>

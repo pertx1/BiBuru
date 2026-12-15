@@ -65,7 +65,7 @@ export function UseStep({ nick, value, onChange, onNext }: { nick: string; value
             <button key={u.id} type="button" role="checkbox" aria-checked={on}
               onClick={() => { setLast(on ? null : u.id); onChange(on ? value.filter((x) => x !== u.id) : [...value, u.id]); }}
               className={cn("ob-piece relative flex rounded-[22px] border p-4 text-left active:scale-[0.98]",
-                wide ? "col-span-2 min-h-20 flex-row items-center gap-4" : "min-h-[9.5rem] flex-col justify-between",
+                wide ? "col-span-2 min-h-20 flex-row items-center gap-4" : "min-h-[9.5rem] flex-col justify-start gap-3",
                 on ? "key-primary border-transparent bg-accent text-accent-foreground" : "border-border bg-surface", on && last === u.id && "ob-beat")}
               style={{ "--i": k } as React.CSSProperties}>
               {on && last === u.id && <span className="ob-ring" aria-hidden />}

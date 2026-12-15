@@ -43,7 +43,7 @@ export default async function NegociosPage({ searchParams }: { searchParams: Pro
               const v = variationPct(cur.profit, prev.profit);
               return (
                 <li key={b.id}>
-                  <Link href={`/negocios/${b.id}`} className="block rounded-xl border border-border border-l-4 bg-surface p-4 hover:bg-surface-2" style={{ borderLeftColor: b.color }}>
+                  <Link href={`/negocios/${b.id}`} className="block rounded-xl border border-border bg-surface p-4 hover:bg-surface-2">
                     <div className="flex items-center gap-3">
                       <BusinessIcon name={b.icon} color={b.color} />
                       <div className="min-w-0">
@@ -57,7 +57,7 @@ export default async function NegociosPage({ searchParams }: { searchParams: Pro
                       <div>
                         <dt className="text-xs text-muted">Beneficio</dt>
                         <dd className="font-semibold tabular-nums">{formatEUR(cur.profit)}</dd>
-                        {v !== null && <dd className={`text-xs ${v >= 0 ? "text-foreground" : "text-danger"}`}>{v > 0 ? "+" : ""}{v.toLocaleString("es-ES")} %</dd>}
+                        {v !== null && <dd className={`text-xs font-medium tabular-nums ${v >= 0 ? "text-good" : "text-bad"}`}>{v > 0 ? "+" : ""}{v.toLocaleString("es-ES")} %</dd>}
                       </div>
                     </dl>
                   </Link>

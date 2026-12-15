@@ -2,7 +2,7 @@ import { BufferStrip } from "@/components/content/buffer-strip";
 import { CreateInGap } from "@/components/content/create-in-gap";
 import { loadBuffer } from "@/lib/content/service";
 import { WidgetCard } from "../widget-card";
-import { businessOf, type WidgetProps } from "../types";
+import { businessOf, type WidgetProps, bizLabel } from "../types";
 
 /** «Colchón de contenido»: cuántos de los próximos días tienes contenido listo, los huecos y crear en el primero. */
 export async function ContentBufferWidget({ w, ctx }: WidgetProps) {
@@ -11,7 +11,7 @@ export async function ContentBufferWidget({ w, ctx }: WidgetProps) {
   const b = v.buffer;
   const base = biz ? `/negocios/${biz.id}/redes` : "/redes";
   return (
-    <WidgetCard title={`Colchón de contenido${biz ? ` · ${biz.name}` : ""}`} href={`${base}?vista=contenido`}>
+    <WidgetCard title={`Colchón de contenido${bizLabel(biz, ctx)}`} href={`${base}?vista=contenido`}>
       <p className="font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em]">
         {b.covered}<span className="text-base font-normal text-muted"> / {b.needed}</span>
         <span className="ml-1 text-sm font-normal text-muted">días</span>

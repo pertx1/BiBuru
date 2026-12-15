@@ -26,6 +26,8 @@ type Props = {
   businessId?: string;
   /** Grupos del catálogo que esta cuenta no tiene (Noticias, Favoritos…), ya calculados en el servidor (`hiddenWidgetGroups`). */
   hiddenGroups?: WidgetGroup[];
+  /** Resumen de un negocio: acciones que van abajo junto a «Editar resumen» (p. ej. archivar). */
+  footer?: ReactNode;
 };
 
 /** La cascada de entrada (animaciones-a/038) solo la primera vez por sesión de la app: al volver a Inicio no se repite. */
@@ -41,8 +43,9 @@ function Item({ w, node, editing, index, cascade, onSize, onSettings, onRemove }
         // En edición, los controles van en una fila encima del widget (no tapan su contenido).
         <div className="mb-1.5 flex items-center justify-between gap-1">
           <button ref={setActivatorNodeRef} type="button" className={cn(btn, "cursor-grab touch-none active:cursor-grabbing")} aria-label={`Mover «${meta.title}»`} {...attributes} {...listeners}><GripVertical className="size-5" aria-hidden /></button>
-          <span className="min-w-0 flex-1 truncate text-xs font-medium text-muted">{meta.title} · {SIZE_LABELS[w.size]}</span>
-          {meta.sizes.length > 1 && <button type="button" className={btn} onClick={onSize} aria-label={`Tamaño de «${meta.title}»: ${SIZE_LABELS[w.size]}. Cambiar`}><Maximize2 className="size-4" aria-hidden /></button>}
+          <span className={cn("min-w-0 flex-1 truncate text-xs font-medium text-muted", w.size === "s" && "max-md:sr-only")}>{meta.title} · {SIZE_LABELS[w.size]}</span>
+          {/* En móvil un widget pequeño no tiene sitio para cuatro botones: el tamaño se cambia en sus ajustes. */}
+          {meta.sizes.length > 1 && <button type="button" className={cn(btn, w.size === "s" && "hidden md:flex")} onClick={onSize} aria-label={`Tamaño de «${meta.title}»: ${SIZE_LABELS[w.size]}. Cambiar`}><Maximize2 className="size-4" aria-hidden /></button>}
           <button type="button" className={btn} onClick={onSettings} aria-label={`Ajustes de «${meta.title}»`}><SlidersHorizontal className="size-4" aria-hidden /></button>
           <button type="button" className={cn(btn, "text-danger")} onClick={onRemove} aria-label={`Quitar «${meta.title}»`}><X className="size-5" aria-hidden /></button>
         </div>
@@ -56,7 +59,7 @@ function Item({ w, node, editing, index, cascade, onSize, onSettings, onRemove }
 }
 
 /** Rejilla de Inicio: 2 columnas en móvil y 4 en escritorio. En modo edición: mover (arrastrando, también con el dedo), tamaño, ajustes, quitar y añadir. */
-export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolbar, title, intro, businessId, hiddenGroups = [] }: Props) {
+export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolbar, title, intro, businessId, hiddenGroups = [], footer }: Props) {
   const save = (next: WidgetInstance[]) => (businessId ? saveBusinessLayout(businessId, next) : saveHomeLayout(next));
   const reset = () => (businessId ? resetBusinessLayout(businessId) : resetHomeLayout());
   const catalog = (businessId ? WIDGETS.filter((m) => BUSINESS_WIDGETS.has(m.type)) : WIDGETS).filter((m) => !hiddenGroups.includes(m.group));
@@ -91,23 +94,29 @@ export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolba
   const [cascade] = useState(() => !cascadePlayed);
   useEffect(() => { cascadePlayed = true; }, []);
 
+  const editButton = (
+    <button type="button" onClick={() => setEditing((e) => !e)} aria-pressed={editing}
+      className={cn("press flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold", editing ? "key-primary" : "border border-border bg-surface")}>
+      {editing ? <Check className="size-4" aria-hidden /> : <LayoutGrid className="size-4" aria-hidden />}
+      {editing ? "Listo" : businessId ? "Editar resumen" : "Editar"}
+    </button>
+  );
+
   return (
     <div className="flex flex-col gap-3">
       {/* Cabecera (pantallas-a/003 y 010): fecha pequeña, título grande y botones redondos de cristal. */}
-      <div className="flex min-h-12 items-end justify-between gap-2">
-        <div className="min-w-0">
+      {/* En el Resumen del negocio la pestaña ya dice «Resumen»: sin cabecera y «Editar resumen» abajo (se usa poco). */}
+      {(!businessId || editing) && (
+      <div className={cn("flex min-h-12 items-end justify-between gap-2", businessId && "min-h-0 justify-end")}>
+        {!businessId && <div className="min-w-0">
           <p className="truncate text-sm font-medium text-muted first-letter:uppercase">{dateLabel}</p>
           {title && <h1 className="font-display text-[2rem] leading-tight md:text-4xl">{title}</h1>}
-        </div>
+        </div>}
         <div className="flex shrink-0 items-center gap-2">
           {!businessId && <SearchButton />}
-          <button type="button" onClick={() => setEditing((e) => !e)} aria-pressed={editing}
-            className={cn("press flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold", editing ? "key-primary" : "border border-border bg-surface")}>
-            {editing ? <Check className="size-4" aria-hidden /> : <LayoutGrid className="size-4" aria-hidden />}
-            {editing ? "Listo" : businessId ? "Editar resumen" : "Editar"}
-          </button>
+          {editButton}
         </div>
-      </div>
+      </div>)}
       {!editing && intro}
       {editing ? (
         <div className="flex flex-wrap gap-2">
@@ -130,9 +139,10 @@ export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolba
           </div>
         </SortableContext>
       </DndContext>
+      {businessId && !editing && <div className="mt-2 flex flex-wrap items-center justify-end gap-2">{footer}{editButton}</div>}
 
       <Sheet open={gallery} onClose={() => setGallery(false)} title="Añadir widget">
-        <div className="flex flex-col gap-5 p-4">
+        <div className="flex flex-col gap-5">
           {(Object.keys(GROUP_LABELS) as WidgetGroup[]).map((g) => {
             const items = catalog.filter((m) => m.group === g);
             if (!items.length) return null;
@@ -172,9 +182,9 @@ function SettingsForm({ w, businesses, onSave, fixedBusiness }: { w: WidgetInsta
   const needsOptions = meta.fields.some((f) => f.kind === "goal" || f.kind === "folder" || f.kind === "category");
   const [options, setOptions] = useState<WidgetOptions | null>(null);
   useEffect(() => { if (needsOptions) loadWidgetOptions().then(setOptions).catch(() => setOptions({ goals: [], folders: [], categories: [] })); }, [needsOptions]);
-  const select = "min-h-11 w-full rounded-lg border border-border bg-background px-3 text-base md:text-sm";
+  const select = "field-control min-h-11 w-full rounded-lg border border-[var(--color-field)] px-3 text-base md:text-sm";
   return (
-    <form className="flex flex-col gap-4 p-4" onSubmit={(e) => { e.preventDefault(); onSave({ size, settings }); }}>
+    <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); onSave({ size, settings }); }}>
       {meta.sizes.length > 1 && (
         <fieldset>
           <legend className="mb-1 text-sm font-medium">Tamaño</legend>

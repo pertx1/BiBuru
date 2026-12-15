@@ -107,7 +107,7 @@ export function SocialStats({ current, accounts, days, daily, media, from, to, p
 
       {/* Lo demás, plegado: seguidores día a día (070) y los gráficos por día de siempre. */}
       <details className="group rounded-2xl border border-border bg-surface">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold">Más detalles<span className="text-xs font-normal text-muted group-open:hidden">Seguidores día a día, alcance, visualizaciones e interacciones</span></summary>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold"><span className="shrink-0">Más detalles</span><span className="min-w-0 text-right text-xs font-normal text-muted group-open:hidden">Seguidores día a día, alcance, visualizaciones e interacciones</span></summary>
         <div className="grid gap-4 border-t border-border p-4 md:grid-cols-2">
           {/* 070 · seguidores día a día */}
           <section aria-labelledby="soc-days" className="flex flex-col gap-3 md:col-span-2">

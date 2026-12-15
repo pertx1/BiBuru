@@ -10,7 +10,7 @@ import { goalLike, listGoals } from "@/lib/tasks/data";
 import { progressPct } from "@/lib/tasks/goals";
 import { cn } from "@/lib/utils";
 import { FinanceChartLazy } from "../charts/lazy";
-import { businessOf, type WidgetProps } from "../types";
+import { businessOf, type WidgetProps, bizLabel } from "../types";
 
 /** € sin decimales si son redondos (cifras grandes de la maqueta: «1.486 €»). */
 const short = (c: number) => formatEUR(c).replace(/,00(?=\s*€)/, "");
@@ -20,7 +20,7 @@ function Tile({ label, icon, value, sub }: { label: string; icon: React.ReactNod
   return (
     <div className="min-w-0 rounded-[22px] border border-border bg-surface p-4">
       <p className="flex items-center gap-1.5 text-[13px] font-medium text-muted [&_svg]:size-4" >{icon}{label}</p>
-      <p className="mt-1 truncate text-[1.6rem] font-semibold leading-tight tabular-nums tracking-[-0.035em] md:text-3xl">{short(value)}</p>
+      <p className="mt-1 truncate text-[1.6rem] font-semibold leading-tight tabular-nums tracking-[-0.035em] md:text-3xl">{formatEUR(Math.round(value / 100) * 100).replace(/,00(?=\s*€)/, "")}</p>
       <p className="truncate text-xs text-muted tabular-nums">{sub}</p>
     </div>
   );
@@ -47,34 +47,34 @@ export async function FinanceSummaryWidget({ w, ctx }: WidgetProps) {
   const prevProfit = series.find((m) => m.month.slice(0, 10) === prevKey)?.profit ?? null;
   const { left } = monthProgress(ctx.today);
   const forecast = monthForecast(month.profit, ctx.today);
+  /** En el anillo, euros redondos (como en la maqueta); el valor exacto va en la etiqueta accesible y en Estadísticas. */
+  const round = (c: number) => formatEUR(Math.round(c / 100) * 100).replace(/,00(?=\s*€)/, "");
   let ring: { pct: number; value: number; caption: string };
   if (goal) {
     const p = progressPct(goalLike(goal), goal.live);
-    ring = { pct: p.pct, value: p.value, caption: `de ${short(p.target)} de objetivo` };
+    ring = { pct: p.pct, value: p.value, caption: `de ${round(p.target)} de objetivo` };
   } else if (prevProfit && prevProfit > 0) {
-    ring = { pct: ringPct(month.profit, prevProfit), value: month.profit, caption: `de ${short(prevProfit)} del mes pasado` };
+    ring = { pct: ringPct(month.profit, prevProfit), value: month.profit, caption: `de ${round(prevProfit)} el mes pasado` };
   } else {
     ring = { pct: 0, value: month.profit, caption: "de beneficio este mes" };
   }
   const monthName = new Date(`${ctx.today}T12:00:00Z`).toLocaleDateString("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
-  /** En el anillo, euros redondos (como en la maqueta); el valor exacto va en la etiqueta accesible y en Estadísticas. */
-  const round = (c: number) => formatEUR(Math.round(c / 100) * 100).replace(/,00(?=\s*€)/, "");
   const statsHref = biz ? `/negocios/${biz.id}/estadisticas` : "/negocios";
 
   return (
     <section className="grid gap-3 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-4" aria-label={`Resumen financiero${biz ? ` de ${biz.name}` : ""}`}>
       {/* Anillo del mes. */}
-      <Link href={goal ? `/objetivos/${goal.id}` : statsHref} className="press flex flex-col items-center gap-3 rounded-[26px] border border-border bg-surface p-5 md:row-span-2 md:justify-center">
+      <Link href={goal ? `/objetivos/${goal.id}` : statsHref} className="press flex flex-col items-center gap-3 rounded-[26px] border border-border bg-surface p-5 md:row-span-2">
         <div className="flex w-full items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-muted first-letter:uppercase">{monthName}{biz ? ` · ${biz.name}` : ""}</p>
+            <p className="text-sm font-medium text-muted first-letter:uppercase">{monthName}{bizLabel(biz, ctx)}</p>
             <h2 className="text-2xl font-semibold">Beneficio</h2>
           </div>
           <ChevronRight className="mt-1 size-5 shrink-0 text-muted" aria-hidden />
         </div>
-        <ProgressRing pct={ring.pct} size={228} stroke={16} label={`Beneficio de ${monthName}: ${formatEUR(ring.value)}, ${Math.round(ring.pct)} % ${ring.caption}${goal ? ` (${goal.title})` : ""}`}>
+        <ProgressRing className="md:my-auto" pct={ring.pct} size={228} stroke={16} label={`Beneficio de ${monthName}: ${formatEUR(ring.value)}, ${Math.round(ring.pct)} % ${ring.caption}${goal ? ` (${goal.title})` : ""}`}>
           <span className={cn("text-[2.6rem] font-semibold leading-none tabular-nums tracking-[-0.04em]", ring.value < 0 && "text-bad")}><Odometer value={round(ring.value)} /></span>
-          <span className="mt-1.5 max-w-40 text-[13px] leading-snug text-muted">{ring.caption}</span>
+          <span className="mt-1.5 max-w-40 text-balance text-[13px] leading-snug text-muted">{ring.caption}</span>
           <span className="mt-2 rounded-full bg-[color-mix(in_oklab,var(--good)_14%,transparent)] px-2.5 py-0.5 text-xs font-semibold text-good tabular-nums">
             {goal || (prevProfit ?? 0) > 0 ? `${Math.round(ring.pct).toLocaleString("es-ES")} % · ` : ""}{left === 0 ? "último día" : `quedan ${left} ${left === 1 ? "día" : "días"}`}
           </span>
@@ -92,7 +92,7 @@ export async function FinanceSummaryWidget({ w, ctx }: WidgetProps) {
       <div className="rounded-[22px] border border-border bg-surface p-4 sm:p-5">
         {/* El gráfico no es un enlace: tocarlo muestra el detalle del mes. Las estadísticas se abren desde el título. */}
         <Link href={statsHref} className="mb-3 flex min-h-11 md:min-h-9 items-center justify-between gap-2 font-semibold">
-          <span>{title}{biz ? ` · ${biz.name}` : ""}</span><ChevronRight className="size-4 text-muted" aria-hidden />
+          <span>{title}{bizLabel(biz, ctx)}</span><ChevronRight className="size-4 text-muted" aria-hidden />
         </Link>
         <dl className="mb-3 grid grid-cols-3 gap-2 text-sm">
           <div><dt className="text-xs text-muted">Ingresos</dt><dd className="font-semibold tabular-nums text-income">{formatEUR(period.income)}</dd></div>

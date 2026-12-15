@@ -4,7 +4,7 @@ import { parseDeadWindow } from "@/lib/stock/dead";
 import { loadDeadStock, loadInventory } from "@/lib/stock/service";
 import { shortages } from "@/lib/stock/shortage";
 import { WidgetCard } from "../widget-card";
-import { businessOf, type WidgetProps } from "../types";
+import { businessOf, type WidgetProps, bizLabel } from "../types";
 
 /** «Stock que falta»: lo que hay que reponer (pedidos pendientes sin cubrir o bajo el mínimo), de uno o de todos los negocios. */
 export async function StockMissingWidget({ w, ctx }: WidgetProps) {
@@ -14,7 +14,7 @@ export async function StockMissingWidget({ w, ctx }: WidgetProps) {
   const shown = all.slice(0, w.size === "l" ? 8 : w.size === "s" ? 0 : 4);
   const href = biz ? `/negocios/${biz.id}/stock` : targets[0] ? `/negocios/${targets[0].id}/stock` : "/negocios";
   return (
-    <WidgetCard title={`Stock que falta${biz ? ` · ${biz.name}` : ""}`} href={href}>
+    <WidgetCard title={`Stock que falta${bizLabel(biz, ctx)}`} href={href}>
       <p className={`font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em] ${all.length ? "text-bad" : ""}`}>{all.length}<span className="ml-1 text-sm font-normal text-muted">{all.length === 1 ? "artículo" : "artículos"}</span></p>
       {all.length === 0 ? <p className="text-sm text-muted">No falta nada. 🎉</p> : (
         <ul className="mt-1 flex flex-col divide-y divide-border">
@@ -42,7 +42,7 @@ export async function StockDeadWidget({ w, ctx }: WidgetProps) {
   const hrefOf = (id: string | undefined) => (id ? `/negocios/${id}/stock?parado=${days}#sin-moverse` : "/negocios");
   const worst = w.size === "s" ? [] : s.lines.slice(0, 3);
   return (
-    <WidgetCard title={`Stock parado${biz ? ` · ${biz.name}` : ""}`} href={hrefOf(biz?.id ?? s.lines[0]?.businessId ?? ctx.businesses[0]?.id)}>
+    <WidgetCard title={`Stock parado${bizLabel(biz, ctx)}`} href={hrefOf(biz?.id ?? s.lines[0]?.businessId ?? ctx.businesses[0]?.id)}>
       {s.lines.length === 0 ? <p className="text-sm text-muted">Nada parado más de {days} días. 🎉</p> : (
         <>
           <p className="font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em]">{formatEUR(s.valueCents)}</p>

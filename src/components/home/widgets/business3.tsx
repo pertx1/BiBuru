@@ -10,7 +10,7 @@ import { normalizeText } from "@/lib/production/text";
 import { ORDER_STATUSES, ORDER_STATUS_COLOR, ORDER_STATUS_LABEL } from "@/lib/schemas";
 import { loadInventory } from "@/lib/stock/service";
 import { WidgetCard } from "../widget-card";
-import { businessOf, type WidgetProps } from "../types";
+import { businessOf, type WidgetProps, bizLabel } from "../types";
 
 const pick = (msg: string, title: string) => <WidgetCard title={title}><p className="text-sm text-muted">{msg}</p></WidgetCard>;
 const choose = (title: string) => pick("Pulsa «Editar» → ajustes de este widget y elige el negocio.", title);
@@ -22,7 +22,7 @@ export async function SalesMonthlyWidget({ w, ctx }: WidgetProps) {
   const data = await getMonthlySeries({ from: startOfMonth(addMonths(ctx.today, -(months - 1))), to: endOfMonth(ctx.today) }, biz?.id);
   const inc = data.reduce((t, m) => t + m.income, 0), exp = data.reduce((t, m) => t + m.expense, 0);
   return (
-    <WidgetCard title={`Ventas por mes${biz ? ` · ${biz.name}` : ""}`} href={biz ? `/negocios/${biz.id}/estadisticas` : "/negocios"}>
+    <WidgetCard title={`Ventas por mes${bizLabel(biz, ctx)}`} href={biz ? `/negocios/${biz.id}/estadisticas` : "/negocios"}>
       <p className="mb-2 text-xs text-muted tabular-nums">{months} meses · ingresos {formatEUR(inc)} · gastos {formatEUR(exp)} · beneficio <span className={inc - exp >= 0 ? "text-good" : "text-bad"}>{formatEUR(inc - exp)}</span></p>
       <MonthlyChartLazy data={data} />
     </WidgetCard>
@@ -40,7 +40,7 @@ export async function OrdersStatusWidget({ w, ctx }: WidgetProps) {
     return [s, (await q).count ?? 0] as const;
   }));
   return (
-    <WidgetCard title={`Pedidos por estado${biz ? ` · ${biz.name}` : ""}`} href={biz ? `/negocios/${biz.id}/pedidos` : undefined}>
+    <WidgetCard title={`Pedidos por estado${bizLabel(biz, ctx)}`} href={biz ? `/negocios/${biz.id}/pedidos` : undefined}>
       <ul className="grid grid-cols-2 gap-2">
         {counts.map(([s, n]) => {
           const body = (
@@ -67,7 +67,7 @@ export async function TopProductsWidget({ w, ctx }: WidgetProps) {
   const rows = (await getTopProducts(ctx.range.current, "product", biz?.id)).slice(0, w.size === "l" ? 8 : 5);
   const max = Math.max(1, ...rows.map((r) => r.units));
   return (
-    <WidgetCard title={`Más vendidos${biz ? ` · ${biz.name}` : ""}`} href={biz ? `/negocios/${biz.id}/estadisticas` : undefined}>
+    <WidgetCard title={`Más vendidos${bizLabel(biz, ctx)}`} href={biz ? `/negocios/${biz.id}/estadisticas` : undefined}>
       {rows.length === 0 ? <p className="text-sm text-muted">Sin ventas en el periodo.</p> : (
         <ol className="flex flex-col gap-2.5">
           {rows.map((r, i) => (
@@ -106,7 +106,7 @@ export async function StockSummaryWidget({ w, ctx }: WidgetProps) {
   const groups = [["prendas", "Prendas"], ["dtf", "DTF"], ["articulos", "Materiales y productos"]] as const;
   const missing = inv.lines.filter((l) => l.needed).length;
   return (
-    <WidgetCard title={`Resumen de stock · ${biz.name}`} href={`/negocios/${biz.id}/stock`}>
+    <WidgetCard title={`Resumen de stock${bizLabel(biz, ctx)}`} href={`/negocios/${biz.id}/stock`}>
       <p className="font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em]">{inv.lines.reduce((s, l) => s + Math.max(0, l.base), 0)}<span className="ml-1 text-sm font-normal text-muted">unidades</span></p>
       <p className="text-xs text-muted">{priced ? `Valor a coste: ${formatEUR(value)}` : "Sin coste: vincula los artículos a un producto con coste para ver su valor."}{missing ? ` · ${missing} por pedir` : ""}</p>
       <ul className="mt-2 flex flex-col divide-y divide-border text-sm">
@@ -124,11 +124,11 @@ export async function PrintBagWidget({ w, ctx }: WidgetProps) {
   const biz = businessOf(w, ctx);
   if (!biz) return choose("Bolsa imprenta");
   const bag = biz.production === false ? null : await getPrintBagData(biz.id).catch(() => null);
-  if (!bag) return pick("Este negocio no tiene el módulo de producción.", `Bolsa imprenta · ${biz.name}`);
+  if (!bag) return pick("Este negocio no tiene el módulo de producción.", `Bolsa imprenta${bizLabel(biz, ctx)}`);
   const lines = [...bag.shirts, ...bag.dtfs];
   const left = lines.filter((l) => !l.checked);
   return (
-    <WidgetCard title={`Bolsa imprenta · ${biz.name}`} href={`/negocios/${biz.id}/bolsa`}>
+    <WidgetCard title={`Bolsa imprenta${bizLabel(biz, ctx)}`} href={`/negocios/${biz.id}/bolsa`}>
       <p className="font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em]">{left.reduce((s, l) => s + l.quantity, 0)}<span className="ml-1 text-sm font-normal text-muted">por meter · {bag.pendingOrders} pedidos</span></p>
       {left.length === 0 ? <p className="text-sm text-muted">Bolsa completa o sin pedidos «Sin hacer».</p> : (
         <ul className="mt-1 flex flex-col divide-y divide-border text-sm">
@@ -145,7 +145,7 @@ export async function InvoicesLatestWidget({ w, ctx }: WidgetProps) {
   if (!biz) return choose("Últimas facturas");
   const invoices = (await listInvoices(biz.id)).slice(0, w.size === "l" ? 8 : 4);
   return (
-    <WidgetCard title={`Últimas facturas · ${biz.name}`} href={`/negocios/${biz.id}/facturas`}>
+    <WidgetCard title={`Últimas facturas${bizLabel(biz, ctx)}`} href={`/negocios/${biz.id}/facturas`}>
       {invoices.length === 0 ? <p className="text-sm text-muted">Aún no hay facturas.</p> : (
         <ul className="flex flex-col divide-y divide-border text-sm">
           {invoices.map((i) => (
@@ -162,9 +162,9 @@ export async function AntolaRulesWidget({ ctx, w }: WidgetProps) {
   const biz = businessOf(w, ctx);
   if (!biz) return choose("Reglas Antola");
   const data = biz.production === false ? null : await getRulesData(biz.id).catch(() => null);
-  if (!data) return pick("Este negocio no tiene el módulo de producción.", `Reglas Antola · ${biz.name}`);
+  if (!data) return pick("Este negocio no tiene el módulo de producción.", `Reglas Antola${bizLabel(biz, ctx)}`);
   return (
-    <WidgetCard title={`Reglas Antola · ${biz.name}`} href={`/negocios/${biz.id}/reglas`}>
+    <WidgetCard title={`Reglas Antola${bizLabel(biz, ctx)}`} href={`/negocios/${biz.id}/reglas`}>
       <ul className="flex flex-col divide-y divide-border text-sm">
         <li className="flex min-h-10 items-center justify-between"><span>Reglas por color de prenda</span><span className="tabular-nums">{data.shirtRules.length}</span></li>
         <li className="flex min-h-10 items-center justify-between"><span>DTF especiales por diseño</span><span className="tabular-nums">{data.designRules.length}</span></li>

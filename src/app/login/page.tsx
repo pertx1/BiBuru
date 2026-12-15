@@ -15,7 +15,7 @@ export default async function LoginPage({
         {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
         <img src="/brand/buru.webp" alt="" width={128} height={128} className="mb-1 size-32 drop-shadow-[0_18px_30px_rgb(25_81_252/0.35)]" />
         <h1 className="font-display text-[3rem] lowercase">biburu</h1>
-        <p className="text-sm text-muted">Tu segundo cerebro para negocios y día a día. <a href="/conoce" className="font-medium text-foreground underline underline-offset-4">¿Qué es?</a></p>
+        <p className="text-sm text-muted">Tu segundo cerebro para negocios y día a día. <a href="/conoce" className="whitespace-nowrap font-medium text-foreground underline underline-offset-4">¿Qué es?</a></p>
       </div>
       {error === "perfil" ? (
         <div role="alert" className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger/5 p-4 text-sm">

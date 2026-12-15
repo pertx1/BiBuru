@@ -29,7 +29,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   y Safari tienen almacenamiento separado: el enlace abre Safari, así que dentro de
   la PWA se entra con el código. El enlace usa `token_hash` + `verifyOtp` (sin PKCE)
   para funcionar aunque se abra en otro navegador que el que lo pidió.
-- **Cuenta con contraseña (sin código del correo)**: pestañas Entrar / Crear cuenta / Código por correo (`src/app/login`). Requiere en Supabase «Allow new users to sign up» ON y «Confirm email» OFF. El registro está ABIERTO por defecto; el acceso lo decide `hasAccess` (`src/lib/allowed-emails.ts`): con `OPEN_SIGNUP=false` solo la lista `ALLOWED_EMAILS`. Sin verificación de correo, el primero que registra un correo se lo queda: crear primero la cuenta propia.
+- **Cuenta con contraseña (sin código del correo)**: pestañas Entrar / Crear cuenta / Con código (`src/app/login`). Requiere en Supabase «Allow new users to sign up» ON y «Confirm email» OFF. El registro está ABIERTO por defecto; el acceso lo decide `hasAccess` (`src/lib/allowed-emails.ts`): con `OPEN_SIGNUP=false` solo la lista `ALLOWED_EMAILS`. Sin verificación de correo, el primero que registra un correo se lo queda: crear primero la cuenta propia.
 - Registro (modo lista) en tres capas: (1) Supabase con "Allow new users to sign up"
   desactivado (usuarios creados a mano), (2) `ALLOWED_EMAILS` en la acción de login,
   `/auth/confirm` y `proxy.ts`, (3) RLS. Lista vacía = no entra nadie.
@@ -130,6 +130,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Español en la interfaz y comentarios; identificadores de código en inglés.
 - Dinero en céntimos enteros (Fase 2). Fechas en UTC en base de datos, mostrar en la
   zona del perfil.
+- Campos: `Input`/`Select`/`Textarea` de `ui/` (clase `.field-control`, relleno blanco común); un `<select>` suelto nuevo, con esa clase.
 - Zonas táctiles ≥ 44 px (`min-h-11`), inputs `text-base` en móvil (evita zoom de iOS),
   áreas seguras con `.pt-safe`/`.pb-safe`.
 - Commits pequeños y descriptivos. CI: lint, typecheck, test, test:db, build.
@@ -303,6 +304,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 ## Negocios: pestañas y Resumen
 - Pestañas en `business-tabs.tsx`; Producción, Ingresos, Tareas y Objetivos son redirecciones. Bolsa/Facturas/Reglas en `/negocios/[id]/{bolsa,facturas,reglas}` con `ProductionGate`.
 - Resumen = `HomeGrid` con `businessId` (solo `BUSINESS_WIDGETS`, negocio fijo con `withBusiness`), disposición en `user_ui_prefs.business_widgets[bizId]`. `renderWidgetNodes` sirve a Inicio y Resumen.
+  Títulos de widget con « · Negocio» siempre con `bizLabel(biz, ctx)` (en el Resumen, `ctx.fixedBusiness`, no se repite).
 
 ## Revisión
 - `src/lib/review/period.ts` (pura: periodos, `isDue`), `build.ts` (cifras con cualquier cliente: filtrar SIEMPRE por espacio/persona), `service.ts` (actual, histórico, IA, `runReviewCron` desde `/api/cron/reminders`).

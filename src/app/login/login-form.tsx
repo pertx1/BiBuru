@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { requestLogin, signInWithPassword, signUpWithPassword, verifyCode, type LoginState, type PasswordState } from "./actions";
 
 type Mode = "entrar" | "crear" | "codigo";
-const TABS: [Mode, string][] = [["entrar", "Entrar"], ["crear", "Crear cuenta"], ["codigo", "Código por correo"]];
+const TABS: [Mode, string][] = [["entrar", "Entrar"], ["crear", "Crear cuenta"], ["codigo", "Con código"]];
 
 export function LoginForm({ linkError, initialMode = "entrar" }: { linkError: boolean; initialMode?: Mode }) {
   const [emailState, emailAction, emailPending] = useActionState<LoginState, FormData>(requestLogin, {

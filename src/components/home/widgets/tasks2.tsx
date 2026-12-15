@@ -5,7 +5,7 @@ import { NoDateList } from "@/components/tasks/no-date-list";
 import { getNow, listNoDateTasks, listTasks, type TaskView } from "@/lib/tasks/data";
 import { groupTasks } from "@/lib/tasks/groups";
 import { WidgetCard } from "../widget-card";
-import { businessOf, type WidgetProps } from "../types";
+import { businessOf, type WidgetProps, bizLabel } from "../types";
 
 /** Lista de tareas reutilizando la de la sección Tareas (se marcan desde aquí). */
 async function TasksBlock({ w, ctx, view, title, href, onlyLate, businessId, empty }: WidgetProps & { view: TaskView; title: string; href: string; onlyLate?: boolean; businessId?: string; empty: string }) {
@@ -38,7 +38,7 @@ export async function TasksNoDateWidget({ w, ctx }: WidgetProps) {
 export function TasksBusinessWidget(p: WidgetProps) {
   const biz = businessOf(p.w, p.ctx);
   if (!biz) return <WidgetCard title="Tareas del negocio"><p className="text-sm text-muted">Pulsa «Editar» → ajustes de este widget y elige el negocio.</p></WidgetCard>;
-  return <TasksBlock {...p} view="todas" businessId={biz.id} title={`Tareas · ${biz.name}`} href={`/tareas?f=${biz.id}`} empty="Sin tareas abiertas." />;
+  return <TasksBlock {...p} view="todas" businessId={biz.id} title={`Tareas${bizLabel(biz, p.ctx)}`} href={`/tareas?f=${biz.id}`} empty="Sin tareas abiertas." />;
 }
 
 const DAYS = ["L", "M", "X", "J", "V", "S", "D"];

@@ -25,15 +25,15 @@ export default async function ResumenPage({ params, searchParams }: { params: Pr
   const { layout } = await getBusinessLayout(id, business.production_enabled);
   const periodKey = parseHomePeriod(sp.periodo);
   const ctx: HomeCtx = {
-    range: homeRange(periodKey, now.date), periodKey, compare: sp.comparar !== "0", today: now.date,
+    range: homeRange(periodKey, now.date), periodKey, compare: sp.comparar !== "0", today: now.date, fixedBusiness: true,
     businesses: (businesses.some((b) => b.id === id) ? businesses : [...businesses, business]).map((b) => ({ id: b.id, name: b.name, color: b.color, production: b.production_enabled })),
   };
   const nodes = renderWidgetNodes(layout, ctx, (w) => withBusiness(w, id));
   return (
     <div className="flex flex-col gap-5">
       <HomeGrid hiddenGroups={hiddenWidgetGroups(await getFeatures())} layout={layout} nodes={nodes} businesses={ctx.businesses} businessId={id} dateLabel="Resumen"
-        toolbar={<PeriodBar period={periodKey} compare={ctx.compare} basePath={`/negocios/${id}`} />} />
-      <div className="flex justify-end"><ArchiveButton id={business.id} archived={business.archived} /></div>
+        toolbar={<PeriodBar period={periodKey} compare={ctx.compare} basePath={`/negocios/${id}`} />}
+        footer={<ArchiveButton id={business.id} archived={business.archived} />} />
     </div>
   );
 }
