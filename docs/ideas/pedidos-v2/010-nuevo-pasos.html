@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>010 · Pedido nuevo · paso a paso</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+body{padding:0 16px 132px;font-size:16px;line-height:1.35}
+body.noche{background:var(--fondo-noche);color:#eaf0ff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.i{flex:none;display:block}
+.muted{color:var(--muted)} .noche .muted{color:#a9b8e6}
+.noche .resalte{color:#8fb0ff}
+.good{color:var(--bueno)} .bad{color:var(--malo)} .amb{color:#a15c07}
+.noche .good{color:#4fd6a4} .noche .bad{color:#ff8095} .noche .amb{color:#fcd77a}
+.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.18),rgb(255 255 255/.04) 42%,rgb(255 255 255/.01) 60%,rgb(255 255 255/.08)),rgb(20 40 120/.32);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.28),inset 0 -1px 0 rgb(255 255 255/.06),0 18px 40px -18px rgb(0 0 0/.7)}
+.sb{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:600 15px var(--body)}
+.sb .dots{display:flex;gap:5px;align-items:center}
+.sb .bat{width:24px;height:12px;border:1.5px solid currentColor;border-radius:4px;position:relative;opacity:.9}
+.sb .bat::after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:1.5px}
+.sb .sig{display:flex;gap:2px;align-items:flex-end}.sb .sig i{width:3px;background:currentColor;border-radius:1px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 14px;min-height:44px}
+.top h1{font-size:30px}
+.top .mid{font:600 16px var(--display);text-align:center;flex:1}
+.ib{width:44px;height:44px;border-radius:999px;display:inline-grid;place-items:center;padding:0;flex:none}
+.ib.tecla{min-height:44px;padding:0}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:500 15px var(--body);white-space:nowrap;border:1px solid rgb(255 255 255/.7);background:rgb(255 255 255/.28)}
+.chip.on,.on.seg{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 8px 18px -10px rgb(25 81 252/.9)}
+.noche .chip{border-color:rgb(255 255 255/.16);background:rgb(255 255 255/.06)}
+.noche .chip.on{border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;font:600 12.5px var(--body);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.p-azul{background:rgb(25 81 252/.12);color:#1440d0}.noche .p-azul{background:rgb(143 176 255/.16);color:#bcd0ff}
+.p-verde{background:rgb(11 138 99/.13);color:#086b4d}.noche .p-verde{background:rgb(79 214 164/.15);color:#7fe6bf}
+.p-rojo{background:rgb(217 45 74/.12);color:#b3203b}.noche .p-rojo{background:rgb(255 128 149/.15);color:#ffb1be}
+.p-ambar{background:rgb(217 119 6/.14);color:#92400e}.noche .p-ambar{background:rgb(251 191 36/.14);color:#fcd77a}
+.p-gris{background:rgb(11 22 64/.07);color:#3d4d7a}.noche .p-gris{background:rgb(255 255 255/.09);color:#c5d0f0}
+.big{font-family:var(--display);font-weight:600;letter-spacing:-.03em;line-height:1}
+.big small{font-size:.5em;letter-spacing:-.01em}
+.lbl{font-size:14px;font-weight:500}
+.s13{font-size:13px}.s14{font-size:14px}.s15{font-size:15px}
+.card{padding:16px}
+.stack>*+*{margin-top:12px}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.grow{flex:1;min-width:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}
+.sec h2{font-size:18px}.sec span{font-size:14px}
+.sec a{font-size:14px;color:var(--biburu);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.noche .sec a{color:#8fb0ff}
+.ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:rgb(255 255 255/.55);color:var(--biburu)}
+.noche .ico{background:rgb(255 255 255/.1);color:#9dbbff}
+.ico.solid{background:linear-gradient(180deg,#5c9bff,#1951fc);color:#fff}
+.av{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;flex:none;font:600 14px var(--display);background:rgb(255 255 255/.6);color:#1440d0;border:1px solid rgb(255 255 255/.8)}
+.noche .av{background:rgb(255 255 255/.1);color:#cfe0ff;border-color:rgb(255 255 255/.16)}
+.hr{height:1px;background:rgb(11 22 64/.08)}.noche .hr{background:rgb(255 255 255/.08)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px}
+.li+.li{border-top:1px solid rgb(11 22 64/.07)}.noche .li+.li{border-top-color:rgb(255 255 255/.08)}
+.li b{font-weight:600}
+.amt{font:600 16px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabbar{position:fixed;left:14px;right:14px;bottom:22px;height:70px;display:flex;align-items:center;padding:7px;border-radius:36px;z-index:9}
+.tabbar a{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 12px var(--body);border-radius:28px}
+.tabbar a.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 10px 22px -10px rgb(25 81 252/.9)}
+.fade{position:fixed;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:8}
+.seg{min-height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 15px var(--body)}
+.segs{display:flex;padding:4px;gap:4px;border-radius:999px}
+.segs>*{flex:1}
+.field{min-height:52px;border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgb(255 255 255/.5);border:1px solid rgb(255 255 255/.8)}
+.noche .field{background:rgb(255 255 255/.07);border-color:rgb(255 255 255/.14)}
+.lab{font-size:13.5px;font-weight:600;margin:14px 4px 6px;color:var(--muted)}.noche .lab{color:#a9b8e6}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.w100{width:100%}
+.ghost{min-height:52px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 16px var(--body);padding:0 20px;border:1px solid rgb(255 255 255/.8);background:rgb(255 255 255/.4)}
+.noche .ghost{border-color:rgb(255 255 255/.18);background:rgb(255 255 255/.07)}
+.dot{width:10px;height:10px;border-radius:99px;display:inline-block;flex:none}
+.bar{height:10px;border-radius:99px;background:rgb(11 22 64/.08);overflow:hidden;display:flex}.noche .bar{background:rgb(255 255 255/.1)}
+.bar i{display:block;height:100%}
+.sheet{position:fixed;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;padding:10px 16px 26px;z-index:20}
+.grab{width:40px;height:5px;border-radius:9px;background:rgb(11 22 64/.2);margin:0 auto 10px}.noche .grab{background:rgb(255 255 255/.25)}
+.dim{position:fixed;inset:0;background:rgb(5 12 46/.35);z-index:15}
+.noche .dim{background:rgb(0 0 0/.45)}
+.cb{width:26px;height:26px;border-radius:8px;border:1.8px solid rgb(11 22 64/.3);display:grid;place-items:center;flex:none}
+.noche .cb{border-color:rgb(255 255 255/.35)}
+.cb.on{background:linear-gradient(180deg,#5c9bff,#1951fc);border-color:transparent;color:#fff}
+.gar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;position:relative}
+</style>
+</head>
+<body>
+<div class="sb"><span>9:41</span><span class="dots"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span><span class="bat"></span></span></div>
+<div class="top"><button class="ib cristal" aria-label="Cerrar"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="mid">Pedido nuevo</span><span class="muted s14" style="width:44px;text-align:right">2/3</span></div>
+<div style="display:flex;gap:6px;margin:-4px 0 12px"><i style="flex:1;height:5px;border-radius:9px;background:#1951fc"></i><i style="flex:1;height:5px;border-radius:9px;background:#1951fc"></i><i style="flex:1;height:5px;border-radius:9px;background:rgb(11 22 64/.1)"></i></div>
+<div class="row s14" style="gap:8px;margin:0 4px"><span class="av" style="width:32px;height:32px;font-size:12px">IZ</span><b>Irati Zubiri</b><span class="muted">· Instagram</span><a style="margin-left:auto;color:var(--biburu);font-weight:600;min-height:44px;display:flex;align-items:center">Cambiar</a></div>
+<h1 style="font-size:24px;margin:6px 4px 0">¿Qué se <span class="resalte">lleva</span>?</h1>
+<div class="lab" style="color:var(--malo)">Prenda · obligatoria</div>
+<div class="segs" style="border:2px solid var(--malo);background:rgb(255 255 255/.35)"><a class="seg"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8.5 3.5 4 5.5 2.5 10l3 1V20.5h13V11l3-1L20 5.5l-4.5-2a3.5 3.5 0 0 1-7 0z"/></svg>Camiseta</a><a class="seg"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 4.5C8 3 9.8 2.5 12 2.5S16 3 16 4.5l4 2 2 9-3 .5-1-4v8.5H6V12l-1 4-3-.5 2-9z"/><path d="M8.5 4.5c.5 2.5 1.7 3.5 3.5 3.5s3-1 3.5-3.5M10.5 8v3M13.5 8v3M8.5 15.5h7"/></svg>Sudadera</a><a class="seg">Otro</a></div>
+<p class="bad s13 row" style="gap:6px;margin:6px 4px 0"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.2h.01"/></svg>Elige camiseta, sudadera u otro para saber qué descontar.</p>
+<div class="lab">Diseño</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"><a style="display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12.5px var(--body)"><span style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;background:rgb(255 255 255/.6);color:#1951fc"><svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M5.3 18.7l2.8-2.8M15.9 8.1l2.8-2.8"/></svg></span><span>Eguzkilore</span></a><a style="display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12.5px var(--body)"><span style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,#5c9bff,#1951fc);color:#fff"><svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V8l3.5-4.5L11 8h2l2.5-4.5L19 8v12z"/><path d="M9 13h.01M15 13h.01M10.5 16.5h3"/></svg></span><span>Gatazka</span></a><a style="display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12.5px var(--body)"><span style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;background:rgb(255 255 255/.6);color:#1951fc"><svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9c3-2.5 6 2.5 9 0s6 2.5 9 0M3 14c3-2.5 6 2.5 9 0s6 2.5 9 0M3 19c3-2.5 6 2.5 9 0s6 2.5 9 0"/></svg></span><span>Itsasoa</span></a><a style="display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12.5px var(--body)"><span style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;background:rgb(255 255 255/.6);color:#1951fc"><svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4.5 4.5 0 0 1 0-9 2.25 2.25 0 0 1 0 4.5M12 12a4.5 4.5 0 0 1 9 0 2.25 2.25 0 0 1-4.5 0M12 12a4.5 4.5 0 0 1 0 9 2.25 2.25 0 0 1 0-4.5M12 12a4.5 4.5 0 0 1-9 0 2.25 2.25 0 0 1 4.5 0"/></svg></span><span>Lauburu</span></a></div>
+<div class="lab">Color</div><div class="row" style="gap:6px"><a class="row" style="gap:8px;min-height:44px;padding:0 12px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px #1951fc;font-size:15px"><span style="width:20px;height:20px;border-radius:99px;background:#9aa6bf;border:1px solid rgb(11 22 64/.2)"></span>gris</a><a class="row" style="gap:8px;min-height:44px;padding:0 12px;border-radius:999px;background:rgb(255 255 255/.35);font-size:15px"><span style="width:20px;height:20px;border-radius:99px;background:#1b2340;border:1px solid rgb(11 22 64/.2)"></span>negra</a><a class="row" style="gap:8px;min-height:44px;padding:0 12px;border-radius:999px;background:rgb(255 255 255/.35);font-size:15px"><span style="width:20px;height:20px;border-radius:99px;background:#fff;border:1px solid rgb(11 22 64/.2)"></span>blanca</a></div>
+<div class="lab">Talla</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"><a class="chip" style="padding:0">S</a><a class="chip" style="padding:0">M</a><a class="chip" style="padding:0">L</a><a class="chip on" style="padding:0">XL</a></div>
+<div class="row" style="gap:8px;margin-top:12px"><div class="cristal row" style="border-radius:999px;padding:4px;gap:0"><button class="ib" aria-label="Menos"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/></svg></button><b class="num" style="width:26px;text-align:center">1</b><button class="ib" aria-label="Más"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 5v14M5 12h14"/></svg></button></div><div class="field grow" style="border-radius:999px;min-height:52px;justify-content:space-between"><span class="num">45,00 €</span><span class="muted s13">c/u</span></div></div>
+<button class="tecla w100" style="margin-top:14px;opacity:.5">Añadir y seguir</button>
+
+</body>
+</html>

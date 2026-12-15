@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>008 · Detalle · anillo de cobro (Noche)</title>
+<link rel="stylesheet" href="../_compartido/marca.css">
+<style>
+body{padding:0 16px 132px;font-size:16px;line-height:1.35}
+body.noche{background:var(--fondo-noche);color:#eaf0ff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.i{flex:none;display:block}
+.muted{color:var(--muted)} .noche .muted{color:#a9b8e6}
+.noche .resalte{color:#8fb0ff}
+.good{color:var(--bueno)} .bad{color:var(--malo)} .amb{color:#a15c07}
+.noche .good{color:#4fd6a4} .noche .bad{color:#ff8095} .noche .amb{color:#fcd77a}
+.noche .cristal{background:linear-gradient(135deg,rgb(255 255 255/.18),rgb(255 255 255/.04) 42%,rgb(255 255 255/.01) 60%,rgb(255 255 255/.08)),rgb(20 40 120/.32);border-color:rgb(255 255 255/.16);box-shadow:inset 0 1px 0 rgb(255 255 255/.28),inset 0 -1px 0 rgb(255 255 255/.06),0 18px 40px -18px rgb(0 0 0/.7)}
+.sb{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:600 15px var(--body)}
+.sb .dots{display:flex;gap:5px;align-items:center}
+.sb .bat{width:24px;height:12px;border:1.5px solid currentColor;border-radius:4px;position:relative;opacity:.9}
+.sb .bat::after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:1.5px}
+.sb .sig{display:flex;gap:2px;align-items:flex-end}.sb .sig i{width:3px;background:currentColor;border-radius:1px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 14px;min-height:44px}
+.top h1{font-size:30px}
+.top .mid{font:600 16px var(--display);text-align:center;flex:1}
+.ib{width:44px;height:44px;border-radius:999px;display:inline-grid;place-items:center;padding:0;flex:none}
+.ib.tecla{min-height:44px;padding:0}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:500 15px var(--body);white-space:nowrap;border:1px solid rgb(255 255 255/.7);background:rgb(255 255 255/.28)}
+.chip.on,.on.seg{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;border-color:transparent;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 8px 18px -10px rgb(25 81 252/.9)}
+.noche .chip{border-color:rgb(255 255 255/.16);background:rgb(255 255 255/.06)}
+.noche .chip.on{border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;font:600 12.5px var(--body);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.p-azul{background:rgb(25 81 252/.12);color:#1440d0}.noche .p-azul{background:rgb(143 176 255/.16);color:#bcd0ff}
+.p-verde{background:rgb(11 138 99/.13);color:#086b4d}.noche .p-verde{background:rgb(79 214 164/.15);color:#7fe6bf}
+.p-rojo{background:rgb(217 45 74/.12);color:#b3203b}.noche .p-rojo{background:rgb(255 128 149/.15);color:#ffb1be}
+.p-ambar{background:rgb(217 119 6/.14);color:#92400e}.noche .p-ambar{background:rgb(251 191 36/.14);color:#fcd77a}
+.p-gris{background:rgb(11 22 64/.07);color:#3d4d7a}.noche .p-gris{background:rgb(255 255 255/.09);color:#c5d0f0}
+.big{font-family:var(--display);font-weight:600;letter-spacing:-.03em;line-height:1}
+.big small{font-size:.5em;letter-spacing:-.01em}
+.lbl{font-size:14px;font-weight:500}
+.s13{font-size:13px}.s14{font-size:14px}.s15{font-size:15px}
+.card{padding:16px}
+.stack>*+*{margin-top:12px}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.grow{flex:1;min-width:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}
+.sec h2{font-size:18px}.sec span{font-size:14px}
+.sec a{font-size:14px;color:var(--biburu);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.noche .sec a{color:#8fb0ff}
+.ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:rgb(255 255 255/.55);color:var(--biburu)}
+.noche .ico{background:rgb(255 255 255/.1);color:#9dbbff}
+.ico.solid{background:linear-gradient(180deg,#5c9bff,#1951fc);color:#fff}
+.av{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;flex:none;font:600 14px var(--display);background:rgb(255 255 255/.6);color:#1440d0;border:1px solid rgb(255 255 255/.8)}
+.noche .av{background:rgb(255 255 255/.1);color:#cfe0ff;border-color:rgb(255 255 255/.16)}
+.hr{height:1px;background:rgb(11 22 64/.08)}.noche .hr{background:rgb(255 255 255/.08)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px}
+.li+.li{border-top:1px solid rgb(11 22 64/.07)}.noche .li+.li{border-top-color:rgb(255 255 255/.08)}
+.li b{font-weight:600}
+.amt{font:600 16px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabbar{position:fixed;left:14px;right:14px;bottom:22px;height:70px;display:flex;align-items:center;padding:7px;border-radius:36px;z-index:9}
+.tabbar a{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 12px var(--body);border-radius:28px}
+.tabbar a.on{background:linear-gradient(180deg,#5c9bff,#1951fc 60%,#1440d0);color:#fff;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 10px 22px -10px rgb(25 81 252/.9)}
+.fade{position:fixed;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:8}
+.seg{min-height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font:500 15px var(--body)}
+.segs{display:flex;padding:4px;gap:4px;border-radius:999px}
+.segs>*{flex:1}
+.field{min-height:52px;border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgb(255 255 255/.5);border:1px solid rgb(255 255 255/.8)}
+.noche .field{background:rgb(255 255 255/.07);border-color:rgb(255 255 255/.14)}
+.lab{font-size:13.5px;font-weight:600;margin:14px 4px 6px;color:var(--muted)}.noche .lab{color:#a9b8e6}
+.tecla{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.w100{width:100%}
+.ghost{min-height:52px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 16px var(--body);padding:0 20px;border:1px solid rgb(255 255 255/.8);background:rgb(255 255 255/.4)}
+.noche .ghost{border-color:rgb(255 255 255/.18);background:rgb(255 255 255/.07)}
+.dot{width:10px;height:10px;border-radius:99px;display:inline-block;flex:none}
+.bar{height:10px;border-radius:99px;background:rgb(11 22 64/.08);overflow:hidden;display:flex}.noche .bar{background:rgb(255 255 255/.1)}
+.bar i{display:block;height:100%}
+.sheet{position:fixed;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;padding:10px 16px 26px;z-index:20}
+.grab{width:40px;height:5px;border-radius:9px;background:rgb(11 22 64/.2);margin:0 auto 10px}.noche .grab{background:rgb(255 255 255/.25)}
+.dim{position:fixed;inset:0;background:rgb(5 12 46/.35);z-index:15}
+.noche .dim{background:rgb(0 0 0/.45)}
+.cb{width:26px;height:26px;border-radius:8px;border:1.8px solid rgb(11 22 64/.3);display:grid;place-items:center;flex:none}
+.noche .cb{border-color:rgb(255 255 255/.35)}
+.cb.on{background:linear-gradient(180deg,#5c9bff,#1951fc);border-color:transparent;color:#fff}
+.gar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;position:relative}
+</style>
+</head>
+<body class="noche">
+<div class="sb"><span>9:41</span><span class="dots"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span><span class="bat"></span></span></div>
+<div class="top"><button class="ib cristal" aria-label="Volver"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m15 6-6 6 6 6"/></svg></button><span class="mid num">#1042</span><button class="ib cristal" aria-label="Más"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="5.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/></svg></button></div>
+<div class="row" style="gap:16px"><svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true" style="display:block"><circle cx="80.0" cy="80.0" r="73.0" fill="none" stroke="rgb(255 255 255/.08)" stroke-width="14"/><circle cx="80.0" cy="80.0" r="73.0" fill="none" stroke="#5cc8ff" stroke-width="14" stroke-linecap="round" stroke-dasharray="227.65 458.67" stroke-dashoffset="0.00" transform="rotate(-90 80.0 80.0)"/><circle cx="80.0" cy="80.0" r="73.0" fill="none" stroke="rgb(255 128 149/.55)" stroke-width="14" stroke-linecap="round" stroke-dasharray="223.02 458.67" stroke-dashoffset="-231.65" transform="rotate(-90 80.0 80.0)"/><text x="80" y="78" text-anchor="middle" font-family="Funnel Display" font-weight="600" font-size="27" fill="#fff">24,50 €</text><text x="80" y="100" text-anchor="middle" font-family="Funnel Sans" font-size="13" fill="#a9b8e6">falta</text></svg><div class="grow"><h2 style="font-size:22px">Jon Arana</h2><p class="muted s14" style="margin:4px 0 10px">Mercadillo · 08/12/2026</p><div class="s14"><span class="row" style="gap:6px"><i class="dot" style="background:#5cc8ff"></i>Cobrado <b class="num" style="margin-left:auto">25,00 €</b></span><span class="row" style="gap:6px;margin-top:6px"><i class="dot" style="background:#ff8095"></i>Debe <b class="num bad" style="margin-left:auto">24,50 €</b></span></div></div></div>
+<div class="lab">Estado</div>
+<div class="cristal" style="display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:4px;border-radius:20px"><a style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:16px;font:500 12px var(--body);"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Sin hacer</span></a><a style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:16px;font:500 12px var(--body);"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3 20.5 7.5v9L12 21l-8.5-4.5v-9z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg><span>Sin llegar</span></a><a style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:16px;font:500 12px var(--body);background:linear-gradient(180deg,#5c9bff,#1951fc);color:#fff;box-shadow:0 8px 18px -8px rgb(25 81 252/.9)"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Hecho</span></a><a style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:16px;font:500 12px var(--body);"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6.5h11v9.5H3zM14 9.5h4l3 3v3.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Enviado</span></a><a style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:16px;font:500 12px var(--body);"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span>Entregado</span></a></div>
+<div class="lab">Qué lleva</div>
+<div class="cristal" style="padding:4px 14px">
+<div class="row" style="padding:10px 0"><span class="gar" style="background:#1b2340;color:#fff;border:1px solid rgb(11 22 64/.12)"><svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8.5 3.5 4 5.5 2.5 10l3 1V20.5h13V11l3-1L20 5.5l-4.5-2a3.5 3.5 0 0 1-7 0z"/></svg></span><div class="grow"><b>Camiseta Lauburu</b><div class="muted s14">negra · ×2 · 22,00 € c/u</div></div><span class="row" style="gap:4px"><span class="pill p-azul" style="font-size:15px">S</span><span class="pill p-azul" style="font-size:15px">L</span></span></div>
+<div class="hr"></div>
+<div class="row s14 muted" style="padding:10px 0;gap:8px"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="3.5" y="7" width="17" height="13" rx="2"/><path d="M3.5 11h17M10 14.5h4M6 7l1.5-3h9L18 7"/></svg>Ya descontado: 2 camisetas negras, 2 DTF Lauburu</div>
+<div class="hr"></div>
+<div class="between s14" style="padding:10px 0"><span class="row" style="gap:8px"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>Efectivo · 08/12 · 25,00 €</span><a class="bad" style="font-weight:600;min-height:44px;display:inline-flex;align-items:center">No pagado</a></div>
+</div>
+<div class="row" style="gap:10px;margin-top:14px"><a class="ghost" style="flex:1"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M4 5.5h16v11H9.5L4 20.5z"/><path d="M8 10h8M8 13h5"/></svg>Recordar</a><button class="tecla" style="flex:1.4"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M17.5 6.5a6.5 6.5 0 1 0 0 11"/><path d="M4.5 10h9M4.5 14h9"/></svg>Cobrar 24,50 €</button></div>
+<nav class="tabbar cristal" aria-label="Secciones"><a href="#"><svg class="i" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span>Inicio</span></a><a href="#"><svg class="i" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg><span>Tareas</span></a><a href="#" class="on" aria-current="page"><svg class="i" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18"/></svg><span>Negocios</span></a><a href="#"><svg class="i" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg><span>Más</span></a></nav><div class="fade" style="background:linear-gradient(to top,rgb(5 12 46/.9),transparent)"></div>
+</body>
+</html>
