@@ -1,6 +1,7 @@
 # Lo que ha elegido Oier (15/12/2026)
 
-Varias en un mismo pack = mezclar lo mejor de cada una (o usarlas en pasos seguidos si encajan así).
+**Importante (15/12): lo que se elige es el DISEÑO, no las funciones.** Las funciones de cada sección se quedan todas; las pantallas elegidas dicen el estilo visual que le gusta (composición, cifras grandes, anillos, bento, Buru, Noche…) para aplicarlo a todas las pantallas de esa sección.
+Varias en un mismo pack = mezclar lo mejor de cada una.
 
 | Pack | Elegidas | Archivos |
 | --- | --- | --- |
@@ -22,4 +23,14 @@ Varias en un mismo pack = mezclar lo mejor de cada una (o usarlas en pasos segui
 | 16 Tareas | 3, 7, 10 | pantallas-a/018 deslizar · 022 calendario mes · 025 día hecho |
 | 17 Pedidos | ninguna: nueva tanda | `pedidos-v2/` (todas las funciones, versiones distintas) |
 | 18 Gastos | 1, 6, 7, 8 | pantallas-a/036 lista · 041 reparto · 042 canales (Noche) · 043 comparar años |
-| 19–32 | pendiente | |
+| 17b Pedidos (nueva) | pendiente | `pedidos-v2/` |
+| 19 Barra de abajo | 4, 5, 7 | pantallas-a/047 «Más» en rejilla · 048 solo iconos (Noche) · 050 personalizar (Noche) |
+| 20 Contenido | 2, 3, 5, 7, 8, 9, 11, 12 | pantallas-b/052 calendario mes (Noche) · 053 estudio IA · 055 tablero aprobación · 057 mapa mejores horas · 058 reloj (Noche) · 059 ideas con Buru · 061 resumen semanal · 062 cola |
+| 21 Redes | 1, 3, 6, 7, 8 | pantallas-b/063 cifra seguidores · 065 detalle publicación · 068 top (Noche) · 069 cuentas · 070 día a día |
+| 22 Stock | 2, 3, 5 | pantallas-b/072 matriz tallas · 073 artículo (Noche) · 075 ajuste rápido |
+| 23 Ahorro | 1, 3, 5, 6 | pantallas-b/077 disponible · 079 hucha detalle (Noche) · 081 conseguida · 082 cierre de mes (Noche) |
+| 24 Notas | 1, 2, 3, 6, 7 | pantallas-b/083 captura rápida · 084 voz (Noche) · 085 bandeja · 088 carpetas (Noche) · 090 búsqueda |
+| 25 Ajustes | 1, 2, 3, 4 | pantallas-b/091 selector negocio · 092 perfil · 093 bloques (Noche) · 094 avisos y silencio |
+| 26 Pantallas vacías | todas | pantallas-b/096–100 |
+| 3 Para qué | pendiente: 1 o 4 | |
+| 27–32 Animaciones | pendiente | |
