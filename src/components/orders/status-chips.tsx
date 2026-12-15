@@ -4,6 +4,12 @@ import { formatEUR } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { ORDER_ICON, ORDER_TONE, splitEuros, toneFill } from "./tone";
 
+/** «pedidos sin hacer», «pedido enviado», «pedidos cancelados»: el estado concuerda con el número. */
+function stateWord(status: string, n: number) {
+  const w = (ORDER_STATUS_LABEL[status as OrderStatus] ?? status).toLowerCase();
+  return n !== 1 && /(ado|ido)$/.test(w) ? `${w}s` : w;
+}
+
 /**
  * Cabecera de la lista (maqueta pedidos-v2/002): cuántos pedidos y por cuánto en grande y una
  * casilla por estado con su número que filtra (como en PROFITY). Un toque filtra; otro toque en el activo lo quita.
@@ -22,7 +28,7 @@ export function StatusChips({ counts, statuses, current, hrefFor, amountCents = 
       <Link href={hrefFor(null)} scroll={false} className="flex items-end gap-3 self-start rounded-2xl pr-2" aria-label={current ? "Ver todos los estados" : undefined}>
         <span className="font-display text-6xl leading-none tabular-nums tracking-[-0.04em] md:text-7xl">{shown}</span>
         <span className="pb-1 leading-tight">
-          <span className="block text-sm text-muted">{current ? `${(ORDER_STATUS_LABEL[current as OrderStatus] ?? current).toLowerCase()} ·` : ""} {shown === 1 ? "pedido" : "pedidos"}{amountCents != null ? " por" : ""}</span>
+          <span className="block text-sm text-muted">{shown === 1 ? "pedido" : "pedidos"}{current ? ` ${stateWord(current, shown)}` : ""}{amountCents != null ? " por" : ""}</span>
           {amountCents != null && <span className="block font-display text-2xl font-semibold tabular-nums tracking-[-0.03em]">{eur}<span className="text-lg">{cents}</span></span>}
         </span>
       </Link>

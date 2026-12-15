@@ -61,8 +61,8 @@ function Channels({ rows }: { rows: ChannelStat[] }) {
                 <span className="h-2.5 w-full overflow-hidden rounded-full bg-fill"><span className="block h-full rounded-full bg-[#ff6b81]" style={{ width: `${(Math.max(r.costCents, 0) / max) * 100}%` }} /></span>
               </div>
               <p className="flex flex-wrap justify-between gap-x-3 text-sm text-muted">
-                <span>Ventas <span className="num text-foreground">{formatEUR(r.salesCents)}</span> · {plural(r.orders, "pedido", "pedidos")}</span>
-                <span>Beneficio <span className={cn("num font-semibold", r.profitCents >= 0 ? "text-foreground" : "text-bad")}>{formatEUR(r.profitCents)}</span></span>
+                <span>Ventas <span className="tabular-nums text-foreground">{formatEUR(r.salesCents)}</span> · {plural(r.orders, "pedido", "pedidos")}</span>
+                <span>Beneficio <span className={cn("font-semibold tabular-nums", r.profitCents >= 0 ? "text-foreground" : "text-bad")}>{formatEUR(r.profitCents)}</span></span>
               </p>
             </li>
           );
@@ -132,12 +132,17 @@ export async function StatsPanel({ period, preset, businessId }: { period: Perio
         <Card title="Gastos por categoría">
           <BarList rows={categories.map((r) => ({ label: r.label, value: r.amount, color: r.color }))} format={formatEUR} />
         </Card>
-        <Card title="Producto y talla">
-          <BarList rows={sizes.map((r) => ({ label: r.label, value: r.units }))} format={(v) => `${v} uds`} />
-        </Card>
-        <Card title="Colores">
-          <BarList rows={colors.map((r) => ({ label: r.label, value: r.units }))} format={(v) => `${v} uds`} />
-        </Card>
+        {/* Solo si aportan algo: sin tallas, «Producto y talla» repetía la lista de productos; sin colores, era una tarjeta vacía. */}
+        {sizes.some((r) => !products.some((p) => p.label === r.label)) && (
+          <Card title="Producto y talla">
+            <BarList rows={sizes.map((r) => ({ label: r.label, value: r.units }))} format={(v) => `${v} uds`} />
+          </Card>
+        )}
+        {colors.length > 0 && (
+          <Card title="Colores">
+            <BarList rows={colors.map((r) => ({ label: r.label, value: r.units }))} format={(v) => `${v} uds`} />
+          </Card>
+        )}
       </div>
     </div>
   );

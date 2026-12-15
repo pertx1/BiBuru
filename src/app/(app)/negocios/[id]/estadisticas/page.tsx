@@ -22,8 +22,7 @@ export default async function EstadisticasPage({ params, searchParams }: { param
       </div>
       <StatsPanel period={period} preset={preset} businessId={id} />
       <section id="ingresos" className="scroll-mt-20">
-        <h2 className="mb-1 text-base font-semibold">Ingresos sueltos</h2>
-        <p className="mb-3 text-sm text-muted">Lo que entra sin ser un pedido (subvenciones, ventas en mano…). Suman en el Resumen y en estas estadísticas.</p>
+        <h2 className="mb-1 font-display text-xl">Ingresos sueltos</h2>
         <IncomesView businessId={id} incomes={incomes} today={todayISO()} />
       </section>
     </div>

@@ -672,3 +672,9 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 - **Calendario**: en escritorio hoy siempre en azul (antes, al estar elegido, no se marcaba); la lista del día con hora o «Todo el día» y una raya del color del negocio en vez de un bloque de 40 px.
 - **Bienvenida**: las tarjetas de «¿Para qué?» con el texto siempre bajo el icono. **Login**: pestaña «Con código» (no partía en dos líneas). **Portada**: capturas nuevas con el tema Cristal
   (`landing-shots.mjs` recorta 264 px de barra lateral y acepta `OUT`; `to-webp.py` acepta `IN`). Conviene volver a sacarlas cuando se junten los pulidos de las demás pantallas.
+
+## 16/12 · Pulido visual: pedidos
+- Solo presentación (sin lógica, acciones ni BD). Revisado en móvil 390 px (claro y Noche) y escritorio con `seed-demo.sql`.
+- Pedidos: cabecera en plural («4 pedidos sin hacer por …»); los selectores de estado y pago no se parten («Sin llegar», «Pago parcial»); el aviso de deslizar va junto a «Seleccionar»; los controles de cada fila se ocultan al seleccionar; el total del día solo sale si hay más de un pedido. Un negocio sin pedidos ve solo el `EmptyState`, sin casillas, filtros ni pie.
+- Cobros: «Debe X» bajo la cifra, métodos en 3 + 2, un solo botón principal («Cobrar X» / «Añadir cobro»). Quién me debe: pedidos como pastillas finas, «Crear tarea» como icono junto a «Recordar pago». Recordar pago: canales en tres fichas.
+- Gastos: vacío con `EmptyState`; reparto sin la frase repetida («Total 100 %» en verde basta). Estadísticas: cifras de canales con la letra normal (no mono), sin «Producto y talla» si repite productos ni «Colores» vacío. Stock: sin columnas de talla vacías, «Pedir ya» en dos líneas, enlaces con `--accent-text`. Bolsa: botones juntos.

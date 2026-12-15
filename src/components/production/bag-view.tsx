@@ -61,8 +61,8 @@ export function BagView({ businessId, bag }: { businessId: string; bag: Bag }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm text-muted">{bag.pendingOrders} líneas de pedidos sin hacer</p>
-        <span className="flex-1" />
+        {/* La cuenta en su línea en móvil y los dos botones juntos debajo (antes «Desmarcar todo» caía solo y sangrado). */}
+        <p className="w-full text-sm text-muted sm:w-auto sm:flex-1">{bag.pendingOrders} líneas de pedidos sin hacer</p>
         <Button variant="secondary" onClick={copy}><ClipboardCopy className="size-4" aria-hidden /> {copied ? "¡Copiado!" : "Copiar lista"}</Button>
         <Button variant="ghost" onClick={() => start(async () => { await resetPrintBag(businessId); router.refresh(); })}><RotateCcw className="size-4" aria-hidden /> Desmarcar todo</Button>
       </div>

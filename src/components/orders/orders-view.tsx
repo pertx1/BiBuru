@@ -177,13 +177,14 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
             </span>
           </button>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 pl-16 pr-3 md:flex-nowrap md:pl-0 md:pr-0">
+        {!selecting && <div className="flex items-center gap-1.5 pl-16 pr-3 md:w-[15.5rem] md:shrink-0 md:flex-nowrap md:justify-end md:pl-0 md:pr-0 lg:w-[21rem]">
           {o.channel && <span className="hidden rounded-full bg-fill px-2.5 py-1 text-xs font-medium text-muted lg:inline">{o.channel}</span>}
-          <span className="relative inline-flex">
+          {/* El estado ocupa lo que deja el pago: con «Pago parcial» ya no salta a otra línea en móvil. */}
+          <span className="relative inline-flex min-w-0 flex-1 md:flex-none">
             <select
               aria-label="Estado del pedido" value={o.status}
               onChange={(e) => changeStatus(o, e.target.value)}
-              className="min-h-11 shrink-0 rounded-full border-0 py-0 pl-3 pr-8 text-base font-semibold md:min-h-9 md:text-xs"
+              className="min-h-11 w-full min-w-0 rounded-full md:w-auto border-0 py-0 pl-3 pr-8 text-base font-semibold md:min-h-9 md:text-xs"
               // El texto se mezcla con el color de texto del tema: legible (≥ 4,5:1) en claro y en oscuro.
               style={{ backgroundColor: toneFill(status, 18), color: toneText(status) }}
             >
@@ -204,7 +205,7 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
               </button>
             </span>
           )}
-        </div>
+        </div>}
         {anim === "van" && <span className="ped-van pointer-events-none absolute inset-x-0 bottom-1 h-4" aria-hidden><Truck className="size-4 text-[var(--accent-text)]" /></span>}
         {anim === "coin" && <span className="ped-coin pointer-events-none absolute right-4 top-2 flex size-7 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-sm font-bold text-[var(--color-accent-text)] shadow" aria-hidden>€</span>}
       </div>
@@ -224,12 +225,13 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
       {!hideList && <>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Button className="hidden md:inline-flex" onClick={() => setCreating(true)}><Plus className="size-4" aria-hidden /> Nuevo pedido</Button>
+        {orders.length > 0 && !selecting && <p className="min-w-0 flex-1 text-xs text-muted md:hidden">Desliza: → cobrar · ← enviado</p>}
         {orders.length > 0 && (selecting
           ? <>
               <Button type="button" variant="secondary" onClick={() => setSelected(allOn ? new Set() : new Set(visibleIds))}>{allOn ? "Quitar todos" : `Seleccionar todos (${visibleIds.length})`}</Button>
               <Button type="button" variant="secondary" onClick={stopSelecting}><X className="size-4" aria-hidden /> Cancelar</Button>
             </>
-          : <Button type="button" variant="secondary" onClick={() => setSelecting(true)}><CheckSquare className="size-4" aria-hidden /> Seleccionar</Button>)}
+          : <Button type="button" variant="secondary" onClick={() => setSelecting(true)} className="ml-auto md:ml-0"><CheckSquare className="size-4" aria-hidden /> Seleccionar</Button>)}
       </div>
       {orders.length === 0 ? (
         filtered ? <p className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">No hay pedidos con estos filtros. Prueba a quitar alguno o pulsa «Nuevo pedido».</p> : (
@@ -248,16 +250,15 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
         )
       ) : (
         <div className={cn("flex flex-col gap-4", selecting && "mb-44 md:mb-0")}>
-          {days.map((d, di) => (
+          {days.map((d) => (
             <section key={d.day} aria-label={formatDate(d.day)}>
               <h3 className="mb-1.5 flex items-baseline justify-between px-1 text-sm">
                 <span className="font-semibold">{dayLabel(d.day, today, diffDays, formatDate)}</span>
-                <span className="num text-xs text-muted">{dayLabel(d.day, today, diffDays, formatDate) !== formatDate(d.day) ? `${formatDate(d.day)} · ` : ""}{formatEUR(d.total)}</span>
+                <span className="num text-xs text-muted">{[dayLabel(d.day, today, diffDays, formatDate) !== formatDate(d.day) ? formatDate(d.day) : null, d.orders.length > 1 ? formatEUR(d.total) : null].filter(Boolean).join(" · ")}</span>
               </h3>
               <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
                 {d.orders.map((o, i) => row(o, i))}
               </ul>
-              {di === 0 && !selecting && <p className="mt-1.5 px-1 text-xs text-muted md:hidden">Desliza un pedido a la derecha para cobrarlo o a la izquierda para marcarlo enviado.</p>}
             </section>
           ))}
         </div>

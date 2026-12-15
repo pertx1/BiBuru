@@ -32,7 +32,7 @@ export function OwedSummary({ totalCents, count, oldestDays, href }: { totalCent
       {totalCents === 0 ? <Check className="size-5 shrink-0 text-good" aria-hidden /> : <Wallet className="size-5 shrink-0 text-muted" aria-hidden />}
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">Me deben <span className={`num font-semibold ${totalCents > 0 ? "text-bad" : "text-good"}`}>{formatEUR(totalCents)}</span></span>
-        <span className="block truncate text-xs text-muted">{count === 0 ? "Nada pendiente de cobro" : `${count} ${count === 1 ? "pedido" : "pedidos"} · la más antigua de ${days(oldestDays)}`}</span>
+        <span className="block truncate text-xs text-muted">{count === 0 ? "Nada pendiente de cobro" : `${count} ${count === 1 ? "pedido" : "pedidos"} · desde ${days(oldestDays)}`}</span>
       </span>
       <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--accent-text)]">Quién <span className="hidden sm:inline">me debe</span><ChevronRight className="size-4" aria-hidden /></span>
     </Link>
@@ -144,17 +144,18 @@ export function DebtsView({ businessId, debtors, aging, collections, businessNam
                 <div className="min-w-0 flex-1">
                   <p className="flex items-baseline justify-between gap-3"><span className="truncate font-medium">{d.customer}</span><span className="num shrink-0 text-base font-semibold text-bad">{formatEUR(d.dueCents)}</span></p>
                   <p className="flex items-center gap-1.5 text-xs text-muted"><span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: AGING_TONE[agingBucket(d.oldestDays)] }} aria-hidden />{d.orders.length} {d.orders.length === 1 ? "pedido" : "pedidos"} · el más antiguo {days(d.oldestDays)}</p>
-                  <p className="mt-1 flex flex-wrap gap-x-3 text-xs">
-                    {d.orders.slice(0, 6).map((o) => <Link key={o.id} href={`?abrir=${o.id}`} className="inline-flex min-h-11 items-center text-[var(--accent-text)] md:min-h-8">{o.order_number ? `nº ${o.order_number}` : formatDate(o.order_date)} · {formatEUR(o.due_cents)}</Link>)}
-                    {d.orders.length > 6 && <span className="inline-flex min-h-11 items-center text-muted md:min-h-8">y {d.orders.length - 6} más</span>}
+                  {/* Cada pedido, una cápsula que abre su detalle (antes eran enlaces sueltos con huecos de 44 px entre filas). */}
+                  <p className="mt-1 flex flex-wrap gap-x-1.5 text-xs">
+                    {d.orders.slice(0, 6).map((o) => <Link key={o.id} href={`?abrir=${o.id}`} className="inline-flex min-h-11 items-center md:min-h-8"><span className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 font-medium"><span className="text-[var(--accent-text)]">{o.order_number ? `nº ${o.order_number}` : formatDate(o.order_date)}</span><span className="tabular-nums text-muted">{formatEUR(o.due_cents)}</span></span></Link>)}
+                    {d.orders.length > 6 && <span className="inline-flex min-h-11 items-center px-1 text-muted md:min-h-8">y {d.orders.length - 6} más</span>}
                   </p>
                 </div>
               </div>
-              <div className="flex shrink-0 flex-wrap items-start gap-2 pl-14 md:pl-0">
+              <div className="flex shrink-0 flex-wrap items-start gap-2 pl-14 md:pl-0">{/* Recordar y crear tarea en una fila (antes, dos botones de distinto ancho apilados). */}
                 <RemindPaymentButton customer={d.customer === "Sin cliente" ? null : d.customer} orders={d.orders} businessName={businessName} paymentNote={paymentNote} />
                 {done[d.key]
                   ? <Link href={done[d.key]} className="inline-flex min-h-11 items-center text-sm font-medium text-good">Tarea creada · ver</Link>
-                  : <Button type="button" variant="secondary" disabled={busy} onClick={() => reclaim(d)} className="shrink-0"><BellRing className="size-4" aria-hidden /> Crear tarea para reclamar</Button>}
+                  : <Button type="button" variant="secondary" disabled={busy} onClick={() => reclaim(d)} className="w-11 shrink-0 px-0 md:w-10" aria-label="Crear tarea para reclamar" title="Crear tarea para reclamar"><BellRing className="size-4" aria-hidden /></Button>}
               </div>
             </li>
           ))}

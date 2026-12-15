@@ -69,7 +69,7 @@ export function OrderFilters({ businessId, customers, channels, products }: { bu
         <form className="relative flex-1" onSubmit={(e) => { e.preventDefault(); apply({ ...current, q }); }}>
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onBlur={() => q !== (current.q ?? "") && apply({ ...current, q })}
-            placeholder="Buscar cliente, nº o producto" aria-label="Buscar pedidos" className={cn(field, "rounded-full pl-9")} enterKeyHint="search" />
+            placeholder="Cliente, nº o producto" aria-label="Buscar pedidos" className={cn(field, "rounded-full pl-9")} enterKeyHint="search" />
         </form>
         <Button type="button" variant="secondary" onClick={() => setOpen(true)} className="shrink-0">
           <SlidersHorizontal className="size-4" aria-hidden /> Filtros{advancedCount > 0 && <span className="ml-1 rounded-full bg-accent px-1.5 text-xs text-accent-foreground">{advancedCount}</span>}

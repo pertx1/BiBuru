@@ -153,9 +153,10 @@ export function ExpenseForm({
               <div className="flex flex-wrap items-center gap-2">
                 <Button type="button" variant="secondary" onClick={() => { const used = new Set(rows.map((r) => r.business_id)); const next = businesses.find((b) => !used.has(b.id)); if (next) setRows((rs) => [...rs, { key: crypto.randomUUID(), business_id: next.id, pct: "0" }]); }}><Plus className="size-4" aria-hidden /> Añadir negocio</Button>
                 <Button type="button" variant="secondary" onClick={() => setRows((rs) => equalRows(rs.map((r) => r.business_id)))}>A partes iguales</Button>
-                <span className={`ml-auto text-sm tabular-nums ${sumBp === 10000 ? "text-muted" : "text-bad"}`}>Total {formatPercent(sumBp)}</span>
+                <span className={`ml-auto flex items-center gap-1.5 text-sm tabular-nums ${sumBp === 10000 ? "text-good" : "text-bad"}`}>{sumBp === 10000 && <CircleCheck className="size-4 shrink-0" aria-hidden />}Total {formatPercent(sumBp)}</span>
               </div>
-              {splitProblem ? <p className="text-sm text-bad">{splitProblem}</p> : <p className="flex items-center gap-1.5 text-sm text-good"><CircleCheck className="size-4 shrink-0" aria-hidden />Suma 100 %. Cada negocio cuenta solo su parte.</p>}
+              {/* Con el reparto correcto basta «Total 100 %» (en verde); la frase repetía la nota de abajo. */}
+              {splitProblem && <p className="text-sm text-bad">{splitProblem}</p>}
               <p className="text-xs text-muted">Cada negocio cuenta solo su parte en sus cifras; el gasto se apunta una vez{current ? ` en ${current.name}` : ""}.</p>
             </>
           )}
@@ -164,7 +165,7 @@ export function ExpenseForm({
 
       {!isGenerated && (
         <div className="grid grid-cols-2 gap-3">
-          <Field label="¿Se repite?" htmlFor="e-rec" hint="Se generará solo en cada fecha.">
+          <Field label="¿Se repite?" htmlFor="e-rec" hint={recurrence ? "Se generará solo en cada fecha." : undefined}>
             <Select id="e-rec" value={recurrence} onChange={(e) => setRecurrence(e.target.value)}>
               <option value="">No</option><option value="weekly">Cada semana</option><option value="monthly">Cada mes</option><option value="yearly">Cada año</option>
             </Select>
@@ -175,14 +176,14 @@ export function ExpenseForm({
       {isGenerated && <p className="text-xs text-muted">Este gasto se generó automáticamente a partir de uno recurrente.</p>}
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm hover:bg-surface-2 md:min-h-9">
+        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-2 md:min-h-9">
           <Paperclip className="size-4" aria-hidden />
           {uploading ? "Subiendo…" : attachment ? "Cambiar ticket" : "Foto del ticket"}
           <input type="file" accept="image/*,application/pdf" capture="environment" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
         </label>
         {attachment && (
           <>
-            <button type="button" className="text-sm text-accent underline" onClick={async () => { const u = await receiptUrl(attachment); if (u) window.open(u, "_blank", "noopener"); }}>Ver ticket</button>
+            <button type="button" className="min-h-11 text-sm font-medium text-[var(--accent-text)] md:min-h-9" onClick={async () => { const u = await receiptUrl(attachment); if (u) window.open(u, "_blank", "noopener"); }}>Ver ticket</button>
             <button type="button" className="text-sm text-muted hover:text-danger" onClick={() => setAttachment(undefined)}>Quitar</button>
           </>
         )}

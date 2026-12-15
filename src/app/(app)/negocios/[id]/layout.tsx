@@ -23,7 +23,7 @@ export default async function BusinessLayout({ children, params }: { children: R
         <BusinessIcon name={business.icon} color={business.color} className="size-11" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-[2rem] leading-tight">{business.name}{business.archived && <span className="ml-2 text-sm font-normal text-muted">archivado</span>}</h1>
-          {business.description && <p className="truncate text-sm text-muted">{business.description}</p>}
+          {business.description && <p className="line-clamp-2 text-sm text-muted">{business.description}</p>}
         </div>
         <BusinessFormButton business={business} canProduction={owner} feeRules={feeRules} />
       </header>

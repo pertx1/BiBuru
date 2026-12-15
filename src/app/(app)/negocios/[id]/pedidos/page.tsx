@@ -50,6 +50,8 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
   // El nº de pedidos y el importe van en la cabecera (pedidos-v2/002); el cuadro de cifras (con filtros o comisiones) lleva solo el resto.
   const amounts = !debtsView ? await safe(filteredOrderAmounts(id, filters), null) : null;
   const showTotals = hasFilters(filters) || hasFees;
+  // Negocio sin pedidos (y sin filtros): solo el estado vacío, sin casillas, deudas ni buscador a cero.
+  const blank = !debtsView && orders.length === 0 && !hasFilters(filters) && due.length === 0 && unreviewed === 0;
   // Recordar pago desde el detalle: si el pedido no tiene contacto, el más reciente de otros pedidos del mismo cliente.
   const openContact = openOrder ? await safe(customerContact(id, openOrder.customer), null) : null;
   const bizInfo = business ? { name: business.name, paymentNote: business.payment_note } : null;
@@ -74,16 +76,16 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
         </>
       ) : (
         <>
-          <StatusChips counts={statusCounts} statuses={ORDER_STATUSES} current={filters.status} amountCents={totals ? totals.totalCents : null} hrefFor={(st) => `?${keep({ estado: st ?? undefined, limite: undefined })}`} />
-          <OwedSummary totalCents={owed.totalCents} count={owed.count} oldestDays={owed.oldestDays} href={`?${keep({ vista: "deudas" })}`} />
+          {!blank && <StatusChips counts={statusCounts} statuses={ORDER_STATUSES} current={filters.status} amountCents={totals ? totals.totalCents : null} hrefFor={(st) => `?${keep({ estado: st ?? undefined, limite: undefined })}`} />}
+          {!blank && <OwedSummary totalCents={owed.totalCents} count={owed.count} oldestDays={owed.oldestDays} href={`?${keep({ vista: "deudas" })}`} />}
           {unreviewed > 0 && <UnreviewedBanner businessId={id} count={unreviewed} />}
-          <OrderFilters businessId={id} customers={facets.customers} channels={facets.channels} products={products.map((p) => p.name)} />
+          {!blank && <OrderFilters businessId={id} customers={facets.customers} channels={facets.channels} products={products.map((p) => p.name)} />}
           {totals && showTotals && (
-            <dl className={`grid grid-cols-2 gap-x-2 gap-y-3 rounded-2xl border border-border bg-surface p-4 text-sm ${totals.feeCents > 0 || hasFees ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
+            <dl className={`grid gap-x-2 gap-y-3 rounded-2xl border border-border bg-surface p-4 text-sm ${totals.feeCents > 0 || hasFees ? "grid-cols-2 md:grid-cols-4" : "grid-cols-3"}`}>
               <div><dt className="text-xs text-muted">Cobrado</dt><dd className="num text-base font-semibold text-income">{formatEUR(totals.paidCents)}</dd></div>
               <div><dt className="text-xs text-muted">Pendiente</dt><dd className="num text-base font-semibold text-bad">{formatEUR(totals.dueCents)}</dd></div>
               {(totals.feeCents > 0 || hasFees) && <div><dt className="text-xs text-muted">Comisiones</dt><dd className="num text-base font-semibold">−{formatEUR(totals.feeCents)}</dd></div>}
-              <div><dt className="text-xs text-muted">Beneficio</dt><dd className={`font-semibold tabular-nums ${totals.profitCents >= 0 ? "text-good" : "text-bad"}`}>{formatEUR(totals.profitCents)}</dd></div>
+              <div><dt className="text-xs text-muted">Beneficio</dt><dd className={`num text-base font-semibold ${totals.profitCents >= 0 ? "text-good" : "text-bad"}`}>{formatEUR(totals.profitCents)}</dd></div>
             </dl>
           )}
         </>
@@ -91,7 +93,7 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
 
       <OrdersView businessId={id} orders={debtsView ? [] : orders} products={products} today={today} openOrder={openOrder} openContact={openContact} showFees={hasFees} channels={suggestChannels(facets.channels, business?.kind)} highlightId={sp.nuevo && UUID.test(sp.nuevo) ? sp.nuevo : null} hideList={debtsView} filtered={hasFilters(filters)} stock={stock} feeRules={feeRules} business={bizInfo}
         prefill={sp.crear === "1" ? { customer: sp.para?.slice(0, 120), channel: sp.via?.slice(0, 60) } : null} />
-      {!debtsView && (
+      {!debtsView && !blank && (
         <div className="flex items-center justify-between text-sm">
           {orders.length >= limit ? <Link href={`?${more}`} scroll={false} className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-text)]">Ver más pedidos</Link> : <span className="text-muted">{orders.length} pedidos</span>}
           <a href={`/api/export/pedidos?negocio=${id}`} className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 text-muted hover:text-foreground"><Download className="size-4" aria-hidden /> Exportar CSV</a>

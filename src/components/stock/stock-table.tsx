@@ -69,7 +69,9 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
   const dtfs = lines.filter((l) => l.group === "dtf");
   const generic = lines.filter((l) => l.group === "articulos");
   const models = [...new Set(shirts.map((l) => l.key.split("|")[1]))];
-  const sizes = [...new Set([...DEFAULT_SIZES, ...shirts.map((l) => l.key.split("|")[2])])].sort((a, b) => sizeRank(a) - sizeRank(b));
+  // Solo las tallas que tienen alguna casilla: una columna entera de «–» (XXL sin modelos) solo estorba.
+  const sizes = [...new Set([...DEFAULT_SIZES, ...shirts.map((l) => l.key.split("|")[2])])].sort((a, b) => sizeRank(a) - sizeRank(b))
+    .filter((size) => shirts.some((l) => l.key.split("|")[2] === size));
   const designs = [...new Set(dtfs.map((l) => l.key.split("|")[1]))];
   const variants = ["UNICO", "BLANCO", "NEGRO"].filter((v) => dtfs.some((l) => l.key.endsWith(`|${v}`)));
   const tile = (l: StockLine | undefined) => {
@@ -84,7 +86,7 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
   const matrix = (rows: string[], cols: string[], colLabel: (c: string) => string, rowLabel: (r: string) => string, find: (r: string, c: string) => StockLine | undefined, corner: string) => (
     <div className="overflow-x-auto">
       <table className="w-full max-w-2xl border-separate border-spacing-1 text-sm">
-        <thead><tr className="text-xs text-muted"><th className="sr-only">{corner}</th>{cols.map((c) => <th key={c} scope="col" className="num px-0.5 pb-1 text-center font-medium">{colLabel(c)}</th>)}</tr></thead>
+        <thead><tr className="text-xs text-muted"><th className="sr-only">{corner}</th>{cols.map((c) => <th key={c} scope="col" className="px-0.5 pb-1 text-center font-medium">{colLabel(c)}</th>)}</tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r}>
@@ -99,7 +101,7 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
 
   return (
     <div className="flex flex-col gap-5">
-      {missing.length === 0 ? (
+      {lines.length === 0 ? null : missing.length === 0 ? (
         <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4"><CheckCircle2 className="size-5 text-good" aria-hidden /><div><p className="font-semibold text-good">Todo en orden</p><p className="text-xs text-muted">No falta nada: todo está por encima de 0 y de su mínimo.</p></div></div>
       ) : (
         <section className="rounded-2xl border border-border bg-surface p-4">
@@ -109,15 +111,18 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
             {(showAll ? missing : missing.slice(0, PREVIEW)).map((l) => (
               <li key={l.key} className="flex min-h-12 items-center gap-2 py-1.5 text-sm">
                 <span className={cn("stk-dot size-2.5 shrink-0 rounded-full", STATE_CLASS[stockState(l)])} aria-hidden />
-                <button type="button" onClick={() => setTarget(l)} className="min-h-11 min-w-0 flex-1 truncate text-left font-medium md:min-h-9">{l.label}</button>
-                <span className="shrink-0 text-xs text-muted">{l.reserved > 0 ? `${l.reserved} reservado` : l.min ? `mín. ${l.min}` : ""}</span>
-                <span className="num w-20 shrink-0 text-right font-semibold text-bad">{lack(l)}</span>
-                {taskByKey[l.key] && <Link href={`/tareas/${taskByKey[l.key]}`} className="inline-flex min-h-11 shrink-0 items-center px-1 text-xs font-medium text-accent">Tarea</Link>}
+                {/* Nombre entero y, debajo, por qué falta (antes el nombre se cortaba entre columnas). */}
+                <button type="button" onClick={() => setTarget(l)} className="flex min-h-11 min-w-0 flex-1 flex-col justify-center text-left md:min-h-9">
+                  <span className="font-medium leading-snug">{l.label}</span>
+                  {(l.reserved > 0 || l.min > 0) && <span className="text-xs tabular-nums text-muted">{[l.reserved > 0 ? `${l.reserved} ${l.reserved === 1 ? "reservada" : "reservadas"}` : null, l.min ? `mín. ${l.min}` : null].filter(Boolean).join(" · ")}</span>}
+                </button>
+                <span className="num shrink-0 text-right font-semibold text-bad">{lack(l)}</span>
+                {taskByKey[l.key] && <Link href={`/tareas/${taskByKey[l.key]}`} className="inline-flex min-h-11 shrink-0 items-center px-1 text-xs font-medium text-[var(--accent-text)]">Tarea</Link>}
               </li>
             ))}
           </ul>
           {missing.length > PREVIEW && (
-            <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-accent md:min-h-9">
+            <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-text)] md:min-h-9">
               {showAll ? "Ver menos" : `Ver los ${missing.length}`}
             </button>
           )}
@@ -144,7 +149,7 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
       )}
 
       <section className="rounded-2xl border border-border bg-surface p-4">
-        <h2 className="mb-2 font-display text-lg">Materiales y productos</h2>
+        <h2 className="mb-1 text-sm font-semibold">Materiales y productos</h2>
         {generic.length === 0 ? (
           <p className="text-sm text-muted">{production ? "Bolsas, etiquetas, productos terminados… lo que quieras controlar además de prendas y DTF." : "Añade lo que quieras controlar: productos por talla y color, materiales…"} Luego, en cada pedido, elige el artículo y se descontará solo.</p>
         ) : (
@@ -174,14 +179,14 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
       </div>
 
       <section className="rounded-2xl border border-border bg-surface p-4">
-        <h2 className="mb-2 font-display text-lg">Últimos movimientos</h2>
+        <h2 className="mb-1 text-sm font-semibold">Últimos movimientos</h2>
         {moves.length === 0 ? <p className="text-sm text-muted">Aún no hay movimientos.</p> : (
           <ul className="divide-y divide-border text-sm">
             {moves.map((m) => (
               <li key={m.id} className="flex min-h-12 items-center gap-3 py-1.5">
                 <span className={cn("num w-12 shrink-0 font-semibold", m.delta > 0 ? "text-good" : "text-bad")}>{m.delta > 0 ? `+${m.delta}` : m.delta}</span>
                 <span className="min-w-0 flex-1 truncate">{m.label}{m.reason ? <span className="text-muted"> · {m.reason}</span> : null}</span>
-                {m.order_id && <Link href={`/negocios/${businessId}/pedidos?abrir=${m.order_id}`} className="inline-flex min-h-11 shrink-0 items-center text-xs text-accent md:min-h-9">Ver pedido</Link>}
+                {m.order_id && <Link href={`/negocios/${businessId}/pedidos?abrir=${m.order_id}`} className="inline-flex min-h-11 shrink-0 items-center text-xs font-medium text-[var(--accent-text)] md:min-h-9">Ver pedido</Link>}
                 <span className="num w-20 shrink-0 text-right text-xs text-muted">{formatDate(m.moved_on)}</span>
               </li>
             ))}

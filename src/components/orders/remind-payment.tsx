@@ -49,7 +49,8 @@ export function RemindPaymentButton({ customer, orders, businessName, paymentNot
     try { await navigator.clipboard.writeText(text); toast({ message: "Mensaje copiado: pégalo en el chat de Instagram" }); }
     catch { toast({ message: "No se pudo copiar: selecciona el texto y cópialo a mano" }); }
   };
-  const btn = cn(buttonVariants({ variant: "secondary" }), "justify-start");
+  // Tres losetas en una fila (antes tres botones a lo ancho apilados).
+  const btn = cn(buttonVariants({ variant: "secondary" }), "min-h-16 flex-col gap-1 rounded-2xl px-1 text-sm");
 
   return (
     <>
@@ -68,18 +69,18 @@ export function RemindPaymentButton({ customer, orders, businessName, paymentNot
             <p className="text-sm">Pendiente: <strong className="tabular-nums text-bad">{formatEUR(total)}</strong>{due.length > 1 && ` en ${due.length} pedidos`}
               {reminded && <span className="text-muted" suppressHydrationWarning> · {reminded}</span>}</p>
             <label className="flex flex-col gap-1.5 text-sm font-medium">Mensaje (puedes cambiarlo)
-              <Textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={1500} className="min-h-36 font-normal" />
+              <Textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={1500} className="min-h-52 font-normal md:min-h-44" />
             </label>
             {!paymentNote?.trim() && <p className="text-xs text-muted">Consejo: pon «Cómo pagarme» (Bizum, IBAN…) en Editar negocio y saldrá en el mensaje.</p>}
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-3 gap-2">
               <a href={whatsappUrl(contact.phone, text)} target="_blank" rel="noopener noreferrer" onClick={record} className={btn}>
-                <MessageCircle className="size-4" aria-hidden /> WhatsApp
+                <MessageCircle className="size-5" aria-hidden />WhatsApp
               </a>
               <a href={instagramUrl(contact.instagram)} target="_blank" rel="noopener noreferrer" onClick={() => { void copy(); record(); }} className={btn}>
-                <AtSign className="size-4" aria-hidden /> Instagram
+                <AtSign className="size-5" aria-hidden />Instagram
               </a>
               <a href={mailtoUrl(contact.email, reminderSubject(input), text)} onClick={record} className={btn}>
-                <Mail className="size-4" aria-hidden /> Correo
+                <Mail className="size-5" aria-hidden />Correo
               </a>
             </div>
             <ul className="text-xs text-muted">

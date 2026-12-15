@@ -84,7 +84,7 @@ export function QuickAdjust({ businessId, line, busy, error, taskId, onAdjust, o
             <label htmlFor="qa-count" className="sr-only">Unidades que tienes</label>
             <input id="qa-count" inputMode="numeric" value={count} onChange={(e) => set(parseInt(e.target.value.replace(/\D/g, ""), 10) || 0)}
               className="w-full max-w-[9rem] bg-transparent text-center font-display text-[3.5rem] leading-none tabular-nums outline-none focus-visible:rounded-xl focus-visible:ring-2 focus-visible:ring-ring" />
-            <p key={delta} className="stk-count num mt-1 text-xs text-muted">antes {line.base}{delta !== 0 && ` · ${delta > 0 ? "+" : "−"}${Math.abs(delta)}`}</p>
+            <p key={delta} className="stk-count mt-1 text-xs tabular-nums text-muted">antes {line.base}{delta !== 0 && ` · ${delta > 0 ? "+" : "−"}${Math.abs(delta)}`}</p>
           </div>
           <button type="button" aria-label="Sumar 1" onClick={() => set(count + 1)} className="key-primary flex size-16 shrink-0 items-center justify-center rounded-full active:translate-y-px"><Plus className="size-6" aria-hidden /></button>
         </div>

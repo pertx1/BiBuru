@@ -49,7 +49,7 @@ export function PaymentForm({ order, today, onDone }: { order: OrderLite; today:
             className="w-[7ch] min-w-0 bg-transparent text-right font-display text-5xl font-semibold tabular-nums tracking-[-0.04em] outline-none focus-visible:underline md:text-6xl" style={{ width: `${Math.max(amount.length, 4) + 0.5}ch` }} />
           <span className="font-display text-3xl font-semibold">€</span>
         </span>
-        <span className="text-xs text-muted">Debe <span className="num">{formatEUR(left)}</span> de <span className="num">{formatEUR(order.total_cents)}</span></span>
+        <span className="text-xs tabular-nums text-muted">{left === order.total_cents ? `Debe ${formatEUR(left)}` : `Debe ${formatEUR(left)} de ${formatEUR(order.total_cents)}`}</span>
       </label>
       {left > 0 && (
         <div role="group" aria-label="Cuánto cobras" className="flex gap-1 rounded-full border border-border bg-surface p-1">
@@ -58,12 +58,12 @@ export function PaymentForm({ order, today, onDone }: { order: OrderLite; today:
           <button type="button" aria-pressed={preset === "other"} className={seg(preset === "other")} onClick={() => { amountRef.current?.focus(); amountRef.current?.select(); }}>Otra cantidad</button>
         </div>
       )}
-      <div role="radiogroup" aria-label="Método" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-        {PAYMENT_METHODS.map((m) => {
+      <div role="radiogroup" aria-label="Método" className="grid grid-cols-6 gap-2 sm:grid-cols-5">
+        {PAYMENT_METHODS.map((m, i) => {
           const Icon = METHOD_ICON[m];
           return (
             <button key={m} type="button" role="radio" aria-checked={method === m} onClick={() => setMethod(m)}
-              className={cn("flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border px-1 text-xs font-medium transition-transform active:scale-95",
+              className={cn("flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border px-1 text-xs font-medium transition-transform active:scale-95 sm:col-span-1", i < 3 ? "col-span-2" : "col-span-3",
                 method === m ? "key-primary border-transparent font-semibold" : "border-border bg-surface text-muted hover:text-foreground")}>
               <Icon className="size-5" aria-hidden />{METHOD_LABEL[m]}
             </button>
@@ -120,8 +120,10 @@ export function OrderPayments({ order, today, business = null, contact = null }:
         <ul className="divide-y divide-border rounded-xl bg-fill px-3 text-sm">
           {order.order_payments!.sort((a, b) => a.paid_on.localeCompare(b.paid_on)).map((p) => (
             <li key={p.id} className="flex items-center gap-2 py-1.5">
-              <span className="w-20 shrink-0 text-xs tabular-nums text-muted">{formatDate(p.paid_on)}</span>
-              <span className="min-w-0 flex-1 truncate">{METHOD_LABEL[p.method as PaymentMethod] ?? p.method}{p.note ? ` · ${p.note}` : ""}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-medium">{METHOD_LABEL[p.method as PaymentMethod] ?? p.method}{p.note ? <span className="font-normal text-muted"> · {p.note}</span> : null}</span>
+                <span className="text-xs tabular-nums text-muted">{formatDate(p.paid_on)}</span>
+              </span>
               <span className="num font-semibold text-good">{formatEUR(p.amount_cents)}</span>
               <button type="button" className="flex size-10 items-center justify-center text-muted hover:text-danger" disabled={pending} aria-label="Borrar cobro"
                 onClick={() => { if (confirm("¿Borrar este cobro?")) start(async () => { await deletePayment(p.id); router.refresh(); }); }}><Trash2 className="size-4" aria-hidden /></button>
@@ -129,12 +131,13 @@ export function OrderPayments({ order, today, business = null, contact = null }:
           ))}
         </ul>
       )}
-      {(st === "paid" || st === "partial") && !adding && (
-        <Button type="button" variant="ghost" disabled={pending} onClick={() => { if (confirm("¿Marcar como no pagado? Se quitan los cobros apuntados de este pedido.")) start(async () => { await markOrderUnpaid(order.id); router.refresh(); }); }}>Marcar como no pagado</Button>
+      {adding && st !== "cancelled" && <PaymentForm order={order} today={today} onDone={() => { setAdding(false); router.refresh(); }} />}
+      {!adding && <div className="flex flex-wrap items-center gap-2">
+      {(st === "paid" || st === "partial") && (
+        <Button type="button" variant="ghost" disabled={pending} className="w-full sm:w-auto" onClick={() => { if (confirm("¿Marcar como no pagado? Se quitan los cobros apuntados de este pedido.")) start(async () => { await markOrderUnpaid(order.id); router.refresh(); }); }}>Marcar como no pagado</Button>
       )}
-      {st !== "cancelled" && (adding
-        ? <PaymentForm order={order} today={today} onDone={() => { setAdding(false); router.refresh(); }} />
-        : <Button type="button" onClick={() => setAdding(true)} className="min-h-12"><Euro className="size-4" aria-hidden /> {left > 0 ? `Cobrar ${formatEUR(left)}` : "Añadir cobro"}</Button>)}
+      {st !== "cancelled" && <Button type="button" variant={left > 0 ? "primary" : "secondary"} onClick={() => setAdding(true)} className="min-h-12 flex-1"><Euro className="size-4" aria-hidden /> {left > 0 ? `Cobrar ${formatEUR(left)}` : "Añadir cobro"}</Button>}
+      </div>}
     </section>
   );
 }

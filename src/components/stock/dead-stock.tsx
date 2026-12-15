@@ -48,7 +48,7 @@ export function DeadStockPanel({ businessId, summary, hrefFor }: { businessId: s
                   <span className="stk-cell stk-low num rounded-full px-2.5 py-0.5 text-sm font-semibold">{l.quantity} u.</span>
                   <span className="num text-sm font-semibold">{l.valueCents == null ? "—" : formatEUR(l.valueCents)}</span>
                   <CostEditor businessId={businessId} itemKey={l.key} label={l.label} cost={l.unitCost} fromProduct={l.unitCostCents == null && l.unitCost != null} />
-                  <span title={l.suggestion.hint} className="rounded-full border border-accent/40 px-2.5 py-0.5 text-xs font-semibold text-accent">{l.suggestion.label}</span>
+                  <span title={l.suggestion.hint} className="rounded-full border border-accent/40 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-text)]">{l.suggestion.label}</span>
                 </div>
               </li>
             ))}
