@@ -61,7 +61,7 @@ export function GoalActions({ goal, canEditValue }: { goal: GoalView; canEditVal
           <Button variant="secondary" disabled={pending} onClick={() => run(() => setGoalStatus(goal.id, "active"))}>Reactivar</Button>
         )}
         {goal.status !== "archived" && <Button variant="ghost" disabled={pending} onClick={() => { run(() => setGoalStatus(goal.id, "archived")); toast({ message: "Objetivo archivado", actionLabel: "Deshacer", onAction: () => run(() => setGoalStatus(goal.id, goal.status as "active")) }); }}><Archive className="size-4" aria-hidden /> Archivar</Button>}
-        <Button variant="ghost" disabled={pending} onClick={() => {
+        <Button variant="ghost" className="text-muted hover:text-danger" disabled={pending} onClick={() => {
           const snap = { id: goal.id, title: goal.title, description: goal.description ?? undefined, business_id: goal.business_id, measure_type: goal.measure_type as "number", target: formatDecimal(goal.target_value), auto_source: (goal.auto_source ?? undefined) as "income" | undefined, period_start: goal.period_start ?? undefined, deadline: goal.deadline ?? undefined };
           const msSnap = goal.milestones;
           start(async () => {

@@ -138,6 +138,8 @@ ok((await task("Llamar a la imprenta")).length === 0, "eliminada al acabar el «
 
 // Editar con el mismo formulario
 await page.goto(`${base}/tareas/${rev.id}`, { waitUntil: "networkidle" });
+ok(!(await page.getByRole("button", { name: "Guardar cambios" }).isVisible()), "detalle: el formulario completo va plegado");
+await page.getByText("Editar tarea").click();
 await page.getByRole("radio", { name: "⚪ Baja" }).click();
 await page.getByRole("button", { name: "Guardar cambios" }).click();
 await toast("Cambios guardados");

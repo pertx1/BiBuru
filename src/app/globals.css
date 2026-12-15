@@ -870,3 +870,8 @@ mark.hit { background: rgb(25 81 252 / 0.16); color: inherit; border-radius: 4px
 mark.hit { padding: 0; }
 /* ── Menos saturado · inicio-redes (16/12) ── Cifra de rodillo: dígitos y signos como contenido CSS (no salen en innerText). */
 .odo-reel > span::before, .odo-ch::before { content: attr(data-ch); }
+
+/* ---------- Pulido visual 16/12: tareas, notas, ahorro y ajustes ---------- */
+/* La captura a pantalla completa no deja ver la lista de detrás (se colaban letras sueltas por el cristal). */
+html:not(.dark) .capture-sheet { background: var(--glass-sheen), rgb(220 234 255 / 0.985); }
+.dark .capture-sheet { background: var(--glass-sheen), rgb(9 20 64 / 0.985); }

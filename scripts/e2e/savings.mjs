@@ -69,12 +69,12 @@ const t = sp(await main().innerText());
 ok(/Puedes apartar 480,00 €/.test(t), "Disponible = beneficio 400 + ingreso 200 − ahorro 120");
 ok(/Beneficio de tus negocios 400,00 €/.test(t), "beneficio neto de los negocios");
 ok(/Ya ahorrado 120,00 €/.test(t), "Ahorro = 120");
-ok(/120 \/ 306 €/.test(t), "progreso de la hucha en la lista");
+ok(/120 € de 306 €/.test(t), "progreso de la hucha en la lista");
 ok(/~\d+,\d{2} €\/mes hasta el 28\/02\/2027/.test(t), "€/mes hasta la fecha");
 ok(/Te propongo la mitad\.[^]*Apartar 200,00 €/.test(t), "cierre de mes: la mitad del beneficio del mes (la cifra solo en el botón)");
 await page.getByRole("button", { name: /^AirPods Max/ }).click();
 const jt = sp(await dlg.innerText());
-ok(/120,00 € de 306,00 €/.test(jt) && /Faltan 186,00 €/.test(jt), "detalle: anillo y lo que falta");
+ok(/120 € de 306 €/.test(jt) && /Faltan 186,00 €/.test(jt), "detalle: anillo y lo que falta");
 await page.keyboard.press("Escape");
 await page.screenshot({ path: process.env.SHOT_PAGE ?? "/tmp/ahorro-page.png", fullPage: true });
 

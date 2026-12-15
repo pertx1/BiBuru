@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 /** Una línea: escribe, Enter y listo. Muestra en vivo cómo se ha entendido la fecha. */
 export function QuickAdd({
-  today, nowTime, businessId, goalId, placeholder = "Nueva tarea… ej. llamar a la imprenta mañana a las 10", autoFocus,
+  today, nowTime, businessId, goalId, placeholder = "Nueva tarea… «mañana a las 10»", autoFocus,
 }: { today: string; nowTime: string; businessId?: string; goalId?: string; placeholder?: string; autoFocus?: boolean }) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);

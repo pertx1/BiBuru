@@ -1,5 +1,5 @@
 import { getFeatures } from "@/lib/features-server";
-import { AlarmClock, ChevronLeft, Repeat } from "lucide-react";
+import { AlarmClock, ChevronDown, ChevronLeft, Pencil, Repeat } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -51,11 +51,17 @@ export default async function TareaPage({ params }: { params: Promise<{ id: stri
       <div className="flex flex-col gap-6">
         <TaskQuickActions id={task.id} done={done} />
         <SubtaskEditor taskId={task.id} subtasks={task.subtasks} />
-        <section aria-label="Editar" className="rounded-xl border border-border bg-surface p-4 md:p-5">
-          <h2 className="mb-4 text-sm font-semibold">Editar</h2>
-          <TaskForm key={task.updated_at} taskId={task.id} initial={fields} categories={categories} businesses={businesses.map((b) => ({ id: b.id, name: b.name, color: b.color, icon: b.icon }))}
-            goals={goals.map((g) => ({ id: g.id, title: g.title }))} today={now.date} returnTo={`/tareas/${task.id}`} />
-        </section>
+        {/* El formulario completo, plegado: lo habitual (hecho, posponer, subtareas) ya está arriba a un toque. */}
+        <details className="group rounded-xl border border-border bg-surface px-4 md:px-5">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-2"><Pencil className="size-4 text-muted" aria-hidden /> Editar tarea</span>
+            <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="pb-4 pt-2 md:pb-5">
+            <TaskForm key={task.updated_at} taskId={task.id} initial={fields} categories={categories} businesses={businesses.map((b) => ({ id: b.id, name: b.name, color: b.color, icon: b.icon }))}
+              goals={goals.map((g) => ({ id: g.id, title: g.title }))} today={now.date} returnTo={`/tareas/${task.id}`} />
+          </div>
+        </details>
         <DeleteTaskButton id={task.id} back={biz ? `/tareas?f=${biz.id}` : "/tareas"} />
       </div>
     </div>

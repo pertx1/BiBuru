@@ -123,9 +123,9 @@ export function NoteEditor({ note, folders, businesses, tags, allTags, categorie
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <input value={title} onChange={(e) => { setTitle(e.target.value); schedule(); }} placeholder="Título" aria-label="Título" maxLength={200}
-          className="min-h-12 min-w-0 flex-1 bg-transparent text-2xl font-semibold tracking-tight outline-none placeholder:text-muted" />
+          className="min-h-12 min-w-0 flex-1 bg-transparent font-display text-[1.75rem] leading-tight outline-none placeholder:text-muted" />
         <button type="button" aria-label={pinned ? "Quitar fijado" : "Fijar nota"} aria-pressed={pinned}
-          onClick={() => { const v = !pinned; setPinned(v); void setNotePinned(note.id, v); }} className="flex size-11 items-center justify-center rounded-lg border border-border bg-surface hover:bg-surface-2">
+          onClick={() => { const v = !pinned; setPinned(v); void setNotePinned(note.id, v); }} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface hover:bg-surface-2">
           {pinned ? <Pin className="size-4 text-accent" aria-hidden /> : <PinOff className="size-4" aria-hidden />}
         </button>
       </div>
@@ -137,14 +137,14 @@ export function NoteEditor({ note, folders, businesses, tags, allTags, categorie
           <button key={label} type="button" aria-label={label} onMouseDown={(e) => e.preventDefault()} onClick={() => format(...args)} className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-2 md:size-9"><Icon className="size-4" aria-hidden /></button>
         ))}
         <span className="flex-1" />
-        <button type="button" onClick={() => setPreview((p) => !p)} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-surface-2 md:min-h-9">
-          {preview ? <><Pencil className="size-4" aria-hidden /> Escribir</> : <><Eye className="size-4" aria-hidden /> Vista previa</>}
+        <button type="button" onClick={() => setPreview((p) => !p)} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 text-sm hover:bg-surface-2 sm:px-3 md:min-h-9">
+          {preview ? <><Pencil className="size-4" aria-hidden /><span className="sr-only sm:not-sr-only">Escribir</span></> : <><Eye className="size-4" aria-hidden /><span className="sr-only sm:not-sr-only">Vista previa</span></>}
         </button>
       </div>
 
       {preview ? <div className="min-h-[50dvh]"><Markdown>{body}</Markdown></div> : (
         <textarea ref={area} value={body} onChange={(e) => { setBody(e.target.value); schedule(); }} placeholder="Escribe en Markdown: **negrita**, - listas, - [ ] tareas…" aria-label="Contenido de la nota"
-          className="min-h-[50dvh] w-full resize-y rounded-xl border border-border bg-surface p-3 font-mono text-base leading-relaxed outline-none focus:border-accent md:text-sm" />
+          className="min-h-[50dvh] w-full resize-y rounded-xl border border-border bg-surface p-4 text-base leading-relaxed outline-none focus:border-accent md:text-sm" />
       )}
 
       <div className="grid gap-3 md:grid-cols-2">

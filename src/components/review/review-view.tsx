@@ -8,7 +8,7 @@ import { More, PrioritiesForm, ReviewAi, ReviewedButton, ReviewReceivables, Revi
 
 function Card({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="rounded-xl bg-surface p-4">
+    <section className="min-w-0 rounded-xl bg-surface p-4">
       <header className="mb-2 flex items-center justify-between gap-2"><h2 className="text-sm font-semibold">{title}</h2>{action}</header>
       {children}
     </section>
@@ -31,7 +31,7 @@ function Money({ label, t, prev, prevLabel }: { label: string; t: Totals; prev?:
         {cell("Ingresos", t.income, prev?.income)}
         {cell("Gastos", t.expense, prev?.expense, false)}
         {cell("Beneficio", t.profit, prev?.profit)}
-        <div className="rounded-lg bg-fill p-3"><p className="text-xs text-muted">Margen · pedidos</p><p className="text-lg font-semibold tabular-nums tracking-[-0.035em]">{m === null ? "—" : `${m.toLocaleString("es-ES")} %`}</p><p className="text-xs text-muted">{t.orders} pedidos</p></div>
+        <div className="rounded-lg bg-fill p-3"><p className="text-xs text-muted">Margen · pedidos</p><p className="text-lg font-semibold tabular-nums tracking-[-0.035em]">{m === null ? "—" : `${m.toLocaleString("es-ES")} %`}</p><p className="text-xs text-muted">{t.orders} {t.orders === 1 ? "pedido" : "pedidos"}</p></div>
       </div>
     </div>
   );

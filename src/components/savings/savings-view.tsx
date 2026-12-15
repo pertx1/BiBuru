@@ -20,6 +20,8 @@ type Data = {
   jars: JarView[]; history: HistoryItem[]; monthlyReminder: boolean;
 };
 type Month = { label: string; profit: number; suggested: number; byBusiness: { id: string; name: string; general: boolean; profit: number }[] };
+/** «960 €» si no hay céntimos, «960,50 €» si los hay: cabe en filas y anillos estrechos. */
+const shortEuros = (cents: number) => euros(cents).replace(/,00(?=\s*€)/, "");
 const dec = (cents: number) => (cents / 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
 
 /** Barra de progreso de una hucha (verde al llegar). */
@@ -56,7 +58,7 @@ export function SavingsView({ data, today, month, openApartar }: { data: Data; t
   const bought = (j: JarView) => { if (confirm(`¿Ya lo has comprado? Lo de la hucha (${euros(j.balance)}) se apunta como gasto personal y la hucha se archiva.`)) start(async () => done(await markBought(j.id), "Archivada", () => setOpenJarId(null))); };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex max-w-3xl flex-col gap-6">
       {/* Disponible (077): la cifra grande y su cuenta explicada debajo. */}
       <section aria-labelledby="sv-available" className="flex flex-col items-center gap-4 text-center">
         <p className="flex items-center gap-1.5 text-xs text-muted"><Lock className="size-3.5" aria-hidden /> Ahorro personal · solo lo ves tú</p>
@@ -64,11 +66,11 @@ export function SavingsView({ data, today, month, openApartar }: { data: Data; t
           <p id="sv-available" className="text-sm font-medium text-muted">Puedes apartar</p>
           <BigEuros cents={t.available} className={cn("mt-1", t.available < 0 && "text-bad")} />
         </div>
-        <dl className="flex flex-col gap-0.5 text-sm text-muted">
-          <div className="flex justify-center gap-1.5"><dt>Beneficio de tus negocios</dt><dd className={cn("num font-semibold text-foreground", t.profit < 0 && "text-bad")}>{euros(t.profit)}</dd></div>
-          {t.income > 0 && <div className="flex justify-center gap-1.5"><dt>+ Ingresos personales</dt><dd className="num font-semibold text-foreground">{euros(t.income)}</dd></div>}
-          {t.expense > 0 && <div className="flex justify-center gap-1.5"><dt>− Gastos personales</dt><dd className="num font-semibold text-foreground">{euros(t.expense)}</dd></div>}
-          <div className="flex justify-center gap-1.5"><dt>− Ya ahorrado</dt><dd className="num font-semibold text-foreground">{euros(t.saved)}</dd></div>
+        <dl className="grid grid-cols-[auto_auto] justify-center gap-x-3 gap-y-0.5 text-sm text-muted">
+          <dt className="text-right">Beneficio de tus negocios</dt><dd className={cn("num text-left font-semibold text-foreground", t.profit < 0 && "text-bad")}>{euros(t.profit)}</dd>
+          {t.income > 0 && <><dt className="text-right">+ Ingresos personales</dt><dd className="num text-left font-semibold text-foreground">{euros(t.income)}</dd></>}
+          {t.expense > 0 && <><dt className="text-right">− Gastos personales</dt><dd className="num text-left font-semibold text-foreground">{euros(t.expense)}</dd></>}
+          <dt className="text-right">− Ya ahorrado</dt><dd className="num text-left font-semibold text-foreground">{euros(t.saved)}</dd>
         </dl>
         <div className="grid w-full max-w-md grid-cols-2 gap-3">
           <Button className="min-h-12" disabled={live.length === 0} onClick={() => setMove({ jar: firstActive ?? null, kind: "apartar", amount: "" })}><Plus className="size-4" aria-hidden /> Apartar</Button>
@@ -83,7 +85,7 @@ export function SavingsView({ data, today, month, openApartar }: { data: Data; t
           <h2 id="sv-jars" className="font-display text-xl">Huchas</h2>
           <Button variant="ghost" className="px-3" onClick={() => setEditJar("new")}><PiggyBank className="size-4" aria-hidden /> Nueva hucha</Button>
         </div>
-        {live.length === 0 && <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">Aún no hay huchas. Crea una para ir apartando dinero para algo.</p>}
+        {live.length === 0 && <p className="rounded-2xl border border-border bg-surface p-5 text-center text-sm text-muted">Aún no hay huchas. Crea una para ir apartando dinero para algo.</p>}
         {live.map((j) => (
           <button key={j.id} type="button" onClick={() => setOpenJarId(j.id)} aria-label={`${j.name}: ${euros(j.balance)}${j.target_cents != null ? ` de ${euros(j.target_cents)}` : ""}${j.status === "achieved" ? ", conseguida" : j.status === "paused" ? ", en pausa" : ""}`}
             className={cn("flex w-full flex-col gap-3 rounded-2xl border border-border bg-surface p-4 text-left transition-transform active:scale-[0.99]", j.status === "paused" && "opacity-75")}>
@@ -97,10 +99,18 @@ export function SavingsView({ data, today, month, openApartar }: { data: Data; t
                   </span>
                 )}
               </span>
-              <span className="num shrink-0 text-[15px]">{j.target_cents == null ? euros(j.balance) : <>{Math.floor(j.balance / 100).toLocaleString("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions)} / {euros(j.target_cents).replace(",00", "")}</>}</span>
+              {j.target_cents == null && <span className="num shrink-0 text-[15px]">{euros(j.balance)}</span>}
               <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
             </span>
-            {j.target_cents != null && <JarBar pct={j.pct} reached={j.reached} className="h-2.5 w-full" />}
+            {j.target_cents != null && (
+              <span className="flex w-full flex-col gap-1.5">
+                <JarBar pct={j.pct} reached={j.reached} className="h-2.5 w-full" />
+                <span className="flex items-baseline justify-between gap-2 text-xs text-muted">
+                  <span className="tabular-nums"><span className="font-semibold text-foreground">{shortEuros(j.balance)}</span> de {shortEuros(j.target_cents)}</span>
+                  <span className="tabular-nums">{Math.round(j.pct)} %</span>
+                </span>
+              </span>
+            )}
           </button>
         ))}
         {archived.length > 0 && (
@@ -228,7 +238,7 @@ function Ring({ pct, label }: { pct: number; label: string }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <p className="font-display text-5xl leading-none tabular-nums">{Math.round(pct)} %</p>
-        <p className="num mt-2 text-xs text-muted">{label}</p>
+        <p className="mt-2 max-w-[9.5rem] text-sm tabular-nums text-muted">{label}</p>
       </div>
     </div>
   );
@@ -242,15 +252,18 @@ function JarDetail({ jar, history, pending, onMove, onEdit, onPause }: {
   return (
     <div className="flex flex-col gap-5">
       {jar.target_cents != null
-        ? <Ring pct={jar.pct} label={`${euros(jar.balance)} de ${euros(jar.target_cents)}`} />
+        ? <Ring pct={jar.pct} label={`${shortEuros(jar.balance)} de ${shortEuros(jar.target_cents)}`} />
         : <div className="py-4 text-center"><p className="text-sm text-muted">Apartado (sin meta)</p><BigEuros cents={jar.balance} className="mt-1" /></div>}
       <div className="text-center">
         {jar.target_cents != null && (
           <p className="text-sm text-muted">
             {jar.reached ? "¡Objetivo conseguido!" : <>Faltan <strong className="num text-foreground">{euros(jar.remaining)}</strong></>}
-            {jar.target_date && !jar.reached && (jar.late ? ` · la fecha (${formatDate(jar.target_date)}) ya pasó` : <> · meta el <span className="num">{formatDate(jar.target_date)}</span> · <span className="num">{euros(jar.perMonth ?? 0)}</span> al mes</>)}
+            {jar.target_date && !jar.reached && jar.late && ` · la fecha (${formatDate(jar.target_date)}) ya pasó`}
             {!jar.target_date && !jar.reached && " · sin fecha"}
           </p>
+        )}
+        {jar.target_cents != null && jar.target_date && !jar.reached && !jar.late && (
+          <p className="mt-0.5 text-sm text-muted">Meta el <span className="tabular-nums">{formatDate(jar.target_date)}</span> · <span className="tabular-nums">{euros(jar.perMonth ?? 0)}</span> al mes</p>
         )}
         {jar.status === "paused" && <p className="mt-1 text-xs font-medium text-muted">En pausa</p>}
         {jar.notes && <p className="mt-2 whitespace-pre-line text-xs text-muted">{jar.notes}</p>}
@@ -285,7 +298,7 @@ function JarAchieved({ jar, pending, onBought, onKeep }: { jar: JarView; pending
       <Buru size={150} mood="surprise" />
       {jar.achieved_at && <span className="inline-flex items-center gap-1 rounded-full bg-good-soft px-3 py-1 text-xs font-semibold text-good"><Check className="size-3.5" aria-hidden /> Conseguida el <span className="num">{formatDate(jar.achieved_at.slice(0, 10))}</span></span>}
       <h3 className="font-display text-[2rem] leading-tight">¡Ya tienes {jar.target_cents != null ? <>los <span className="text-accent">{euros(jar.target_cents)}</span></> : "tu meta"}!</h3>
-      <p className="text-sm text-muted">{jar.emoji ? `${jar.emoji} ` : ""}{jar.name} · <span className="num">{euros(jar.balance)}</span> apartados en la hucha.</p>
+      <p className="text-sm text-muted">{jar.emoji ? `${jar.emoji} ` : ""}{jar.name} · <span className="tabular-nums">{euros(jar.balance)}</span> apartados.</p>
       <div className="flex w-full flex-col gap-2">
         <Button className="min-h-12" disabled={pending} onClick={onBought}><ShoppingCart className="size-4" aria-hidden /> Lo he comprado</Button>
         <Button className="min-h-12" variant="secondary" onClick={onKeep}>Dejarlo ahorrado</Button>

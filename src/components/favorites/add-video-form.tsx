@@ -49,7 +49,7 @@ export function AddVideoForm() {
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
           <Link2 className="pointer-events-none absolute left-3 top-3 size-4 text-muted" aria-hidden />
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} inputMode="url" placeholder="Pegar enlace (TikTok, YouTube…; varios a la vez)" aria-label="Pegar enlace"
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} inputMode="url" placeholder="Pega uno o varios enlaces" aria-label="Pegar enlace"
             onPaste={(e) => { const t = e.clipboardData.getData("text"); if (/https?:\/\//i.test(t) && !text.trim() && !showNote) { e.preventDefault(); setText(t); save(t); } }}
             className="min-h-11 w-full resize-none rounded-lg border border-border bg-surface py-2.5 pl-9 pr-3 text-base outline-none focus:border-accent md:min-h-9 md:py-1.5 md:text-sm" />
         </div>

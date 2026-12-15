@@ -37,7 +37,7 @@ export function ReviewTasks({ tasks, empty, showDate = false }: { tasks: TaskRef
             }); }}>
             <span className={cn("flex size-5 items-center justify-center rounded-full border-2", PRIORITY_META[t.priority]?.ring ?? "border-muted/60")}><Check className="size-3 opacity-0" aria-hidden /></span>
           </button>
-          <Link href={`/tareas/${t.id}`} className="min-w-0 flex-1 truncate text-sm">{t.title}{showDate && t.dueDate ? <span className="ml-1.5 text-xs text-muted">· {t.dueDate.split("-").reverse().join("/")}</span> : null}</Link>
+          <Link href={`/tareas/${t.id}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 text-sm"><span className="truncate">{t.title}</span>{showDate && t.dueDate ? <span className="shrink-0 text-xs tabular-nums text-muted">{t.dueDate.slice(8, 10)}/{t.dueDate.slice(5, 7)}</span> : null}</Link>
           <button type="button" aria-label={`Posponer «${t.title}» a mañana`} title="Mañana" className="flex size-11 shrink-0 items-center justify-center text-muted hover:text-foreground"
             onClick={() => { hide(t.id); start(async () => {
               const r = await moveToTomorrow(t.id);

@@ -649,3 +649,12 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 
 - De paso: el menú de pago se abre hacia arriba si la fila está al pie de la pantalla (antes quedaba fuera). e2e puestos al día con el diseño de hoy:
   `orders-bulk` (barra + hoja «Estado…»), `stock` (ajuste rápido con «Llegada») y `expense-split` (etiquetas exactas: el deslizador también dice «porcentaje»).
+
+### 16/12 · Pulido visual: tareas-ajustes
+- Revisión: las tarjetas de tareas se salían por la derecha (elemento de rejilla sin `min-w-0`); la fecha de las atrasadas ya no se corta («13/12» aparte) y «1 pedido» en singular.
+- Tarea: el formulario completo va plegado en «Editar tarea» (las acciones rápidas y las subtareas, arriba); las notas ya no salen dos veces. Alta rápida y búsqueda con textos de ejemplo que caben en el móvil.
+- «Próximos 7 días» y el asistente sin recuadros punteados; Objetivos vacío con `EmptyState` (Buru). Volver con `‹` igual en tarea, nota y objetivo; el título de un objetivo no parte «5.000 €».
+- Nota: editor con la letra normal (no monoespaciada), título en Funnel Display, botón de fijar en cápsula y «Vista previa» solo icono en el móvil (antes se cortaba).
+- Bandeja: título «Bandeja», fechas «hoy / ayer / 12 dic» y menos aire entre texto y botones. La captura a pantalla completa ya no deja ver letras de la lista de detrás.
+- Ahorro: las huchas enseñan el nombre entero (cifras «960 € de 2.500 €» y % bajo la barra); la cuenta del disponible alineada en dos columnas; el anillo del detalle ya no se desborda; ancho máximo en escritorio.
+- Ajustes: los siete días de «Días sin avisos» en una fila; el bloque de borrar cuenta sin hueco vacío; «Eventos con hora» no repite la antelación del selector.

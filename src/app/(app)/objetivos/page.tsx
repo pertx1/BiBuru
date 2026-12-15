@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Target } from "lucide-react";
 import { GoalCard } from "@/components/goals/goal-card";
 import { GoalFormButton } from "@/components/goals/goal-form";
 import { PageHeader } from "@/components/layout/page-header";
-import { EmptyState } from "@/components/ui/empty-state";
+import { EmptyState } from "@/components/empty/empty-state";
 import { listBusinesses } from "@/lib/data";
 import { getNow, listGoals } from "@/lib/tasks/data";
 import { cn } from "@/lib/utils";
@@ -38,9 +37,8 @@ export default async function ObjetivosPage({ searchParams }: { searchParams: Pr
         </nav>
       )}
       {goals.length === 0 ? (
-        <EmptyState icon={Target} title={closed ? "Aún no hay objetivos cerrados" : "Define tu primer objetivo"}>
-          {closed ? "Aquí aparecerán los que cumplas o archives." : "Por ejemplo «ingresar 5.000 € este trimestre» (se actualiza solo con tus pedidos) o «lanzar la nueva colección» (con hitos)."}
-        </EmptyState>
+        <EmptyState size="inline" buru={closed ? "sleep" : "breathe"} title={closed ? "Aún no hay objetivos" : "Define tu primer"} highlight={closed ? "cerrados" : "objetivo"}
+          text={closed ? "Aquí aparecerán los que cumplas o archives." : "Por ejemplo «ingresar 5.000 € este trimestre» (se actualiza solo con tus pedidos) o «lanzar la nueva colección» (con hitos)."} />
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {goals.map((g) => <li key={g.id}><GoalCard goal={g} today={now.date} businessName={g.business_id ? biz.get(g.business_id)?.name : undefined} businessColor={g.business_id ? biz.get(g.business_id)?.color : undefined} /></li>)}

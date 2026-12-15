@@ -36,7 +36,6 @@ export function NotificationSettingsForm({ initial, showStreak = false }: { init
     <Input type="time" aria-label={label} className="w-32" value={s[k].slice(0, 5)} onChange={(e) => set(k, e.target.value)} required />
   );
   const hh = (t: string) => t.slice(0, 5);
-  const leadLabel = lead(s.event_lead_minutes).find(([m]) => m === s.event_lead_minutes)?.[1] ?? "";
 
   return (
     <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await saveNotificationSettings({ ...s, daily_digest_time: s.daily_digest_time.slice(0, 5), overdue_alert_time: s.overdue_alert_time.slice(0, 5), weekly_review_time: s.weekly_review_time.slice(0, 5), streak_alert_time: s.streak_alert_time.slice(0, 5), quiet_hours_start: s.quiet_hours_start.slice(0, 5), quiet_hours_end: s.quiet_hours_end.slice(0, 5) }); setMsg(r.ok ? "Guardado" : r.error); }); }}>
@@ -50,13 +49,13 @@ export function NotificationSettingsForm({ initial, showStreak = false }: { init
         <div className="flex flex-col gap-2 border-t border-border pt-3">
           <p className="text-sm font-medium">Días sin avisos</p>
           <p className="text-[13px] text-muted">Sin resumen, atrasadas, redes ni racha; los recordatorios con hora sí suenan.</p>
-          <span className="flex flex-wrap gap-1" role="group" aria-label="Días sin avisos">
+          <span className="grid max-w-xs grid-cols-7 gap-1 md:flex md:max-w-none md:flex-wrap" role="group" aria-label="Días sin avisos">
             {WEEK_DAYS.map((d) => {
               const off = (s.quiet_days ?? []).includes(d.n);
               return (
                 <button key={d.n} type="button" aria-pressed={off} aria-label={`${d.name}: ${off ? "sin avisos" : "con avisos"}`}
                   onClick={() => set("quiet_days", off ? (s.quiet_days ?? []).filter((x) => x !== d.n) : [...(s.quiet_days ?? []), d.n])}
-                  className={cn("flex size-11 items-center justify-center rounded-full border text-sm font-semibold md:size-9", off ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-muted")}>{d.short}</button>
+                  className={cn("flex aspect-square min-h-11 w-full items-center justify-center rounded-full border text-sm font-semibold md:size-9 md:min-h-0", off ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-muted")}>{d.short}</button>
               );
             })}
           </span>
@@ -65,7 +64,7 @@ export function NotificationSettingsForm({ initial, showStreak = false }: { init
 
       <ul className="divide-y divide-border rounded-2xl border border-border bg-surface px-4">
         <Alert title="Tareas" when="A la hora que pongas en el «Recordatorio» de cada tarea" on={s.task_reminders_enabled} onToggle={(v) => set("task_reminders_enabled", v)} />
-        <Alert title="Eventos con hora" when={leadLabel}>
+        <Alert title="Eventos con hora" when="Cuánto antes de que empiecen">
           <Select aria-label="Antelación de eventos" value={s.event_lead_minutes} onChange={(e) => set("event_lead_minutes", Number(e.target.value))} className="w-full sm:w-52">{lead(s.event_lead_minutes).map(([m, l]) => <option key={m} value={m}>{l}</option>)}</Select>
         </Alert>
         <Alert title="Resumen de la mañana" when={s.daily_digest_enabled ? `Cada día a las ${hh(s.daily_digest_time)}` : "Apagado"} on={s.daily_digest_enabled} onToggle={(v) => set("daily_digest_enabled", v)}>{time("daily_digest_time", "Hora del resumen")}</Alert>

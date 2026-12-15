@@ -117,7 +117,7 @@ export function SearchPalette() {
           <div className="flex min-h-14 flex-1 items-center gap-2.5 rounded-full border border-border bg-surface px-4 md:min-h-12">
             <Search className="size-5 shrink-0 text-muted" aria-hidden />
             <input
-              ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); setKind("all"); }} placeholder="Buscar en notas, tareas, pedidos y gastos…" aria-label="Buscar"
+              ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); setKind("all"); }} placeholder="Buscar en todo…" aria-label="Buscar"
               enterKeyHint="search" className="min-h-12 min-w-0 flex-1 bg-transparent text-[17px] font-semibold outline-none placeholder:font-normal placeholder:text-muted md:min-h-10 md:text-base"
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, ordered.length - 1)); }

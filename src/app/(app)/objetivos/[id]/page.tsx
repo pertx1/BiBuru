@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -34,10 +35,10 @@ export default async function ObjetivoPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <Link href="/objetivos" className="mb-1 inline-flex min-h-11 items-center text-sm text-muted hover:text-foreground">← Objetivos</Link>
+      <Link href="/objetivos" className="mb-1 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground"><ChevronLeft className="size-4" aria-hidden /> Objetivos</Link>
       <header className="mb-4 flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[2rem]">{goal.title}</h1>
+          <h1 className="font-display text-[2rem] leading-tight">{goal.title.replace(/(\d) (€|%)/g, "$1\u00a0$2")}</h1>
           {goal.description && <p className="mt-1 text-sm text-muted">{goal.description}</p>}
           <p className="mt-1 text-xs text-muted">{[biz?.name, goal.deadline && `hasta ${formatDate(goal.deadline)}`, goal.auto_source && `se actualiza solo: ${sources[goal.auto_source]}`].filter(Boolean).join(" · ")}</p>
         </div>

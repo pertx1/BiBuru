@@ -58,9 +58,9 @@ export function ChatView({ conversationId: initialId, initial, autoSend }: { con
     <div className="flex min-h-[calc(100dvh-14rem)] flex-col md:min-h-[calc(100dvh-10rem)]">
       <div className="flex-1 space-y-3 pb-4">
         {messages.length === 0 && (
-          <div className="rounded-xl border border-dashed border-border p-5">
-            <p className="flex items-center gap-2 text-sm font-medium"><Sparkles className="size-4 text-accent" aria-hidden /> Pregúntame por tus tareas, tus negocios o dime qué apuntar.</p>
-            <div className="mt-3 flex flex-wrap gap-2">{SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => send(s)} className="min-h-11 md:min-h-10 rounded-full border border-border bg-surface px-3 text-left text-sm hover:bg-surface-2">{s}</button>)}</div>
+          <div>
+            <p className="flex items-center gap-2 text-sm font-medium text-muted"><Sparkles className="size-4 text-accent" aria-hidden /> Prueba con…</p>
+            <div className="mt-3 flex flex-col items-start gap-2">{SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => send(s)} className="min-h-11 max-w-full rounded-2xl border border-border bg-surface px-4 py-2.5 text-left text-sm hover:bg-surface-2 md:min-h-10">{s}</button>)}</div>
           </div>
         )}
         {messages.map((m) => (

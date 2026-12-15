@@ -20,7 +20,12 @@ function when(iso: string, today: string) {
   const d = new Date(iso);
   const day = todayISO(d);
   const t = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(d);
-  return day === today ? `hoy ${t}` : `${formatDate(day)} ${t}`;
+  if (day === today) return `hoy ${t}`;
+  // Ayer y los días de este año sin el año: «ayer 19:38», «12 dic 19:38».
+  const y = new Date(`${today}T12:00:00Z`); y.setUTCDate(y.getUTCDate() - 1);
+  if (day === y.toISOString().slice(0, 10)) return `ayer ${t}`;
+  if (day.slice(0, 4) === today.slice(0, 4)) return `${new Date(`${day}T12:00:00Z`).toLocaleDateString("es-ES", { day: "numeric", month: "short", timeZone: "UTC" }).replace(".", "")} ${t}`;
+  return `${formatDate(day)} ${t}`;
 }
 
 export function InboxList({ items, today, nowTime, businesses = [], categories = [], aiEnabled = false }: { items: InboxItem[]; today: string; nowTime: string; businesses?: { id: string; name: string }[]; categories?: string[]; aiEnabled?: boolean }) {
@@ -82,7 +87,7 @@ export function InboxList({ items, today, nowTime, businesses = [], categories =
                 <button type="button" onClick={() => act(item, "note")} className="min-h-11 rounded-full px-2 font-semibold text-accent md:min-h-8">nota</button>
               </p>
             ) : (
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 <button type="button" onClick={() => act(item, "task")} className={btn}><CheckSquare className="size-4" aria-hidden /> Tarea</button>
                 <button type="button" onClick={() => act(item, "note")} className={btn}><FileText className="size-4" aria-hidden /> Nota</button>
                 <button type="button" onClick={() => act(item, "discard")} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted hover:text-danger md:min-h-9"><Trash2 className="size-4" aria-hidden /> Descartar</button>

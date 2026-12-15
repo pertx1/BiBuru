@@ -22,7 +22,7 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
   }));
   return (
     <>
-      <PageHeader title="Asistente" subtitle="Pregunta por tus datos o dile qué apuntar. Los gastos y pedidos siempre te los pide confirmar." />
+      <PageHeader title="Asistente" subtitle="Pregunta o dile qué apuntar. Gastos y pedidos, siempre con tu permiso." />
       <BudgetBanner />
       <ChatView conversationId={conversationId} initial={messages} autoSend={q || undefined} />
     </>

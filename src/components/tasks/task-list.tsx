@@ -106,7 +106,7 @@ export function TaskList({ groups, businesses, today, empty, emptyNode, compact 
   if (!visible.some((g) => g.tasks.length > 0) && !groups.some((g) => g.addHref)) {
     if (emptyNode) return <>{emptyNode}</>;
     return compact ? (
-      <div className="rounded-xl border border-dashed border-border p-4 text-center">
+      <div className="rounded-xl border border-border bg-surface p-4 text-center">
         <p className="font-semibold">{empty.title}</p>
         {empty.text && <p className="mt-1 text-sm text-muted">{empty.text}</p>}
       </div>
@@ -133,7 +133,7 @@ export function TaskList({ groups, businesses, today, empty, emptyNode, compact 
               </div>
             ))}
             {g.tasks.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-border px-4 py-3 text-sm text-muted">Nada este día.</p>
+              <p className="px-1 text-sm text-muted">Nada este día.</p>
             ) : (
               <ul className={cn(compact ? "overflow-hidden rounded-xl bg-surface [&>li+li_a]:shadow-[inset_0_1px_0_var(--border)]" : "flex flex-col gap-2.5")}>
                 {g.tasks.map((t) => {
