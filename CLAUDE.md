@@ -160,7 +160,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Reordenar categorías sin volver a analizar (`src/lib/favorites/recategorize.ts`, `feature = 'recategorize'`): título + resumen de 40 vídeos por llamada al modelo rápido. `saved_videos.recategorized_at` (null = pendiente; se reclama la tanda antes de llamar, porque las precargas de la página lanzan varias pasadas a la vez) y `category_manual` (elegida a mano: no se toca). Corre al abrir Favoritos, en el cron de vídeos y con «Reordenar vídeos con IA».
 
 ## Inicio personalizable y navegación
-- Barra lateral (`nav-items.ts`) sin Revisión ni Objetivos (a petición): siguen en «Más», en la barra inferior si se eligen y en sus widgets.
+- Barra lateral (`sidebarFor` en `src/lib/features.ts`; iconos en `nav-items.ts`) sin Revisión ni Objetivos (a petición): siguen en «Más», en la barra inferior si se eligen y en sus widgets.
 - Catálogo de widgets en `src/lib/home/layout.ts` (metadatos puros: grupo, tamaños, ajustes, vista previa, por defecto) y componentes en
   `src/components/home/registry.tsx`. **Añadir un widget** = crear su componente (async, carga sus datos) + darlo de alta en `WIDGETS` y en el registro.
 - Disposición y barra en `user_ui_prefs` (por usuario + espacio; RLS `user_id = auth.uid()`, como `push_subscriptions`: son preferencias personales).
@@ -332,6 +332,12 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   el asistente de configuración y PROFITY (y sus acciones lo comprueban) y puede ENCENDER «Módulo de producción» (otra cuenta lo conserva si ya estaba activo).
 - Ajustes en cinco bloques con atajos arriba: Cuenta, Avisos, Apariencia y menú, Funciones, Avanzado. Se mantienen `#sin-negocio`, `#revisiones`, `#redes`, `#claude`, `#widgets`.
   «Listas de YouTube» va dentro de «YouTube y vídeos». Objetivos NO se fusiona con Revisión (cambiaría la navegación del dueño).
+- **Versión simple (16/12)**: `featuresFor({ owner })` (`src/lib/features.ts`, pura) decide qué ve cada cuenta; servidor `getFeatures()`, al cliente por props. El dueño no ve NINGÚN cambio.
+  - Sin dueño: fuera Noticias, Favoritos (YouTube/TikTok/RSS/atajo), Widgets de iPhone, Conector de Claude y Proyectos. Nada se borra.
+  - URLs: `blockedRedirect` en `proxy.ts`. Acciones: `featureDenied`. Claves de widget/atajo/Claude: `isOwnerUserId`. Crons de noticias y vídeos: `ownerUserIds` (RPC `owner_user_ids`, solo servidor).
+  - Barra simple «Inicio · Vender · Crear · Tareas · Más» (`SIMPLE_TABS`): Vender = Negocios renombrado; `crear` abre Redes y cuenta en Calendario (`CreateTabs` arriba).
+  - Navegación siempre con `sectionsFor` / `visibleTabs` / `moreFor` / `sidebarFor`: lo guardado se respeta quitando lo oculto. Widgets: `filterLayout` y `hiddenWidgetGroups`.
+  - Función nueva solo del dueño = una bandera en `Features` + su regla ahí (y su test).
 
 ## Onboarding (cuenta, 15/12)
 - `/bienvenida` (fuera de `(app)`): `src/components/onboarding/onboarding.tsx` (cliente, sin zod) + `bienvenida/actions.ts` (`saveOnboardingProgress`, `finishOnboarding`).

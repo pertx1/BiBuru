@@ -533,3 +533,18 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - Días sin avisos (068): `profiles.quiet_days smallint[]` (0 = domingo, null = como siempre). Esos días no salen el resumen diario, las atrasadas ni
   los avisos de redes; los recordatorios de tareas y eventos con hora sí. Se eligen en la pantalla de silencio del onboarding y en Ajustes › Avisos.
   Noticias, revisiones y el aviso de ahorro no cambian (tienen su propio día u horario).
+
+### 16/12 · Versión simple para las cuentas que no son del dueño
+- Una sola regla, pura y con tests: `featuresFor({ owner })` en `src/lib/features.ts`. El servidor la calcula con `getFeatures()` (correo del JWT, sin otra llamada); el navegador recibe las listas ya hechas.
+- El dueño no ve ningún cambio: mismas secciones, nombres, orden de la barra lateral, barra por defecto, «Más», widgets y Ajustes (lo comprueban los tests).
+- Otras cuentas: sin Noticias, Favoritos de vídeos, Widgets de iPhone, Conector de Claude ni Proyectos. Nada se borra: solo se oculta.
+  - Las URLs las redirige el proxy (a Inicio; `/api/google` a Ajustes). Las acciones que crean o gastan IA lo comprueban (`featureDenied`).
+  - Las claves ya creadas (widget, atajo, Claude) dejan de valer para esas cuentas; los crons de Noticias y Vídeos solo trabajan para el dueño.
+  - Para saber qué ids son del dueño sin sesión: `owner_user_ids(correos)` (solo service_role, devuelve ids, nunca correos) con caché de 10 min.
+  - El conector de Claude no se desconecta si la comprobación falla por la base de datos (como con la clave).
+- Barra simple «Inicio · Vender · Crear · Tareas · Más».
+  - Vender = Negocios con otro nombre e icono (no hay página nueva).
+  - Crear = nueva clave de sección (`crear`) que abre Redes y está activa también en Calendario; arriba de las dos, «Contenido | Calendario».
+  - «Más» no repite lo que ya va dentro de una pestaña. En escritorio, las 4 arriba y el resto bajo «Más».
+- No se pisa lo elegido: una barra guardada se respeta quitando lo oculto; si no queda nada, la simple. El onboarding de una cuenta que no es del dueño guarda la barra simple (`tabsFor(biz, { simple })`).
+- Pendiente: la búsqueda del Asistente (chat) aún puede citar vídeos antiguos; el módulo de producción ya era del dueño (Facturas y PROFITY, sin cambios).

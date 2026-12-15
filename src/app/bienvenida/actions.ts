@@ -102,7 +102,8 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
     }
 
     // La app se adapta: barra inferior e Inicio según el tipo y lo encendido. Solo esta cuenta nueva y sin pisar nada guardado.
-    const ui = uiPrefsFor(adapt);
+    // Cuentas que no son del dueño: barra simple «Inicio · Vender · Crear · Tareas · Más» (ver `src/lib/features.ts`).
+    const ui = uiPrefsFor(adapt, { simple: !(await isOwner()) });
     const { error: uiErr } = await supabase.from("user_ui_prefs").upsert(
       { user_id: userId, workspace_id: workspaceId, mobile_tabs: ui.mobile_tabs, home_widgets: ui.home_widgets as unknown as Json, seeded_widgets: ui.seeded_widgets },
       { onConflict: "user_id,workspace_id", ignoreDuplicates: true },

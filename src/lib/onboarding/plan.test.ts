@@ -185,6 +185,12 @@ describe("onboarding · preguntas y tipos nuevos (16/12)", () => {
     expect(tabsFor({ kind: "resale", modules: ["sales", "goals"] })).not.toContain("redes");
     expect(tabsFor(null)).toEqual(["inicio", "tareas", "calendario", "notas", "ahorro"]);
   });
+  it("cuentas que no son del dueño: barra simple «Inicio · Vender · Crear · Tareas» (sin perfil, lo personal)", () => {
+    expect(tabsFor({ kind: "resale", modules: modulesFor("resale") }, { simple: true })).toEqual(["inicio", "negocios", "crear", "tareas"]);
+    expect(tabsFor({ kind: "creator", modules: modulesFor("creator") }, { simple: true })).toEqual(["inicio", "negocios", "crear", "tareas"]);
+    expect(tabsFor(null, { simple: true })).toEqual(["inicio", "tareas", "calendario", "notas"]);
+    expect(uiPrefsFor({ kind: "resale", modules: modulesFor("resale") }, { simple: true }).mobile_tabs).toEqual(["inicio", "negocios", "crear", "tareas"]);
+  });
 
   it("Inicio: widgets del catálogo, sin repetir y según el tipo", () => {
     const types = (k: Kind | null, mods = k ? modulesFor(k) : []) => homeLayoutFor(k === null && mods.length === 0 ? null : { kind: k, modules: mods }).map((w) => w.type);

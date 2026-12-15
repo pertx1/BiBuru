@@ -5,6 +5,7 @@
 import { addMonths } from "@/lib/dates";
 import { SEED_WIDGETS, WIDGET_BY_TYPE, type WidgetInstance } from "@/lib/home/layout";
 import type { SectionKey } from "@/lib/home/nav";
+import { SIMPLE_TABS } from "@/lib/features";
 import {
   GOAL_NETWORKS, KINDS, STATEMENTS, USE_CASES,
   type AgeRange, type AlertId, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type KindFamily, type ModuleId, type StatementId, type UseCase,
@@ -128,8 +129,11 @@ const hasAny = (m: readonly ModuleId[], ...xs: ModuleId[]) => xs.some((x) => m.i
 /**
  * Barra inferior para la cuenta nueva (como mucho 5; «Más» va aparte). Solo secciones que encajan con lo encendido:
  * tienda → Negocios primero; contenido → Redes y Calendario primero; servicios → Negocios y Calendario. Sin perfil: lo personal.
+ * Cuentas que no son del dueño (`simple`, ver `src/lib/features.ts`): siempre la barra simple «Inicio · Vender · Crear · Tareas»
+ * (sin perfil: Inicio · Tareas · Calendario · Notas); «Más» lleva el resto.
  */
-export function tabsFor(biz: Biz): SectionKey[] {
+export function tabsFor(biz: Biz, o: { simple?: boolean } = {}): SectionKey[] {
+  if (o.simple) return biz ? [...SIMPLE_TABS] : ["inicio", "tareas", "calendario", "notas"];
   if (!biz) return ["inicio", "tareas", "calendario", "notas", "ahorro"];
   const m = biz.modules;
   const money = hasAny(m, "sales", "stock", "expenses", "production");
@@ -172,8 +176,8 @@ export function homeLayoutFor(biz: Biz): WidgetInstance[] {
 }
 
 /** Preferencias de interfaz que se guardan al terminar. `seeded_widgets` lleva los fijos para que Inicio no los añada después. */
-export function uiPrefsFor(biz: Biz): { mobile_tabs: SectionKey[]; home_widgets: WidgetInstance[]; seeded_widgets: string[] } {
-  return { mobile_tabs: tabsFor(biz), home_widgets: homeLayoutFor(biz), seeded_widgets: SEED_WIDGETS.map((s) => s.type) };
+export function uiPrefsFor(biz: Biz, o: { simple?: boolean } = {}): { mobile_tabs: SectionKey[]; home_widgets: WidgetInstance[]; seeded_widgets: string[] } {
+  return { mobile_tabs: tabsFor(biz, o), home_widgets: homeLayoutFor(biz), seeded_widgets: SEED_WIDGETS.map((s) => s.type) };
 }
 
 /**

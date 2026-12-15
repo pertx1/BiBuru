@@ -1,3 +1,4 @@
+import { getFeatures } from "@/lib/features-server";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { z } from "zod";
@@ -13,7 +14,7 @@ export const metadata = { title: "Nueva tarea" };
 /** Alta completa (el «+» de Tareas). Admite `?negocio=`, `?objetivo=`, `?categoria=`, `?fecha=hoy|manana|AAAA-MM-DD` y `?volver=`. */
 export default async function NuevaTareaPage({ searchParams }: { searchParams: Promise<{ negocio?: string; objetivo?: string; categoria?: string; fecha?: string; volver?: string }> }) {
   const sp = await searchParams;
-  const [now, businesses, goals, categories] = await Promise.all([getNow(), listBusinesses(), listGoals({ status: "active" }), listCategories()]);
+  const [now, businesses, goals, categories] = await Promise.all([getNow(), listBusinesses(), listGoals({ status: "active" }), getFeatures().then((f) => (f.projects ? listCategories() : []))]);
   const uuid = z.uuid();
   const businessId = sp.negocio && uuid.safeParse(sp.negocio).success && businesses.some((b) => b.id === sp.negocio) ? sp.negocio : null;
   const goalId = sp.objetivo && uuid.safeParse(sp.objetivo).success && goals.some((g) => g.id === sp.objetivo) ? sp.objetivo : null;
