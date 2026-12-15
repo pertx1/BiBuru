@@ -99,7 +99,7 @@ export async function RedesView({ sp, businessId, basePath }: { sp: RedesSP; bus
       {view === "estadisticas" && (
         accounts.length
           ? <SocialStats accounts={accounts} current={single?.id ?? null} days={days} {...await accountStats(statsIds, from, to, prevFrom)} to={to} prevFrom={prevFrom} nowMs={nowMs} href={(o) => keep({ vista: "estadisticas", dias: String(days), cuenta: single?.id, ...o })} />
-          : <EmptyState size="inline" buru="think" title="Aún sin" highlight="estadísticas" text="Conecta una cuenta para ver sus cifras. Se guarda una foto de los datos cada día para tener tu propio histórico." />
+          : <EmptyState size="inline" buru="think" title="Aún sin" highlight="estadísticas" text="Conecta Instagram o TikTok y verás qué te funciona. Guardamos una foto de tus cifras cada día para que tengas tu histórico." />
       )}
       {!accountsFirst && accountsBlock}
     </div>

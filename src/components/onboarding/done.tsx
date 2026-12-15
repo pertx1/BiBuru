@@ -71,7 +71,7 @@ export function DoneStep({ nick, bizName, created, firstStep, path, goalText, to
         </div>
         <div className="absolute -top-3 -right-4"><Buru size={96} /></div>
       </div>
-      <h1 className="mt-5 text-center font-display text-[1.9rem] leading-[1.05]">Bienvenido a tu <Hl>segundo cerebro</Hl></h1>
+      <h1 className="mt-5 text-center font-display text-[1.9rem] leading-[1.05]">Todo listo para <Hl>empezar</Hl></h1>
       <p className="mt-1 text-center text-sm text-muted">Tu camino con Buru: {path.length} pasos. {current >= 0 ? `Vas por el ${current + 1}.` : "¡Todos hechos!"}</p>
       <StepsMap path={path} current={current} />
     </Screen>

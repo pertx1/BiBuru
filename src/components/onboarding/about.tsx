@@ -3,10 +3,10 @@
 import { Check, EyeOff, Pencil, Plus } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { AGE_RANGES, HEARD_FROM, HEARD_OTHER_MAX, STAGES, USE_CASES, type AgeRange, type HeardFrom, type Stage, type UseCase } from "@/lib/onboarding/catalog";
+import { AGE_RANGES, HEARD_FROM, HEARD_OTHER_MAX, STAGES, STARTS, USE_CASES, type AgeRange, type HeardFrom, type Stage, type StartPoint, type UseCase } from "@/lib/onboarding/catalog";
 import { cn } from "@/lib/utils";
 import { Buru } from "./buru";
-import { HEARD_ICONS, STAGE_ICONS, USE_ICONS } from "./icons";
+import { HEARD_ICONS, STAGE_ICONS, START_ICONS, USE_ICONS } from "./icons";
 import { Ghost, Hl, Primary, Screen, Title } from "./ui";
 
 /**
@@ -49,13 +49,64 @@ export function NameStep({ name, setName, onNext }: { name: string; setName: (v:
   );
 }
 
+/**
+ * De dónde parte (primera pregunta tras el nombre): cuatro losetas, una sola respuesta. Al elegir, Buru dice en una línea
+ * qué va a preparar; la respuesta preselecciona las preguntas siguientes (`applyStart`).
+ */
+export function StartStep({ nick, value, onChange, onNext }: { nick: string; value: StartPoint | null; onChange: (v: StartPoint) => void; onNext: () => void }) {
+  const [last, setLast] = useState<StartPoint | null>(null);
+  const cur = STARTS.find((s) => s.id === value) ?? null;
+  return (
+    <Screen footer={<Primary onClick={onNext} disabled={!value} arrow={!!value}>{value ? "Continuar" : "Elige una"}</Primary>}>
+      <Title align="left" sub="Así te preparo lo que te hace falta. Lo puedes cambiar luego.">
+        {nick ? <>{nick}, ¿ya vendes, ya creas o <Hl>empiezas de cero</Hl>?</> : <>¿Ya vendes, ya creas o <Hl>empiezas de cero</Hl>?</>}
+      </Title>
+      <div className="mt-6 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Desde dónde empiezas">
+        {STARTS.map((s, k) => {
+          const Icon = START_ICONS[s.id];
+          const on = value === s.id;
+          return (
+            <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => { setLast(s.id); onChange(s.id); }}
+              className={cn("ob-piece relative flex min-h-[8.5rem] flex-col justify-start gap-3 rounded-[22px] border p-4 text-left active:scale-[0.98]",
+                on ? "key-primary border-transparent bg-accent text-accent-foreground" : "border-border bg-surface", on && last === s.id && "ob-beat")}
+              style={{ "--i": k } as React.CSSProperties}>
+              {on && last === s.id && <span className="ob-ring" aria-hidden />}
+              <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-full transition-transform duration-300 [transition-timing-function:var(--ob-spring)]",
+                on ? "scale-[1.15] bg-white/20" : "bg-accent-soft text-accent")}>
+                <Icon className="size-6" aria-hidden />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="font-display text-[1.12rem] leading-tight">{s.label}</span>
+                <span className={cn("mt-0.5 text-[0.8rem] leading-snug", on ? "text-white/85" : "text-muted")}>{s.hint}</span>
+              </span>
+              <span className={cn("absolute top-3 right-3 flex size-6 items-center justify-center rounded-full", on ? "bg-white text-accent" : "border-2 border-border")} aria-hidden>
+                {on && <Check className="ob-check size-3.5" strokeWidth={3} />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {cur && (
+        <p key={cur.id} className="ob-drop-msg mt-5 flex items-center gap-3 rounded-[22px] border border-border bg-surface p-3 text-[0.95rem] leading-snug" aria-live="polite">
+          <Image src="/brand/buru-128.webp" alt="" width={36} height={36} className="size-9 shrink-0" />
+          {cur.next}
+        </p>
+      )}
+    </Screen>
+  );
+}
+
 /** Para qué: losetas de dos columnas con el icono en una burbuja que crece al elegir (015 + 018). Varias a la vez. */
-export function UseStep({ nick, value, onChange, onNext }: { nick: string; value: UseCase[]; onChange: (v: UseCase[]) => void; onNext: () => void }) {
+export function UseStep({ nick, value, onChange, onNext, fresh }: { nick: string; value: UseCase[]; onChange: (v: UseCase[]) => void; onNext: () => void; fresh?: boolean }) {
   const [last, setLast] = useState<UseCase | null>(null);
   const n = value.length;
   return (
     <Screen footer={<Primary onClick={onNext} disabled={!n}>{n ? <>Continuar · <span key={n} className="ob-roll">{n}</span> {n === 1 ? "elegida" : "elegidas"}</> : "Elige al menos una"}</Primary>}>
-      <Title align="left" sub="Marca todo lo que encaje contigo.">{nick ? <>{nick}, ¿para qué vas a <Hl>usar BiBuru</Hl>?</> : <>¿Para qué vas a <Hl>usar BiBuru</Hl>?</>}</Title>
+      {fresh ? (
+        <Title align="left" sub="Marca lo que te apetezca probar. Empezamos poco a poco.">{nick ? <>{nick}, ¿por dónde te gustaría <Hl>empezar</Hl>?</> : <>¿Por dónde te gustaría <Hl>empezar</Hl>?</>}</Title>
+      ) : (
+        <Title align="left" sub="Marca todo lo que encaje contigo.">{nick ? <>{nick}, ¿para qué vas a <Hl>usar BiBuru</Hl>?</> : <>¿Para qué vas a <Hl>usar BiBuru</Hl>?</>}</Title>
+      )}
       <div className="mt-6 grid grid-cols-2 gap-3">
         {USE_CASES.map((u, k) => {
           const Icon = USE_ICONS[u.id];

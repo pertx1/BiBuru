@@ -689,3 +689,13 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 - **Test sin guardar nada**: el resultado va en `?r=<tipo>` para compartirlo (Web Share o copiar enlace). Puntúa tipos del catálogo del onboarding y la ruta sale de `routeFor` como alguien que empieza;
   las 3 misiones omiten «Empieza tu ruta» (se marca sola al crear la cuenta). El cliente solo carga `quiz.ts` (sin Zod ni misiones); el resultado lo pinta el servidor.
 - **Capturas nuevas** con datos de ejemplo de reventa (nombres inventados, sin nada de los negocios reales) y la versión de una cuenta nueva (`OWNER_EMAILS` distinto), en `public/conoce/`.
+## 16/12 · Enfoque «Gana dinero en redes, aunque empieces hoy»
+- **Mensaje y público**: gente de 15 a 30 años que vende o crea en redes (o quiere empezar). Tres piezas: EMPIEZA (Ruta, misiones y racha), VENDE (pedidos, cobros, stock),
+  CREA (contenido y redes). Frase: «Tus pedidos, tu contenido y tu dinero en un sitio. Y si empiezas de cero, te guiamos paso a paso.»
+- **Dónde cambia el texto**: login (titular + subtítulo + «¿Qué es BiBuru?» a `/conoce`), descripción de `layout.tsx` y `manifest.ts`, privacidad, intro y final de la bienvenida,
+  acuerdo de la promesa según el punto de partida, vacíos de Pedidos/Negocios/Redes y promesas de las rutas «primera-venta» y «mil-seguidores».
+  Cabeceras de Vender (`/negocios`) y Crear (`/redes`) solo con `features.simpleNav`: el dueño sigue viendo «Negocios» y «Redes» como siempre.
+- **Pregunta nueva** tras el nombre: «¿Ya vendes, ya creas o empiezas de cero?» (`STARTS`: sell/create/both/zero). Se guarda en el jsonb `profiles.onboarding.start` (sin migración).
+  - Preselecciona (`presetFor`/`applyStart`, nunca pisa lo tocado a mano): vendo → «Vendo productos» + «Estoy empezando»; creo → «Creo contenido»; las dos → ambos; de cero → etapa «Tengo una idea» y la pantalla de uso pregunta «¿Por dónde te gustaría empezar?». El tipo sale de `suggestKind`.
+  - Ruta (`routeFor(…, start)`): de cero → la de empezar de su familia (primera venta / primer cliente / 1.000 seguidores); vendo → «numeros-claros» (contenido → 1.000 seguidores); creo → «mil-seguidores»; las dos → regla de siempre. `loadRuta` también lo lee.
+  - Barra e Inicio (solo cuentas que no son del dueño, sin quitar nada): creo → «Crear» antes de «Vender»; de cero → «Ruta» tras Inicio. En Inicio, vendo sube pedidos y cobros bajo «Tu ruta»; creo, los de redes.

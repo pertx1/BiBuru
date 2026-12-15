@@ -6,6 +6,7 @@ import { PeriodSelector } from "@/components/businesses/period-selector";
 import { StatsPanel } from "@/components/businesses/stats-panel";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
+import { getFeatures } from "@/lib/features-server";
 import { isOwner } from "@/lib/owner-server";
 import { getTotalsWithPrevious, listBusinesses } from "@/lib/data";
 import { formatEUR, variationPct } from "@/lib/money";
@@ -17,11 +18,14 @@ export default async function NegociosPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const { preset, period } = periodFromParams(sp);
   const showArchived = sp.archivados === "1";
-  const [businesses, totals, owner] = await Promise.all([listBusinesses(showArchived), getTotalsWithPrevious(period), isOwner()]);
+  const [businesses, totals, owner, features] = await Promise.all([listBusinesses(showArchived), getTotalsWithPrevious(period), isOwner(), getFeatures()]);
 
   return (
     <>
-      <PageHeader title="Negocios" subtitle="Todos tus negocios de un vistazo." />
+      {/* Cuentas nuevas (barra simple): la sección se llama «Vender». El dueño la ve como siempre. */}
+      {features.simpleNav
+        ? <PageHeader title="Vender" subtitle="Tus pedidos de todos los chats, tus cobros y tu stock." />
+        : <PageHeader title="Negocios" subtitle="Todos tus negocios de un vistazo." />}
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <BusinessFormButton canProduction={owner} />
         <Link href={showArchived ? "/negocios" : "/negocios?archivados=1"} className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-2">
@@ -31,7 +35,7 @@ export default async function NegociosPage({ searchParams }: { searchParams: Pro
 
       {businesses.length === 0 ? (
         <EmptyState icon={Briefcase} title="Crea tu primer negocio">
-          Pulsa «Nuevo negocio». Después podrás registrar pedidos y gastos, ver estadísticas e importar tus datos de PROFITY.
+          Pulsa «Nuevo negocio» y apunta ahí cada venta, venga de Instagram, WhatsApp o en persona. Así ves lo que ganas de verdad.
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-6">

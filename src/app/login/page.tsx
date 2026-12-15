@@ -11,11 +11,17 @@ export default async function LoginPage({
   const projectRef = (() => { try { return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname.split(".")[0]; } catch { return "?"; } })();
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-8 px-6 pt-safe pb-safe">
-      <div className="flex flex-col gap-1">
-        {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
-        <img src="/brand/buru.webp" alt="" width={128} height={128} className="mb-1 size-32 drop-shadow-[0_18px_30px_rgb(25_81_252/0.35)]" />
-        <h1 className="font-display text-[3rem] lowercase">biburu</h1>
-        <p className="text-sm text-muted">Tu segundo cerebro para negocios y día a día. <a href="/conoce" className="whitespace-nowrap font-medium text-foreground underline underline-offset-4">¿Qué es?</a></p>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- imagen estática de la marca */}
+          <img src="/brand/buru.webp" alt="" width={72} height={72} className="size-[4.5rem] drop-shadow-[0_14px_24px_rgb(25_81_252/0.35)]" />
+          <p className="font-display text-[2rem] lowercase leading-none">biburu</p>
+        </div>
+        <h1 className="font-display text-[2.1rem] leading-[1.05] tracking-[-0.02em]">Gana dinero en redes, <span className="text-accent-text">aunque empieces hoy</span>.</h1>
+        <p className="text-[0.95rem] leading-snug text-muted">
+          Tus pedidos, tu contenido y tu dinero en un sitio. Y si empiezas de cero, te guiamos paso a paso.{" "}
+          <a href="/conoce" className="whitespace-nowrap font-medium text-foreground underline underline-offset-4">¿Qué es BiBuru?</a>
+        </p>
       </div>
       {error === "perfil" ? (
         <div role="alert" className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger/5 p-4 text-sm">

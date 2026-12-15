@@ -12,6 +12,20 @@ export const USE_CASES = [
 ] as const;
 export type UseCase = (typeof USE_CASES)[number]["id"];
 
+/**
+ * Primera pregunta tras el nombre (enfoque «Gana dinero en redes, aunque empieces hoy»): de dónde parte.
+ * Se guarda en `profiles.onboarding.start` (jsonb, sin columna) y preselecciona uso, etapa, ruta, barra e Inicio (`plan.ts`).
+ * `next`: lo que Buru promete en una línea al elegirla.
+ */
+export const STARTS = [
+  { id: "sell", label: "Vendo", hint: "Ropa, reventa, encargos…", next: "Te pongo delante tus pedidos, cobros y stock." },
+  { id: "create", label: "Creo contenido", hint: "TikTok, Instagram, YouTube", next: "Te pongo delante tu contenido y tus redes." },
+  { id: "both", label: "Las dos", hint: "Vendo y publico", next: "Pedidos y contenido, a la par." },
+  { id: "zero", label: "Empiezo de cero", hint: "Aún no vendo ni publico", next: "Te guío paso a paso: misiones cortas y una racha." },
+] as const;
+export type StartPoint = (typeof STARTS)[number]["id"];
+export const START_IDS = STARTS.map((s) => s.id) as StartPoint[];
+
 /** `prep`: lo que Buru deja preparado en ese punto (se enseña en el carrusel del camino). */
 export const STAGES = [
   { id: "idea", label: "Tengo una idea", hint: "Aún no he empezado", prep: ["Primeros pasos para arrancar", "Notas para tus ideas", "Un objetivo pequeño y alcanzable"] },

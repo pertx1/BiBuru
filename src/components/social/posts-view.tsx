@@ -127,7 +127,7 @@ export function PostsView({ posts, accounts, businesses, today, openId, used, li
           })}
         </nav>}
         <h3 className="text-sm font-semibold">Próximas y borradores</h3>
-        {upcoming.length ? <ul className="flex flex-col gap-2">{upcoming.map((p) => <Row key={p.id} p={p} />)}</ul> : <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">Nada programado. Pulsa «Nueva publicación» o «Usar como idea» en un vídeo de Favoritos.</p>}
+        {upcoming.length ? <ul className="flex flex-col gap-2">{upcoming.map((p) => <Row key={p.id} p={p} />)}</ul> : <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">Nada programado. Pulsa «Nueva publicación» y deja lista la semana: publicar con colchón es publicar sin quemarte.</p>}
         {done.length > 0 && <><h3 className="mt-2 text-sm font-semibold">Hechas</h3><ul className="flex flex-col gap-2">{done.slice(0, 30).map((p) => <Row key={p.id} p={p} />)}</ul></>}
       </section>
       {current && <PostEditor key={current.id} post={current} accounts={accounts} businesses={businesses} today={today} metrics={metrics} onOpen={(id) => { setOpen(id); router.refresh(); }} onClose={() => { setOpen(null); router.refresh(); }} />}

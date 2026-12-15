@@ -1,8 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import {
-  AGE_RANGE_IDS, APPAREL_MODE_IDS, GOAL_NETWORK_IDS, HEARD_FROM_IDS, HEARD_OTHER_MAX, KIND_IDS, MODULE_IDS, PROFILE_COLORS, STAGE_IDS, STATEMENT_IDS, USE_CASE_IDS,
-  type AgeRange, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type ModuleId, type StatementId, type UseCase,
+  AGE_RANGE_IDS, APPAREL_MODE_IDS, GOAL_NETWORK_IDS, HEARD_FROM_IDS, HEARD_OTHER_MAX, KIND_IDS, MODULE_IDS, PROFILE_COLORS, STAGE_IDS, START_IDS, STATEMENT_IDS, USE_CASE_IDS,
+  type AgeRange, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type ModuleId, type StartPoint, type StatementId, type UseCase,
 } from "./catalog";
 import { STEPS } from "./plan";
 
@@ -11,6 +11,8 @@ const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora no válida");
 const ageRange = z.enum(AGE_RANGE_IDS as [AgeRange, ...AgeRange[]]).nullable();
 const heardFrom = z.enum(HEARD_FROM_IDS as [HeardFrom, ...HeardFrom[]]).nullable();
 const heardFromOther = z.string().trim().max(HEARD_OTHER_MAX).nullable();
+// «¿Ya vendes, ya creas o empiezas de cero?» (se guarda en el jsonb `profiles.onboarding`).
+const start = z.enum(START_IDS as [StartPoint, ...StartPoint[]]).nullable();
 const statements = z.partialRecord(z.enum(STATEMENT_IDS as [StatementId, ...StatementId[]]), z.boolean());
 
 export const answersSchema = z.object({
@@ -41,11 +43,12 @@ export const answersSchema = z.object({
   ageRange: ageRange.optional(),
   heardFrom: heardFrom.optional(),
   heardFromOther: heardFromOther.optional(),
+  start: start.optional(),
 });
 
 /** Progreso a medias: todo opcional (se guarda en cada «Continuar»). */
 export const progressSchema = z.object({
   step: z.enum(STEPS),
   answers: z.object({ name: name.optional(), useCases: answersSchema.shape.useCases.optional(), stage: answersSchema.shape.stage.optional(), statements: statements.optional(),
-    ageRange: ageRange.optional(), heardFrom: heardFrom.optional(), heardFromOther: heardFromOther.optional() }),
+    ageRange: ageRange.optional(), heardFrom: heardFrom.optional(), heardFromOther: heardFromOther.optional(), start: start.optional() }),
 });

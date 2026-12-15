@@ -394,6 +394,9 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   `ignoreDuplicates` (nunca pisa); categorías de gasto `expenseCategoriesFor`; primeros pasos por tipo.
 - Canales: `suggestChannels` (usados en el negocio + los de `businesses.kind`) como chips y datalist en el pedido; nada en BD. «Web» solo para tienda online y digitales (marca pagado).
 - Edad y origen se cambian en Ajustes › Cuenta › «Sobre ti» (`saveAboutYou`).
+- Primera pregunta tras el nombre: «¿Ya vendes, ya creas o empiezas de cero?» (`STARTS`, paso `start`), en el jsonb `profiles.onboarding.start` (sin migración). Preselecciona uso y etapa (`applyStart`, sin pisar lo tocado),
+  la ruta (`routeFor(kind, stage, hasBiz, start)`: de cero → la de empezar de su familia, vendo → «numeros-claros», creo → «mil-seguidores») y el orden de barra e Inicio (`uiPrefsFor({ start })`, solo no dueño, sin quitar nada).
+  Mensaje del producto: «Gana dinero en redes, aunque empieces hoy» (login, metadatos, manifest, bienvenida y vacíos; ver `docs/DECISIONES.md`).
 
 ## Comisiones por canal
 - `channel_fees` (por espacio, FK compuesta al negocio): canal + `percent_bp` (0–5000) + `fixed_cents` (0–100 €), única por negocio y `channel_key` (`fee_channel_key`: sin mayúsculas ni acentos).

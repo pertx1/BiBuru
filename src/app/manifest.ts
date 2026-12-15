@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "BiBuru",
     short_name: "BiBuru",
-    description: "Tu segundo cerebro para negocios y día a día.",
+    description: "Gana dinero en redes, aunque empieces hoy. Tus pedidos, tu contenido y tu dinero en un sitio.",
     lang: "es-ES",
     start_url: "/",
     scope: "/",

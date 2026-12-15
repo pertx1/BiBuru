@@ -4,30 +4,32 @@ import { CalendarDays, Check, Mail, PenLine } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { formatDate } from "@/lib/dates";
+import type { StartPoint } from "@/lib/onboarding/catalog";
 import { letterDate } from "@/lib/onboarding/plan";
 import { cn } from "@/lib/utils";
 import { Ghost, Hl, Primary, Screen, Title } from "./ui";
 
 /** Compromiso: el acuerdo firmado (082, firma con luz 063), la racha de la primera semana (083) y la carta al futuro (085). */
-export function PromiseStep({ nick, bizName, hasSales, goalText, today, letter, setLetter, onSigned, onStreak, onDone }: {
-  nick: string; bizName: string | null; hasSales: boolean; goalText: string | null; today: string;
+export function PromiseStep({ nick, start, bizName, hasSales, goalText, today, letter, setLetter, onSigned, onStreak, onDone }: {
+  nick: string; start?: StartPoint | null; bizName: string | null; hasSales: boolean; goalText: string | null; today: string;
   letter: string; setLetter: (v: string) => void; onSigned: () => void; onStreak: (on: boolean) => void; onDone: () => void;
 }) {
   const [phase, setPhase] = useState<"sign" | "streak" | "letter">("sign");
-  if (phase === "sign") return <Contract nick={nick} bizName={bizName} hasSales={hasSales} today={today} onDone={() => { onSigned(); setPhase("streak"); }} />;
+  if (phase === "sign") return <Contract nick={nick} start={start ?? null} bizName={bizName} hasSales={hasSales} today={today} onDone={() => { onSigned(); setPhase("streak"); }} />;
   if (phase === "streak") return <Streak today={today} onDone={(on) => { onStreak(on); setPhase("letter"); }} />;
   return <Letter nick={nick} bizName={bizName} goalText={goalText} today={today} letter={letter} setLetter={setLetter} onDone={onDone} />;
 }
 
-function Contract({ nick, bizName, hasSales, today, onDone }: { nick: string; bizName: string | null; hasSales: boolean; today: string; onDone: () => void }) {
+function Contract({ nick, start, bizName, hasSales, today, onDone }: { nick: string; start: StartPoint | null; bizName: string | null; hasSales: boolean; today: string; onDone: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const [signed, setSigned] = useState(false);
   const [glow, setGlow] = useState(0);
+  // Lo que promete depende de dónde parte: quien empieza de cero se compromete con su ruta; quien crea, con un ritmo que aguante.
   const items = [
-    bizName && hasSales ? `Apuntaré cada pedido y cada gasto de ${bizName}, aunque sea pequeño.` : "Apuntaré lo que se me ocurra en cuanto se me ocurra.",
-    "Miraré mis números y mi semana cada lunes, 5 minutos.",
-    hasSales ? "Cobraré lo que me deben antes de fin de mes." : "Haré primero lo importante de cada día.",
+    bizName && hasSales ? `Apuntaré cada pedido y cada gasto de ${bizName}, aunque sea pequeño.` : start === "create" ? "Apuntaré cada idea de vídeo en cuanto se me ocurra." : "Apuntaré lo que se me ocurra en cuanto se me ocurra.",
+    start === "zero" ? "Haré una misión de mi ruta cada semana, aunque sea pequeña." : "Miraré mis números y mi semana cada lunes, 5 minutos.",
+    hasSales ? "Cobraré lo que me deben antes de fin de mes." : start === "create" ? "Publicaré a un ritmo que pueda aguantar, sin quemarme." : "Haré primero lo importante de cada día.",
   ];
   const [checks, setChecks] = useState([true, true, false]);
 
