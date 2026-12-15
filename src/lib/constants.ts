@@ -11,5 +11,5 @@ export const ORDER_STATUS_COLOR: Record<OrderStatus, string> = {
   enviado: "#404040", sin_llegar: "#d4000a", cancelado: "#737373",
 };
 
-export const BUSINESS_ICONS = ["briefcase", "shirt", "shopping-bag", "store", "palette", "camera", "code", "utensils", "dumbbell", "music", "home", "sparkles"] as const;
+export const BUSINESS_ICONS = ["briefcase", "shirt", "shopping-bag", "store", "palette", "camera", "code", "utensils", "dumbbell", "music", "home", "sparkles", "repeat", "download", "wand", "aperture", "video"] as const;
 export const BUSINESS_COLORS = ["#404040", "#525252", "#6b6b6b", "#737373", "#8c8c8c", "#a3a3a3"]; // grises (estilo monocromo)

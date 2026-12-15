@@ -1,13 +1,16 @@
 import "server-only";
 import { z } from "zod";
 import {
-  GOAL_NETWORK_IDS, KIND_IDS, MODULE_IDS, PROFILE_COLORS, STAGE_IDS, STATEMENT_IDS, USE_CASE_IDS,
-  type GoalNetwork, type Kind, type ModuleId, type StatementId, type UseCase,
+  AGE_RANGE_IDS, APPAREL_MODE_IDS, GOAL_NETWORK_IDS, HEARD_FROM_IDS, HEARD_OTHER_MAX, KIND_IDS, MODULE_IDS, PROFILE_COLORS, STAGE_IDS, STATEMENT_IDS, USE_CASE_IDS,
+  type AgeRange, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type ModuleId, type StatementId, type UseCase,
 } from "./catalog";
 import { STEPS } from "./plan";
 
 const name = z.string().trim().max(80);
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora no válida");
+const ageRange = z.enum(AGE_RANGE_IDS as [AgeRange, ...AgeRange[]]).nullable();
+const heardFrom = z.enum(HEARD_FROM_IDS as [HeardFrom, ...HeardFrom[]]).nullable();
+const heardFromOther = z.string().trim().max(HEARD_OTHER_MAX).nullable();
 const statements = z.partialRecord(z.enum(STATEMENT_IDS as [StatementId, ...StatementId[]]), z.boolean());
 
 export const answersSchema = z.object({
@@ -20,6 +23,7 @@ export const answersSchema = z.object({
     kind: z.enum(KIND_IDS as [Kind, ...Kind[]]).nullable(),
     color: z.enum(PROFILE_COLORS),
     modules: z.array(z.enum(MODULE_IDS as [ModuleId, ...ModuleId[]])).max(7),
+    apparelMode: z.enum(APPAREL_MODE_IDS as [ApparelMode, ...ApparelMode[]]).nullable().optional(),
   }).nullable(),
   goal: z.number().int().min(0).max(10_000_000).nullable(),
   digestTime: hhmm,
@@ -29,10 +33,15 @@ export const answersSchema = z.object({
   quiet: z.object({ start: hhmm, end: hhmm }).nullable().optional(),
   letter: z.string().trim().max(1000).nullable().optional(),
   pledged: z.boolean().optional(),
+  // Preguntas del 16/12 (se pueden saltar): edad y por dónde nos conoció.
+  ageRange: ageRange.optional(),
+  heardFrom: heardFrom.optional(),
+  heardFromOther: heardFromOther.optional(),
 });
 
 /** Progreso a medias: todo opcional (se guarda en cada «Continuar»). */
 export const progressSchema = z.object({
   step: z.enum(STEPS),
-  answers: z.object({ name: name.optional(), useCases: answersSchema.shape.useCases.optional(), stage: answersSchema.shape.stage.optional(), statements: statements.optional() }),
+  answers: z.object({ name: name.optional(), useCases: answersSchema.shape.useCases.optional(), stage: answersSchema.shape.stage.optional(), statements: statements.optional(),
+    ageRange: ageRange.optional(), heardFrom: heardFrom.optional(), heardFromOther: heardFromOther.optional() }),
 });

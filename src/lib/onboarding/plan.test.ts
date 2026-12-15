@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { normalizeLayout, SEED_WIDGETS, WIDGET_BY_TYPE } from "@/lib/home/layout";
+import { normalizeTabs } from "@/lib/home/nav";
+import { AGE_RANGE_IDS, HEARD_FROM_IDS, KIND_IDS, KINDS, type Kind } from "./catalog";
 import {
-  chapterOf, chaptersFor, clampGoal, firstName, firstSteps, goalEquivalents, goalFor, inQuiet, letterDate, modulesFor, needsBusiness, progressOf,
-  quietLength, shiftTime, sliderToValue, stepsFor, suggestKind, typeDigit, understood, valueToSlider,
+  channelsFor, chapterOf, chaptersFor, clampGoal, expenseCategoriesFor, familyOf, firstName, firstSteps, goalEquivalents, goalFor, homeLayoutFor, inQuiet,
+  letterDate, modulesFor, needsBusiness, progressOf, quietLength, shiftTime, sliderToValue, stepsFor, suggestKind, tabsFor, typeDigit, uiPrefsFor,
+  understood, valueToSlider,
 } from "./plan";
 
 describe("onboarding · propuesta", () => {
@@ -116,5 +120,111 @@ describe("onboarding · propuesta", () => {
     expect(shiftTime("23:45", 30)).toBe("00:15");
     expect(shiftTime("00:00", -30)).toBe("23:30");
     expect(letterDate("2026-11-30")).toBe("2027-02-28");
+  });
+});
+
+describe("onboarding · preguntas y tipos nuevos (16/12)", () => {
+  it("edad y origen van en la parte 1, tras el nombre y antes de las frases", () => {
+    const all = stepsFor(["products"], goalFor(modulesFor("online_shop")));
+    expect(all.indexOf("age")).toBe(all.indexOf("name") + 1);
+    expect(all.indexOf("heard")).toBeGreaterThan(all.indexOf("use"));
+    expect(all.indexOf("heard")).toBeLessThan(all.indexOf("statements"));
+    expect(chapterOf(["products"], "age")).toBe(0);
+    expect(chapterOf(["products"], "heard")).toBe(0);
+    expect(AGE_RANGE_IDS).toContain("undisclosed");
+    expect(HEARD_FROM_IDS).toEqual(["tiktok", "instagram", "youtube", "friend", "google", "other"]);
+  });
+
+  it("los tipos nuevos existen con sus módulos y «Otra cosa» va la última", () => {
+    expect(KIND_IDS.at(-1)).toBe("other");
+    expect(modulesFor("resale")).toEqual(["sales", "stock", "expenses", "social", "goals"]);
+    expect(modulesFor("digital")).not.toContain("stock");
+    expect(modulesFor("ugc")).toContain("content");
+    expect(modulesFor("custom_made")).toContain("stock");
+    expect(modulesFor("photo_video")).toEqual(["sales", "expenses", "content", "goals"]);
+    for (const k of KINDS) expect(k.modules.length).toBeGreaterThan(0);
+  });
+
+  it("ropa personalizada: estampar enciende Producción (solo dueño); comprar hecho, no", () => {
+    expect(modulesFor("custom_apparel", { allowProduction: true, apparelMode: "print" })).toContain("production");
+    expect(modulesFor("custom_apparel", { allowProduction: true, apparelMode: null })).toContain("production");
+    expect(modulesFor("custom_apparel", { allowProduction: true, apparelMode: "stock" })).not.toContain("production");
+    expect(modulesFor("custom_apparel", { allowProduction: false, apparelMode: "print" })).not.toContain("production");
+    expect(modulesFor("custom_apparel", { apparelMode: "stock" })).toEqual(["sales", "stock", "expenses", "content", "social", "goals"]);
+  });
+
+  it("primeros pasos propios de cada tipo nuevo", () => {
+    const steps = (kind: Kind, apparelMode: "print" | "stock" | null = null) =>
+      firstSteps({ useCases: ["products"], statements: {}, business: { name: "A", kind, color: "#1951fc", modules: modulesFor(kind), apparelMode } });
+    expect(steps("resale").join()).toMatch(/Vinted/);
+    expect(steps("digital").join()).toMatch(/Gumroad/);
+    expect(steps("ugc").join()).toMatch(/marca/);
+    expect(steps("custom_made").join()).toMatch(/encargo personalizado/);
+    expect(steps("photo_video").join()).toMatch(/sesión/);
+    expect(steps("custom_apparel", "print").join()).toMatch(/DTF/);
+    expect(steps("custom_apparel", "stock").join()).toMatch(/por talla/);
+    for (const k of KIND_IDS) {
+      const s = steps(k);
+      expect(s.length).toBeGreaterThanOrEqual(3);
+      expect(s.length).toBeLessThanOrEqual(5);
+      expect(new Set(s).size).toBe(s.length);
+    }
+  });
+
+  it("barra inferior: válida, ≤ 5, empieza en Inicio y encaja con lo encendido", () => {
+    for (const k of KIND_IDS) {
+      const t = tabsFor({ kind: k, modules: modulesFor(k) });
+      expect(normalizeTabs(t)).toEqual(t);
+      expect(t[0]).toBe("inicio");
+      expect(t).toContain("tareas");
+    }
+    expect(tabsFor({ kind: "resale", modules: modulesFor("resale") }).slice(0, 2)).toEqual(["inicio", "negocios"]);
+    expect(tabsFor({ kind: "creator", modules: modulesFor("creator") }).slice(0, 3)).toEqual(["inicio", "redes", "calendario"]);
+    expect(tabsFor({ kind: "photo_video", modules: modulesFor("photo_video") })).toContain("calendario");
+    expect(tabsFor({ kind: "personal_brand", modules: modulesFor("personal_brand") })).not.toContain("negocios");
+    expect(tabsFor({ kind: "resale", modules: ["sales", "goals"] })).not.toContain("redes");
+    expect(tabsFor(null)).toEqual(["inicio", "tareas", "calendario", "notas", "ahorro"]);
+  });
+
+  it("Inicio: widgets del catálogo, sin repetir y según el tipo", () => {
+    const types = (k: Kind | null, mods = k ? modulesFor(k) : []) => homeLayoutFor(k === null && mods.length === 0 ? null : { kind: k, modules: mods }).map((w) => w.type);
+    for (const k of KIND_IDS) {
+      const l = homeLayoutFor({ kind: k, modules: modulesFor(k) });
+      expect(l.length).toBeGreaterThanOrEqual(5);
+      expect(normalizeLayout(l)).toEqual(l); // sobrevive a la normalización tal cual
+      expect(new Set(l.map((w) => w.type)).size).toBe(l.length);
+      for (const w of l) expect(WIDGET_BY_TYPE.has(w.type)).toBe(true);
+    }
+    expect(types("resale").slice(0, 3)).toEqual(["finance-summary", "orders", "stock-missing"]);
+    expect(types("creator").slice(0, 2)).toEqual(["social-followers", "social-upcoming"]);
+    expect(types("photo_video").slice(0, 2)).toEqual(["pending-receivables", "tasks-today"]);
+    expect(types("photo_video")).toContain("agenda-today");
+    // Sin el módulo, no sale su widget.
+    expect(types("digital")).not.toContain("stock-missing");
+    expect(types("personal_brand")).not.toContain("orders");
+    expect(types("ugc")).not.toContain("social-followers");
+    expect(homeLayoutFor({ kind: "resale", modules: modulesFor("resale") }).find((w) => w.type === "orders")?.settings.show).toBe("pending");
+    expect(types(null)).toContain("savings");
+  });
+
+  it("preferencias completas: los widgets fijos ya cuentan como añadidos", () => {
+    const p = uiPrefsFor({ kind: "resale", modules: modulesFor("resale") });
+    expect(p.seeded_widgets).toEqual(SEED_WIDGETS.map((s) => s.type));
+    expect(p.mobile_tabs.length).toBeLessThanOrEqual(5);
+    expect(familyOf(null)).toBe("services");
+    expect(familyOf("ugc")).toBe("content");
+  });
+
+  it("categorías de gasto y canales por tipo (solo con el módulo)", () => {
+    expect(expenseCategoriesFor("photo_video", modulesFor("photo_video")).map((c) => c.name)).toEqual(["Equipo", "Desplazamientos"]);
+    expect(expenseCategoriesFor("personal_brand", modulesFor("personal_brand"))).toEqual([]);
+    expect(expenseCategoriesFor("resale", ["sales"])).toEqual([]);
+    for (const k of KIND_IDS) for (const c of expenseCategoriesFor(k, modulesFor(k))) {
+      expect(c.color).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(c.name.length).toBeLessThanOrEqual(60);
+    }
+    expect(channelsFor("resale", modulesFor("resale"))).toEqual(["Vinted", "Wallapop", "En persona"]);
+    expect(channelsFor("digital", modulesFor("digital"))).toEqual(["Gumroad", "Hotmart", "Web"]);
+    expect(channelsFor("creator", modulesFor("creator"))).toEqual([]);
   });
 });

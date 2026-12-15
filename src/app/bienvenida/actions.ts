@@ -4,7 +4,7 @@ import { getContext } from "@/lib/context";
 import { isOwner } from "@/lib/owner-server";
 import { KINDS } from "@/lib/onboarding/catalog";
 import { formatDate, todayISO } from "@/lib/dates";
-import { firstSteps, goalFor, letterDate, needsBusiness } from "@/lib/onboarding/plan";
+import { expenseCategoriesFor, firstSteps, goalFor, letterDate, needsBusiness, uiPrefsFor } from "@/lib/onboarding/plan";
 import { answersSchema, progressSchema } from "@/lib/onboarding/schema";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -16,9 +16,11 @@ export async function saveOnboardingProgress(input: unknown): Promise<void> {
   if (!p.success) return;
   const { supabase, userId } = await getContext();
   const a = p.data.answers;
-  const patch: { onboarding_step: string; onboarding: Json; display_name?: string; use_cases?: string[] } = { onboarding_step: p.data.step, onboarding: a as Json };
+  const patch: { onboarding_step: string; onboarding: Json; display_name?: string; use_cases?: string[]; age_range?: string | null; heard_from?: string | null; heard_from_other?: string | null } = { onboarding_step: p.data.step, onboarding: a as Json };
   if (a.name) patch.display_name = a.name;
   if (a.useCases) patch.use_cases = a.useCases;
+  if (a.ageRange !== undefined) patch.age_range = a.ageRange;
+  if (a.heardFrom !== undefined) { patch.heard_from = a.heardFrom; patch.heard_from_other = a.heardFrom === "other" ? a.heardFromOther || null : null; }
   await supabase.from("profiles").update(patch).eq("user_id", userId).is("onboarded_at", null);
 }
 
@@ -41,9 +43,14 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
     overdue_alert_enabled: a.alerts.overdue, social_alerts_enabled: a.alerts.social,
   } : {};
   const quiet = a.quiet ? { quiet_hours_start: a.quiet.start, quiet_hours_end: a.quiet.end } : {};
+  // Edad y origen: se pueden saltar (null). El texto de «Otro» solo si eligió «Otro».
+  const about = {
+    age_range: a.ageRange ?? null, heard_from: a.heardFrom ?? null,
+    heard_from_other: a.heardFrom === "other" ? a.heardFromOther?.trim() || null : null,
+  };
   const saved = { stage: a.stage, statements: a.statements, goalNetwork: a.goalNetwork ?? null, pledged: a.pledged === true } as Json;
   let claim = supabase.from("profiles")
-    .update({ onboarding_step: "building", display_name: a.name, use_cases: a.useCases, daily_digest_time: a.digestTime, onboarding: saved, ...alerts, ...quiet })
+    .update({ onboarding_step: "building", display_name: a.name, use_cases: a.useCases, daily_digest_time: a.digestTime, onboarding: saved, ...about, ...alerts, ...quiet })
     .eq("user_id", userId).is("onboarded_at", null);
   claim = current.onboarding_step === null ? claim.is("onboarding_step", null) : claim.eq("onboarding_step", current.onboarding_step);
   const { data: claimed, error: claimErr } = await claim.select("id");
@@ -53,19 +60,23 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
   const created: string[] = [];
   try {
     let businessId: string | null = null;
+    let adapt: Parameters<typeof uiPrefsFor>[0] = null;
     const biz = needsBusiness(a.useCases) ? a.business : null;
     if (biz) {
       const owner = await isOwner();
-      const modules = owner ? biz.modules : biz.modules.filter((m) => m !== "production");
+      // Producción: solo el dueño la enciende, y en «Ropa personalizada» solo si estampa.
+      const apparelMode = biz.kind === "custom_apparel" ? biz.apparelMode ?? null : null;
+      const modules = owner && apparelMode !== "stock" ? biz.modules : biz.modules.filter((m) => m !== "production");
       const kind = KINDS.find((k) => k.id === biz.kind);
       const spec = goalFor(modules);
       const goalTitle = spec && a.goal ? spec.title(a.goal, spec.type === "followers" ? a.goalNetwork : null) : null;
       const { data, error } = await supabase.from("businesses").insert({
         workspace_id: workspaceId, user_id: userId, name: biz.name, color: biz.color, icon: kind?.icon ?? "briefcase",
-        kind: biz.kind, modules, onboarded_at: new Date().toISOString(), goal_hint: goalTitle, production_enabled: modules.includes("production"),
+        kind: biz.kind, modules, apparel_mode: apparelMode, onboarded_at: new Date().toISOString(), goal_hint: goalTitle, production_enabled: modules.includes("production"),
       }).select("id").single();
       if (error) throw new Error(`negocio: ${error.message}`);
       businessId = data.id;
+      adapt = { kind: biz.kind, modules };
       created.push(`Tu perfil «${biz.name}»`);
 
       if (spec && a.goal && goalTitle) {
@@ -77,7 +88,23 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
         });
         if (gErr) console.error("[onboarding] objetivo:", gErr.message); else created.push(`Tu objetivo: ${goalTitle.toLowerCase()}`);
       }
+
+      // Categorías de gasto propias del tipo (la tabla ya existe; si el nombre está, no se duplica).
+      const cats = expenseCategoriesFor(biz.kind, modules);
+      if (cats.length) {
+        const { error: cErr } = await supabase.from("expense_categories")
+          .upsert(cats.map((c) => ({ workspace_id: workspaceId, user_id: userId, ...c })), { onConflict: "workspace_id,name", ignoreDuplicates: true });
+        if (cErr) console.error("[onboarding] categorías:", cErr.message); else created.push(`Gastos con ${cats.map((c) => c.name.toLowerCase()).join(" y ")}`);
+      }
     }
+
+    // La app se adapta: barra inferior e Inicio según el tipo y lo encendido. Solo esta cuenta nueva y sin pisar nada guardado.
+    const ui = uiPrefsFor(adapt);
+    const { error: uiErr } = await supabase.from("user_ui_prefs").upsert(
+      { user_id: userId, workspace_id: workspaceId, mobile_tabs: ui.mobile_tabs, home_widgets: ui.home_widgets as unknown as Json, seeded_widgets: ui.seeded_widgets },
+      { onConflict: "user_id,workspace_id", ignoreDuplicates: true },
+    );
+    if (uiErr) console.error("[onboarding] inicio y barra:", uiErr.message); else created.push("Inicio y barra inferior a tu medida");
 
     const steps = firstSteps({ useCases: a.useCases, statements: a.statements, business: biz });
     if (steps.length) {

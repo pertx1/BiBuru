@@ -52,4 +52,32 @@ d("Borrado de cuenta", () => {
       await db.query("rollback");
     }
   });
+
+  it("onboarding: edad, origen y modo de ropa con sus límites; la persona los guarda en su perfil", async () => {
+    const u = (await db.query("insert into auth.users (email) values ('onb@x.com') returning id")).rows[0].id;
+    const ws = (await db.query("select id from workspaces where owner_id=$1", [u])).rows[0].id;
+    // Por defecto, vacío (las cuentas antiguas no cambian).
+    expect((await db.query("select age_range, heard_from, heard_from_other from profiles where user_id=$1", [u])).rows[0])
+      .toEqual({ age_range: null, heard_from: null, heard_from_other: null });
+    await expect(db.query("update profiles set age_range='12' where user_id=$1", [u])).rejects.toThrow(/age_range/);
+    await expect(db.query("update profiles set heard_from='radio' where user_id=$1", [u])).rejects.toThrow(/heard_from/);
+    await expect(db.query("update profiles set heard_from_other=repeat('x', 81) where user_id=$1", [u])).rejects.toThrow(/heard_from_other/);
+    await expect(db.query("insert into businesses (workspace_id,user_id,name,apparel_mode) values ($1,$2,'R','both')", [ws, u])).rejects.toThrow(/apparel_mode/);
+    await expect(db.query("insert into businesses (workspace_id,user_id,name,kind) values ($1,$2,'R','lemonade')", [ws, u])).rejects.toThrow(/kind/);
+    for (const kind of ["resale", "digital", "custom_made", "photo_video", "ugc"]) {
+      await db.query("insert into businesses (workspace_id,user_id,name,kind) values ($1,$2,$3,$3)", [ws, u, kind]);
+    }
+    await db.query("insert into businesses (workspace_id,user_id,name,kind,apparel_mode) values ($1,$2,'Ropa','custom_apparel','stock')", [ws, u]);
+
+    await db.query("begin");
+    try {
+      await db.query("set local role authenticated");
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [u]);
+      await db.query("update profiles set age_range='18_24', heard_from='other', heard_from_other='Un pódcast' where user_id=$1", [u]);
+      expect((await db.query("select age_range, heard_from, heard_from_other from profiles")).rows).toEqual([{ age_range: "18_24", heard_from: "other", heard_from_other: "Un pódcast" }]);
+      await db.query("update profiles set age_range='undisclosed', heard_from=null, heard_from_other=null where user_id=$1", [u]);
+    } finally {
+      await db.query("rollback");
+    }
+  });
 });

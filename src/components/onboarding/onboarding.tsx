@@ -9,12 +9,12 @@ import { formatDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import {
   KINDS, MODULES, PROFILE_COLORS, STAGES, USE_CASES,
-  type AlertId, type GoalNetwork, type Kind, type ModuleId, type StatementId, type UseCase,
+  type AgeRange, type AlertId, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type ModuleId, type StatementId, type UseCase,
 } from "@/lib/onboarding/catalog";
 import {
   chapterOf, chaptersFor, firstName, firstSteps, goalFor, letterDate, modulesFor, needsBusiness, progressOf, stepsFor, suggestKind, understood, type Step,
 } from "@/lib/onboarding/plan";
-import { NameStep, StageStep, UseStep } from "./about";
+import { AgeStep, HeardStep, NameStep, StageStep, UseStep } from "./about";
 import { BuildStep, type Layer } from "./build";
 import { BusinessStep, KindStep, ModulesStep } from "./business";
 import { DoneStep } from "./done";
@@ -31,6 +31,9 @@ export type Initial = {
   useCases: UseCase[];
   stage: string | null;
   statements: Partial<Record<StatementId, boolean>>;
+  ageRange: AgeRange | null;
+  heardFrom: HeardFrom | null;
+  heardFromOther: string;
   digestTime: string;
   quiet: { start: string; end: string };
   today: string; // ISO, Europe/Madrid
@@ -51,6 +54,10 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
   const [useCases, setUseCases] = useState<UseCase[]>(initial.useCases);
   const [stage, setStage] = useState<string | null>(initial.stage);
   const [statements, setStatements] = useState(initial.statements);
+  const [ageRange, setAgeRange] = useState<AgeRange | null>(initial.ageRange);
+  const [heardFrom, setHeardFrom] = useState<HeardFrom | null>(initial.heardFrom);
+  const [heardOther, setHeardOther] = useState(initial.heardFromOther);
+  const [apparelMode, setApparelMode] = useState<ApparelMode | null>(null);
   const [bizName, setBizName] = useState("");
   const [color, setColor] = useState<string>(PROFILE_COLORS[0]);
   const [kind, setKind] = useState<Kind | null>(null);
@@ -74,18 +81,25 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
   const biz = withBiz ? bizName.trim() || nick || "Mi negocio" : null;
   const goalTitle = goalSpec && goal ? goalSpec.title(goal, goalSpec.type === "followers" ? network : null) : null;
   const goalShort = goalSpec && goal ? (goalSpec.type === "revenue" ? `${thousands(goal)} €/mes` : `${thousands(goal)} seguidores`) : null;
-  const steps1 = firstSteps({ useCases, statements, business: withBiz ? { name: biz ?? "", kind, color, modules } : null });
+  const steps1 = firstSteps({ useCases, statements, business: withBiz ? { name: biz ?? "", kind, color, modules, apparelMode } : null });
 
-  function answersNow() {
-    return { name: name.trim(), useCases, stage, statements };
+  type Saved = { ageRange?: AgeRange | null; heardFrom?: HeardFrom | null };
+  function answersNow(patch: Saved = {}) {
+    const a = { ageRange, heardFrom, ...patch };
+    return { name: name.trim(), useCases, stage, statements, ...a, heardFromOther: a.heardFrom === "other" ? heardOther.trim() || null : null };
   }
-  function go(to: Step, opts: { back?: boolean } = {}) {
+  function go(to: Step, opts: { back?: boolean; patch?: Saved } = {}) {
     setBack(opts.back === true);
     setStep(to);
     if (typeof window !== "undefined") window.scrollTo({ top: 0 });
-    if (!["build", "done"].includes(to)) void saveOnboardingProgress({ step: to, answers: answersNow() }).catch(() => {});
+    if (!["build", "done"].includes(to)) void saveOnboardingProgress({ step: to, answers: answersNow(opts.patch) }).catch(() => {});
   }
+  /** Siguiente paso. Sin argumentos: se pasa tal cual como manejador de clic (nunca recibe el evento). */
   function next() {
+    advance();
+  }
+  /** `patch`: lo que se acaba de cambiar en el mismo toque (el estado aún no se ha actualizado), p. ej. al saltar. */
+  function advance(patch?: Saved) {
     const i = steps.indexOf(step);
     let to = steps[i + 1] ?? "done";
     // Al entrar en el perfil, se proponen tipo y módulos según lo que ha contado.
@@ -93,7 +107,7 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
     if (to === "goal" && goal === null && goalSpec) setGoal(goalSpec.initial);
     if (to === "goal" && !goalSpec) to = steps[i + 2] ?? "pause2";
     if (to === "notify") setNotify((n) => ({ ...n, alerts: { ...n.alerts, social: modules.includes("social") || modules.includes("content") } }));
-    go(to);
+    go(to, { patch });
   }
   function prev() {
     const i = steps.indexOf(step);
@@ -151,9 +165,18 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
 
         {step === "name" && <NameStep name={name} setName={setName} onNext={next} />}
 
+        {step === "age" && (
+          <AgeStep nick={nick} value={ageRange} onChange={setAgeRange} onNext={next} onSkip={() => { setAgeRange(null); advance({ ageRange: null }); }} />
+        )}
+
         {step === "use" && <UseStep nick={nick} value={useCases} onChange={setUseCases} onNext={next} />}
 
         {step === "stage" && <StageStep value={stage} onChange={setStage} onNext={next} />}
+
+        {step === "heard" && (
+          <HeardStep value={heardFrom} other={heardOther} onChange={setHeardFrom} onOther={setHeardOther} onNext={next}
+            onSkip={() => { setHeardFrom(null); advance({ heardFrom: null }); }} />
+        )}
 
         {step === "statements" && <StatementsStep value={statements} onChange={setStatements} onDone={next} />}
 
@@ -164,8 +187,9 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
         {step === "business" && <BusinessStep name={bizName} setName={setBizName} color={color} setColor={setColor} onNext={next} />}
 
         {step === "kind" && (
-          <KindStep name={biz ?? ""} color={color} kind={kind} modules={modules} onNext={next}
-            onPick={(k) => { setKind(k); setModules(modulesFor(k, { allowProduction })); }} />
+          <KindStep name={biz ?? ""} color={color} kind={kind} modules={modules} apparelMode={apparelMode} onNext={next}
+            onPick={(k) => { setKind(k); setModules(modulesFor(k, { allowProduction, apparelMode })); }}
+            onApparel={(m) => { setApparelMode(m); setModules(modulesFor(kind, { allowProduction, apparelMode: m })); }} />
         )}
 
         {step === "modules" && (
@@ -193,9 +217,10 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
           <BuildStep layers={layers}
             run={() => finishOnboarding({
               name: name.trim(), useCases, stage, statements, digestTime: notify.digestTime,
-              business: withBiz ? { name: biz ?? "Mi negocio", kind, color, modules } : null,
+              business: withBiz ? { name: biz ?? "Mi negocio", kind, color, modules, apparelMode: kind === "custom_apparel" ? apparelMode : null } : null,
               goal: goalSpec ? goal : null, goalNetwork: goalSpec?.type === "followers" ? network : null,
               alerts: notify.alerts as Record<AlertId, boolean>, quiet: notify.quiet, letter: letter.trim() || null, pledged,
+              ageRange, heardFrom, heardFromOther: heardFrom === "other" ? heardOther.trim() || null : null,
             })}
             onDone={(items) => { setCreated(items); go("done"); }} />
         )}
