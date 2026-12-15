@@ -1,5 +1,5 @@
 // Mini "Supabase" local para pruebas manuales (no forma parte de CI):
-//   /rest/v1 -> PostgREST (3001), /auth/v1/user -> usuario del JWT, /auth/v1/admin/users -> lista de usuarios.
+//   /rest/v1 -> PostgREST (3001), /auth/v1/user -> usuario del JWT, /auth/v1/admin/users -> lista de usuarios (y /<id> uno).
 // Ver scripts/e2e/README.md
 import http from "node:http";
 import crypto from "node:crypto";
@@ -49,6 +49,16 @@ http.createServer((req, res) => {
   }
   if (url.pathname === "/storage/v1/__files") return json(res, 200, [...files.keys()]);
   if (url.pathname.startsWith("/storage/v1/")) return void storage(req, res, url).catch((e) => json(res, 500, { message: String(e) }));
+  // Un usuario por id (getUserById): lo usa la descarga de TikTok para saber si es el dueño.
+  if (url.pathname.startsWith("/auth/v1/admin/users/")) {
+    const tok = (req.headers.authorization ?? "").replace("Bearer ", "");
+    const c = tok && verify(tok);
+    if (!c || c.role !== "service_role") { res.writeHead(403, { "content-type": "application/json" }); return res.end('{"msg":"forbidden"}'); }
+    const u = JSON.parse(process.env.MOCK_USERS ?? "[]").find((x) => x.id === url.pathname.split("/").pop());
+    if (!u) { res.writeHead(404, { "content-type": "application/json" }); return res.end('{"msg":"User not found"}'); }
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString(), ...u }));
+  }
   if (url.pathname === "/auth/v1/admin/users") {
     const tok = (req.headers.authorization ?? "").replace("Bearer ", "");
     const c = tok && verify(tok);

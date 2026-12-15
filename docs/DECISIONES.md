@@ -503,3 +503,15 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - Recordar pago no envía nada: abre WhatsApp, Instagram o correo con el texto y apunta la fecha.
 - Descansos por persona (no por espacio): descansa quien descansa. La publicación asistida se aplaza, no se salta.
 - Contador DAC7 descartado por ahora (a petición).
+
+## Vuelve la descarga de vídeos de TikTok, solo para el dueño (16/12)
+- A petición del dueño («da igual que no sea legal del todo»): se recupera lo quitado el 14/12 (commit 12402ed). Con su cuenta, el análisis baja
+  el vídeo (página pública con cookies → respaldo tikwm.com) y la IA lo ve entero; si falla, sigue como el 14/12 (oEmbed: título, autor, portada + «Subir el vídeo»).
+- Solo el dueño: `isOwner()` con sesión; en el cron y en segundo plano, `isOwnerEmail` con el correo del usuario (`auth.admin.getUserById`, 10 min en memoria).
+  Las demás cuentas siguen con la vía oficial: así una app que se venda no baja vídeos de TikTok de nadie más.
+- Interruptor: `TIKTOK_DOWNLOAD=off` lo apaga del todo; `TIKTOK_FETCH_FALLBACK=off` quita solo tikwm. Mismas protecciones que antes (solo https a
+  TikTok/sus CDN/tikwm, comprobado en cada redirección; máx. 50 MB; 12 s la página, 30 s el vídeo).
+- El cron vuelve a poner en cola, de 5 en 5 y una sola vez, los TikTok del dueño analizados solo con texto (`tiktok_fetch` null u «ok» sin vídeo completo);
+  tras intentarlo queda «ok» (con vídeo) o «failed» (no se repite; en la ficha, «Reintentar con el vídeo»).
+- Riesgo asumido: va contra las condiciones de TikTok (pueden bloquear la IP de Vercel o cambiar la página; tikwm es un tercero sin garantías).
+  `scripts/e2e/tiktok-video.mjs` vuelve (el usuario de prueba es dueño).

@@ -16,6 +16,7 @@ import { decryptSecret } from "@/lib/favorites/crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { newShareToken } from "@/lib/favorites/share";
 import type { ActionResult } from "@/lib/schemas";
+import { isOwner } from "@/lib/owner-server";
 
 const uuid = z.uuid();
 const STATUSES = ["por_ver", "visto", "aplicado", "archivado"] as const;
@@ -155,7 +156,8 @@ export async function confirmAnalysis(id: string, mode: "video" | "light"): Prom
   if (!hasGeminiKey()) return { ok: false, error: "La IA no está configurada (falta GEMINI_API_KEY)." };
   const a = await actorOf();
   const admin = createAdminClient();
-  const ctx = await adminVideoContext(admin, a.userId, a.workspaceId);
+  // Con sesión, el dueño se decide con `isOwner()` (bajar el vídeo de TikTok solo para él).
+  const ctx = await adminVideoContext(admin, a.userId, a.workspaceId, { owner: await isOwner() });
   if (!ctx) return { ok: false, error: "Perfil no encontrado" };
   const { data: v } = await a.supabase.from("saved_videos").select("id").eq("id", id).eq("workspace_id", a.workspaceId).maybeSingle();
   if (!v) return { ok: false, error: "Vídeo no encontrado" };

@@ -18,6 +18,8 @@ import { recategorizePending, syncStaleFeeds } from "@/lib/favorites/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { STATUS_LABELS } from "@/lib/favorites/labels";
 import { cn } from "@/lib/utils";
+import { isOwner } from "@/lib/owner-server";
+import { tiktokDownloadEnabled } from "@/lib/favorites/tiktok-video";
 
 export const metadata = { title: "Favoritos" };
 type SP = { estado?: string; cat?: string; neg?: string; q?: string; orden?: string; abrir?: string };
@@ -109,7 +111,7 @@ export default async function FavoritosPage({ searchParams }: { searchParams: Pr
             Pega un enlace de YouTube o TikTok arriba, o conecta tu cuenta de YouTube en Ajustes para traer tus «Me gusta».
           </EmptyState>
         ) : (
-          <VideoList videos={videos} categories={categories} businesses={businesses} tags={Object.fromEntries([...tags].map(([k, v]) => [k, v.map((t) => ({ id: t.id, name: t.name, color: t.color }))]))} costs={costs} openId={opened} />
+          <VideoList videos={videos} categories={categories} businesses={businesses} tags={Object.fromEntries([...tags].map(([k, v]) => [k, v.map((t) => ({ id: t.id, name: t.name, color: t.color }))]))} costs={costs} openId={opened} tiktokDownload={tiktokDownloadEnabled(await isOwner())} />
         )}
       </div>
     </>
