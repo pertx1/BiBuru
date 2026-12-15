@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Tarea" };
 
+const chip = "inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-foreground";
+
 /** Detalle de una tarea (adonde lleva la notificación): acciones rápidas, subtareas, edición y eliminar. */
 export default async function TareaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -36,25 +38,25 @@ export default async function TareaPage({ params }: { params: Promise<{ id: stri
     <div className="mx-auto w-full max-w-xl">
       <Link href={biz ? `/tareas?f=${biz.id}` : "/tareas"} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground md:min-h-10"><ChevronLeft className="size-4" aria-hidden /> Tareas</Link>
       <PageHeader title={task.title} />
-      <div className="-mt-4 mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-        <span className={cn("font-medium", prio.text)}>{prio.emoji} {prio.label}</span>
-        {when && <span className={cn(overdue && "font-medium text-danger")}>{when}</span>}
-        {biz && <span className="inline-flex items-center gap-1.5"><BusinessIcon name={biz.icon} color={biz.color} className="size-5 rounded-md" />{biz.name}</span>}
-        {task.repeat !== "none" && <span className="inline-flex items-center gap-1"><Repeat className="size-4" aria-hidden />{describeRepeat(task.repeat as RepeatKind, task.repeat_days, task.due_date)}</span>}
-        {remind && <span className="inline-flex items-center gap-1"><AlarmClock className="size-4" aria-hidden />Aviso {whenLabel(remind.date, remind.time, now.date)?.toLowerCase()}</span>}
-        {done && <span className="font-medium text-good">Completada</span>}
+      <div className="-mt-3 mb-5 flex flex-wrap items-center gap-2 text-sm">
+        <span className={cn(chip, "font-semibold", prio.text)}>{prio.emoji} {prio.label}</span>
+        {when && <span className={cn(chip, overdue && "font-semibold text-danger")}>{when}</span>}
+        {biz && <span className={chip}><BusinessIcon name={biz.icon} color={biz.color} className="size-5 rounded-md" />{biz.name}</span>}
+        {task.repeat !== "none" && <span className={chip}><Repeat className="size-4" aria-hidden />{describeRepeat(task.repeat as RepeatKind, task.repeat_days, task.due_date)}</span>}
+        {remind && <span className={chip}><AlarmClock className="size-4" aria-hidden />Aviso {whenLabel(remind.date, remind.time, now.date)?.toLowerCase()}</span>}
+        {done && <span className={cn(chip, "font-semibold text-good")}>Completada</span>}
       </div>
-      {task.notes && <p className="mb-5 whitespace-pre-wrap rounded-xl bg-surface-2 p-3 text-sm">{task.notes}</p>}
+      {task.notes && <p className="mb-5 whitespace-pre-wrap rounded-xl border border-border bg-surface p-4 text-[15px]">{task.notes}</p>}
 
       <div className="flex flex-col gap-6">
         <TaskQuickActions id={task.id} done={done} />
         <SubtaskEditor taskId={task.id} subtasks={task.subtasks} />
-        <section aria-label="Editar" className="rounded-2xl border border-border bg-surface p-4">
+        <section aria-label="Editar" className="rounded-xl border border-border bg-surface p-4 md:p-5">
           <h2 className="mb-4 text-sm font-semibold">Editar</h2>
           <TaskForm key={task.updated_at} taskId={task.id} initial={fields} categories={categories} businesses={businesses.map((b) => ({ id: b.id, name: b.name, color: b.color, icon: b.icon }))}
             goals={goals.map((g) => ({ id: g.id, title: g.title }))} today={now.date} returnTo={`/tareas/${task.id}`} />
         </section>
-        <DeleteTaskButton id={task.id} />
+        <DeleteTaskButton id={task.id} back={biz ? `/tareas?f=${biz.id}` : "/tareas"} />
       </div>
     </div>
   );

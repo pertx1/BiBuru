@@ -20,8 +20,8 @@ export default async function BandejaPage() {
   const autoApplied = (auto.data ?? []).filter((r) => (r.proposal as { auto?: boolean } | null)?.auto === true);
   return (
     <>
-      <PageHeader title="Bandeja de entrada" subtitle="Lo que has apuntado y aún no has clasificado. Un toque y listo." />
-      <BudgetBanner />
+      <PageHeader title="Bandeja de entrada" subtitle={items.length > 0 ? `${items.length} por clasificar. Lo que apuntaste deprisa; Buru propone dónde va.` : "Lo que apuntaste deprisa. Buru propone dónde va."} />
+      <BudgetBanner variant="rest" />
       <InboxList items={items} today={now.date} nowTime={now.time} businesses={businesses.map((b) => ({ id: b.id, name: b.name }))} categories={categories.map((c) => c.name)} aiEnabled={hasGeminiKey()} />
       <AutoApplied rows={autoApplied.map((r) => ({ id: r.id, text: r.raw_text, result: (r.proposal as unknown as { result?: { kind: string; id: string; label: string; href: string } }).result }))} />
     </>

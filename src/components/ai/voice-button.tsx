@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2, Mic, Square } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { encodeWav, pickRecorderMime } from "@/lib/audio/wav";
 import { cn } from "@/lib/utils";
 
@@ -26,11 +26,19 @@ async function toWav(blob: Blob): Promise<Blob> {
   }
 }
 
-export function VoiceButton({ onText, onError, className }: { onText: (t: string) => void; onError?: (m: string) => void; className?: string }) {
-  const [state, setState] = useState<"idle" | "recording" | "working">("idle");
+export type VoiceState = "idle" | "recording" | "working";
+
+/**
+ * Grabación y transcripción (lo que hace `VoiceButton`), como gancho para pintar otra interfaz con la misma lógica
+ * (la captura rápida muestra la pantalla de dictado de pantallas-b/084). `seconds`: tiempo grabado.
+ */
+export function useVoiceRecorder({ onText, onError }: { onText: (t: string) => void; onError?: (m: string) => void }) {
+  const [state, setState] = useState<VoiceState>("idle");
+  const [seconds, setSeconds] = useState(0);
   const rec = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const tick = useRef<ReturnType<typeof setInterval>>(undefined);
 
   async function start() {
     try {
@@ -43,6 +51,7 @@ export function VoiceButton({ onText, onError, className }: { onText: (t: string
       r.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
         clearTimeout(timer.current);
+        clearInterval(tick.current);
         setState("working");
         try {
           const wav = await toWav(new Blob(chunks.current, { type: r.mimeType || mimeType || "audio/mp4" }));
@@ -61,6 +70,9 @@ export function VoiceButton({ onText, onError, className }: { onText: (t: string
       rec.current = r;
       r.start();
       setState("recording");
+      setSeconds(0);
+      const t0 = Date.now();
+      tick.current = setInterval(() => setSeconds(Math.floor((Date.now() - t0) / 1000)), 500);
       timer.current = setTimeout(() => r.state === "recording" && r.stop(), MAX_SECONDS * 1000);
     } catch (e) {
       setState("idle");
@@ -68,10 +80,22 @@ export function VoiceButton({ onText, onError, className }: { onText: (t: string
     }
   }
 
-  const stop = () => rec.current?.state === "recording" && rec.current.stop();
+  const stop = () => { if (rec.current?.state === "recording") rec.current.stop(); };
+  /** Parar sin transcribir (cancelar). */
+  const cancel = useCallback(() => {
+    const r = rec.current;
+    if (r?.state !== "recording") return;
+    r.onstop = () => { r.stream.getTracks().forEach((t) => t.stop()); clearTimeout(timer.current); clearInterval(tick.current); setState("idle"); };
+    r.stop();
+  }, []);
+  return { state, seconds, start: () => void start(), stop, cancel, maxSeconds: MAX_SECONDS };
+}
+
+export function VoiceButton({ onText, onError, className }: { onText: (t: string) => void; onError?: (m: string) => void; className?: string }) {
+  const { state, start, stop } = useVoiceRecorder({ onText, onError });
   return (
     <button
-      type="button" onClick={state === "recording" ? stop : state === "idle" ? () => void start() : undefined} disabled={state === "working"}
+      type="button" onClick={state === "recording" ? stop : state === "idle" ? start : undefined} disabled={state === "working"}
       aria-label={state === "recording" ? "Parar y transcribir" : "Dictar por voz"} aria-pressed={state === "recording"}
       className={cn("flex size-11 shrink-0 items-center justify-center rounded-lg border border-border hover:bg-surface-2 md:size-9", state === "recording" && "animate-pulse border-danger bg-danger/10 text-danger", className)}
     >

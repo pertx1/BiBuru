@@ -5,12 +5,14 @@ import { z } from "zod";
 import { BusinessIcon } from "@/components/businesses/business-icon";
 import { PageHeader } from "@/components/layout/page-header";
 import { ReminderList } from "@/components/notifications/reminder-list";
+import { DayDone } from "@/components/tasks/day-done";
 import { QuickAdd } from "@/components/tasks/quick-add";
 import { TaskList } from "@/components/tasks/task-list";
+import { WeekStrip } from "@/components/tasks/week-strip";
 import { listBusinesses } from "@/lib/data";
 import { nowLocal } from "@/lib/dates";
 import { syncAllStockTasks } from "@/lib/stock/service";
-import { countTaskInbox, getNow, listReminders, listTasks, TASK_VIEWS, type TaskView } from "@/lib/tasks/data";
+import { countTaskInbox, getDayDoneStats, getNow, listReminders, listTasks, TASK_VIEWS, type TaskView } from "@/lib/tasks/data";
 import { groupTasks } from "@/lib/tasks/groups";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +46,16 @@ export default async function TareasPage({ searchParams }: { searchParams: Promi
     getNow(), listTasks(view, { businessId: project?.id }), countTaskInbox(), view === "hoy" ? listReminders() : Promise.resolve([]),
   ]);
   const bizOptions = businesses.map((b) => ({ id: b.id, name: b.name, color: b.color, icon: b.icon }));
+  const newHref = project ? `/tareas/nueva?negocio=${project.id}` : "/tareas/nueva";
+  // «Día cerrado» (025): en Hoy, cuando no queda nada (ni vencidas).
+  const dayDone = view === "hoy" && tasks.length === 0 ? await getDayDoneStats() : null;
+  // 7 días (022): tira con puntos y cada día con «Añadir».
+  let groups = groupTasks(view, tasks, now.date);
+  const counts: Record<string, number> = {};
+  if (view === "semana") {
+    for (const t of tasks) if (t.due_date) counts[t.due_date] = (counts[t.due_date] ?? 0) + 1;
+    groups = groups.map((g) => ({ ...g, addHref: `/tareas/nueva?fecha=${g.key}&volver=${encodeURIComponent("/tareas?f=semana")}` }));
+  }
   const chip = (active: boolean) => cn("flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm md:min-h-10", active ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface hover:bg-surface-2");
 
   return (
@@ -67,10 +79,12 @@ export default async function TareasPage({ searchParams }: { searchParams: Promi
       </div>
       {view === "hoy" && <ReminderList today={now.date} reminders={reminders.map((r) => ({ id: r.id, title: r.title, status: r.status, local: nowLocal(new Date(r.remind_at), now.timezone) }))} />}
       <div className="pb-24 md:pb-20">
-        <TaskList groups={groupTasks(view, tasks, now.date)} businesses={bizOptions} today={now.date} empty={EMPTY[view]} />
+        {view === "semana" && <WeekStrip today={now.date} counts={counts} />}
+        <TaskList groups={groups} businesses={bizOptions} today={now.date} empty={EMPTY[view]}
+          emptyNode={dayDone ? <DayDone {...dayDone} newHref={newHref} /> : undefined} />
       </div>
-      <Link href={project ? `/tareas/nueva?negocio=${project.id}` : "/tareas/nueva"} aria-label="Nueva tarea"
-        className="fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg hover:opacity-90 md:right-8 md:bottom-8">
+      <Link href={newHref} aria-label="Nueva tarea"
+        className="key-primary fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full hover:opacity-90 md:right-8 md:bottom-8">
         <Plus className="size-7" aria-hidden />
       </Link>
     </>

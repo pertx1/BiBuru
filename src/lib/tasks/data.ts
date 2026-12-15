@@ -1,10 +1,12 @@
 import "server-only";
 import { getContext } from "@/lib/context";
-import { addDays, endOfMonth, nowLocal, startOfMonth } from "@/lib/dates";
+import { addDays, endOfMonth, nowLocal, startOfMonth, zonedToUtc } from "@/lib/dates";
 import type { Database } from "@/lib/supabase/database.types";
 import { expandEvents, postsToItems, tasksToItems, type CalItem } from "./calendar";
 import { type GoalLike, type Live } from "./goals";
 import { rollRecurring } from "./service";
+import { normalizeDone } from "@/lib/ruta/progress";
+import { loadStreak } from "@/lib/ruta/service";
 
 export type Task = Database["public"]["Tables"]["tasks"]["Row"];
 export type Subtask = Database["public"]["Tables"]["subtasks"]["Row"];
@@ -215,4 +217,33 @@ export async function listNoDateTasks(limit: number, opts: { businessId?: string
   const { data, count, error } = await q.order("priority", { ascending: false }).order("created_at", { ascending: true }).limit(limit);
   if (error) fail("tareas sin fecha", error);
   return { tasks: data, total: count ?? data.length };
+}
+
+/**
+ * Cifras de «Día cerrado» (pantallas-a/025): tareas completadas hoy (día de pared en la zona del perfil), cuántas hay
+ * para mañana y a qué hora la primera, y la racha real de la Ruta. Nunca lanza: si algo falla, ceros y sin racha.
+ */
+export async function getDayDoneStats(): Promise<{ doneToday: number; tomorrow: number; tomorrowFirst: string | null; streak: number | null }> {
+  const { supabase, workspaceId, userId, timezone } = await getContext();
+  const today = nowLocal(new Date(), timezone).date;
+  const tomorrow = addDays(today, 1);
+  try {
+    const [done, next] = await Promise.all([
+      supabase.from("tasks").select("completed_at").eq("workspace_id", workspaceId).eq("status", "done")
+        .gte("completed_at", zonedToUtc(addDays(today, -1), "00:00", timezone).toISOString()).limit(500),
+      supabase.from("tasks").select("due_time").eq("workspace_id", workspaceId).eq("status", "open").eq("due_date", tomorrow)
+        .order("due_time", { ascending: true, nullsFirst: false }).limit(500),
+    ]);
+    const doneToday = (done.data ?? []).filter((t) => t.completed_at && nowLocal(new Date(t.completed_at), timezone).date === today).length;
+    const rows = next.data ?? [];
+    let streak: number | null = null;
+    try {
+      const { data: row } = await supabase.from("ruta_progress").select("missions").eq("user_id", userId).eq("workspace_id", workspaceId).maybeSingle();
+      streak = (await loadStreak({ db: supabase, workspaceId, userId, timezone }, today, normalizeDone(row?.missions))).current;
+    } catch (e) { console.error("[tasks] racha:", (e as Error).message); }
+    return { doneToday, tomorrow: rows.length, tomorrowFirst: rows.find((r) => r.due_time)?.due_time ?? null, streak };
+  } catch (e) {
+    console.error("[tasks] día cerrado:", (e as Error).message);
+    return { doneToday: 0, tomorrow: 0, tomorrowFirst: null, streak: null };
+  }
 }

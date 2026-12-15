@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Pencil, RotateCcw, Sparkles, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { acceptProposal, discardInbox, restoreInbox } from "@/app/(app)/bandeja/actions";
@@ -13,6 +13,7 @@ import { KINDS, type Kind } from "@/lib/ai/kinds";
 import type { Proposal } from "@/lib/ai/classify";
 import { formatDate } from "@/lib/dates";
 import { formatEUR } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 const KIND_LABEL: Record<Kind, string> = { task: "Tarea", note: "Nota", idea: "Idea", expense: "Gasto", order: "Pedido", event: "Evento", goal: "Objetivo", link: "Enlace" };
 type Biz = { id: string; name: string };
@@ -38,23 +39,32 @@ export function ProposalCard({ id, text, proposal, businesses, categories }: { i
 
   const p = proposal;
   const biz = p.business;
+  const head = [KIND_LABEL[p.kind], biz, p.date ? `${formatDate(p.date)}${p.time ? ` ${p.time}` : ""}` : null].filter(Boolean).join(" · ");
+  const detail = p.kind === "expense" && p.expense ? `${formatEUR(Math.round(p.expense.amount_eur * 100))} · ${p.expense.concept ?? p.title}${p.expense.category ? ` · ${p.expense.category}` : ""}`
+    : p.kind === "order" && p.order ? `${p.order.items.map((i) => `${i.quantity}× ${i.product}`).join(", ")}${p.order.customer ? ` · ${p.order.customer}` : ""}` : p.title;
+  const pct = Math.round(Math.max(0, Math.min(1, p.confidence)) * 100);
+  const round = "flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface";
   return (
-    <div className="mt-3 rounded-xl border border-accent/30 bg-accent/5 p-3">
-      <p className="flex flex-wrap items-center gap-1.5 text-xs">
-        <span className="rounded-full bg-accent px-2 py-0.5 font-semibold text-accent-foreground">{KIND_LABEL[p.kind]}</span>
-        {p.confidence < 0.6 && <span className="text-foreground">Poco segura: revísalo</span>}
-        {biz && <span className="rounded-full border border-border bg-surface px-2 py-0.5">{biz}</span>}
-        {p.date && <span className="rounded-full border border-border bg-surface px-2 py-0.5">{formatDate(p.date)}{p.time ? ` ${p.time}` : ""}</span>}
-        {p.tags.map((t) => <span key={t} className="text-muted">#{t}</span>)}
-      </p>
-      <p className="mt-1.5 text-sm font-medium">{p.kind === "expense" && p.expense ? `${formatEUR(Math.round(p.expense.amount_eur * 100))} · ${p.expense.concept ?? p.title}${p.expense.category ? ` · ${p.expense.category}` : ""}` : p.kind === "order" && p.order ? `${p.order.items.map((i) => `${i.quantity}× ${i.product}`).join(", ")}${p.order.customer ? ` · ${p.order.customer}` : ""}` : p.title}</p>
-      {p.kind === "order" && p.order && p.order.items.some((i) => i.unit_price_eur !== null) && <p className="text-xs text-muted">Total: {formatEUR(Math.round(p.order.items.reduce((s, i) => s + i.quantity * (i.unit_price_eur ?? 0), 0) * 100))}</p>}
-      {money && <p className="mt-1 text-xs text-muted">Los gastos y pedidos los confirmas tú antes de guardarse.</p>}
+    <div className="mt-3">
+      {/* Propuesta de Buru (085): qué sería, dónde y con qué seguridad; el dinero va en ámbar y siempre se confirma. */}
+      <div className={cn("flex items-start gap-2.5 rounded-2xl px-3 py-2.5", money ? "bg-[rgb(245_166_35/0.16)] dark:bg-[rgb(245_166_35/0.14)]" : "bg-fill")}>
+        <Sparkles className={cn("mt-0.5 size-4 shrink-0", money ? "text-[#a35c00] dark:text-[#ffc46b]" : "text-accent")} aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold">{head}</p>
+          {detail && <p className="truncate text-sm text-muted">{detail}</p>}
+          {p.kind === "order" && p.order && p.order.items.some((i) => i.unit_price_eur !== null) && <p className="text-xs text-muted">Total: {formatEUR(Math.round(p.order.items.reduce((s, i) => s + i.quantity * (i.unit_price_eur ?? 0), 0) * 100))}</p>}
+          {p.tags.length > 0 && <p className="mt-0.5 text-xs text-muted">{p.tags.map((t) => `#${t}`).join(" ")}</p>}
+        </div>
+        <span className={cn("shrink-0 text-xs tabular-nums", p.confidence < 0.6 ? "font-semibold text-danger" : "text-muted")} title="Seguridad de la propuesta">{pct} %</span>
+      </div>
+      {p.confidence < 0.6 && <p className="mt-1.5 text-xs text-foreground">Poco segura: revísala antes de aceptar.</p>}
       {error && <p role="alert" className="mt-1 text-sm text-danger">{error}</p>}
-      <div className="mt-2.5 flex flex-wrap gap-2">
-        <Button onClick={() => accept()} disabled={pending}><Check className="size-4" aria-hidden /> {money ? "Confirmar y guardar" : "Aceptar"}</Button>
-        <Button variant="secondary" onClick={() => { setDraft(proposal); setEditing(true); }} disabled={pending}><Pencil className="size-4" aria-hidden /> Corregir</Button>
-        <Button variant="ghost" disabled={pending} onClick={() => start(async () => { await discardInbox(id); toast({ message: "Descartada", actionLabel: "Deshacer", onAction: () => void restoreInbox(id).then(() => router.refresh()) }); router.refresh(); })}><Trash2 className="size-4" aria-hidden /> Descartar</Button>
+      <div className="mt-3 flex items-center gap-2">
+        {money && <p className="min-w-0 flex-1 text-xs text-muted">Los gastos y pedidos los confirmas tú antes de guardarse.</p>}
+        <button type="button" aria-label="Descartar" title="Descartar" disabled={pending} className={cn(round, "text-muted hover:text-danger", !money && "mr-auto")}
+          onClick={() => start(async () => { await discardInbox(id); toast({ message: "Descartada", actionLabel: "Deshacer", onAction: () => void restoreInbox(id).then(() => router.refresh()) }); router.refresh(); })}><Trash2 className="size-4" aria-hidden /></button>
+        <button type="button" aria-label="Corregir" title="Corregir" disabled={pending} className={round} onClick={() => { setDraft(proposal); setEditing(true); }}><Pencil className="size-4" aria-hidden /></button>
+        <button type="button" onClick={() => accept()} disabled={pending} className="key-primary inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold"><Check className="size-4" aria-hidden /> {money ? "Confirmar" : "Aceptar"}</button>
       </div>
 
       <Sheet open={editing} onClose={() => setEditing(false)} title="Corregir propuesta">
