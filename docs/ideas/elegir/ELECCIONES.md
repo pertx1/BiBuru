@@ -7,7 +7,7 @@ Varias en un mismo pack = mezclar lo mejor de cada una.
 | --- | --- | --- |
 | 1 Bienvenida | 2, 3, 8, 10 | onboarding-a/002 azul total · 003 órbita · 008 asomado · 010 mientras duermes |
 | 2 Nombre | 2 | onboarding-a/012 etiqueta «Hola, me llamo» |
-| 3 Para qué | 1 o 4 | onboarding-a/015 burbujas · 018 losetas (decidir una) |
+| 3 Para qué | 1 y 4 | onboarding-a/015 burbujas · 018 losetas (mezclar) |
 | 4 En qué punto | 3, 4 | onboarding-a/023 camino · 024 carrusel |
 | 5 Sí/No | 1, 2 | onboarding-a/026 pila con botones · 027 deslizando (Noche) |
 | 6 Pausas | 1, 3 | onboarding-a/030 te entiendo · 032 capítulos (Noche) |
@@ -32,7 +32,6 @@ Varias en un mismo pack = mezclar lo mejor de cada una.
 | 24 Notas | 1, 2, 3, 6, 7 | pantallas-b/083 captura rápida · 084 voz (Noche) · 085 bandeja · 088 carpetas (Noche) · 090 búsqueda |
 | 25 Ajustes | 1, 2, 3, 4 | pantallas-b/091 selector negocio · 092 perfil · 093 bloques (Noche) · 094 avisos y silencio |
 | 26 Pantallas vacías | todas | pantallas-b/096–100 |
-| 3 Para qué | pendiente: 1 o 4 | |
 | 27 Anim. Buru | todas menos 3, 4, 5, 11, 13, 14, 15, 16 | entran animaciones-a/001 respira · 002 parpadea · 006 duerme · 007 mira al dedo · 008 se sorprende · 009 sin conexión · 010 piensa · 012 en el botón Guardar |
 | 28 Anim. Tareas | 2, 4, 6 | animaciones-a/014 deslizar para completar · 016 posponer · animaciones-b/090 borrar con Deshacer |
 | 29 Anim. Cifras | todas | animaciones-a/018–024 · animaciones-b/070, 092, 093, 099 |
