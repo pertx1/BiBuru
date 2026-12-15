@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronRight, TrendingDown, TrendingUp } from "lucide-react";
 import { Odometer } from "@/components/ui/odometer";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { addMonths, startOfMonth } from "@/lib/dates";
@@ -20,7 +20,7 @@ function Tile({ label, icon, value, sub }: { label: string; icon: React.ReactNod
   return (
     <div className="min-w-0 rounded-[22px] border border-border bg-surface p-4">
       <p className="flex items-center gap-1.5 text-[13px] font-medium text-muted [&_svg]:size-4" >{icon}{label}</p>
-      <p className="mt-1 truncate text-[1.6rem] font-semibold leading-tight tabular-nums tracking-[-0.035em] md:text-3xl"><Odometer value={short(value)} /></p>
+      <p className="mt-1 truncate text-[1.6rem] font-semibold leading-tight tabular-nums tracking-[-0.035em] md:text-3xl">{short(value)}</p>
       <p className="truncate text-xs text-muted tabular-nums">{sub}</p>
     </div>
   );
@@ -28,8 +28,9 @@ function Tile({ label, icon, value, sub }: { label: string; icon: React.ReactNod
 
 /**
  * Resumen financiero (pantallas-a/006 «anillo» + el resumen de siempre): el beneficio del mes en un anillo hacia el objetivo
- * de beneficio (o, si no hay, hacia lo del mes pasado), con días que quedan y previsión de cierre; ingresos y gastos del mes
- * con los totales de siempre; y el gráfico de los últimos meses. Mismas cifras que Estadísticas (`stats_*`).
+ * de beneficio (o, si no hay, hacia lo del mes pasado), con días que quedan y previsión de cierre; ingresos y gastos del mes;
+ * y el gráfico de los últimos meses con sus totales. Si el gráfico va «desde el principio», sus totales SON los de siempre y
+ * no se repiten en las tarjetas. Solo rueda la cifra del anillo. Mismas cifras que Estadísticas (`stats_*`).
  */
 export async function FinanceSummaryWidget({ w, ctx }: WidgetProps) {
   const biz = businessOf(w, ctx);
@@ -78,21 +79,14 @@ export async function FinanceSummaryWidget({ w, ctx }: WidgetProps) {
             {goal || (prevProfit ?? 0) > 0 ? `${Math.round(ring.pct).toLocaleString("es-ES")} % · ` : ""}{left === 0 ? "último día" : `quedan ${left} ${left === 1 ? "día" : "días"}`}
           </span>
         </ProgressRing>
-        <p className="text-xs text-muted tabular-nums">Beneficio total: <span className={cn("font-semibold", total.profit >= 0 ? "text-good" : "text-bad")}>{formatEUR(total.profit)}</span></p>
+        {/* La previsión va dentro del anillo (antes era otra tarjeta). El total de siempre, solo si el gráfico no lo enseña ya. */}
+        {forecast != null && <p className="text-center text-[15px] leading-snug">Si sigues así, cierras el mes en <strong className={cn("font-semibold tabular-nums", forecast < 0 ? "text-bad" : "text-[var(--accent-text)]")}>{short(forecast)}</strong></p>}
+        {!all && <p className="text-xs text-muted tabular-nums">Beneficio total: <span className={cn("font-semibold", total.profit >= 0 ? "text-good" : "text-bad")}>{formatEUR(total.profit)}</span></p>}
       </Link>
 
-      <div className="flex flex-col gap-3 md:gap-4">
-        <div className="grid grid-cols-2 gap-3 md:gap-4">
-          <Tile label="Ingresos" icon={<TrendingUp />} value={month.income} sub={`${formatEUR(total.income)} en total`} />
-          <Tile label="Gastos" icon={<TrendingDown />} value={month.expense} sub={`${formatEUR(total.expense)} en total`} />
-        </div>
-        {forecast != null && (
-          <Link href={statsHref} className="press flex min-h-14 items-center gap-3 rounded-[22px] border border-border bg-surface px-4 py-3">
-            <Sparkles className="size-5 shrink-0 text-[var(--accent-text)]" aria-hidden />
-            <span className="min-w-0 flex-1 text-[15px] leading-snug">Si sigues así, cierras el mes en <strong className={cn("font-semibold tabular-nums", forecast < 0 ? "text-bad" : "text-[var(--accent-text)]")}>{short(forecast)}</strong></span>
-            <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-          </Link>
-        )}
+      <div className="grid grid-cols-2 gap-3 md:gap-4">
+        <Tile label="Ingresos" icon={<TrendingUp />} value={month.income} sub={all ? "este mes" : `${formatEUR(total.income)} en total`} />
+        <Tile label="Gastos" icon={<TrendingDown />} value={month.expense} sub={all ? "este mes" : `${formatEUR(total.expense)} en total`} />
       </div>
 
       <div className="rounded-[22px] border border-border bg-surface p-4 sm:p-5">

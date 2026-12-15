@@ -14,7 +14,7 @@ import { tiktokModeFor } from "@/lib/social/tiktok-mode";
 import { captionFor } from "@/lib/social/stats";
 import { checkCaption, checkMedia } from "@/lib/social/validate";
 import { cn } from "@/lib/utils";
-import { ContentCalendar, PostThumb, TodayQueue } from "./content-calendar";
+import { ContentCalendar, PostThumb } from "./content-calendar";
 import { PlatformIcon } from "./platform-icon";
 
 type Target = { id: string; account_id: string; mode: string; status: string; error: string | null; permalink: string | null; privacy: string | null; published_at: string | null; external_id: string | null; next_try_at: string | null };
@@ -102,11 +102,8 @@ export function PostsView({ posts, accounts, businesses, today, openId, used, li
       </div>
       {accounts.some((a) => a.platform === "tiktok") && <p className="rounded-2xl border border-border bg-fill p-3 text-xs">TikTok: mientras TikTok no audite la app, lo que se publique por la API queda <strong>privado (solo tú lo ves)</strong>. Por eso BiBuru lo envía como borrador a tu TikTok o te avisa para publicarlo tú: así sale público.</p>}
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <ContentCalendar posts={posts} platformOf={platformOf} today={today} businessId={businessId} onOpen={setOpen} />
-        <div className="flex flex-col gap-6">
-          <TodayQueue posts={posts} platformOf={platformOf} today={today} metrics={metrics} onOpen={setOpen} />
-          {buffer}
-        </div>
+        <ContentCalendar posts={posts} platformOf={platformOf} today={today} businessId={businessId} metrics={metrics} onOpen={setOpen} />
+        {buffer}
       </div>
       <section aria-labelledby="board-title" className="flex flex-col gap-3">
         <h2 id="board-title" className="font-display text-2xl">Tus <span className="text-accent">publicaciones</span></h2>
@@ -115,13 +112,14 @@ export function PostsView({ posts, accounts, businesses, today, openId, used, li
           {stage("programadas", "Programada")}<ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
           {stage("hechas", "Publicada")}
         </div>
-        <nav aria-label="Filtrar publicaciones" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+        {/* «Todas» solo hace falta para quitar un filtro o si hay atajos (TikTok, error); si no, el tablero ya lo dice todo. */}
+        {(filter !== "todas" || count("tiktok") > 0 || count("error") > 0) && <nav aria-label="Filtrar publicaciones" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
           {(["todas", "tiktok", "error"] as Filter[]).map((k) => {
             const n = count(k);
             if (k !== "todas" && !n) return null;
             return <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k} className={cn("flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm md:min-h-9", filter === k && "border-accent bg-accent text-accent-foreground", k === "error" && filter !== k && "text-bad")}>{FILTERS[k]} <span className="tabular-nums opacity-80">{n}</span></button>;
           })}
-        </nav>
+        </nav>}
         <h3 className="text-sm font-semibold">Próximas y borradores</h3>
         {upcoming.length ? <ul className="flex flex-col gap-2">{upcoming.map((p) => <Row key={p.id} p={p} />)}</ul> : <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">Nada programado. Pulsa «Nueva publicación» o «Usar como idea» en un vídeo de Favoritos.</p>}
         {done.length > 0 && <><h3 className="mt-2 text-sm font-semibold">Hechas</h3><ul className="flex flex-col gap-2">{done.slice(0, 30).map((p) => <Row key={p.id} p={p} />)}</ul></>}

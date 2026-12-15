@@ -35,8 +35,11 @@ export function PostThumb({ kind, className }: { kind: string; className?: strin
   return <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-300 to-blue-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.4)]", className)} aria-hidden><K.Icon className="size-5" /></span>;
 }
 
-/** Calendario de contenido del mes (052): puntos por red, el día elegido con su lista y «Añadir». */
-export function ContentCalendar({ posts, platformOf, today, businessId, onOpen }: { posts: CalPost[]; platformOf: (accountId: string) => string | undefined; today: string; businessId: string | null; onOpen: (id: string) => void }) {
+/**
+ * Calendario de contenido del mes (052): puntos por red, el día elegido con su lista y «Añadir». La lista del día hace
+ * también de «Cola de hoy» (062): estado de cada publicación (hecha, publicando, con error), vistas y «Reintentar ya».
+ */
+export function ContentCalendar({ posts, platformOf, today, businessId, metrics = {}, onOpen }: { posts: CalPost[]; platformOf: (accountId: string) => string | undefined; today: string; businessId: string | null; metrics?: Record<string, Metric>; onOpen: (id: string) => void }) {
   const router = useRouter();
   const toast = useToast();
   const [busy, start] = useTransition();
@@ -48,6 +51,7 @@ export function ContentCalendar({ posts, platformOf, today, businessId, onOpen }
   const gridStart = startOfWeek(month);
   const cells = Array.from({ length: Math.ceil((dowOf(month) + +endOfMonth(month).slice(8, 10)) / 7) * 7 }, (_, i) => addDays(gridStart, i));
   const dayPosts = byDay.get(sel) ?? [];
+  const views = (p: CalPost) => p.social_post_targets.reduce<number | null>((s, t) => { const m = t.external_id ? metrics[`${t.account_id}:${t.external_id}`] : undefined; return m?.views != null ? (s ?? 0) + m.views : s; }, null);
   const nets = (p: CalPost) => { const s = [...new Set(p.social_post_targets.map((t) => platformOf(t.account_id) ?? "none"))]; return s.length ? s : ["none"]; };
   const add = () => start(async () => {
     const r = await createDraft({ businessId, day: sel < today ? today : sel });
@@ -97,6 +101,11 @@ export function ContentCalendar({ posts, platformOf, today, businessId, onOpen }
           <ul className="divide-y divide-border">
             {dayPosts.map((p) => {
               const K = KIND[p.media_kind] ?? KIND.image;
+              const errors = p.social_post_targets.filter((t) => t.status === "error");
+              const failed = p.status === "error" || errors.length > 0;
+              const done = p.status === "publicada";
+              const running = p.status === "publicando" || p.social_post_targets.some((t) => t.status === "publicando");
+              const v = views(p);
               return (
                 <li key={p.id}>
                   <button type="button" onClick={() => onOpen(p.id)} className="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-fill">
@@ -104,68 +113,22 @@ export function ContentCalendar({ posts, platformOf, today, businessId, onOpen }
                     <PostThumb kind={p.media_kind} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{titleOf(p)}</span>
-                      <span className="flex items-center gap-1 text-xs text-muted">{nets(p).filter((n) => n !== "none").map((n) => <PlatformIcon key={n} platform={n} className="size-3.5" />)}{K.label} · {STATUS[p.status] ?? p.status}</span>
+                      <span className="flex items-center gap-1 text-xs text-muted">{nets(p).filter((n) => n !== "none").map((n) => <PlatformIcon key={n} platform={n} className="size-3.5" />)}{K.label} · <span className={cn(failed && "font-semibold text-bad", done && "text-good")}>{running ? "publicando…" : STATUS[p.status] ?? p.status}{done && v != null ? ` · ${v.toLocaleString("es-ES")} vistas` : ""}</span></span>
                     </span>
+                    {done ? <Check className="size-5 shrink-0 text-good" aria-hidden /> : failed ? <AlertTriangle className="size-5 shrink-0 text-bad" aria-hidden /> : null}
                   </button>
+                  {failed && (
+                    <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
+                      {errors[0]?.error && <p className="w-full text-sm text-bad">{errors[0].error}{errors[0].next_try_at ? ` Reintento solo a las ${wall(errors[0].next_try_at)?.time}.` : ""}</p>}
+                      {errors.length > 0 && <Button type="button" disabled={busy} onClick={() => start(async () => { for (const t of errors) await retryTarget(t.id); toast({ message: "Lo vuelvo a intentar en un momento" }); router.refresh(); })}><RefreshCw className="size-4" aria-hidden /> Reintentar ya</Button>}
+                    </div>
+                  )}
                 </li>
               );
             })}
           </ul>
         )}
       </div>
-    </section>
-  );
-}
-
-/** Cola de hoy (062): línea de tiempo con lo que sale hoy y su estado; reintentar lo que falló. */
-export function TodayQueue({ posts, platformOf, today, metrics, onOpen }: { posts: CalPost[]; platformOf: (accountId: string) => string | undefined; today: string; metrics: Record<string, Metric>; onOpen: (id: string) => void }) {
-  const router = useRouter();
-  const toast = useToast();
-  const [busy, start] = useTransition();
-  const list = posts.filter((p) => wall(p.scheduled_at)?.date === today).sort((a, b) => (a.scheduled_at ?? "").localeCompare(b.scheduled_at ?? ""));
-  if (!list.length) return null;
-  const views = (p: CalPost) => p.social_post_targets.reduce<number | null>((s, t) => { const m = t.external_id ? metrics[`${t.account_id}:${t.external_id}`] : undefined; return m?.views != null ? (s ?? 0) + m.views : s; }, null);
-  return (
-    <section aria-labelledby="queue-title" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 id="queue-title" className="font-display text-2xl">Cola de hoy</h2>
-        <button type="button" aria-label="Actualizar la cola" disabled={busy} onClick={() => start(() => router.refresh())} className="flex size-11 items-center justify-center rounded-full border border-border bg-surface hover:bg-surface-2"><RefreshCw className={cn("size-4", busy && "animate-spin")} aria-hidden /></button>
-      </div>
-      <ol className="relative flex flex-col gap-3 before:absolute before:bottom-6 before:left-[15px] before:top-6 before:w-0.5 before:bg-border">
-        {list.map((p) => {
-          const errors = p.social_post_targets.filter((t) => t.status === "error");
-          const failed = p.status === "error" || errors.length > 0;
-          const done = p.status === "publicada";
-          const running = p.status === "publicando" || p.social_post_targets.some((t) => t.status === "publicando");
-          const v = views(p);
-          const nets = [...new Set(p.social_post_targets.map((t) => platformOf(t.account_id)).filter(Boolean))] as string[];
-          return (
-            <li key={p.id} className="relative flex gap-3">
-              <span className={cn("relative z-10 mt-3 flex size-8 shrink-0 items-center justify-center rounded-full border-2",
-                done ? "border-transparent bg-good text-white" : failed ? "border-transparent bg-bad text-white" : running ? "border-accent bg-surface" : "border-border bg-surface")} aria-hidden>
-                {done ? <Check className="size-4" /> : failed ? <AlertTriangle className="size-4" /> : running ? <span className="size-3 rounded-full bg-accent" /> : null}
-              </span>
-              <div className={cn("flex min-w-0 flex-1 flex-col gap-2 rounded-2xl border border-border bg-surface p-3", failed && "border-bad/40")}>
-                <button type="button" onClick={() => onOpen(p.id)} className="flex items-start justify-between gap-2 text-left">
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">{titleOf(p)}</span>
-                    <span className="flex items-center gap-1 text-xs text-muted">{nets.map((n) => <PlatformIcon key={n} platform={n} className="size-3.5" />)}
-                      {done ? `Publicado${v != null ? ` · ${v.toLocaleString("es-ES")} vistas` : ""}` : running ? "Publicando…" : failed ? "Con error" : p.status === "borrador" ? "Borrador" : "Programado"}</span>
-                  </span>
-                  <span className="num shrink-0 text-base">{wall(p.scheduled_at)?.time}</span>
-                </button>
-                {failed && errors[0]?.error && <p className="text-sm text-bad">{errors[0].error}{errors[0].next_try_at ? ` Reintento solo a las ${wall(errors[0].next_try_at)?.time}.` : ""}</p>}
-                {failed && (
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="secondary" onClick={() => onOpen(p.id)}>Ver detalle</Button>
-                    {errors.length > 0 && <Button type="button" disabled={busy} onClick={() => start(async () => { for (const t of errors) await retryTarget(t.id); toast({ message: "Lo vuelvo a intentar en un momento" }); router.refresh(); })}><RefreshCw className="size-4" aria-hidden /> Reintentar ya</Button>}
-                  </div>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
     </section>
   );
 }

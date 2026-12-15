@@ -607,3 +607,16 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
   «O apúntalo ya» crea tarea (`createTaskQuick`) o nota. No hay «¿Querías decir…?» (haría falta búsqueda difusa).
 - Vacíos (096–100): `components/empty/empty-state.tsx` para todas las secciones. 097 es la página `/offline` (con la cola real de capturas);
   100 es `BudgetBanner variant="rest"` (solo Bandeja; el resto de pantallas sigue con el aviso corto). 096 y 098 quedan para Contenido/Redes.
+
+### 16/12 · Menos saturado: inicio-redes
+- **15 Inicio** (mezcla): se quedan Buru saluda + «Empieza por aquí» arriba y el anillo del Resumen financiero. La previsión pasa dentro del anillo (una tarjeta menos);
+  con el gráfico «desde el principio» sus totales eran los mismos que «X en total» y «Beneficio total», así que solo se enseñan en el gráfico. Solo rueda la cifra del anillo:
+  seis rodillos a la vez (Ventas, Beneficio, Ahorro, Tareas, Seguidores, Objetivos) distraían; las acciones de Buru ya no entran en cascada. El Resumen del negocio hereda lo mismo.
+  El widget de Ahorro vuelve a las tres tarjetas finas que pidió el dueño (la cartera 012 lo hacía alto y repetía «Disponible» en grande). `Odometer` pinta sus dígitos con `::before`: innerText = la cifra limpia.
+- **19 Barra** (mezcla, sin cambios): 047, 048 y 050 viven cada una en su pantalla («Más», barra, Ajustes › Navegación) y se leen de un vistazo.
+- **20 Contenido** (mezcla mínima): protagonista = calendario del mes (052) con su lista del día, que absorbe la cola de hoy (062: estado, vistas, error y «Reintentar ya»).
+  Fuera el resumen semanal (061: repetía seguidores, mejor pieza y huecos que ya están en Estadísticas y en el colchón) y el bocadillo de Buru de las ideas (059 se queda como lista).
+  El mapa de horas (057) se va a Estadísticas y sustituye al reloj (058): decían lo mismo y «tus 3 mejores huecos» se entiende sin descifrar. Estudio (053) y tablero (055) siguen.
+- **21 Redes** (mezcla): cifra de seguidores (063) como protagonista, mosaico (068) con detalle (065) y cuentas (069). El día a día (070) y los gráficos por día, en «Más detalles»;
+  el gráfico de seguidores repetido ahí se quita (ya está bajo la cifra). Se borran `weekPublishing` y `hourClock` (sin uso) con sus tests.
+

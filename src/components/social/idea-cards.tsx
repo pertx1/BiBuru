@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { createDraft } from "@/app/(app)/redes/actions";
-import { Buru } from "@/components/onboarding/buru";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 
@@ -13,7 +12,7 @@ type Idea = { id: string; title: string; source: string; idea: string; ideas: nu
 const SOURCE: Record<string, string> = { youtube: "YouTube", tiktok: "TikTok", other: "Vídeo" };
 
 /**
- * Ideas con Buru (maqueta 059): vídeos de Favoritos analizados que aún no has usado. «Al calendario» crea el borrador
+ * Ideas (maqueta 059, sin el bocadillo de Buru desde «Menos saturado»): vídeos de Favoritos analizados que aún no has usado. «Al calendario» crea el borrador
  * con la idea (lo mismo que «Usar como idea» en Favoritos) y lo abre.
  */
 export function IdeaCards({ ideas, basePath }: { ideas: Idea[]; basePath: string }) {
@@ -23,14 +22,11 @@ export function IdeaCards({ ideas, basePath }: { ideas: Idea[]; basePath: string
   if (!ideas.length) return null;
   return (
     <section aria-labelledby="ideas-title" className="flex flex-col gap-3">
-      <div className="flex items-center gap-3">
-        <Buru size={64} mood="breathe" glow={false} />
-        <p className="relative flex-1 rounded-2xl border border-border bg-surface px-3.5 py-2.5 text-sm">
-          He mirado tus vídeos guardados. <strong>Tengo {ideas.length} {ideas.length === 1 ? "idea" : "ideas"}</strong> para tu contenido.
-        </p>
-      </div>
       <div className="flex items-center justify-between gap-2">
-        <h2 id="ideas-title" className="font-display text-2xl">Ideas de vídeos</h2>
+        <div>
+          <h2 id="ideas-title" className="font-display text-2xl">Ideas de vídeos</h2>
+          <p className="text-sm text-muted">Sacadas de tus vídeos guardados que aún no has usado.</p>
+        </div>
         <Link href="/favoritos" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-medium md:min-h-9"><PlaySquare className="size-4" aria-hidden /> Favoritos</Link>
       </div>
       <ul className="grid gap-2 md:grid-cols-3">

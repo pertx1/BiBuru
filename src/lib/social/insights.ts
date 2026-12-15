@@ -1,5 +1,5 @@
 /**
- * Lecturas visuales de Redes (diseño 16/12): mapa de horas, reloj, resumen de la semana y seguidores día a día.
+ * Lecturas visuales de Redes (diseño 16/12): mapa de horas (mejores huecos) y seguidores día a día.
  * Lógica pura (probada en tests), sin cifras inventadas: todo sale de `social_media` (publicaciones reales) y `social_daily`.
  */
 import { addDays } from "@/lib/dates";
@@ -38,34 +38,6 @@ export function heatmap(media: MediaRow[], tz = "Europe/Madrid", minPosts = 2) {
   const best: Slot[] = cells.filter((c) => c.posts >= minPosts && c.avg > 0).sort((a, b) => b.avg - a.avg || b.posts - a.posts).slice(0, 3)
     .map((c) => ({ ...c, lift: overall > 0 ? Math.round(((c.avg - overall) / overall) * 100) : null }));
   return { cells, max, best, posts: media.length };
-}
-
-/**
- * Reloj de 24 h: media de interacciones por publicación en cada hora. `best` = la hora con más media entre las que
- * tienen al menos `minPosts`; `ratio` = cuántas veces la media de esa hora frente a la del resto.
- */
-export function hourClock(media: MediaRow[], tz = "Europe/Madrid", minPosts = 2) {
-  const hours = Array.from({ length: 24 }, (_, h) => ({ hour: h, posts: 0, total: 0, avg: 0 }));
-  for (const m of media) { const h = hours[wallParts(m.posted_at, tz).hour]; h.posts++; h.total += score(m); }
-  for (const h of hours) h.avg = h.posts ? Math.round(h.total / h.posts) : 0;
-  const best = [...hours].filter((h) => h.posts >= minPosts && h.avg > 0).sort((a, b) => b.avg - a.avg || b.posts - a.posts)[0] ?? null;
-  let ratio: number | null = null;
-  if (best) {
-    const rest = hours.filter((h) => h.hour !== best.hour);
-    const posts = rest.reduce((s, h) => s + h.posts, 0), total = rest.reduce((s, h) => s + h.total, 0);
-    ratio = posts && total > 0 ? Math.round((best.avg / (total / posts)) * 10) / 10 : null;
-  }
-  return { hours: hours.map(({ hour, posts, avg }) => ({ hour, posts, avg })), max: Math.max(0, ...hours.map((h) => h.avg)), best: best && { hour: best.hour, posts: best.posts, avg: best.avg }, ratio };
-}
-
-/** Publicaciones reales (de las cuentas) por día en los 7 días que acaban en `to`, y la mejor de esos días. */
-export function weekPublishing(media: MediaRow[], to: string, tz = "Europe/Madrid") {
-  const from = addDays(to, -6);
-  const days = Array.from({ length: 7 }, (_, i) => ({ day: addDays(from, i), count: 0 }));
-  const inWeek = media.filter((m) => { const d = wallParts(m.posted_at, tz).day; return d >= from && d <= to; });
-  for (const m of inWeek) { const d = days.find((x) => x.day === wallParts(m.posted_at, tz).day); if (d) d.count++; }
-  const best = [...inWeek].sort((a, b) => score(b) - score(a) || b.posted_at.localeCompare(a.posted_at))[0] ?? null;
-  return { from, to, days, total: inWeek.length, best, empty: days.filter((d) => d.count === 0).map((d) => d.day) };
 }
 
 /** Variación diaria de seguidores (día − día anterior con dato). null si falta alguno de los dos. */

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, ChevronRight } from "lucide-react";
-import { Odometer } from "@/components/ui/odometer";
 import { variationPct } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -20,9 +19,9 @@ export function WidgetCard({ title, href, children, className, icon }: { title: 
   );
 }
 
-/** Cifra grande de un widget (la que se mira), con rodillo al aparecer (animaciones-a/019). */
+/** Cifra grande de un widget (la que se mira). Sin rodillo: en Inicio solo rueda la cifra del anillo (muchas a la vez distraían). */
 export function BigNum({ value, className, small }: { value: string; className?: string; small?: boolean }) {
-  return <p className={cn("font-display font-semibold tabular-nums tracking-[-0.035em]", small ? "text-2xl" : "text-[2rem] leading-none md:text-[2.25rem]", className)}><Odometer value={value} /></p>;
+  return <p className={cn("font-display font-semibold tabular-nums tracking-[-0.035em]", small ? "text-2xl" : "text-[2rem] leading-none md:text-[2.25rem]", className)}>{value}</p>;
 }
 
 /** % de cambio frente al periodo anterior, con flecha verde (bien) o roja (mal). */
