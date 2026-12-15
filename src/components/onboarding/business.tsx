@@ -1,16 +1,21 @@
 "use client";
 
-import { Check, CheckSquare, Ellipsis, House, Store } from "lucide-react";
+import { Check, Ellipsis, Store } from "lucide-react";
 import { useState } from "react";
-import { KINDS, MODULES, OFFERED_MODULES, PROFILE_COLORS, type Kind, type ModuleId } from "@/lib/onboarding/catalog";
+import { SECTION_ICONS } from "@/components/layout/nav-items";
+import { SECTION_BY_KEY } from "@/lib/home/nav";
+import { APPAREL_MODES, KINDS, MODULES, OFFERED_MODULES, PROFILE_COLORS, type ApparelMode, type Kind, type ModuleId } from "@/lib/onboarding/catalog";
+import { tabsFor } from "@/lib/onboarding/plan";
 import { cn } from "@/lib/utils";
 import { Buru } from "./buru";
-import { KIND_ICONS, MODULE_ICONS } from "./icons";
+import { APPAREL_ICONS, KIND_ICONS, MODULE_ICONS } from "./icons";
 import { Hl, Primary, Screen, Switch, Title } from "./ui";
 
 const COLOR_NAMES: Record<string, string> = { "#1951fc": "azul", "#0ea5e9": "celeste", "#0b8a63": "verde", "#d97706": "naranja", "#e11d48": "rojo", "#7c3aed": "morado", "#0f172a": "noche" };
 /** Nombre corto de cada sección en la tarjeta del perfil. */
 const SECTION: Record<ModuleId, string> = { sales: "Pedidos", stock: "Stock", expenses: "Gastos", content: "Contenido", social: "Redes", goals: "Objetivos", production: "Producción" };
+/** «Creador UGC» → «creador UGC» (solo la primera letra; las siglas se quedan). */
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** Nombre y color del perfil. Buru se viste del color elegido (047); el campo sube la etiqueta al enfocarlo (098). */
 export function BusinessStep({ name, setName, color, setColor, onNext }: { name: string; setName: (v: string) => void; color: string; setColor: (c: string) => void; onNext: () => void }) {
@@ -67,8 +72,14 @@ function LiveCard({ name, color, kind, modules }: { name: string; color: string;
   );
 }
 
-/** Tipo de perfil: tarjeta viva arriba (039) y cuadrícula de teclas que se iluminan (040). Buru explica lo que enciende. */
-export function KindStep({ name, color, kind, modules, onPick, onNext }: { name: string; color: string; kind: Kind | null; modules: ModuleId[]; onPick: (k: Kind) => void; onNext: () => void }) {
+/**
+ * Tipo de perfil: tarjeta viva arriba (039) y cuadrícula de teclas que se iluminan (040). Buru explica lo que enciende.
+ * En «Ropa personalizada» pregunta además si estampa o compra el stock hecho (decide Producción).
+ */
+export function KindStep({ name, color, kind, modules, apparelMode, onPick, onApparel, onNext }: {
+  name: string; color: string; kind: Kind | null; modules: ModuleId[]; apparelMode: ApparelMode | null;
+  onPick: (k: Kind) => void; onApparel: (m: ApparelMode) => void; onNext: () => void;
+}) {
   const k = KINDS.find((x) => x.id === kind);
   return (
     <Screen footer={<Primary onClick={onNext} disabled={!kind}>Continuar</Primary>}>
@@ -78,11 +89,13 @@ export function KindStep({ name, color, kind, modules, onPick, onNext }: { name:
         {KINDS.map((x, i) => {
           const Icon = KIND_ICONS[x.id];
           const on = kind === x.id;
+          const wide = x.id === "other";
           return (
-            <button key={x.id} type="button" role="radio" aria-checked={on} onClick={() => onPick(x.id)} style={{ "--i": i } as React.CSSProperties}
-              className={cn("ob-piece flex min-h-[5.6rem] flex-col items-center justify-center gap-1.5 rounded-[18px] border px-1.5 py-2 text-center text-[0.8rem] leading-tight font-medium active:scale-[0.97]",
+            <button key={x.id} type="button" role="radio" aria-checked={on} onClick={() => onPick(x.id)} style={{ "--i": i } as React.CSSProperties} title={x.hint}
+              className={cn("ob-piece flex items-center justify-center rounded-[18px] border px-1.5 py-2 text-center text-[0.8rem] leading-tight font-medium active:scale-[0.97]",
+                wide ? "col-span-3 min-h-12 flex-row gap-2" : "min-h-[5.2rem] flex-col gap-1.5",
                 on ? "key-primary border-transparent text-white shadow-[0_0_0_1.5px_#8fd2ff,0_10px_26px_-8px_rgb(25_81_252/0.8)]" : "border-border bg-surface")}>
-              <Icon className={cn("size-6", on ? "" : "text-accent")} aria-hidden />{x.label}
+              <Icon className={cn("size-6 shrink-0", wide && "size-5", on ? "" : "text-accent")} aria-hidden />{x.label}
             </button>
           );
         })}
@@ -90,7 +103,30 @@ export function KindStep({ name, color, kind, modules, onPick, onNext }: { name:
       {k && (
         <div key={k.id} className="ob-drop-msg mt-3 flex items-center gap-3 rounded-2xl border border-border bg-surface px-3 py-2.5 text-sm">
           <Buru size={36} mood="still" glow={false} />
-          <span>Para {k.label.toLowerCase()} te enciendo {listJoin(modules.map((m) => SECTION[m].toLowerCase()))}.</span>
+          <span><span className="text-muted">{k.hint}.</span> Para {lowerFirst(k.label)} te enciendo {listJoin(modules.map((m) => SECTION[m].toLowerCase()))}.</span>
+        </div>
+      )}
+      {kind === "custom_apparel" && (
+        <div className="ob-drop-msg mt-4">
+          <p className="font-display text-lg">¿Cómo lo haces?</p>
+          <div className="mt-2 grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Cómo haces la ropa">
+            {APPAREL_MODES.map((m) => {
+              const Icon = APPAREL_ICONS[m.id];
+              const on = apparelMode === m.id;
+              return (
+                <button key={m.id} type="button" role="radio" aria-checked={on} onClick={() => onApparel(m.id)}
+                  className={cn("flex min-h-[5.6rem] flex-col justify-between gap-2 rounded-[20px] border p-3.5 text-left active:scale-[0.98]",
+                    on ? "key-primary border-transparent text-white" : "border-border bg-surface")}>
+                  <span className="flex items-center justify-between">
+                    <Icon className={cn("size-5", !on && "text-accent")} aria-hidden />
+                    <span className={cn("flex size-6 items-center justify-center rounded-full", on ? "bg-white text-accent" : "border-2 border-border")} aria-hidden>{on && <Check className="ob-check size-3.5" strokeWidth={3} />}</span>
+                  </span>
+                  <span><span className="block font-semibold leading-tight">{m.label}</span><span className={cn("block text-[0.75rem] leading-snug", on ? "text-white/85" : "text-muted")}>{m.hint}</span></span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-xs text-muted">{apparelMode === "stock" ? "Sin Producción: te dejo stock y pedidos." : apparelMode === "print" ? "Con Producción: diseños, bolsa de impresión y reglas (si está disponible en tu cuenta)." : "Elige una: cambia las secciones que te enciendo."}</p>
         </div>
       )}
     </Screen>
@@ -107,9 +143,10 @@ export function ModulesStep({ name, kind, modules, allowProduction, onToggle, on
   const list = allowProduction ? MODULES : OFFERED_MODULES;
   const k = KINDS.find((x) => x.id === kind);
   const n = modules.length;
+  const tabs = tabsFor({ kind, modules });
   return (
     <Screen footer={<Primary onClick={onNext} disabled={!n}>{n ? <>Continuar · <span key={n} className="ob-roll">{n}</span> {n === 1 ? "encendida" : "encendidas"}</> : "Enciende al menos una"}</Primary>}>
-      <Title align="left" sub={k ? `He encendido lo típico de ${k.label.toLowerCase()}. Toca para cambiarlo.` : "Toca para encender o apagar."}><Hl>Enciende</Hl> lo que vas a usar</Title>
+      <Title align="left" sub={k ? `He encendido lo típico de ${lowerFirst(k.label)}. Toca para cambiarlo.` : "Toca para encender o apagar."}><Hl>Enciende</Hl> lo que vas a usar</Title>
       <Constellation list={list.map((m) => m.id)} on={modules} />
       <div className="grid grid-cols-2 gap-2.5">
         {list.map((m) => {
@@ -130,12 +167,13 @@ export function ModulesStep({ name, kind, modules, allowProduction, onToggle, on
         <div className="mt-2 flex flex-wrap gap-1.5">
           {modules.map((m) => { const Icon = MODULE_ICONS[m]; return <span key={m} className="ob-saved inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-[0.8rem] font-medium"><Icon className="size-3.5 text-accent" aria-hidden />{SECTION[m]}</span>; })}
         </div>
-        <div className="glass mt-3 flex items-center justify-around rounded-full px-2 py-1.5" aria-hidden>
-          {[{ l: "Inicio", I: House, on: true }, { l: "Tareas", I: CheckSquare }, { l: "Negocios", I: Store }, { l: "Más", I: Ellipsis }].map((t) => (
-            <span key={t.l} className={cn("flex min-w-14 flex-col items-center gap-0.5 rounded-full px-2 py-1 text-[0.65rem]", t.on ? "key-primary text-white" : "text-muted")}><t.I className="size-4" />{t.l}</span>
+        <p className="mt-4 text-xs text-muted">Tu barra de abajo</p>
+        <div key={tabs.join()} className="ob-drop-msg glass mt-2 flex items-center justify-around gap-0.5 rounded-full px-1.5 py-1.5" aria-label={`Tu barra de abajo: ${tabs.map((t) => SECTION_BY_KEY.get(t)?.label).join(", ")} y Más`}>
+          {[...tabs.map((t, i) => ({ l: SECTION_BY_KEY.get(t)?.label ?? t, I: SECTION_ICONS[t], on: i === 0 })), { l: "Más", I: Ellipsis, on: false }].map((t) => (
+            <span key={t.l} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-1 py-1 text-[0.62rem]", t.on ? "key-primary text-white" : "text-muted")} aria-hidden><t.I className="size-4" /><span className="max-w-full truncate">{t.l}</span></span>
           ))}
         </div>
-        <p className="mt-2 text-xs text-muted">Sus secciones viven dentro de Negocios. Tareas, notas, calendario y búsqueda van siempre incluidos.</p>
+        <p className="mt-2 text-xs text-muted">Pedidos, stock y gastos viven dentro de Negocios. Tareas, notas, calendario y búsqueda van siempre incluidos; la barra la cambias en Ajustes.</p>
       </div>
     </Screen>
   );

@@ -1,8 +1,9 @@
-import { Briefcase, Camera, Code, Dumbbell, Home, Music, Palette, Shirt, ShoppingBag, Sparkles, Store, Utensils, type LucideIcon } from "lucide-react";
+import { Aperture, Briefcase, Camera, Code, Download, Dumbbell, Home, Music, Palette, Repeat2, Shirt, ShoppingBag, Sparkles, Store, Utensils, Video, WandSparkles, type LucideIcon } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   briefcase: Briefcase, shirt: Shirt, "shopping-bag": ShoppingBag, store: Store, palette: Palette, camera: Camera,
   code: Code, utensils: Utensils, dumbbell: Dumbbell, music: Music, home: Home, sparkles: Sparkles,
+  repeat: Repeat2, download: Download, wand: WandSparkles, aperture: Aperture, video: Video,
 };
 
 export function BusinessIcon({ name, color, className = "size-9" }: { name: string; color: string; className?: string }) {

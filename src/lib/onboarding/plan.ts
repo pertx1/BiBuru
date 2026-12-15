@@ -3,14 +3,19 @@
  * Sin Zod ni servidor (la usan la pantalla y la acción).
  */
 import { addMonths } from "@/lib/dates";
-import { GOAL_NETWORKS, KINDS, STATEMENTS, USE_CASES, type AlertId, type GoalNetwork, type Kind, type ModuleId, type StatementId, type UseCase } from "./catalog";
+import { SEED_WIDGETS, WIDGET_BY_TYPE, type WidgetInstance } from "@/lib/home/layout";
+import type { SectionKey } from "@/lib/home/nav";
+import {
+  GOAL_NETWORKS, KINDS, STATEMENTS, USE_CASES,
+  type AgeRange, type AlertId, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type KindFamily, type ModuleId, type StatementId, type UseCase,
+} from "./catalog";
 
 export type Answers = {
   name: string;
   useCases: UseCase[];
   stage: string | null;
   statements: Partial<Record<StatementId, boolean>>;
-  business: { name: string; kind: Kind | null; color: string; modules: ModuleId[] } | null;
+  business: { name: string; kind: Kind | null; color: string; modules: ModuleId[]; apparelMode?: ApparelMode | null } | null;
   goal: number | null;
   digestTime: string; // «HH:MM»
   goalNetwork?: GoalNetwork | null;
@@ -18,6 +23,9 @@ export type Answers = {
   quiet?: { start: string; end: string } | null;
   letter?: string | null;
   pledged?: boolean;
+  ageRange?: AgeRange | null;
+  heardFrom?: HeardFrom | null;
+  heardFromOther?: string | null;
 };
 
 /** ¿Hace falta crear un perfil (negocio, marca o canal)? Solo no si únicamente quiere organizarse. */
@@ -35,10 +43,19 @@ export function suggestKind(useCases: readonly UseCase[]): Kind | null {
   return null;
 }
 
-/** Módulos que enciende un tipo. Producción solo si se permite (el dueño). */
-export function modulesFor(kind: Kind | null, opts: { allowProduction?: boolean } = {}): ModuleId[] {
+/**
+ * Módulos que enciende un tipo. Producción solo si se permite (el dueño) y, en «Ropa personalizada»,
+ * solo si estampa (`apparelMode` «print» o sin contestar); quien compra el stock hecho no la necesita.
+ */
+export function modulesFor(kind: Kind | null, opts: { allowProduction?: boolean; apparelMode?: ApparelMode | null } = {}): ModuleId[] {
   const base = (KINDS.find((k) => k.id === kind)?.modules ?? ["sales", "expenses", "goals"]) as readonly ModuleId[];
-  return base.filter((m) => m !== "production" || opts.allowProduction === true);
+  const production = opts.allowProduction === true && !(kind === "custom_apparel" && opts.apparelMode === "stock");
+  return base.filter((m) => m !== "production" || production);
+}
+
+/** Familia del tipo (tienda, servicios o contenido): decide el orden de la barra y de Inicio. */
+export function familyOf(kind: Kind | null): KindFamily {
+  return KINDS.find((k) => k.id === kind)?.family ?? "services";
 }
 
 export type GoalSpec = { type: "revenue" | "followers"; min: number; max: number; step: number; initial: number; unit: string; title: (v: number, network?: GoalNetwork | null) => string };
@@ -69,27 +86,144 @@ export function valueToSlider(spec: GoalSpec, v: number): number {
   return Math.min(1, Math.max(0, x));
 }
 
-/** «Primeros pasos»: de 3 a 5 tareas sin fecha que llevan a usar lo que ha elegido. */
+/** Pasos propios de cada tipo: sustituyen al genérico de ventas, stock o contenido; `extra` va detrás del de ventas. */
+type KindStepKey = "sales" | "stock" | "content" | "extra";
+const KIND_STEPS: Partial<Record<Kind, Partial<Record<KindStepKey, string>>>> = {
+  resale: { sales: "Apunta tu última venta de Vinted o Wallapop", stock: "Añade al Stock lo que tienes a la venta y lo que te costó" },
+  digital: { sales: "Apunta tu primera venta (Gumroad, Hotmart o tu web)", content: "Guarda 3 ideas de producto digital en Notas" },
+  custom_made: { sales: "Apunta un encargo personalizado con su precio", stock: "Añade tus materiales al Stock con un mínimo" },
+  photo_video: { sales: "Apunta tu próxima sesión como pedido, con lo que te van a pagar", extra: "Pon tu próxima sesión en el Calendario" },
+  ugc: { sales: "Apunta tu última colaboración con una marca y lo que te paga", content: "Guarda 3 ideas de vídeo para marcas en Notas" },
+};
+const APPAREL_STEPS: Record<ApparelMode, string> = {
+  print: "Añade al Stock tus prendas lisas y el DTF que tienes",
+  stock: "Añade tus prendas al Stock por talla, con un mínimo",
+};
+
+/** «Primeros pasos»: de 3 a 5 tareas sin fecha que llevan a usar lo que ha elegido (con los propios de su tipo). */
 export function firstSteps(a: Pick<Answers, "useCases" | "statements" | "business">): string[] {
   const m = new Set(a.business?.modules ?? []);
   const yes = (s: StatementId) => a.statements[s] === true;
+  const kind = a.business?.kind ?? null;
+  const own = (kind ? KIND_STEPS[kind] : undefined) ?? {};
+  const apparel = kind === "custom_apparel" && a.business?.apparelMode ? APPAREL_STEPS[a.business.apparelMode] : undefined;
   const steps: string[] = [];
   steps.push("Apunta algo con «Captura rápida» (tarda 5 segundos)");
-  if (m.has("sales")) steps.push(yes("debts") ? "Apunta un pedido que te deban y márcalo como pendiente" : "Apunta tu último pedido o venta");
+  if (m.has("sales")) steps.push(yes("debts") ? "Apunta un pedido que te deban y márcalo como pendiente" : own.sales ?? "Apunta tu último pedido o venta");
+  if (own.extra) steps.push(own.extra);
   if (m.has("expenses")) steps.push(yes("money") ? "Apunta tus gastos de este mes para ver tu beneficio real" : "Apunta un gasto");
-  if (m.has("stock")) steps.push("Añade tus productos al Stock con un mínimo para que te avise");
-  if (m.has("content") || yes("content")) steps.push("Guarda 3 ideas de vídeo en Notas");
+  if (m.has("stock")) steps.push(apparel ?? own.stock ?? "Añade tus productos al Stock con un mínimo para que te avise");
+  if (m.has("content") || yes("content")) steps.push(own.content ?? "Guarda 3 ideas de vídeo en Notas");
   if (m.has("social")) steps.push("Conecta Instagram o TikTok en Redes");
   if (!a.business) steps.push("Crea una tarea para mañana con su hora");
   if (yes("scattered")) steps.push("Instala BiBuru en la pantalla de inicio");
   return Array.from(new Set(steps)).slice(0, 5);
 }
 
+// ------------------------------------------------------------------ la app se adapta (solo al terminar el onboarding)
+
+type Biz = { kind: Kind | null; modules: readonly ModuleId[] } | null;
+const hasAny = (m: readonly ModuleId[], ...xs: ModuleId[]) => xs.some((x) => m.includes(x));
+
+/**
+ * Barra inferior para la cuenta nueva (como mucho 5; «Más» va aparte). Solo secciones que encajan con lo encendido:
+ * tienda → Negocios primero; contenido → Redes y Calendario primero; servicios → Negocios y Calendario. Sin perfil: lo personal.
+ */
+export function tabsFor(biz: Biz): SectionKey[] {
+  if (!biz) return ["inicio", "tareas", "calendario", "notas", "ahorro"];
+  const m = biz.modules;
+  const money = hasAny(m, "sales", "stock", "expenses", "production");
+  const pick = (xs: (SectionKey | false)[]) => Array.from(new Set(xs.filter((x): x is SectionKey => x !== false))).slice(0, 5);
+  const tail: (SectionKey | false)[] = [m.includes("goals") && "objetivos", "notas"];
+  switch (familyOf(biz.kind)) {
+    case "shop": return pick(["inicio", money && "negocios", "tareas", m.includes("social") && "redes", m.includes("content") && "calendario", ...tail]);
+    case "content": return pick(["inicio", m.includes("social") && "redes", m.includes("content") && "calendario", "tareas", money && "negocios", ...tail]);
+    default: return pick(["inicio", money && "negocios", "tareas", "calendario", m.includes("social") && "redes", ...tail]);
+  }
+}
+
+/** Qué módulo necesita cada widget para tener sentido (los que no salen aquí valen siempre). */
+const WIDGET_NEEDS: Record<string, (m: readonly ModuleId[]) => boolean> = {
+  "finance-summary": (m) => hasAny(m, "sales", "expenses"),
+  orders: (m) => m.includes("sales"), "pending-receivables": (m) => m.includes("sales"), profit: (m) => m.includes("sales"),
+  "top-products": (m) => m.includes("sales"), sales: (m) => m.includes("sales"),
+  "stock-missing": (m) => m.includes("stock"),
+  "social-followers": (m) => m.includes("social"), "social-upcoming": (m) => m.includes("social"), "social-best": (m) => m.includes("social"),
+  "goals-active": (m) => m.includes("goals"),
+};
+
+/** Orden de Inicio por familia: lo que más mira cada uno, arriba. */
+const HOME_BY_FAMILY: Record<KindFamily | "none", string[]> = {
+  shop: ["finance-summary", "orders", "stock-missing", "pending-receivables", "tasks-today", "quick-capture", "profit", "top-products", "social-followers", "goals-active", "tasks-nodate", "agenda-today"],
+  content: ["social-followers", "social-upcoming", "week-glance", "tasks-today", "quick-capture", "notes-recent", "pending-receivables", "social-best", "goals-active", "finance-summary", "tasks-nodate"],
+  services: ["pending-receivables", "tasks-today", "agenda-today", "week-glance", "orders", "finance-summary", "profit", "quick-capture", "goals-active", "tasks-nodate"],
+  none: ["tasks-today", "agenda-today", "quick-capture", "tasks-nodate", "week-glance", "notes-recent", "savings"],
+};
+
+/** Disposición de Inicio para la cuenta nueva (todos los widgets existen en el catálogo; ids `onb-N`). */
+export function homeLayoutFor(biz: Biz): WidgetInstance[] {
+  const types = biz ? HOME_BY_FAMILY[familyOf(biz.kind)].filter((t) => WIDGET_NEEDS[t]?.(biz.modules) ?? true) : HOME_BY_FAMILY.none;
+  return types.flatMap((type, i): WidgetInstance[] => {
+    const meta = WIDGET_BY_TYPE.get(type);
+    if (!meta) return [];
+    const extra: Record<string, string> = type === "orders" ? { show: "pending" } : {};
+    return [{ id: `onb-${i + 1}`, type, size: meta.defaultSize, settings: { ...meta.defaults, ...extra } }];
+  });
+}
+
+/** Preferencias de interfaz que se guardan al terminar. `seeded_widgets` lleva los fijos para que Inicio no los añada después. */
+export function uiPrefsFor(biz: Biz): { mobile_tabs: SectionKey[]; home_widgets: WidgetInstance[]; seeded_widgets: string[] } {
+  return { mobile_tabs: tabsFor(biz), home_widgets: homeLayoutFor(biz), seeded_widgets: SEED_WIDGETS.map((s) => s.type) };
+}
+
+/**
+ * Categorías de gasto que se añaden a las de siempre (Materiales, Producción, Envíos, Marketing, Software, Impuestos, Otros).
+ * `expense_categories` es por espacio y el nombre es único: si ya existe, no se duplica.
+ */
+const EXPENSE_CATEGORIES: Partial<Record<Kind, { name: string; color: string }[]>> = {
+  online_shop: [{ name: "Comisiones", color: "#7c3aed" }],
+  local_shop: [{ name: "Alquiler y puestos", color: "#0ea5e9" }],
+  custom_apparel: [{ name: "Prendas", color: "#0b8a63" }],
+  resale: [{ name: "Compras para revender", color: "#0b8a63" }, { name: "Comisiones", color: "#7c3aed" }],
+  digital: [{ name: "Plataformas", color: "#0ea5e9" }, { name: "Publicidad", color: "#e11d48" }],
+  custom_made: [{ name: "Herramientas", color: "#d97706" }],
+  services: [{ name: "Desplazamientos", color: "#d97706" }],
+  photo_video: [{ name: "Equipo", color: "#1951fc" }, { name: "Desplazamientos", color: "#d97706" }],
+  creator: [{ name: "Equipo", color: "#1951fc" }],
+  ugc: [{ name: "Equipo", color: "#1951fc" }, { name: "Atrezo", color: "#e11d48" }],
+  agency: [{ name: "Herramientas", color: "#d97706" }],
+};
+export function expenseCategoriesFor(kind: Kind | null, modules: readonly ModuleId[]): { name: string; color: string }[] {
+  if (!kind || !modules.includes("expenses")) return [];
+  return EXPENSE_CATEGORIES[kind] ?? [];
+}
+
+/**
+ * Canales de venta típicos de cada tipo. Hoy `orders.channel` es texto libre y no hay tabla de canales
+ * (ver el informe): se deja la lista aquí para cuando exista dónde guardarla. Ojo: un canal con «web» marca el pedido como pagado.
+ */
+const CHANNELS: Partial<Record<Kind, string[]>> = {
+  online_shop: ["Web", "Instagram", "TikTok"],
+  local_shop: ["En tienda", "Mercadillo", "Instagram"],
+  custom_apparel: ["Web", "Instagram", "En persona"],
+  resale: ["Vinted", "Wallapop", "En persona"],
+  digital: ["Gumroad", "Hotmart", "Web"],
+  custom_made: ["Instagram", "Etsy", "En persona"],
+  services: ["Recomendación", "Instagram", "Web"],
+  photo_video: ["Recomendación", "Instagram", "Web"],
+  ugc: ["Marca directa", "Agencia", "Plataforma UGC"],
+  agency: ["Recomendación", "Web"],
+};
+export function channelsFor(kind: Kind | null, modules: readonly ModuleId[]): string[] {
+  if (!kind || !modules.includes("sales")) return [];
+  return CHANNELS[kind] ?? [];
+}
+
 /**
  * Pasos de la pantalla en orden (los del perfil solo si hace falta perfil). El compromiso va antes de «build»
  * para que la carta y la firma viajen en la misma llamada que crea todo.
  */
-export const STEPS = ["intro", "name", "use", "stage", "statements", "understand", "pause", "business", "kind", "modules", "goal", "pause2", "notify", "promise", "build", "done"] as const;
+export const STEPS = ["intro", "name", "age", "use", "stage", "heard", "statements", "understand", "pause", "business", "kind", "modules", "goal", "pause2", "notify", "promise", "build", "done"] as const;
 export type Step = (typeof STEPS)[number];
 const BUSINESS_STEPS: readonly Step[] = ["pause", "business", "kind", "modules", "goal"];
 

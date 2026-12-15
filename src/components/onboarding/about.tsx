@@ -1,12 +1,13 @@
 "use client";
 
-import { Check, Pencil, Plus } from "lucide-react";
+import { Check, EyeOff, Pencil, Plus } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { STAGES, USE_CASES, type Stage, type UseCase } from "@/lib/onboarding/catalog";
+import { AGE_RANGES, HEARD_FROM, HEARD_OTHER_MAX, STAGES, USE_CASES, type AgeRange, type HeardFrom, type Stage, type UseCase } from "@/lib/onboarding/catalog";
 import { cn } from "@/lib/utils";
-import { STAGE_ICONS, USE_ICONS } from "./icons";
-import { Hl, Primary, Screen, Title } from "./ui";
+import { Buru } from "./buru";
+import { HEARD_ICONS, STAGE_ICONS, USE_ICONS } from "./icons";
+import { Ghost, Hl, Primary, Screen, Title } from "./ui";
 
 /**
  * «Hola, me llamo»: la etiqueta donde se escribe el nombre (012); cada letra salta al aparecer (071) y, si falta,
@@ -169,6 +170,108 @@ export function StageStep({ value, onChange, onNext }: { value: string | null; o
           );
         })}
       </div>
+    </Screen>
+  );
+}
+
+/** Pie de las preguntas que se pueden saltar: «Continuar» al elegir y siempre «Saltar». */
+function SkipFooter({ chosen, onNext, onSkip }: { chosen: boolean; onNext: () => void; onSkip: () => void }) {
+  return (
+    <>
+      <Primary onClick={onNext} disabled={!chosen} arrow={chosen}>{chosen ? "Continuar" : "Elige una o sáltala"}</Primary>
+      <Ghost onClick={onSkip}>Saltar esta pregunta</Ghost>
+    </>
+  );
+}
+
+/**
+ * Edad: rangos como teclas grandes con la cifra en Funnel Display (mismo lenguaje que «Para qué»); «Prefiero no decirlo»
+ * ocupa la fila entera. Se puede saltar (queda sin contestar).
+ */
+export function AgeStep({ nick, value, onChange, onNext, onSkip }: { nick: string; value: AgeRange | null; onChange: (v: AgeRange) => void; onNext: () => void; onSkip: () => void }) {
+  const [last, setLast] = useState<AgeRange | null>(null);
+  return (
+    <Screen footer={<SkipFooter chosen={value !== null} onNext={onNext} onSkip={onSkip} />}>
+      <div className="flex items-center gap-4">
+        <Buru size={84} mood={value ? "still" : "surprise"} />
+        <Title align="left" sub="Así te pongo ejemplos de tu edad. Es opcional.">{nick ? <>{nick}, ¿cuántos <Hl>años</Hl> tienes?</> : <>¿Cuántos <Hl>años</Hl> tienes?</>}</Title>
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Edad">
+        {AGE_RANGES.map((r, k) => {
+          const on = value === r.id;
+          const wide = r.id === "undisclosed";
+          const [top, num, rest] = r.id === "under_16" ? ["Menos de", "16", "años"] : r.id === "35_plus" ? ["Desde", "35", "o más"] : ["Entre", r.label, "años"];
+          return (
+            <button key={r.id} type="button" role="radio" aria-checked={on} aria-label={r.label}
+              onClick={() => { setLast(r.id); onChange(r.id); }}
+              className={cn("ob-piece relative flex rounded-[22px] border p-4 text-left active:scale-[0.98]",
+                wide ? "col-span-2 min-h-16 flex-row items-center gap-3" : "min-h-[6.6rem] flex-col justify-between",
+                on ? "key-primary border-transparent bg-accent text-accent-foreground" : "border-border bg-surface", on && last === r.id && "ob-beat")}
+              style={{ "--i": k } as React.CSSProperties}>
+              {on && last === r.id && <span className="ob-ring" aria-hidden />}
+              {wide ? (
+                <>
+                  <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", on ? "bg-white/20" : "bg-accent-soft text-accent")}><EyeOff className="size-5" aria-hidden /></span>
+                  <span className="font-display text-[1.05rem]">{r.label}</span>
+                </>
+              ) : (
+                <>
+                  <span className={cn("text-[0.8rem]", on ? "text-white/85" : "text-muted")}>{top}</span>
+                  <span className="flex items-baseline gap-1.5"><span className="num font-display text-[2rem] leading-none">{num}</span><span className={cn("text-[0.8rem]", on ? "text-white/85" : "text-muted")}>{rest}</span></span>
+                </>
+              )}
+              <span className={cn("absolute top-3 right-3 flex size-6 items-center justify-center rounded-full", on ? "bg-white text-accent" : "border-2 border-border")} aria-hidden>
+                {on && <Check className="ob-check size-3.5" strokeWidth={3} />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </Screen>
+  );
+}
+
+/** «¿Por dónde nos conociste?»: losetas con icono (como «Para qué», pero una sola); «Otro» abre un campo corto opcional. */
+export function HeardStep({ value, other, onChange, onOther, onNext, onSkip }: {
+  value: HeardFrom | null; other: string; onChange: (v: HeardFrom) => void; onOther: (v: string) => void; onNext: () => void; onSkip: () => void;
+}) {
+  const [last, setLast] = useState<HeardFrom | null>(null);
+  const [focus, setFocus] = useState(false);
+  const up = focus || other.length > 0;
+  return (
+    <Screen footer={<SkipFooter chosen={value !== null} onNext={onNext} onSkip={onSkip} />}>
+      <Title align="left" sub="Nos ayuda a saber dónde contar que existe Buru.">¿Por dónde nos <Hl>conociste</Hl>?</Title>
+      <div className="mt-6 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Por dónde nos conociste">
+        {HEARD_FROM.map((h, k) => {
+          const Icon = HEARD_ICONS[h.id];
+          const on = value === h.id;
+          return (
+            <button key={h.id} type="button" role="radio" aria-checked={on} onClick={() => { setLast(h.id); onChange(h.id); }}
+              className={cn("ob-piece relative flex min-h-[6.4rem] flex-col justify-between rounded-[22px] border p-4 text-left active:scale-[0.98]",
+                on ? "key-primary border-transparent bg-accent text-accent-foreground" : "border-border bg-surface", on && last === h.id && "ob-beat")}
+              style={{ "--i": k } as React.CSSProperties}>
+              {on && last === h.id && <span className="ob-ring" aria-hidden />}
+              <span className={cn("flex size-11 items-center justify-center rounded-full transition-transform duration-300 [transition-timing-function:var(--ob-spring)]", on ? "scale-[1.1] bg-white/20" : "bg-accent-soft text-accent")}>
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="font-display text-[1.05rem] leading-tight">{h.label}</span>
+              <span className={cn("absolute top-3 right-3 flex size-6 items-center justify-center rounded-full", on ? "bg-white text-accent" : "border-2 border-border")} aria-hidden>
+                {on && <Check className="ob-check size-3.5" strokeWidth={3} />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {value === "other" && (
+        <div className="ob-drop-msg relative mt-4">
+          <span aria-hidden className={cn("ob-field-halo pointer-events-none absolute -inset-1 rounded-[16px] shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-accent)_35%,transparent)]", focus ? "opacity-100" : "opacity-0")} />
+          <label className={cn("ob-field-label pointer-events-none absolute top-[1.1rem] left-4 z-[1] text-base text-muted", up && "-translate-y-[0.8rem] scale-[0.78]")} htmlFor="ob-heard">¿Dónde? (opcional)</label>
+          <input id="ob-heard" value={other} onChange={(e) => onOther(e.target.value.slice(0, HEARD_OTHER_MAX))} onKeyDown={(e) => e.key === "Enter" && onNext()}
+            onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} placeholder={focus ? "Ej.: un pódcast, Twitch, una feria" : ""} enterKeyHint="next" maxLength={HEARD_OTHER_MAX}
+            className="h-16 w-full rounded-xl border border-border bg-surface px-4 pt-5 text-lg outline-none" />
+          <p className="num mt-1 text-right text-xs text-muted">{other.length}/{HEARD_OTHER_MAX}</p>
+        </div>
+      )}
     </Screen>
   );
 }

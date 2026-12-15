@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 const ICON_LABELS: Record<string, string> = {
   briefcase: "Maletín", shirt: "Camiseta", "shopping-bag": "Bolsa", store: "Tienda", palette: "Paleta", camera: "Cámara",
   code: "Código", utensils: "Cubiertos", dumbbell: "Pesa", music: "Música", home: "Casa", sparkles: "Destellos",
+  repeat: "Reventa", download: "Descarga", wand: "Varita", aperture: "Objetivo de cámara", video: "Vídeo",
 };
 
 /** `canProduction`: solo el dueño puede activar el módulo de producción (si ya está activo, se sigue viendo). */

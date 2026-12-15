@@ -44,18 +44,60 @@ export type ModuleId = (typeof MODULES)[number]["id"];
 /** Producción solo la enciende el dueño (isOwner): el onboarding no la ofrece. */
 export const OFFERED_MODULES = MODULES.filter((m) => m.id !== "production");
 
-/** `icon` es uno de BUSINESS_ICONS (lo guarda el negocio). */
+/**
+ * `icon` es uno de BUSINESS_ICONS (lo guarda el negocio). «Otra cosa» va siempre la última (ocupa toda la fila).
+ * `family` decide el orden de la barra inferior y la disposición de Inicio (ver `plan.ts`).
+ */
 export const KINDS = [
-  { id: "online_shop", label: "Tienda online", hint: "Vendes por web o redes", icon: "shopping-bag", modules: ["sales", "stock", "expenses", "content", "social", "goals"] },
-  { id: "local_shop", label: "Tienda física", hint: "Local, mercadillos o ferias", icon: "store", modules: ["sales", "stock", "expenses", "social", "goals"] },
-  { id: "custom_apparel", label: "Ropa personalizada", hint: "Camisetas, sudaderas, DTF", icon: "shirt", modules: ["sales", "stock", "production", "expenses", "content", "social", "goals"] },
-  { id: "services", label: "Servicios", hint: "Trabajas por encargo o por horas", icon: "briefcase", modules: ["sales", "expenses", "goals"] },
-  { id: "creator", label: "Creador de contenido", hint: "Vives de tus vídeos y colaboraciones", icon: "camera", modules: ["expenses", "content", "social", "goals"] },
-  { id: "personal_brand", label: "Marca personal", hint: "Tu nombre es la marca", icon: "sparkles", modules: ["content", "social", "goals"] },
-  { id: "agency", label: "Agencia o clientes", hint: "Llevas las redes o el negocio de otros", icon: "palette", modules: ["sales", "expenses", "content", "social", "goals"] },
-  { id: "other", label: "Otra cosa", hint: "Lo ajustas tú a tu manera", icon: "briefcase", modules: ["sales", "expenses", "goals"] },
+  { id: "online_shop", label: "Tienda online", hint: "Vendes por web o redes", icon: "shopping-bag", family: "shop", modules: ["sales", "stock", "expenses", "content", "social", "goals"] },
+  { id: "local_shop", label: "Tienda física", hint: "Local, mercadillos o ferias", icon: "store", family: "shop", modules: ["sales", "stock", "expenses", "social", "goals"] },
+  { id: "custom_apparel", label: "Ropa personalizada", hint: "Camisetas, sudaderas, DTF", icon: "shirt", family: "shop", modules: ["sales", "stock", "production", "expenses", "content", "social", "goals"] },
+  { id: "resale", label: "Reventa", hint: "Vinted, Wallapop, sneakers, vintage", icon: "repeat", family: "shop", modules: ["sales", "stock", "expenses", "social", "goals"] },
+  { id: "digital", label: "Productos digitales", hint: "Plantillas, presets, guías, cursos", icon: "download", family: "shop", modules: ["sales", "expenses", "content", "social", "goals"] },
+  { id: "custom_made", label: "Personalización", hint: "Zapatillas custom, láser, 3D, bordado", icon: "wand", family: "shop", modules: ["sales", "stock", "expenses", "content", "social", "goals"] },
+  { id: "services", label: "Servicios", hint: "Trabajas por encargo o por horas", icon: "briefcase", family: "services", modules: ["sales", "expenses", "goals"] },
+  { id: "photo_video", label: "Foto y vídeo", hint: "Eventos, producto, sesiones", icon: "aperture", family: "services", modules: ["sales", "expenses", "content", "goals"] },
+  { id: "creator", label: "Creador de contenido", hint: "Vives de tus vídeos y colaboraciones", icon: "camera", family: "content", modules: ["expenses", "content", "social", "goals"] },
+  { id: "ugc", label: "Creador UGC", hint: "Contenido para marcas sin ser influencer", icon: "video", family: "content", modules: ["sales", "expenses", "content", "goals"] },
+  { id: "personal_brand", label: "Marca personal", hint: "Tu nombre es la marca", icon: "sparkles", family: "content", modules: ["content", "social", "goals"] },
+  { id: "agency", label: "Agencia o clientes", hint: "Llevas las redes o el negocio de otros", icon: "palette", family: "services", modules: ["sales", "expenses", "content", "social", "goals"] },
+  { id: "other", label: "Otra cosa", hint: "Lo ajustas tú a tu manera", icon: "briefcase", family: "services", modules: ["sales", "expenses", "goals"] },
 ] as const;
 export type Kind = (typeof KINDS)[number]["id"];
+export type KindFamily = (typeof KINDS)[number]["family"];
+
+/** «Ropa personalizada»: si estampa (DTF, serigrafía → Producción) o compra el stock ya hecho (sin Producción). */
+export const APPAREL_MODES = [
+  { id: "print", label: "Estampo yo", hint: "DTF, serigrafía o vinilo" },
+  { id: "stock", label: "Compro el stock hecho", hint: "Llega listo para vender" },
+] as const;
+export type ApparelMode = (typeof APPAREL_MODES)[number]["id"];
+export const APPAREL_MODE_IDS = APPAREL_MODES.map((m) => m.id) as ApparelMode[];
+
+/** Edad (rangos). `undisclosed` = «Prefiero no decirlo» (saltar la pregunta deja null). */
+export const AGE_RANGES = [
+  { id: "under_16", label: "Menos de 16" },
+  { id: "16_17", label: "16–17" },
+  { id: "18_24", label: "18–24" },
+  { id: "25_34", label: "25–34" },
+  { id: "35_plus", label: "35 o más" },
+  { id: "undisclosed", label: "Prefiero no decirlo" },
+] as const;
+export type AgeRange = (typeof AGE_RANGES)[number]["id"];
+export const AGE_RANGE_IDS = AGE_RANGES.map((a) => a.id) as AgeRange[];
+
+/** «¿Por dónde nos conociste?». «Otro» admite un texto corto (≤ 80). */
+export const HEARD_FROM = [
+  { id: "tiktok", label: "TikTok" },
+  { id: "instagram", label: "Instagram" },
+  { id: "youtube", label: "YouTube" },
+  { id: "friend", label: "Un amigo" },
+  { id: "google", label: "Buscando en Google" },
+  { id: "other", label: "Otro" },
+] as const;
+export type HeardFrom = (typeof HEARD_FROM)[number]["id"];
+export const HEARD_FROM_IDS = HEARD_FROM.map((h) => h.id) as HeardFrom[];
+export const HEARD_OTHER_MAX = 80;
 
 /** Qué avisar (paso de avisos): cada uno es un interruptor que ya existe en el perfil. `preview`: cómo llega. */
 export const ALERTS = [
