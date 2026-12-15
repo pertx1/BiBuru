@@ -1,13 +1,19 @@
-import { CalendarCheck, Moon, Send } from "lucide-react";
-import { landingMetadata, PiecePage } from "@/components/landing/piece-page";
-import { DESKTOP, Feature, MiniCards, PHONE, Shot } from "@/components/landing/ui";
+import { Clock, Moon, Send, Sparkles } from "lucide-react";
+import { DemoCrea } from "@/components/landing/demos";
+import { HeroMedia, landingMetadata, PiecePage } from "@/components/landing/piece-page";
+import { Benefit, CardShot, CARDS, FAQ_BASE, MiniCards, PhoneShot, SHOTS } from "@/components/landing/ui";
 
 export const metadata = landingMetadata({
   title: "Publica sin quemarte · BiBuru",
   description: "Calendario de contenido con un punto por red, colchón de publicaciones, programar Instagram y TikTok, qué funcionó mejor, cuándo publicar y modo descanso.",
   path: "/crea",
-  image: "/conoce/movil-redes.webp",
 });
+
+const FAQ = [
+  { q: "¿Tengo que conectar Instagram o TikTok?", a: "No. Puedes planificar en el calendario sin conectar nada. Si las conectas, verás tus seguidores y qué funcionó, y podrás programar." },
+  { q: "¿Publica sola en TikTok?", a: "A TikTok le llega como borrador a tu bandeja (o con un aviso para que lo subas tú) y le das el último toque en su app. Instagram sí se publica solo a su hora." },
+  ...FAQ_BASE,
+] as const;
 
 export default function CreaPage() {
   return (
@@ -16,36 +22,47 @@ export default function CreaPage() {
       kicker="Crea"
       title="Publica cada día sin quemarte."
       lead="Planifica en un calendario, programa Instagram y TikTok y mira qué funcionó. Y cuando necesites parar, para."
-      media={<Shot src="/conoce/movil-redes.webp" alt="Calendario de contenido en el móvil, con un punto por red en cada día" {...PHONE} phone eager />}
+      media={<HeroMedia demo={<DemoCrea />} back={<PhoneShot shot={SHOTS.redes} eager />} />}
       closing="Menos «¿qué subo hoy?». Más contenido listo."
+      closingSub="Crea tu cuenta y llena tu primera semana de contenido hoy."
+      faq={FAQ}
     >
-      <Feature
+      <Benefit
+        eyebrow="Sabes qué toca publicar"
         title="Tu mes, de un vistazo."
         text="Un calendario con un punto por red en cada día: lo publicado, lo programado y los borradores. Tocas un día y ves lo que hay, con su estado."
-        media={<Shot src="/conoce/escritorio-redes.webp" alt="Contenido en el ordenador: calendario del mes y tablero de borradores, programadas y publicadas" {...DESKTOP} />}
+        media={<PhoneShot shot={SHOTS.redes} className="lp-tilt-r mx-auto" />}
       />
-      <section className="py-12 md:py-20">
-        <h2 className="max-w-[20ch] font-display text-[2rem] leading-[1.05] md:text-[2.75rem]">Contenido listo antes de que haga falta.</h2>
-        <div className="mt-8">
-          <MiniCards items={[
-            { icon: <CalendarCheck />, title: "Colchón de contenido", text: "Ves cuántos de los próximos días tienen algo listo y dónde hay huecos. «Crear para el…» te deja el borrador en ese día." },
-            { icon: <Send />, title: "Programa Instagram y TikTok", text: "Instagram se publica solo a su hora. A TikTok llega como borrador a tu bandeja (o con un aviso para subirlo tú) y le das el último toque en su app." },
-          ]} />
-        </div>
-      </section>
-      <Feature
+      <Benefit
         flip
-        title="Lo que mejor funcionó."
-        text="Tus publicaciones ordenadas por resultados y «¿Cuándo publicar?» con tus tres mejores huecos de la semana, sacados de tus propios datos."
-        points={["Seguidores de cada red en una cifra.", "El día a día y los gráficos, plegados para cuando los quieras."]}
-        media={<Shot src="/conoce/movil-redes-stats.webp" alt="Estadísticas de redes en el móvil: seguidores y lo que mejor funcionó" {...PHONE} phone />}
+        eyebrow="Vas con ventaja"
+        title="Contenido listo antes de que haga falta."
+        text="El colchón te dice cuántos de los próximos días tienen algo listo y dónde hay huecos. «Crear para el…» te deja el borrador justo en ese día."
+        media={<CardShot shot={CARDS.colchon} className="lp-tilt mx-auto max-w-[24rem]" />}
       />
-      <section className="grid items-center gap-8 py-12 md:grid-cols-2 md:gap-16 md:py-20">
-        <div className="min-w-0">
-          <h2 className="font-display text-[2rem] leading-[1.05] md:text-[2.75rem]">Modo descanso.</h2>
+      <div className="pb-6">
+        <MiniCards items={[
+          { icon: <Send />, title: "Programa Instagram y TikTok", text: "Instagram se publica solo a su hora. A TikTok llega como borrador (o con un aviso) y le das el último toque en su app." },
+          { icon: <Sparkles />, title: "Ideas guardadas", text: "Apunta la idea en cuanto se te ocurra, aunque no tengas cobertura: se guarda en el móvil y se sube después." },
+        ]} />
+      </div>
+      <Benefit
+        eyebrow="Sabes qué funciona"
+        title="Lo que mejor funcionó, con tus datos."
+        text="Seguidores de todas tus redes en una cifra, tus publicaciones ordenadas por resultados y «¿Cuándo publicar?» con tus tres mejores huecos de la semana."
+        points={["Sacado de tus propias publicaciones, no de consejos genéricos.", "El día a día y los gráficos, plegados para cuando los quieras."]}
+        media={<PhoneShot shot={SHOTS.stats} className="lp-tilt-r mx-auto" />}
+      />
+      <section className="grid items-center gap-8 py-14 md:grid-cols-2 md:gap-16 md:py-20">
+        <div className="min-w-0" data-reveal="">
+          <p className="mb-3 text-base font-medium text-accent">Puedes parar sin culpa</p>
+          <h2 className="font-display text-[2.125rem] leading-[1.04] md:text-[3rem]">Modo descanso.</h2>
           <p className="mt-4 max-w-[42ch] text-lg text-muted">Exámenes, vacaciones o simplemente no te apetece. Marca unos días: no salen huecos ni avisos de redes, y lo que ya tenías programado se publica igual.</p>
         </div>
-        <div className="min-w-0"><MiniCards items={[{ icon: <Moon />, title: "Sin culpa", text: "Los días de descanso no cuentan como huecos en tu colchón." }]} /></div>
+        <div className="min-w-0"><MiniCards items={[
+          { icon: <Moon />, title: "Sin culpa", text: "Los días de descanso no cuentan como huecos en tu colchón." },
+          { icon: <Clock />, title: "Lo programado sale", text: "Lo que dejaste listo se publica a su hora aunque estés descansando." },
+        ]} /></div>
       </section>
     </PiecePage>
   );

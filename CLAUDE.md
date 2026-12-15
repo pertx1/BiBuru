@@ -445,5 +445,15 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   Piezas comunes en `src/components/landing/` (`ui.tsx`, `chrome.tsx` = cabecera, tarjetas de piezas y cierre; `piece-page.tsx` = plantilla de pieza + `landingMetadata` con `es_ES`).
 - `/test` «¿Qué negocio de redes te va?»: 6 preguntas (sin edad), lógica pura en `src/lib/landing/quiz.ts` (sin Zod, la usa el cliente) y resultado en `result.ts`
   (solo servidor: tipo del catálogo del onboarding + `routeFor(tipo, "idea", true)` + 3 primeras misiones sin «start»). El resultado va en la URL `?r=<tipo>` (compartible); no se guarda nada.
-- Capturas: `scripts/demo/seed-demo.sql` (reventa + redes + ruta, nombres inventados) → `landing-shots.mjs` con `OWNER_EMAILS=otro` (versión de cuenta nueva) → `to-webp.py`; la tarjeta con `ruta-cards.tsx`.
-  `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cinco.
+- Capturas (v2, 16/12): `scripts/demo/seed-demo.sql` (determinista: pedidos de Instagram/WhatsApp/Vinted/Wallapop, 4 que se deben, stock «Pedir ya», calendario con puntos,
+  racha real por `created_at`, ruta a medias) → `landing-shots.mjs` con `OWNER_EMAILS=otro` (recortes: «pantalla» 390 × 760 sin barra inferior ni botón flotante, o «tarjeta»
+  sola; 2x, claro) → `to-webp.py`; tarjeta «Mis números» con `ruta-cards.tsx`; imágenes para compartir con `og-images.mjs` → `src/app/<ruta>/opengraph-image.jpg` (Next las enlaza solo).
+- Presentación: marco de móvil SOLO con CSS (`Phone`/`PhoneShot` de `ui.tsx`, sin barra de estado ni ventana falsa), capturas que se solapan girando (`Duo`, `HeroMedia`),
+  `width`/`height` siempre, `loading="lazy"` salvo el hero. Bloques por beneficio (`Benefit`: «Sabes quién te debe»…), cada uno con su captura; antes/después en `before-after.tsx`.
+- Animación: heros con mini interfaz HTML/CSS (`demos.tsx`: Vende = chats → lista → «Cobrado» con moneda; Empieza = misiones, barra, Buru salta, racha 11 → 12; Crea = puntos
+  por red + colchón) y en /conoce el selector `DemoSwitch` que rota solo. CSS en `src/components/landing/landing.css` (solo lo cargan las landings; `lp-*`, `lpv-*`, `lpe-*`, `lpc-*`):
+  solo transform/opacity, estado final por defecto, bucles dentro de `prefers-reduced-motion: no-preference`. `motion.tsx` (IntersectionObserver) pone `.lp-js` y `data-in`
+  (`[data-reveal]` aparece al hacer scroll; `[data-play]` para los bucles fuera de pantalla); sin JS todo se ve. `StickyCta`: botón fijo en móvil tras el hero (`#lp-hero`), se va en el cierre (`#lp-final`).
+- Conversión: CTA «Crear cuenta gratis» + `MICROLINE` («Gratis mientras está en pruebas · sin tarjeta · en 1 minuto»), FAQ común `FAQ_BASE` (precio, datos, sin negocio,
+  instalar, menores: las condiciones NO fijan edad, no prometer nada más), enlaces cruzados (`PieceCards withTest`) y cierre en tarjeta con Buru.
+  `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cuatro.

@@ -1,9 +1,14 @@
-// Capturas para las landings públicas (/conoce, /empieza, /vende, /crea, /test) con los datos de ejemplo de seed-demo.sql.
-// Uso (con la app local levantada con OWNER_EMAILS=otro@example.com, para ver la versión que ve una cuenta nueva):
+// Capturas para las landings públicas (/conoce, /empieza, /vende, /crea) con los datos de ejemplo de seed-demo.sql.
+// Uso (con la app local levantada con OWNER_EMAILS=dueno@example.com, para ver la versión que ve una cuenta nueva):
 //   psql -v uid=$USER_ID -f scripts/demo/seed-demo.sql
 //   USER_ID=<uuid> BIZ=<id de «Armario Vintage»> node scripts/demo/landing-shots.mjs
 // La tarjeta «Mis números» (tarjeta-mis-numeros.webp) sale de scripts/demo/ruta-cards.tsx (formato post, solo %).
-// Escribe PNG en /tmp/conoce; luego `python3 scripts/demo/to-webp.py` los pasa a public/conoce/*.webp.
+// Escribe PNG en /tmp/conoce (o $OUT); luego `python3 scripts/demo/to-webp.py` los pasa a public/conoce/*.webp.
+//
+// Encuadre (v2): nada de pantallas enteras con huecos. Dos tipos de recorte, siempre en claro y a 2x:
+//  - «pantalla»: la página se desplaza hasta lo importante (`anchor`) y se recorta un trozo de pantalla de móvil (390 × `h`),
+//    sin la barra inferior ni el botón flotante (van dentro del marco de móvil hecho con CSS en la landing);
+//  - «tarjeta»: solo la tarjeta que lo demuestra (la racha, el colchón, los canales), con un margen de fondo alrededor.
 import { chromium } from "playwright-core";
 import crypto from "node:crypto";
 import { mkdirSync } from "node:fs";
@@ -18,30 +23,58 @@ const session = { access_token: jwt, refresh_token: "r", expires_at: now + 3600,
 const cookie = "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url");
 
 const biz = process.env.BIZ;
+const MOBILE = { width: 390, height: 844 };
+const DESKTOP = { width: 1440, height: 900 };
+/** [nombre, ruta, tipo, ancla (texto o RegExp), alto del recorte de pantalla] */
 const shots = [
-  ["movil-ruta", "/ruta", { width: 390, height: 844 }],
-  ["movil-mision", "/ruta/payment-note", { width: 390, height: 844 }],
-  ["movil-pedidos", `/negocios/${biz}/pedidos`, { width: 390, height: 844 }],
-  ["movil-deudas", `/negocios/${biz}/pedidos?vista=deudas`, { width: 390, height: 844 }],
-  ["movil-redes", "/redes", { width: 390, height: 844 }, false, "TikTok sale como borrador"],
-  ["movil-redes-stats", "/redes?vista=estadisticas", { width: 390, height: 844 }, false, "Seguidores en todas tus redes"],
-  ["escritorio-pedidos", `/negocios/${biz}/pedidos`, { width: 1280, height: 800 }, true],
-  ["escritorio-stock", `/negocios/${biz}/stock`, { width: 1280, height: 800 }, true],
-  ["escritorio-redes", "/redes", { width: 1280, height: 800 }, true],
+  ["movil-pedidos", `/negocios/${biz}/pedidos`, "screen", /pedidos? (sin hacer )?por/, 760],
+  ["movil-deudas", `/negocios/${biz}/pedidos?vista=deudas`, "screen", "¿Quién me", 760],
+  ["movil-stock", `/negocios/${biz}/stock`, "screen", "Pedir ya", 760],
+  ["movil-redes", "/redes", "screen", /diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre/i, 760],
+  ["movil-ruta", "/ruta", "screen", "Tu ruta", 760],
+  ["movil-mision", "/ruta/payment-note", "screen", "Tu ruta", 760],
+  ["movil-redes-stats", "/redes?vista=estadisticas", "screen", "Seguidores en todas tus redes", 450],
+  ["tarjeta-racha", "/ruta", "card", "Tu racha"],
+  ["tarjeta-colchon", "/redes", "card", "Colchón de"],
+  ["tarjeta-canales", `/negocios/${biz}/estadisticas`, "card", "¿Dónde ganas más?"],
 ];
+const only = process.env.ONLY?.split(",");
 const OUT = process.env.OUT ?? "/tmp/conoce";
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
-for (const [name, path, vp, noSidebar, scrollTo] of shots) {
-  const ctx = await browser.newContext({ viewport: vp, locale: "es-ES", colorScheme: "light", deviceScaleFactor: 2 });
+for (const [name, path, kind, anchor, height] of shots) {
+  if (only && !only.includes(name)) continue;
+  const vp = kind === "desktop" ? DESKTOP : MOBILE;
+  const ctx = await browser.newContext({ viewport: vp, locale: "es-ES", timezoneId: "Europe/Madrid", colorScheme: "light", deviceScaleFactor: 2, reducedMotion: "reduce" });
   await ctx.addCookies([{ name: "sb-localhost-auth-token", value: cookie, domain: "localhost", path: "/" }]);
   const page = await ctx.newPage();
   await page.goto("http://localhost:3100" + path, { waitUntil: "networkidle" });
   await page.waitForTimeout(1200);
-  // Móvil: lleva arriba lo que importa (el calendario, la cifra de seguidores) en vez de los botones de cabecera.
-  if (scrollTo) { await page.getByText(scrollTo).first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 24)); await page.waitForTimeout(600); }
-  // Sin la barra lateral (240 px + 12 px de margen a cada lado) las cifras se leen mejor en la portada.
-  await page.screenshot({ path: `${OUT}/${name}.png`, ...(noSidebar ? { clip: { x: 264, y: 0, width: vp.width - 264, height: vp.height } } : {}) });
+  // Fuera lo flotante (barra inferior, botón «Nuevo pedido», avisos) y la cabecera pegada: el marco lo pone la landing.
+  await page.evaluate(() => {
+    for (const el of document.querySelectorAll("body *")) {
+      const cs = getComputedStyle(el);
+      if (cs.position === "fixed") el.style.setProperty("display", "none", "important");
+      else if (cs.position === "sticky") el.style.setProperty("position", "static", "important");
+    }
+  });
+  // Las tarjetas se buscan por su título (un texto suelto puede coincidir antes en otra parte de la página).
+  const loc = !anchor ? null : kind === "card" ? page.getByRole("heading", { name: anchor }).first() : page.getByText(anchor).first();
+  if (kind === "screen") {
+    await loc.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 20));
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${OUT}/${name}.png`, clip: { x: 0, y: 0, width: vp.width, height } });
+  } else if (kind === "card") {
+    const card = loc.locator("xpath=ancestor::*[self::section or contains(@class,'rounded-xl') or contains(@class,'rounded-2xl')][1]");
+    await card.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    const b = await card.boundingBox();
+    const pad = 14;
+    await page.screenshot({ path: `${OUT}/${name}.png`, clip: { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: Math.min(vp.width, b.width + pad * 2), height: b.height + pad * 2 } });
+  } else {
+    // Escritorio sin la barra lateral (240 px + márgenes): las cifras se leen mejor.
+    await page.screenshot({ path: `${OUT}/${name}.png`, clip: { x: 264, y: 0, width: vp.width - 264, height: vp.height } });
+  }
   await ctx.close();
   console.log("OK", name);
 }

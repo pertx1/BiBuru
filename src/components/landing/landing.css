@@ -1,0 +1,150 @@
+/*
+ * Landings públicas (/conoce, /empieza, /vende, /crea; algo en /test). Solo se carga en esas páginas (lo importa ui.tsx).
+ * Reglas: solo transform y opacity; nunca transition: all; el estilo base de cada pieza es su estado FINAL (sin JS o con
+ * «reducir movimiento» se ve quieta y completa). Las animaciones viven dentro de prefers-reduced-motion: no-preference.
+ * Prefijos: lp- (común), lpv- (Vende), lpe- (Empieza), lpc- (Crea).
+ */
+
+/* ── Marco de móvil hecho con CSS (sin barra de estado ni ventanas falsas) ── */
+.lp-phone {
+  position: relative; overflow: hidden; border-radius: 2.25rem; padding: 6px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.95), rgb(214 228 255 / 0.9));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 1px 2px rgb(10 26 74 / 0.08), 0 40px 70px -28px rgb(25 81 252 / 0.55), 0 16px 30px -18px rgb(10 26 74 / 0.35);
+}
+.dark .lp-phone { background: linear-gradient(160deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), 0 40px 70px -28px rgb(0 0 0 / 0.8); }
+.lp-phone-screen { position: relative; overflow: hidden; border-radius: 1.9rem; background: var(--color-paper); }
+.lp-phone-screen > img { display: block; width: 100%; height: auto; }
+/* Fondo de la pantalla de las mini interfaces: el mismo cielo de la app. */
+.lp-sky { background: radial-gradient(90% 60% at 10% 0%, var(--color-wash-1), transparent 70%), radial-gradient(80% 60% at 100% 100%, var(--color-wash-2), transparent 70%), var(--color-paper); }
+
+/* Capturas que se solapan en profundidad: la de atrás, girada y más pequeña. */
+.lp-stack { position: relative; }
+.lp-back { transform: rotate(-6deg) translateY(4%); transform-origin: 50% 100%; }
+.lp-back-r { transform: rotate(5deg) translateY(4%); transform-origin: 50% 100%; }
+.lp-tilt { transform: rotate(-2.5deg); }
+.lp-tilt-r { transform: rotate(2.5deg); }
+
+/* Tarjeta de captura recortada (no de móvil). */
+.lp-card-shot { border-radius: 1.5rem; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), 0 30px 60px -28px rgb(25 81 252 / 0.55), 0 10px 24px -16px rgb(10 26 74 / 0.3); }
+
+/* Puntos de red (mismos colores que el calendario de la app: Instagram = azul BiBuru, TikTok = cielo). */
+.lp-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; }
+.lp-dot-ig { background: var(--color-accent); }
+.lp-dot-tt { background: #38bdf8; }
+.lp-dot-wa { background: #22b07d; }
+.lp-dot-vi { background: #5c9bff; }
+.lp-dot-wp { background: #9aa8ff; }
+
+/* CTA fijo abajo en móvil: aparece tras el hero (lo enseña sticky-cta.tsx). Sin JS no existe. */
+.lp-sticky { transform: translateY(140%); opacity: 0; pointer-events: none; }
+.lp-sticky[data-show] { transform: none; opacity: 1; pointer-events: auto; }
+
+/* ── Aparición al hacer scroll ── Solo si motion.tsx pone .lp-js (hay JS y no se pidió menos movimiento). */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-js [data-reveal] { transition: opacity 700ms var(--ob-soft), transform 700ms var(--ob-soft); transition-delay: calc(var(--i, 0) * 90ms); }
+  .lp-js [data-reveal]:not([data-in]) { opacity: 0; transform: translateY(28px); }
+  /* De lado solo en pantallas anchas: en el móvil nada asoma por el borde. */
+  @media (min-width: 48rem) {
+    .lp-js [data-reveal="left"]:not([data-in]) { transform: translateX(-28px) rotate(-2deg); }
+    .lp-js [data-reveal="right"]:not([data-in]) { transform: translateX(28px) rotate(2deg); }
+  }
+  .lp-js [data-reveal="zoom"]:not([data-in]) { transform: scale(0.94); }
+  /* Las cifras de rodillo esperan a verse. */
+  .lp-js [data-reveal]:not([data-in]) .odo-reel { animation-play-state: paused; }
+  /* Fuera de la vista, los bucles se paran (no gastan batería). */
+  .lp-js [data-play]:not([data-in]) * { animation-play-state: paused !important; }
+  .lp-sticky { transition: transform 420ms var(--ob-spring), opacity 220ms var(--ob-soft); }
+}
+
+/* Antes y después: el lío se ladea; lo de BiBuru, recto. */
+.lp-mess > * { transform: rotate(var(--r, 0deg)); }
+
+/* ── Vende: llegan pedidos de 4 chats, se ordenan y uno pasa a «Cobrado» (ciclo de 12 s) ── */
+.lpv-bubble { position: absolute; inset: 0 0 auto 0; opacity: 0; }
+.lpv-bubble[data-last] { opacity: 1; }
+.lpv-paid-old { opacity: 0; }
+.lpv-coin { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .lpv-bubble, .lpv-bubble[data-last] { animation: lpv-bubble 12s var(--ob-soft) infinite both; animation-delay: calc(var(--i) * 1.7s); }
+  .lpv-row { animation: lpv-row 12s var(--ob-soft) infinite both; animation-delay: calc(0.75s + var(--i) * 1.7s); }
+  .lpv-paid-new { animation: lpv-paid-new 12s var(--ob-spring) infinite both; }
+  .lpv-paid-old { animation: lpv-paid-old 12s var(--ob-soft) infinite both; }
+  .lpv-coin { animation: lpv-coin 12s var(--ob-soft) infinite both; }
+  .lpv-owed { animation: lpv-owed 12s var(--ob-spring) infinite both; }
+}
+/* La burbuja entra, se lee y baja hacia la lista. */
+@keyframes lpv-bubble {
+  0% { opacity: 0; transform: translateY(-10px) scale(0.94); }
+  3%, 9% { opacity: 1; transform: none; }
+  14% { opacity: 0; transform: translateY(46px) scale(0.86); }
+  100% { opacity: 0; transform: translateY(46px) scale(0.86); }
+}
+/* La fila aparece donde le toca y se queda hasta casi el final del ciclo. */
+@keyframes lpv-row {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.97); }
+  5%, 72% { opacity: 1; transform: none; }
+  78%, 100% { opacity: 0; transform: translateY(6px); }
+}
+/* «Sin cobrar» → «Cobrado» con la moneda (a los 8 s). */
+@keyframes lpv-paid-old { 0%, 62% { opacity: 1; transform: none; } 66%, 100% { opacity: 0; transform: rotateX(90deg); } }
+@keyframes lpv-paid-new { 0%, 64% { opacity: 0; transform: rotateX(-90deg); } 69%, 92% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; } }
+@keyframes lpv-coin {
+  0%, 58% { opacity: 0; transform: translate(-40px, 30px) rotateY(0) scale(0.8); }
+  61% { opacity: 1; }
+  67% { opacity: 1; transform: translate(0, 0) rotateY(720deg) scale(1); }
+  72%, 100% { opacity: 0; transform: translate(0, -12px) rotateY(720deg) scale(0.4); }
+}
+@keyframes lpv-owed { 0%, 64% { transform: none; } 67% { transform: scale(1.12); } 71%, 100% { transform: none; } }
+
+/* ── Empieza: misiones que se marcan, la barra avanza, Buru salta y la racha sube (ciclo de 9 s) ── */
+.lpe-check { transform: scale(1); }
+.lpe-bar { transform-origin: 0 50%; transform: scaleX(1); }
+.lpe-plus { opacity: 0; }
+.lpe-reel { transform: translateY(calc(var(--n, 0) * -1.15em)); }
+@media (prefers-reduced-motion: no-preference) {
+  .lpe-check[data-step="1"] { animation: lpe-c1 9s var(--ob-spring) infinite both; }
+  .lpe-check[data-step="2"] { animation: lpe-c2 9s var(--ob-spring) infinite both; }
+  .lpe-check[data-step="3"] { animation: lpe-c3 9s var(--ob-spring) infinite both; }
+  .lpe-bar { animation: lpe-bar 9s var(--ob-soft) infinite both; }
+  .lpe-hop { animation: lpe-hop 9s var(--ob-soft) infinite both; transform-origin: 50% 90%; }
+  .lpe-plus { animation: lpe-plus 9s var(--ob-spring) infinite both; }
+  .lpe-reel { animation: lpe-reel 9s var(--ob-soft) infinite both; }
+}
+/* Cada misión se marca a su hora (1 s, 2,4 s y 3,8 s) y todas se desmarcan juntas al final del ciclo. */
+@keyframes lpe-c1 { 0%, 8% { transform: scale(0); } 12% { transform: scale(1.25); } 15%, 86% { transform: scale(1); } 90%, 100% { transform: scale(0); } }
+@keyframes lpe-c2 { 0%, 24% { transform: scale(0); } 28% { transform: scale(1.25); } 31%, 86% { transform: scale(1); } 90%, 100% { transform: scale(0); } }
+@keyframes lpe-c3 { 0%, 40% { transform: scale(0); } 44% { transform: scale(1.25); } 47%, 86% { transform: scale(1); } 90%, 100% { transform: scale(0); } }
+@keyframes lpe-bar {
+  0%, 9% { transform: scaleX(0.4); } 13%, 25% { transform: scaleX(0.55); } 29%, 41% { transform: scaleX(0.7); } 45%, 86% { transform: scaleX(0.85); }
+  92%, 100% { transform: scaleX(0.4); }
+}
+@keyframes lpe-hop {
+  0%, 52% { transform: none; } 55% { transform: scale(1.08, 0.9); } 60% { transform: translateY(-22px) scale(0.96, 1.05); }
+  65% { transform: scale(1.05, 0.95); } 69%, 100% { transform: none; }
+}
+@keyframes lpe-plus { 0%, 56% { opacity: 0; transform: translateY(6px) scale(0.6); } 60%, 78% { opacity: 1; transform: none; } 84%, 100% { opacity: 0; transform: translateY(-10px); } }
+/* El último dígito de la racha rueda de 1 a 2 (11 → 12 días) cuando Buru salta, y vuelve al empezar el ciclo. */
+@keyframes lpe-reel {
+  0%, 57% { transform: translateY(calc((var(--n, 0) - 1) * -1.15em)); }
+  62%, 94% { transform: translateY(calc(var(--n, 0) * -1.15em)); }
+  100% { transform: translateY(calc((var(--n, 0) - 1) * -1.15em)); }
+}
+
+/* ── Crea: el calendario se llena de puntos por red y el colchón sube (ciclo de 10 s) ── */
+@media (prefers-reduced-motion: no-preference) {
+  .lpc-dot { animation: lpc-dot 10s var(--ob-spring) infinite both; animation-delay: calc(0.4s + var(--i) * 0.22s); }
+  .lpc-seg { transform-origin: 50% 100%; animation: lpc-seg 10s var(--ob-spring) infinite both; animation-delay: calc(3.6s + var(--i) * 0.3s); }
+  .lpc-today { animation: lpc-today 10s var(--ob-soft) infinite both; }
+  .lpc-count { animation: lpc-count 10s var(--ob-spring) infinite both; }
+}
+@keyframes lpc-dot { 0% { opacity: 0; transform: scale(0); } 4% { opacity: 1; transform: scale(1.5); } 7%, 72% { opacity: 1; transform: none; } 78%, 100% { opacity: 0; transform: scale(0); } }
+@keyframes lpc-seg { 0% { opacity: 0.25; transform: scaleY(0.25); } 5%, 48% { opacity: 1; transform: none; } 56%, 100% { opacity: 0.25; transform: scaleY(0.25); } }
+@keyframes lpc-today { 0%, 100% { transform: none; } 50% { transform: scale(1.06); } }
+@keyframes lpc-count { 0%, 56% { opacity: 0; transform: translateY(8px); } 60%, 86% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; } }
+
+/* Selector Empieza · Vende · Crea de /conoce: la pestaña activa lleva una barrita que se llena mientras rota sola. */
+.lp-tab-fill { transform-origin: 0 50%; transform: scaleX(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .lp-tab[aria-selected="true"] .lp-tab-fill[data-auto] { animation: lp-tab-fill var(--lp-rotate, 8s) linear both; }
+}
+@keyframes lp-tab-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }

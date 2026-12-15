@@ -18,11 +18,10 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
       title: "¿Qué negocio de redes te va? · Test de BiBuru",
       description: "Seis preguntas, un minuto. Te decimos qué negocio de redes encaja contigo y por qué misiones empezar.",
       path: "/test",
-      image: "/conoce/movil-ruta.webp",
     });
   }
   const r = quizResult(kind);
-  return landingMetadata({ title: `Me va: ${r.name} · Test de BiBuru`, description: r.pitch, path: resultHref(kind), image: "/conoce/movil-ruta.webp" });
+  return landingMetadata({ title: `Me va: ${r.name} · Test de BiBuru`, description: r.pitch, path: resultHref(kind) });
 }
 
 export default async function TestPage({ searchParams }: { searchParams: SP }) {

@@ -699,3 +699,17 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
   - Preselecciona (`presetFor`/`applyStart`, nunca pisa lo tocado a mano): vendo → «Vendo productos» + «Estoy empezando»; creo → «Creo contenido»; las dos → ambos; de cero → etapa «Tengo una idea» y la pantalla de uso pregunta «¿Por dónde te gustaría empezar?». El tipo sale de `suggestKind`.
   - Ruta (`routeFor(…, start)`): de cero → la de empezar de su familia (primera venta / primer cliente / 1.000 seguidores); vendo → «numeros-claros» (contenido → 1.000 seguidores); creo → «mil-seguidores»; las dos → regla de siempre. `loadRuta` también lo lee.
   - Barra e Inicio (solo cuentas que no son del dueño, sin quitar nada): creo → «Crear» antes de «Vender»; de cero → «Ruta» tras Inicio. En Inicio, vendo sube pedidos y cobros bajo «Tu ruta»; creo, los de redes.
+
+## 16/12 · Landings v2: capturas mejores, animación y conversión
+- **Capturas**: datos de ejemplo deterministas y creíbles (pedidos por Instagram, WhatsApp, Vinted y Wallapop; solo 4 pedidos recientes por cobrar —por WhatsApp/Instagram, no
+  por plataformas que cobran solas—; stock con «Pedir ya»; un mes de contenido con puntos por red; racha real porque cada pedido se apunta el día de la venta).
+  Recortes centrados en lo que importa (no pantallas enteras con huecos) y tarjetas sueltas (racha, colchón, canales). Fuera las de escritorio: con la barra lateral quitada
+  seguían llenas de huecos y en el móvil no se leían.
+- **Presentación**: marco de móvil hecho con CSS (sin barra de estado ni ventanas falsas) y capturas que se solapan giradas para dar profundidad.
+- **Animación con una idea por pantalla**: el hero de cada pieza es una mini interfaz HTML/CSS en bucle suave (no vídeo); /conoce rota Empieza · Vende · Crea.
+  CSS propio de las landings en `landing.css` para no cargarlo en la app. Sin JS o con «reducir movimiento» se ve el estado final; los bucles se paran fuera de pantalla.
+  En el móvil las apariciones son solo verticales (de lado algo asomaba por el borde).
+- **Conversión**: microlínea bajo el CTA (comprobado: gratis en pruebas, el registro no pide datos de pago y es correo + contraseña), CTA fijo en el móvil tras el hero
+  que no tapa nada (el pie deja hueco), bloques por beneficio con su prueba, FAQ de objeciones y cierre grande. Menores: los términos no ponen edad mínima, así que solo se
+  dice eso y se recomienda hablarlo en casa (las plataformas tienen sus propias normas). Sin cifras, testimonios ni urgencia inventados; las demos dicen «Datos de ejemplo».
+- **Imágenes para compartir**: `opengraph-image.jpg` por ruta (titular + capturas), generadas con `scripts/demo/og-images.mjs` sin levantar la app.
