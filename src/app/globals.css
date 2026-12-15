@@ -870,3 +870,5 @@ mark.hit { background: rgb(25 81 252 / 0.16); color: inherit; border-radius: 4px
 
 /* 16/12 · Menos saturado (tareas-ajustes): el resaltado de la búsqueda no parte la palabra («sudad|eras»). */
 mark.hit { padding: 0; }
+/* ── Menos saturado · inicio-redes (16/12) ── Cifra de rodillo: dígitos y signos como contenido CSS (no salen en innerText). */
+.odo-reel > span::before, .odo-ch::before { content: attr(data-ch); }

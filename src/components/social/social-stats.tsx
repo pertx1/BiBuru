@@ -1,11 +1,12 @@
 import { TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { addDays, startOfWeek } from "@/lib/dates";
-import { followerDeltas, hourClock, signed } from "@/lib/social/insights";
+import { followerDeltas, signed } from "@/lib/social/insights";
 import { bestTimes, dailySeries, pctChange, periodTotals, type MediaRow } from "@/lib/social/stats";
 import { cn } from "@/lib/utils";
 import { SocialChartLazy } from "./lazy";
 import { PlatformIcon, PLATFORM_NAME } from "./platform-icon";
+import { BestHoursMap } from "./content-insights";
 import { TopPosts, type TopMedia } from "./top-posts";
 
 type Acc = { id: string; platform: string; username: string | null; last_sync_at?: string | null };
@@ -36,9 +37,10 @@ function Kpi({ label, value, delta }: { label: string; value: string; delta: num
 }
 
 /**
- * Estadísticas de una cuenta o de todas a la vez (suma de todas las redes del negocio). Diseño 16/12 (pack 21):
- * cifra grande de seguidores con su curva (063), seguidores día a día (070), lo que mejor funcionó en mosaico con
- * detalle (068 + 065) y el reloj de la mejor hora (058). Mismos datos que antes: `social_daily` y `social_media`.
+ * Estadísticas de una cuenta o de todas a la vez (suma de todas las redes del negocio). Diseño 16/12 (pack 21, menos
+ * saturado): cifra grande de seguidores con su curva (063, protagonista), lo que mejor funcionó en mosaico con detalle
+ * (068 + 065) y tus mejores huecos (057). Seguidores día a día (070) y los gráficos, en «Más detalles».
+ * Mismos datos que antes: `social_daily` y `social_media`.
  */
 export function SocialStats({ current, accounts, days, daily, media, from, to, prevFrom, href, nowMs }: { current: string | null; accounts: Acc[]; days: number; daily: Daily[]; media: (MediaRow & Partial<TopMedia>)[]; from: string; to: string; prevFrom: string; href: (o: Record<string, string | undefined>) => string; nowMs: number }) {
   const cur = dailySeries(daily.filter((d) => d.day >= from), from, to);
@@ -46,8 +48,6 @@ export function SocialStats({ current, accounts, days, daily, media, from, to, p
   const hasData = cur.some((d) => d.followers != null || d.reach != null);
   const inPeriod = media.filter((m) => m.posted_at.slice(0, 10) >= from);
   const times = bestTimes(media);
-  const clock = hourClock(media);
-  const maxDay = Math.max(1, ...times.days.map((d) => d.avg));
   const acc = accounts.find((a) => a.id === current) ?? (accounts.length === 1 ? accounts[0] : null);
   const platforms = Object.fromEntries(accounts.map((a) => [a.id, a.platform]));
   const lastSync = (acc ? [acc] : accounts).map((a) => a.last_sync_at).filter(Boolean).sort()[0] ?? null;
@@ -99,14 +99,23 @@ export function SocialStats({ current, accounts, days, daily, media, from, to, p
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* 070 · seguidores día a día */}
-        <section aria-labelledby="soc-days" className="flex flex-col gap-3">
+      {/* 068 + 065 · lo que mejor funcionó, con detalle */}
+      <TopPosts media={(inPeriod.length ? inPeriod : media) as TopMedia[]} platforms={platforms} />
+
+      {/* 057 · ¿cuándo publicar? (sustituye al reloj 058: decían lo mismo) */}
+      <BestHoursMap media={media} times={times} />
+
+      {/* Lo demás, plegado: seguidores día a día (070) y los gráficos por día de siempre. */}
+      <details className="group rounded-2xl border border-border bg-surface">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold">Más detalles<span className="text-xs font-normal text-muted group-open:hidden">Seguidores día a día, alcance, visualizaciones e interacciones</span></summary>
+        <div className="grid gap-4 border-t border-border p-4 md:grid-cols-2">
+          {/* 070 · seguidores día a día */}
+          <section aria-labelledby="soc-days" className="flex flex-col gap-3 md:col-span-2">
           <div>
             <p className="text-sm text-muted">{acc ? `${PLATFORM_NAME[acc.platform] ?? acc.platform} · ` : ""}{MONTHS[+to.slice(5, 7) - 1]}</p>
-            <h2 id="soc-days" className="font-display text-2xl">Seguidores <span className="text-accent">día a día</span></h2>
+            <h3 id="soc-days" className="font-display text-xl">Seguidores <span className="text-accent">día a día</span></h3>
           </div>
-          <div className="grid grid-cols-7 gap-1.5" role="list" aria-label="Seguidores ganados cada día">
+          <div className="grid max-w-md grid-cols-7 gap-1.5" role="list" aria-label="Seguidores ganados cada día">
             {DOW.map((d) => <span key={d} aria-hidden className="text-center text-xs font-medium text-muted">{d}</span>)}
             {gridDays.map((d) => {
               const v = deltaBy.get(d) ?? null, lv = level(v), future = d > to;
@@ -133,66 +142,11 @@ export function SocialStats({ current, accounts, days, daily, media, from, to, p
             )
             : <p className="text-sm text-muted">Cuando haya dos fotos diarias seguidas verás aquí cuántos seguidores ganas cada día.</p>}
         </section>
-
-        {/* 058 · reloj de la mejor hora (+ días de la semana) */}
-        <section aria-labelledby="soc-clock" className="flex flex-col gap-3">
-          <h2 id="soc-clock" className="font-display text-2xl">Tu <span className="text-accent">mejor hora</span></h2>
-          <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center">
-            <HourClock clock={clock} />
-            <div className="flex w-full flex-col gap-3">
-              <p className="text-sm">
-                {clock.best
-                  ? <>Entre las <strong>{String(clock.best.hour).padStart(2, "0")}:00 y las {String((clock.best.hour + 1) % 24).padStart(2, "0")}:00</strong> tus publicaciones logran {clock.ratio != null && clock.ratio > 1 ? <><strong className="text-accent">{clock.ratio.toLocaleString("es-ES")} veces más</strong> interacciones que en el resto de horas</> : "más interacciones de media"}{times.bestDay ? <>. El mejor día: <strong>{times.bestDay.label.toLowerCase()}</strong></> : null}.</>
-                  : "Hacen falta más publicaciones para saberlo (al menos 2 a la misma hora)."}
-              </p>
-              <ul className="flex flex-col gap-1.5" aria-label="Interacciones medias por día de la semana">
-                {times.days.map((d) => (
-                  <li key={d.label} className="grid grid-cols-[5.5rem_1fr_3rem] items-center gap-2 text-xs">
-                    <span className="text-muted">{d.label}</span>
-                    <span className="h-2 overflow-hidden rounded-full bg-fill"><span className="block h-full rounded-full bg-accent" style={{ width: `${(d.avg / maxDay) * 100}%` }} /></span>
-                    <span className="num text-right">{d.posts ? d.avg : "—"}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      {/* 068 + 065 · lo que mejor funcionó, con detalle */}
-      <TopPosts media={(inPeriod.length ? inPeriod : media) as TopMedia[]} platforms={platforms} />
-
-      <details className="group rounded-2xl border border-border bg-surface">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold">Gráficos por día<span className="text-xs font-normal text-muted group-open:hidden">Seguidores, alcance, visualizaciones e interacciones</span></summary>
-        <div className="grid gap-4 border-t border-border p-4 md:grid-cols-2">
-          <section><h3 className="mb-2 text-sm font-semibold">Seguidores</h3><SocialChartLazy data={cur.map((d) => ({ day: d.day, value: d.followers }))} label="Seguidores" /></section>
           <section><h3 className="mb-2 text-sm font-semibold">Alcance por día</h3><SocialChartLazy data={cur.map((d) => ({ day: d.day, value: d.reach }))} label="Alcance" kind="bar" /></section>
           <section><h3 className="mb-2 text-sm font-semibold">Visualizaciones por día</h3><SocialChartLazy data={cur.map((d) => ({ day: d.day, value: d.views }))} label="Visualizaciones" kind="bar" /></section>
           <section><h3 className="mb-2 text-sm font-semibold">Interacciones por día</h3><SocialChartLazy data={cur.map((d) => ({ day: d.day, value: d.interactions }))} label="Interacciones" kind="bar" /></section>
         </div>
       </details>
     </div>
-  );
-}
-
-/** Reloj de 24 h (058): una barra por hora, larga según la media de interacciones; la mejor hora y sus vecinas en azul. */
-function HourClock({ clock }: { clock: ReturnType<typeof hourClock> }) {
-  const R0 = 62, R1 = 100, C = 120;
-  const best = clock.best?.hour ?? null;
-  const near = (h: number) => best != null && Math.min(Math.abs(h - best), 24 - Math.abs(h - best)) <= 1;
-  return (
-    <svg viewBox="0 0 240 240" className="size-56 shrink-0" role="img" aria-label={best != null ? `Tu mejor hora: las ${best}:00` : "Sin datos suficientes para la mejor hora"}>
-      {clock.hours.map((h) => {
-        const a = ((h.hour / 24) * 360 - 90) * (Math.PI / 180);
-        const len = clock.max > 0 && h.posts ? 8 + (h.avg / clock.max) * (R1 - R0 - 8) : 4;
-        const x1 = C + Math.cos(a) * R0, y1 = C + Math.sin(a) * R0, x2 = C + Math.cos(a) * (R0 + len), y2 = C + Math.sin(a) * (R0 + len);
-        return <line key={h.hour} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={9} strokeLinecap="round"
-          stroke={near(h.hour) ? "var(--chart-profit)" : "var(--muted)"} strokeOpacity={near(h.hour) ? 1 : h.posts ? 0.45 : 0.18} />;
-      })}
-      <circle cx={C} cy={C} r={R0 - 10} fill="var(--surface)" stroke="var(--border)" />
-      <text x={C} y={C - 12} textAnchor="middle" fontSize="11" fill="var(--muted)">tu mejor hora</text>
-      <text x={C} y={C + 18} textAnchor="middle" fontSize="30" fontWeight="600" fill="var(--foreground)" style={{ fontFamily: "var(--font-display-face)", letterSpacing: "-0.03em" }}>{best != null ? `${String(best).padStart(2, "0")}:00` : "—"}</text>
-      {[["0", C, 9], ["6", 233, C + 4], ["12", C, 238], ["18", 7, C + 4]].map(([t, x, y]) => <text key={t} x={x} y={y} textAnchor="middle" fontSize="10" fill="var(--muted)" className="num">{t}</text>)}
-    </svg>
   );
 }

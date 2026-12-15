@@ -29,17 +29,20 @@ ok(await page.getByText(/La conexión caduca en \d+ días/).isVisible(), "aviso 
 await page.goto(`${base}/redes?vista=estadisticas`, { waitUntil: "networkidle" });
 ok(await page.getByText(/Seguidores en Instagram/).first().isVisible() && await page.getByText("Alcance", { exact: true }).first().isVisible(), "cifra de seguidores y KPIs");
 ok(await page.getByRole("button", { name: /Colección otoño/ }).isVisible(), "lo que mejor funcionó (mosaico)");
-ok(await page.getByText("mejor hora").first().isVisible(), "reloj de la mejor hora");
+await page.getByText("Más detalles").click();
+ok(await page.getByRole("heading", { name: /Seguidores día a día/ }).isVisible(), "«Más detalles» despliega los seguidores día a día");
 ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "sin scroll horizontal en Redes (móvil)");
 
 await page.getByRole("link", { name: "Contenido" }).click();
+await page.waitForURL(/vista=contenido/);
+ok(await page.getByRole("heading", { name: /diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre/i }).first().isVisible() && !(await page.getByText("Publicaste").count()), "Contenido: el calendario manda, sin resumen semanal");
 await page.getByRole("button", { name: "Nueva publicación" }).click();
 await page.locator("#sp-cap").waitFor();
 await page.locator("#sp-cap").fill("Nueva camiseta de otoño");
 await page.locator("#sp-tags").fill("#otoño moda");
 await page.getByRole("button", { name: "Programar" }).click();
 ok(await page.getByText(/Elige al menos una cuenta|Añade al menos una foto/).waitFor({ timeout: 8000 }).then(() => true, () => false), "programar exige cuenta y archivo (aviso visible encima de la hoja)");
-await page.getByRole("button", { name: "Guardar borrador" }).click();
+await page.getByRole("button", { name: "Borrador", exact: true }).click();
 await page.waitForTimeout(1200);
 ok(await page.getByText("Nueva camiseta de otoño").first().isVisible(), "borrador guardado en la lista");
 

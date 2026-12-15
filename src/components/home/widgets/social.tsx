@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Camera, Eye, Heart, Music2, Play } from "lucide-react";
-import { Odometer } from "@/components/ui/odometer";
 import { getContext } from "@/lib/context";
 import { addDays } from "@/lib/dates";
 import { bestOfWeek } from "@/lib/social/stats";
@@ -37,7 +36,7 @@ export async function SocialFollowersWidget({ w, ctx }: WidgetProps) {
             <li key={a.id} className="min-w-0 rounded-2xl bg-fill px-3 py-2.5">
               <p className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium"><NetIcon platform={a.platform} /><span className="truncate">{a.platform === "tiktok" ? "TikTok" : "Instagram"}</span></p>
               <p className="truncate text-xs text-muted">@{a.username}</p>
-              <p className="mt-1 text-[1.6rem] font-semibold leading-tight tabular-nums tracking-[-0.035em]"><Odometer value={followers(last)} /></p>
+              <p className="mt-1 text-[1.6rem] font-semibold leading-tight tabular-nums tracking-[-0.035em]">{followers(last)}</p>
               {d != null && <p className={`text-xs font-medium tabular-nums ${d >= 0 ? "text-good" : "text-bad"}`}>{d >= 0 ? "+" : ""}{grouped.format(d)} esta semana</p>}
             </li>
           );

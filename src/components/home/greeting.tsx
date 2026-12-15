@@ -60,10 +60,10 @@ export async function BuruGreeting() {
         <div className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">Empieza por aquí</h2>
           <ul className="grid gap-2 md:grid-cols-3 md:gap-3">
-            {actions.map((a, i) => {
+            {actions.map((a) => {
               const Icon = ICON[a.kind];
               return (
-                <li key={a.key} className="anim-rise" style={{ "--i": i + 1 } as React.CSSProperties}>
+                <li key={a.key}>
                   <Link href={a.href} className="press flex min-h-16 items-center gap-3 rounded-[20px] border border-border bg-surface px-3.5 py-3 md:h-full">
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-fill text-[var(--accent-text)]" aria-hidden><Icon className="size-5" /></span>
                     <span className="min-w-0 flex-1">

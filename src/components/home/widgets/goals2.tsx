@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Sparkline } from "@/components/goals/sparkline";
-import { Odometer } from "@/components/ui/odometer";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { diffDays, formatDate } from "@/lib/dates";
 import { formatGoalValue, progressPct } from "@/lib/tasks/goals";
@@ -14,7 +13,7 @@ function Ring({ pct, color, size = 88 }: { pct: number; color: string; size?: nu
   const p = Math.max(0, Math.min(100, pct));
   return (
     <ProgressRing pct={p} size={size} stroke={Math.round(size / 9)} tone={color.startsWith("var(--accent") ? undefined : color} label={`${Math.round(p)} %`}>
-      <span className="text-base font-semibold tabular-nums tracking-[-0.03em]"><Odometer value={`${Math.round(p)} %`} /></span>
+      <span className="text-base font-semibold tabular-nums tracking-[-0.03em]">{`${Math.round(p)} %`}</span>
     </ProgressRing>
   );
 }

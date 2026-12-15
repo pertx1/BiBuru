@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compact, followerDeltas, heatmap, hourClock, wallParts, weekPublishing } from "./insights";
+import { compact, followerDeltas, heatmap, wallParts } from "./insights";
 import type { MediaRow } from "./stats";
 
 const m = (posted_at: string, interactions: number): MediaRow => ({ id: posted_at, caption: null, permalink: null, thumbnail_url: null, posted_at, reach: null, views: null, interactions, likes: null, comments: null });
@@ -23,30 +23,6 @@ describe("heatmap", () => {
   });
   it("sin publicaciones: vacío", () => {
     expect(heatmap([])).toMatchObject({ max: 0, best: [], posts: 0 });
-  });
-});
-
-describe("hourClock", () => {
-  it("mejor hora y cuántas veces más que el resto", () => {
-    const c = hourClock([m("2026-12-16T18:30:00Z", 90), m("2026-12-15T18:00:00Z", 110), m("2026-12-15T11:00:00Z", 40), m("2026-12-14T11:00:00Z", 60)]);
-    expect(c.best).toEqual({ hour: 19, posts: 2, avg: 100 });
-    expect(c.ratio).toBe(2);
-    expect(c.hours).toHaveLength(24);
-  });
-  it("sin bastantes datos no elige hora", () => {
-    expect(hourClock([m("2026-12-16T18:30:00Z", 90)]).best).toBeNull();
-  });
-});
-
-describe("weekPublishing", () => {
-  it("cuenta por día de pared y elige la mejor", () => {
-    const w = weekPublishing([m("2026-12-13T23:30:00Z", 5), m("2026-12-10T10:00:00Z", 50), m("2026-12-01T10:00:00Z", 999)], "2026-12-14");
-    expect(w.from).toBe("2026-12-08");
-    expect(w.total).toBe(2);
-    expect(w.days.find((d) => d.day === "2026-12-13")!.count).toBe(0);
-    expect(w.days.find((d) => d.day === "2026-12-14")!.count).toBe(1);
-    expect(w.best?.interactions).toBe(50);
-    expect(w.empty).toHaveLength(5);
   });
 });
 

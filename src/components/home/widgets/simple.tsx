@@ -7,7 +7,6 @@ import { formatDuration } from "@/lib/favorites/url";
 import { countInbox, listInbox } from "@/lib/notes/data";
 import { formatGoalValue, progressPct } from "@/lib/tasks/goals";
 import { nowLocal, zonedToUtc } from "@/lib/dates";
-import { Odometer } from "@/components/ui/odometer";
 import { cn } from "@/lib/utils";
 import { getCalendarItems, getNow, goalLike, listGoals, listReminders, listTasks } from "@/lib/tasks/data";
 import { groupTasks } from "@/lib/tasks/groups";
@@ -31,7 +30,7 @@ export async function TasksTodayWidget({ w, ctx }: WidgetProps) {
     <WidgetCard title="Tareas de hoy" href="/tareas">
       {total > 0 && (
         <div className="mb-2">
-          <p className="font-display text-[2rem] font-semibold leading-tight tabular-nums tracking-[-0.035em]"><Odometer value={String(done)} /><span className="text-xl text-muted">/{total}</span></p>
+          <p className="font-display text-[2rem] font-semibold leading-tight tabular-nums tracking-[-0.035em]">{done}<span className="text-xl text-muted">/{total}</span></p>
           <div className="mt-1.5 flex gap-1" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} de ${total} tareas de hoy hechas`}>
             {total <= 12
               ? Array.from({ length: total }, (_, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < done ? "anim-grow-x bg-accent-strong" : "bg-fill")} style={{ "--i": i } as React.CSSProperties} />)

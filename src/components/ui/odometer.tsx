@@ -15,10 +15,11 @@ export function Odometer({ value, className }: { value: string; className?: stri
       <span className="odo" aria-hidden>
         {cols.map(({ ch, key, i }) => (/\d/.test(ch)
           ? <span key={key} className="odo-col"><span className="odo-reel" style={{ "--n": Number(ch), "--i": i } as React.CSSProperties}>{DIGITS}</span></span>
-          : <span key={key}>{ch}</span>))}
+          : <span key={key} className="odo-ch" data-ch={ch} />))}
       </span>
     </span>
   );
 }
 
-const DIGITS = Array.from({ length: 10 }, (_, d) => <span key={d}>{d}</span>);
+// Los dígitos y signos se pintan con ::before (attr): así innerText / copiar dan solo la cifra limpia del sr-only.
+const DIGITS = Array.from({ length: 10 }, (_, d) => <span key={d} data-ch={d} />);

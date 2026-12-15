@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getRangeSeries, getRangeTotals } from "@/lib/home/data";
 import { pairSeries } from "@/lib/home/period";
 import { formatEUR, marginPct } from "@/lib/money";
-import { Odometer } from "@/components/ui/odometer";
 import { KpiChartLazy } from "../charts/lazy";
 import { Delta } from "../widget-card";
 import { businessOf, type WidgetProps } from "../types";
@@ -29,7 +28,7 @@ async function KpiWidget({ w, ctx, metric }: WidgetProps & { metric: "sales" | "
           {title}{biz ? ` · ${biz.name}` : ""}
         </h2>
         <div className={compact ? "mt-2 flex flex-col items-start gap-1.5" : "mt-1 flex flex-wrap items-baseline gap-x-2"}>
-          <p className={`font-semibold leading-tight tabular-nums tracking-[-0.035em] ${compact ? "text-[1.6rem]" : "text-[2rem] md:text-[2.25rem]"} ${value < 0 ? "text-bad" : ""}`}><Odometer value={formatEUR(value).replace(/,00(?=\s*€)/, "")} /></p>
+          <p className={`font-semibold leading-tight tabular-nums tracking-[-0.035em] ${compact ? "text-[1.6rem]" : "text-[2rem] md:text-[2.25rem]"} ${value < 0 ? "text-bad" : ""}`}>{formatEUR(value).replace(/,00(?=\s*€)/, "")}</p>
           {ctx.compare && <Delta current={value} previous={before} />}
         </div>
         <p className="text-xs text-muted">
