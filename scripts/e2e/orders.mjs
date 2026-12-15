@@ -34,30 +34,32 @@ const id = new URL(page.url()).searchParams.get("nuevo");
 const row = page.locator(`#pedido-${id}`);
 ok(await row.isVisible(), "el pedido nuevo aparece en la lista");
 ok((await row.getAttribute("class")).includes("ring-accent"), "y está destacado");
-ok(await row.getByLabel("Estado de pago").inputValue() === "pending", "nace pendiente de cobro");
+// El estado de pago es un botón con menú (Marcar como pagado / Apuntar otro cobro / Marcar no pagado).
+const payOf = (r) => r.locator("[data-pay]").getAttribute("data-pay");
+const payMenu = async (r, item) => { await r.locator("[data-pay]").click(); await page.getByRole("menuitem", { name: item }).click(); };
+ok(await payOf(row) === "pending", "nace pendiente de cobro");
 
 // Añadir cobro parcial y luego marcar como pagado.
-await row.getByRole("button", { name: "Añadir cobro" }).click();
+await payMenu(row, "Apuntar otro cobro");
 await page.getByLabel("Importe (€)").fill("10");
-await page.getByRole("button", { name: "Guardar cobro" }).click();
+await page.getByRole("button", { name: /^Apuntar 10,00/ }).click();
 await page.waitForTimeout(1500);
-ok(await row.getByLabel("Estado de pago").inputValue() === "partial", "cobro parcial → «Pago parcial»");
+ok(await payOf(row) === "partial", "cobro parcial → «Pago parcial»");
 ok(await row.getByText("Falta cobrar 15,00 €").isVisible(), "pendiente calculado (15 €)");
-await row.getByRole("button", { name: "Marcar como pagado" }).click();
+await payMenu(row, "Marcar como pagado");
 await page.waitForTimeout(1500);
-const pay = row.getByLabel("Estado de pago");
-ok(await pay.inputValue() === "paid", "«Marcar como pagado» → Pagado");
-await pay.selectOption("pending");
+ok(await payOf(row) === "paid", "«Marcar como pagado» → Pagado");
+await payMenu(row, "Marcar no pagado");
 await page.waitForTimeout(1500);
-ok(await pay.inputValue() === "pending" && await row.getByText("Falta cobrar 25,00 €").isVisible(), "de Pagado a no pagado → Pendiente (se quitan los cobros)");
+ok(await payOf(row) === "pending" && await row.getByText("Falta cobrar 25,00 €").isVisible(), "de Pagado a no pagado → Pendiente (se quitan los cobros)");
 await page.getByRole("button", { name: "Deshacer" }).click();
 await page.waitForTimeout(1500);
-ok(await pay.inputValue() === "paid", "«Deshacer» lo deja pagado otra vez");
-await pay.selectOption("pending");
+ok(await payOf(row) === "paid", "«Deshacer» lo deja pagado otra vez");
+await payMenu(row, "Marcar no pagado");
 await page.waitForTimeout(1200);
-await pay.selectOption("paid");
+await payMenu(row, "Marcar como pagado");
 await page.waitForTimeout(1500);
-ok(await pay.inputValue() === "paid", "y de Pendiente a Pagado con el mismo selector");
+ok(await payOf(row) === "paid", "y de Pendiente a Pagado con el mismo menú");
 
 // Pedido de la web: sale pagado solo; «No pagado» se respeta y «Deshacer» lo deja pagado.
 await page.goto(url, { waitUntil: "networkidle" });
@@ -71,19 +73,18 @@ await page.getByRole("button", { name: "Guardar pedido" }).click();
 await page.waitForURL(/nuevo=/);
 await page.waitForLoadState("networkidle");
 const webRow = page.locator(`#pedido-${new URL(page.url()).searchParams.get("nuevo")}`);
-const webPay = webRow.getByLabel("Estado de pago");
-ok(await webPay.inputValue() === "paid", "el pedido de la web nace pagado");
-await webPay.selectOption("pending");
+ok(await payOf(webRow) === "paid", "el pedido de la web nace pagado");
+await payMenu(webRow, "Marcar no pagado");
 await page.waitForTimeout(1500);
 await page.reload({ waitUntil: "networkidle" });
-ok(await webPay.inputValue() === "pending", "si lo marcas «no pagado», se queda así");
-await webPay.selectOption("paid");
+ok(await payOf(webRow) === "pending", "si lo marcas «no pagado», se queda así");
+await payMenu(webRow, "Marcar como pagado");
 await page.waitForTimeout(1500);
-ok(await webPay.inputValue() === "paid", "y se puede volver a marcar pagado");
+ok(await payOf(webRow) === "paid", "y se puede volver a marcar pagado");
 
 // Quién me debe.
 await page.goto(`${url}?vista=deudas`, { waitUntil: "networkidle" });
-ok(await page.getByText("Quién me debe", { exact: true }).isVisible(), "vista «Quién me debe»");
+ok(await page.getByRole("heading", { name: /Quién me debe|Nadie te debe/ }).first().isVisible(), "vista «Quién me debe»");
 const reclaim = page.getByRole("button", { name: "Crear tarea para reclamar" }).first();
 if (await reclaim.count()) { await reclaim.click(); await page.waitForTimeout(1500); ok(await page.getByText("Tarea creada · ver").first().isVisible(), "tarea para reclamar creada"); }
 

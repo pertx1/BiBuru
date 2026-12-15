@@ -248,6 +248,9 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   - `prefers-reduced-transparency` y `prefers-contrast` quitan el cristal.
 - Redes (16/12, packs 20 y 21): Contenido = resumen semanal (061) + calendario del mes con puntos por red (052) + cola de hoy (062) + colchón + tablero Borrador › Programada › Publicada (055) + ideas de Favoritos con Buru (059) + mapa «¿Cuándo publicar?» (057); Estadísticas = cifra de seguidores (063), día a día (070), reloj de la mejor hora (058) y mosaico «Lo que mejor funcionó» con detalle (068/065).
   Todo sale de `social_media`/`social_daily`/`social_posts` (lógica pura en `src/lib/social/insights.ts`); sin aprobación, retención, audiencia ni IA de textos (no existen). `/calendario` en móvil: día elegido `.cal-pick` y su lista debajo.
+- Pedidos y dinero (16/12, pedidos-v2 + pantallas-a 036/041–043): colores de estado SOLO de Pedidos en `src/components/orders/tone.ts` (`ORDER_TONE`, nunca texto: `toneText`), anillo común `orders/ring.tsx`,
+  lista por días con raya de estado, menú de pago fijo (`data-pay`), deslizar = Cobrar / Enviado (`SwipeRow`). «¿Dónde ganas más?» = `getChannelStats` (`channelBreakdown`: ventas − coste − comisión, sin gastos generales).
+  Animaciones `ped-*` al final de `globals.css` (furgoneta al enviar, moneda al cobrar, reparto que se divide; solo transform/opacity).
 - Letra Funnel Display (títulos, cifras grandes) y Funnel Sans (cuerpo), autoalojadas; `.num` en Red Hat Mono. Marca en minúscula «biburu» con Buru (`public/brand/buru*.webp`, iconos en `public/icons`).
 - Iconos Lucide de 1,75 px. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio azul.
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.

@@ -1,6 +1,6 @@
 "use client";
 
-import { Link2, Link2Off, Plus, Trash2 } from "lucide-react";
+import { Link2, Link2Off, Plus, Shirt, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { deleteOrder, saveOrder, type OrderPayload } from "@/app/(app)/negocios/actions";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ import { GARMENT_KINDS, GARMENT_KIND_LABEL, isHoodieModel, type Catalog } from "
 import { resolveStockEffect } from "@/lib/production/stock";
 import { cn } from "@/lib/utils";
 import { OrderPayments } from "./order-payments";
+import { ORDER_ICON, initials } from "./tone";
+import { formatDate } from "@/lib/dates";
 
 type Line = { key: string; product_id: string | null; stock_key: string; product_name: string; color: string; size: string; garment: string; quantity: string; unit_price: string; unit_cost: string };
 
@@ -78,6 +80,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
   const v = (k: string, fallback: string) => draft?.fields[k] ?? fallback;
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [garmentErr, setGarmentErr] = useState<string | null>(null);
   const catalog = stock?.production?.catalog ?? null;
   // Negocio con prendas: en cada línea hay que marcar camiseta, sudadera u otro.
   const askGarment = !!catalog?.models.length;
@@ -143,6 +146,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
     if (missing < 0) return;
     e.preventDefault();
     setError(`Marca en la línea ${missing + 1} si es camiseta, sudadera u otro.`);
+    setGarmentErr(lines[missing].key);
     document.getElementById(`garment-${lines[missing].key}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
@@ -200,14 +204,35 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
     <form ref={formRef} action={submit} onSubmit={checkGarments} onChange={(e) => { dirty.current = true; saveDraft(e.currentTarget); }} className="flex flex-col gap-4">
       {draft && <p className="flex items-center justify-between gap-2 rounded-lg bg-fill px-3 py-2 text-sm">Borrador recuperado.
         <button type="button" className="min-h-11 md:min-h-10 text-xs font-semibold underline" onClick={onDiscard}>Descartar</button></p>}
+      {order && (
+        <header className="flex items-center gap-3">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-fill text-base font-semibold" aria-hidden>{initials(order.customer)}</span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-xl">{order.customer || (order.order_number ? `Pedido ${order.order_number}` : "Sin cliente")}</p>
+            <p className="truncate text-sm text-muted">{[order.order_number ? `#${order.order_number}` : null, order.channel, formatDate(order.order_date)].filter(Boolean).join(" · ")}</p>
+          </div>
+          <span className="num shrink-0 text-xl font-semibold">{formatEUR(order.total_cents)}</span>
+        </header>
+      )}
+      {order && <OrderPayments order={order} today={today} business={business} contact={contact} />}
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">Estado</legend>
+        <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-border bg-surface p-1.5 md:grid-cols-6">
+          {ORDER_STATUSES.map((st) => {
+            const Icon = ORDER_ICON[st];
+            return (
+              <label key={st} className="ped-status-tile relative flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1 text-center text-xs font-medium text-muted transition-transform active:scale-95 has-[:checked]:font-semibold has-[:checked]:text-[var(--accent-foreground)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--ring)]">
+                <input type="radio" name="status" value={st} defaultChecked={v("status", order?.status ?? "sin_hacer") === st} className="peer sr-only" />
+                <span className="key-primary absolute inset-0 rounded-xl opacity-0 transition-opacity peer-checked:opacity-100" aria-hidden />
+                <Icon className={cn("relative size-5", `ped-ico-${st}`)} aria-hidden /><span className="relative">{ORDER_STATUS_LABEL[st]}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
       <div className="grid grid-cols-2 gap-3">
+        <Field label="Cliente" htmlFor="o-customer" className="col-span-2"><Input id="o-customer" name="customer" defaultValue={v("customer", order?.customer ?? prefill?.customer ?? "")} maxLength={120} autoComplete="off" /></Field>
         <Field label="Fecha" htmlFor="o-date"><Input id="o-date" name="order_date" type="date" defaultValue={v("order_date", order?.order_date ?? today)} required /></Field>
-        <Field label="Estado" htmlFor="o-status">
-          <Select id="o-status" name="status" defaultValue={v("status", order?.status ?? "sin_hacer")}>
-            {ORDER_STATUSES.map((s) => <option key={s} value={s}>{ORDER_STATUS_LABEL[s]}</option>)}
-          </Select>
-        </Field>
-        <Field label="Cliente" htmlFor="o-customer"><Input id="o-customer" name="customer" defaultValue={v("customer", order?.customer ?? prefill?.customer ?? "")} maxLength={120} autoComplete="off" /></Field>
         <Field label="Nº de pedido" htmlFor="o-number"><Input id="o-number" name="order_number" defaultValue={v("order_number", order?.order_number ?? "")} maxLength={40} autoComplete="off" /></Field>
         <Field label="Canal" htmlFor="o-channel" className="col-span-2"><Input ref={channelRef} id="o-channel" name="channel" list={channels.length ? "o-channels" : undefined} defaultValue={v("channel", order?.channel ?? prefill?.channel ?? "")} onChange={(e) => setChannel(e.target.value)} maxLength={60} placeholder="Instagram, web, Vinted…" autoComplete="off" aria-describedby="o-channel-hint" />
           {channels.length > 0 && <>
@@ -236,7 +261,9 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
         <legend className="mb-1 text-sm font-medium">Líneas del pedido</legend>
         <datalist id="products-list">{products.map((p) => <option key={p.id} value={p.name} />)}</datalist>
         {lines.map((l, idx) => (
-          <div key={l.key} className="grid grid-cols-6 gap-2 rounded-lg border border-border p-3">
+          <div key={l.key} className="ped-rise grid grid-cols-6 gap-2 rounded-2xl border border-border bg-surface p-3">
+            <p className="col-span-6 flex items-center gap-2 text-sm font-medium"><span className="flex size-8 items-center justify-center rounded-lg bg-fill" aria-hidden><Shirt className="size-4" /></span>Línea {idx + 1}
+              {(() => { const t = (parseInt(l.quantity, 10) || 0) * (toCents(l.unit_price) ?? 0); return t > 0 ? <span className="num ml-auto font-semibold">{formatEUR(t)}</span> : null; })()}</p>
             {stock && stock.options.length > 0 && (
               <Select aria-label={`Artículo del stock de la línea ${idx + 1}`} value={l.stock_key} onChange={(e) => onStockPick(l.key, e.target.value)} className="col-span-6">
                 <option value="">{legacy ? "Pedido anterior: elige artículo" : "Artículo del stock…"}</option>
@@ -248,7 +275,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
             )}
             <Input aria-label={`Producto de la línea ${idx + 1}`} placeholder="Producto" list="products-list" value={l.product_name} onChange={(e) => onProductName(l.key, e.target.value)} className="col-span-6" maxLength={80} required />
             {askGarment && (
-              <div id={`garment-${l.key}`} role="radiogroup" aria-label={`Prenda de la línea ${idx + 1}`} className="col-span-6 grid grid-cols-3 gap-1 rounded-full bg-fill p-1">
+              <div id={`garment-${l.key}`} role="radiogroup" aria-label={`Prenda de la línea ${idx + 1}`} className={cn("col-span-6 grid grid-cols-3 gap-1 rounded-full bg-fill p-1", garmentErr === l.key && !l.garment && "ring-2 ring-[var(--bad)]")}>
                 {GARMENT_KINDS.map((g) => (
                   <button key={g} type="button" role="radio" aria-checked={l.garment === g} onClick={() => { dirty.current = true; setLine(l.key, { garment: g }); }}
                     className={cn("min-h-11 rounded-full px-2 text-sm font-medium md:min-h-9", l.garment === g ? "bg-accent text-accent-foreground shadow-sm" : "text-muted")}>
@@ -271,7 +298,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
             {stock && (() => {
               const eff = effectsOf(l);
               return (
-                <p className={`col-span-6 flex items-start gap-1.5 text-xs ${eff.length ? "text-muted" : "text-foreground"}`}>
+                <p className={cn("col-span-6 flex items-start gap-1.5 rounded-xl px-2.5 py-2 text-xs", eff.length ? "bg-fill text-muted" : "bg-[color-mix(in_srgb,var(--bad)_10%,transparent)] text-foreground")}>
                   {eff.length ? <Link2 className="mt-0.5 size-3.5 shrink-0" aria-hidden /> : <Link2Off className="mt-0.5 size-3.5 shrink-0" aria-hidden />}
                   <span>{eff.length ? effectsText(eff) : legacy ? "Pedido anterior: no descuenta del stock" : "Sin vincular al stock: esta línea no descuenta. Elige el artículo arriba."}</span>
                 </p>
@@ -289,7 +316,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
 
       <Field label="Notas" htmlFor="o-notes"><Textarea id="o-notes" name="notes" defaultValue={v("notes", order?.notes ?? "")} maxLength={2000} className="min-h-16" /></Field>
 
-      <dl className="grid grid-cols-3 gap-2 rounded-lg bg-surface-2 p-3 text-sm">
+      <dl className="grid grid-cols-3 gap-2 rounded-2xl border border-border bg-surface p-3 text-sm">
         <div><dt className="text-xs text-muted">Total</dt><dd className="font-semibold tabular-nums">{formatEUR(totals.totalCents)}</dd></div>
         <div><dt className="text-xs text-muted">Coste</dt><dd className="tabular-nums">{formatEUR(totals.costCents)}</dd></div>
         <div><dt className="text-xs text-muted">Beneficio</dt><dd className="font-semibold tabular-nums">{formatEUR(totals.profitCents - fee)}</dd></div>
@@ -299,12 +326,11 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
         </>}
       </dl>
 
-      {order && <OrderPayments order={order} today={today} business={business} contact={contact} />}
-
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <div className="sticky bottom-0 -mx-4 flex gap-2 bg-surface/95 px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur md:static md:mx-0 md:bg-transparent md:p-0">
-        <Button type="submit" disabled={pending} className="flex-1">{pending ? "Guardando…" : "Guardar pedido"}</Button>
-        {order && <Button type="button" variant="secondary" onClick={remove} disabled={pending}><Trash2 className="size-4" aria-hidden /> Eliminar</Button>}
+      <div className="glass sticky bottom-0 -mx-4 flex items-center gap-2 rounded-t-3xl px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:rounded-2xl md:p-2 md:pl-4">
+        <span className="mr-auto flex flex-col leading-tight"><span className="text-xs text-muted">Total</span><span className="font-display text-2xl font-semibold tabular-nums tracking-[-0.03em]">{formatEUR(totals.totalCents)}</span></span>
+        <Button type="submit" disabled={pending} className="min-h-12 whitespace-nowrap px-6">{pending ? "Guardando…" : "Guardar pedido"}</Button>
+        {order && <Button type="button" variant="secondary" onClick={remove} disabled={pending} aria-label="Eliminar pedido" className="min-h-12 px-3.5 sm:px-4"><Trash2 className="size-4" aria-hidden /><span className="hidden sm:inline">Eliminar</span></Button>}
       </div>
     </form>
   );

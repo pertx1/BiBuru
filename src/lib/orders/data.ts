@@ -4,6 +4,7 @@ import type { Order } from "@/lib/data";
 import type { Database } from "@/lib/supabase/database.types";
 import { customerKey, type DueOrder, type OrderFilters } from "./payments";
 import { contactOf, type Contact } from "./reminder";
+import { channelBreakdown } from "./channels";
 
 export type Payment = Database["public"]["Tables"]["order_payments"]["Row"];
 export type OrderWithPayments = Order & { order_payments: Payment[] };
@@ -137,4 +138,15 @@ export async function listFeeRules(businessId: string) {
     .eq("workspace_id", workspaceId).eq("business_id", businessId).order("channel");
   if (error) throw new Error(`comisiones: ${error.message}`);
   return data;
+}
+
+/** Pedidos del periodo por canal (de un negocio o de todos): ventas, coste + comisión y beneficio. Ver `channelBreakdown`. */
+export async function getChannelStats(period: { from: string; to: string }, businessId?: string) {
+  const { supabase, workspaceId } = await getContext();
+  let q = supabase.from("orders").select("channel, status, total_cents, cost_cents, fee_cents").eq("workspace_id", workspaceId)
+    .gte("order_date", period.from).lte("order_date", period.to).neq("status", "cancelado").limit(20000);
+  if (businessId) q = q.eq("business_id", businessId);
+  const { data, error } = await q;
+  if (error) throw new Error(`canales: ${error.message}`);
+  return channelBreakdown(data);
 }

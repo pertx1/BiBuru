@@ -566,3 +566,13 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - Mapa de horas y reloj: media de interacciones por publicación real (franjas de 2 h; un hueco cuenta con 2 publicaciones o más). Ideas = vídeos de Favoritos analizados y sin usar; «Al calendario» = «Usar como idea».
 - Las cuentas van arriba solo si hay que actuar (conectar, renovar, resultado de conectar); si no, al final de la pestaña.
 
+### 16/12 · Diseño de Pedidos, Gastos y Estadísticas (packs 17b, 18 y 31)
+- Se aplica el estilo de las maquetas sin tocar funciones, rutas ni BD: cabecera «48 pedidos por …» con barra y casillas de estado (002), lista por días (001), menú de pago (015),
+  detalle con anillo cobrado/debe y estados en losetas (007/008), cobro con importe enorme (013), «Quién me debe» con anillo por antigüedad (016) y vacío en verde (030), Buru en lista vacía (028),
+  barra flotante y hoja de estados en la edición masiva (019/020). Gastos: mes en grande con barra por categorías y lista por días (036); reparto con barra y deslizadores (041).
+- Estados con colores propios de Pedidos (`tone.ts`) en vez de cambiar `ORDER_STATUS_COLOR` (monocromo, lo usan otras pantallas).
+- El estado del pedido en el detalle sigue siendo parte del formulario (se guarda con «Guardar pedido»): un botón que guardase solo el estado chocaría con el formulario abierto.
+- «Deslizar» en la lista: derecha = Marcar como pagado, izquierda = Enviado (atajos de acciones que ya existían). «Hecho» de la maqueta no existe como estado.
+- «¿Dónde ganas más?» (042) por canal a partir de los pedidos del periodo (coste de lo vendido + comisión), avisando de que no incluye gastos generales; «Beneficio mes a mes» compara con el mismo mes del año anterior (043).
+- No aplicados aquí (son de otras secciones): hucha que se llena (a/041), stock bajo (a/044), captura en cola (a/046, b/095), aviso push (a/047), publicación (a/048), noticias (a/049), IA escribe (a/050).
+  Producción (022–024), resumen bento/cartera (025–027), dictar a Buru (012) y éxito con confeti (029) quedan fuera: o son de Producción/Inicio o necesitarían funciones nuevas.

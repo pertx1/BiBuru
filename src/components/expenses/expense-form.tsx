@@ -1,6 +1,6 @@
 "use client";
 
-import { Paperclip, Plus, Split as SplitIcon, Trash2, X } from "lucide-react";
+import { CircleCheck, Paperclip, Plus, Split as SplitIcon, Trash2, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { deleteExpense, saveExpense } from "@/app/(app)/negocios/actions";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,8 @@ export function expenseToPayload(e: Expense): Record<string, string | undefined>
 }
 
 export type SplitBusiness = { id: string; name: string; is_general: boolean };
+/** Colores del reparto (rellenos con texto blanco; ≥ 4,5:1 los dos primeros, el resto con la cifra fuera). */
+const SPLIT_TONES = ["#1951fc", "#0f7a8a", "#6d4fd8", "#b4405e", "#2f6fe0"];
 type Row = { key: string; business_id: string; pct: string };
 const pctText = (bp: number) => (bp / 100).toLocaleString("es-ES", { maximumFractionDigits: 2, useGrouping: false });
 
@@ -107,27 +109,43 @@ export function ExpenseForm({
       </div>
 
       {others.length > 1 && (
-        <fieldset className="flex flex-col gap-2 rounded-xl bg-fill p-3">
+        <fieldset className="flex flex-col gap-3 rounded-2xl bg-fill p-3">
           <label className="flex min-h-11 items-center gap-2 text-sm font-medium md:min-h-9">
             <input type="checkbox" className="size-5" checked={splitOn} onChange={(e) => setSplitOn(e.target.checked)} />
             <SplitIcon className="size-4" aria-hidden /> Repartir entre negocios
           </label>
           {splitOn && (
             <>
+              {/* Maqueta pantallas-a/041: la barra de partes arriba y una tarjeta por negocio con su parte en euros. */}
+              <div className="flex h-11 w-full gap-1" aria-hidden>
+                {parsedSplits.map((x, i) => x.percent_bp > 0 && (
+                  <span key={rows[i].key} className="ped-split-seg flex h-full min-w-9 items-center justify-center overflow-hidden rounded-xl text-xs font-semibold text-white"
+                    style={{ flexGrow: x.percent_bp, backgroundColor: SPLIT_TONES[i % SPLIT_TONES.length], ["--i" as string]: i }}>{formatPercent(x.percent_bp)}</span>
+                ))}
+              </div>
               <ul className="flex flex-col gap-2">
                 {rows.map((r, i) => {
                   const share = shares.find((x) => x.business_id === r.business_id);
+                  const bp = parsePercent(r.pct) ?? 0;
+                  const setPct = (pct: string) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, pct } : x)));
                   return (
-                    <li key={r.key} className="flex items-center gap-2">
-                      <Select aria-label={`Negocio ${i + 1} del reparto`} value={r.business_id} onChange={(e) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, business_id: e.target.value } : x)))} className="min-w-0 flex-1">
-                        {businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                      </Select>
-                      <span className="relative w-24 shrink-0">
-                        <Input aria-label={`Porcentaje de ${businesses.find((b) => b.id === r.business_id)?.name ?? "negocio"}`} inputMode="decimal" value={r.pct} onChange={(e) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, pct: e.target.value } : x)))} className="pr-7 text-right" />
-                        <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-muted">%</span>
-                      </span>
-                      <span className="hidden w-20 shrink-0 text-right text-xs tabular-nums text-muted sm:block">{share ? formatEUR(share.amount_cents) : ""}</span>
-                      <button type="button" aria-label="Quitar del reparto" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:text-danger md:size-9"><X className="size-4" aria-hidden /></button>
+                    <li key={r.key} className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-3">
+                      <div className="flex items-center gap-2">
+                        <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: SPLIT_TONES[i % SPLIT_TONES.length] }} aria-hidden />
+                        <Select aria-label={`Negocio ${i + 1} del reparto`} value={r.business_id} onChange={(e) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, business_id: e.target.value } : x)))} className="min-w-0 flex-1">
+                          {businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                        </Select>
+                        <span key={share?.amount_cents ?? "x"} className="ped-share num shrink-0 text-right text-base font-semibold" style={{ ["--i" as string]: i }}>{share ? formatEUR(share.amount_cents) : "—"}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <input type="range" min={0} max={100} step={1} value={Math.round(bp / 100)} onChange={(e) => setPct(e.target.value)} aria-label={`Deslizador del porcentaje de ${businesses.find((b) => b.id === r.business_id)?.name ?? "negocio"}`}
+                          className="h-11 min-w-0 flex-1 md:h-9" style={{ accentColor: SPLIT_TONES[i % SPLIT_TONES.length] }} />
+                        <span className="relative w-20 shrink-0">
+                          <Input aria-label={`Porcentaje de ${businesses.find((b) => b.id === r.business_id)?.name ?? "negocio"}`} inputMode="decimal" value={r.pct} onChange={(e) => setPct(e.target.value)} className="pr-7 text-right" />
+                          <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-muted">%</span>
+                        </span>
+                        <button type="button" aria-label="Quitar del reparto" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:text-danger md:size-9"><X className="size-4" aria-hidden /></button>
+                      </div>
                     </li>
                   );
                 })}
@@ -137,8 +155,7 @@ export function ExpenseForm({
                 <Button type="button" variant="secondary" onClick={() => setRows((rs) => equalRows(rs.map((r) => r.business_id)))}>A partes iguales</Button>
                 <span className={`ml-auto text-sm tabular-nums ${sumBp === 10000 ? "text-muted" : "text-bad"}`}>Total {formatPercent(sumBp)}</span>
               </div>
-              {shares.length > 0 && <p className="text-xs text-muted sm:hidden">{shares.map((x) => `${businesses.find((b) => b.id === x.business_id)?.name}: ${formatEUR(x.amount_cents)}`).join(" · ")}</p>}
-              {splitProblem && <p className="text-xs text-bad">{splitProblem}</p>}
+              {splitProblem ? <p className="text-sm text-bad">{splitProblem}</p> : <p className="flex items-center gap-1.5 text-sm text-good"><CircleCheck className="size-4 shrink-0" aria-hidden />Suma 100 %. Cada negocio cuenta solo su parte.</p>}
               <p className="text-xs text-muted">Cada negocio cuenta solo su parte en sus cifras; el gasto se apunta una vez{current ? ` en ${current.name}` : ""}.</p>
             </>
           )}
