@@ -1,11 +1,11 @@
 "use client";
 
-import { AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Calculator, CheckCircle2, Pencil, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
+import { AlertTriangle, Calculator, CheckCircle2, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { addDesign, addModel, removeDesign, removeModel } from "@/app/(app)/negocios/actions-production";
-import { adjustStock, deleteStockItem, previewStockRecalc, runStockRecalc, saveStockItem, setStockMin, stockHistory, type StockMove } from "@/app/(app)/negocios/stock-actions";
+import { adjustStock, deleteStockItem, previewStockRecalc, runStockRecalc, saveStockItem, setStockMin } from "@/app/(app)/negocios/stock-actions";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -17,19 +17,31 @@ import { DEFAULT_SIZES, sizeRank } from "@/lib/production/text";
 import { shortages, type StockLine } from "@/lib/stock/shortage";
 import type { RecalcPreview } from "@/lib/stock/service";
 import { cn } from "@/lib/utils";
+import { QuickAdjust, STATE_LABEL, stockState } from "./quick-adjust";
 
 type Item = { id: string; name: string; variant: string; product_id: string | null; match_color: string | null; match_size: string | null; quantity: number; min_quantity: number };
 type Move = { id: string; label: string; kind: string; delta: number; reason: string | null; moved_on: string; order_id: string | null };
 type CatalogInfo = { models: string[]; designs: { name: string; kind: "standalone" | "paired" }[] };
 
-/** Mismo código de color que la tabla de Producción: rojo si falta, ámbar en 0 o por debajo del mínimo. */
-const tone = (l: StockLine) => (l.available < 0 ? "text-danger font-semibold" : l.needed ? "text-foreground font-semibold" : "");
 const lack = (l: StockLine) => (l.missing > 0 ? `faltan ${l.missing}` : "a 0");
 const VARIANT_LABEL: Record<string, string> = { UNICO: "Único", BLANCO: "Blanco", NEGRO: "Negro" };
+const STATE_CLASS = { out: "stk-out", low: "stk-low", ok: "" } as const;
+/** «Pedir ya» enseña los más urgentes y el resto al pulsar, para que la matriz quede a la vista. */
+const PREVIEW = 4;
+
+/** Leyenda de colores de la matriz (072); el estado también va en el nombre accesible de cada casilla. */
+function Legend() {
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-muted" aria-label="Leyenda">
+      {(["out", "low", "ok"] as const).map((k) => <li key={k} className="flex items-center gap-1.5"><span className={cn("stk-dot size-3 rounded", STATE_CLASS[k])} aria-hidden />{STATE_LABEL[k]}</li>)}
+    </ul>
+  );
+}
 
 /**
- * Stock del negocio en tabla (la de Producción, la única versión): «Pedir ya», prendas por modelo y talla, DTF y materiales/productos.
- * Cada casilla abre el ajuste (entrada, salida, fijar, mínimo) con el historial de movimientos y el enlace a cada pedido.
+ * Stock del negocio (pantallas-b/072, 073 y 075): «Pedir ya», prendas como matriz modelo × talla coloreada por estado,
+ * DTF igual, materiales/productos y los últimos movimientos. Tocar una casilla abre el ajuste rápido (contador, saltos y
+ * motivo) con la cuenta «tienes − reservadas = libres» y su historial, sin salir de la pantalla.
  * El número es lo disponible: lo que tienes (ya descontados los pedidos nuevos) − lo que reservan los pedidos anteriores sin vincular.
  */
 export function StockTable({ businessId, lines, items, production, catalog, products, moves, taskByKey }: {
@@ -44,6 +56,7 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [recalcOpen, setRecalcOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const missing = shortages(lines);
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, done: () => void, msg?: string) => start(async () => {
@@ -59,28 +72,55 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
   const sizes = [...new Set([...DEFAULT_SIZES, ...shirts.map((l) => l.key.split("|")[2])])].sort((a, b) => sizeRank(a) - sizeRank(b));
   const designs = [...new Set(dtfs.map((l) => l.key.split("|")[1]))];
   const variants = ["UNICO", "BLANCO", "NEGRO"].filter((v) => dtfs.some((l) => l.key.endsWith(`|${v}`)));
-  const cell = (l: StockLine | undefined, text?: string) => l
-    ? <button type="button" onClick={() => setTarget(l)} className={cn("min-h-11 w-full min-w-8 rounded-lg px-1 tabular-nums hover:bg-surface-2 md:min-h-9", tone(l))} aria-label={`${l.label}: ${l.available}`}>{text ?? l.available}</button>
-    : <span className="text-muted">–</span>;
+  const tile = (l: StockLine | undefined) => {
+    if (!l) return <span className="flex min-h-11 items-center justify-center text-muted md:min-h-10" aria-hidden>–</span>;
+    const st = stockState(l);
+    return (
+      <button type="button" onClick={() => setTarget(l)}
+        className={cn("stk-cell num flex min-h-11 w-full min-w-9 items-center justify-center rounded-[0.75rem] text-base font-semibold transition-transform active:scale-95 md:min-h-10", STATE_CLASS[st], target?.key === l.key && "ring-2 ring-ring")}
+        aria-label={`${l.label}: ${l.available} libres, ${STATE_LABEL[st].toLowerCase()}`}>{l.available}</button>
+    );
+  };
+  const matrix = (rows: string[], cols: string[], colLabel: (c: string) => string, rowLabel: (r: string) => string, find: (r: string, c: string) => StockLine | undefined, corner: string) => (
+    <div className="overflow-x-auto">
+      <table className="w-full max-w-2xl border-separate border-spacing-1 text-sm">
+        <thead><tr className="text-xs text-muted"><th className="sr-only">{corner}</th>{cols.map((c) => <th key={c} scope="col" className="num px-0.5 pb-1 text-center font-medium">{colLabel(c)}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r}>
+              <th scope="row" className="max-w-[7.5rem] pr-1 text-left text-[13px] font-semibold leading-tight sm:max-w-none sm:text-sm">{rowLabel(r)}</th>
+              {cols.map((c) => <td key={c} className="p-0">{tile(find(r, c))}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-5">
       {missing.length === 0 ? (
-        <div className="flex items-center gap-3 rounded-xl bg-good/5 p-4"><CheckCircle2 className="size-5 text-good" aria-hidden /><div><p className="font-semibold text-good">Todo en orden</p><p className="text-xs text-muted">No falta nada: todo está por encima de 0 y de su mínimo.</p></div></div>
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4"><CheckCircle2 className="size-5 text-good" aria-hidden /><div><p className="font-semibold text-good">Todo en orden</p><p className="text-xs text-muted">No falta nada: todo está por encima de 0 y de su mínimo.</p></div></div>
       ) : (
-        <section className="rounded-xl bg-bad/5 p-4">
-          <h2 className="flex items-center gap-2 font-semibold text-bad"><AlertTriangle className="size-4" aria-hidden /> Pedir ya</h2>
+        <section className="rounded-2xl border border-border bg-surface p-4">
+          <h2 className="flex items-center gap-2 font-display text-lg text-bad"><AlertTriangle className="size-4" aria-hidden /> Pedir ya <span className="num ml-auto text-sm font-semibold">{missing.length}</span></h2>
           <p className="mb-2 text-xs text-muted">Cada artículo tiene su tarea «Pedir …» en Tareas, para hoy (se actualiza y se completa sola cuando hay stock).</p>
           <ul className="divide-y divide-border">
-            {missing.map((l) => (
+            {(showAll ? missing : missing.slice(0, PREVIEW)).map((l) => (
               <li key={l.key} className="flex min-h-12 items-center gap-2 py-1.5 text-sm">
-                <button type="button" onClick={() => setTarget(l)} className="min-w-0 flex-1 truncate text-left font-medium">{l.label}</button>
+                <span className={cn("stk-dot size-2.5 shrink-0 rounded-full", STATE_CLASS[stockState(l)])} aria-hidden />
+                <button type="button" onClick={() => setTarget(l)} className="min-h-11 min-w-0 flex-1 truncate text-left font-medium md:min-h-9">{l.label}</button>
                 <span className="shrink-0 text-xs text-muted">{l.reserved > 0 ? `${l.reserved} reservado` : l.min ? `mín. ${l.min}` : ""}</span>
-                <span className="w-20 shrink-0 text-right font-semibold tabular-nums text-bad">{lack(l)}</span>
+                <span className="num w-20 shrink-0 text-right font-semibold text-bad">{lack(l)}</span>
                 {taskByKey[l.key] && <Link href={`/tareas/${taskByKey[l.key]}`} className="inline-flex min-h-11 shrink-0 items-center px-1 text-xs font-medium text-accent">Tarea</Link>}
               </li>
             ))}
           </ul>
+          {missing.length > PREVIEW && (
+            <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-accent md:min-h-9">
+              {showAll ? "Ver menos" : `Ver los ${missing.length}`}
+            </button>
+          )}
         </section>
       )}
 
@@ -91,89 +131,67 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
       </div>
 
       {production && (
-        <section className="rounded-xl bg-surface p-4">
-          <h2 className="mb-3 text-sm font-semibold">Prendas · {shirts.reduce((s, l) => s + l.available, 0)} en total</h2>
-          {models.length === 0 ? <p className="text-sm text-muted">Aún no hay modelos. Pulsa «Catálogo» para añadir «Blanca», «Negra»…</p> : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead><tr className="text-left text-xs text-muted"><th className="py-1 pr-2 font-medium">Modelo</th>{sizes.map((s) => <th key={s} className="px-1 py-1 text-center font-medium">{s}</th>)}</tr></thead>
-                <tbody>
-                  {models.map((m) => (
-                    <tr key={m} className="border-t border-border">
-                      <td className="whitespace-nowrap py-1 pr-1 text-xs font-medium sm:text-sm">{garmentLabel(m)}</td>
-                      {sizes.map((size) => <td key={size} className="px-0.5 py-0.5 text-center">{cell(shirts.find((l) => l.key === `tshirt|${m}|${size}`))}</td>)}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl leading-tight">Tallas de un <span className="text-accent">vistazo</span></h2>
+          <div className="rounded-2xl border border-border bg-surface p-3 sm:p-4">
+            <p className="mb-1 flex items-baseline justify-between gap-2 px-1 text-sm font-semibold">Prendas <span className="num text-xs font-normal text-muted">{shirts.reduce((s, l) => s + l.available, 0)} libres</span></p>
+            {models.length === 0 ? <p className="px-1 text-sm text-muted">Aún no hay modelos. Pulsa «Catálogo» para añadir «Blanca», «Negra»…</p>
+              : matrix(models, sizes, (s) => s, (m) => garmentLabel(m), (m, size) => shirts.find((l) => l.key === `tshirt|${m}|${size}`), "Modelo")}
+          </div>
+          <Legend />
         </section>
       )}
 
       {production && (
-        <section className="rounded-xl bg-surface p-4">
-          <h2 className="mb-3 text-sm font-semibold">DTF · {dtfs.reduce((s, l) => s + l.available, 0)} en total</h2>
-          {designs.length === 0 ? <p className="text-sm text-muted">Sin diseños. Añádelos en «Catálogo».</p> : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead><tr className="text-left text-xs text-muted"><th className="py-1 pr-2 font-medium">Diseño</th>{variants.map((v) => <th key={v} className="px-1 py-1 text-center font-medium">{VARIANT_LABEL[v]}</th>)}</tr></thead>
-                <tbody>
-                  {designs.map((d) => (
-                    <tr key={d} className="border-t border-border">
-                      <td className="py-1 pr-1 text-xs font-medium sm:text-sm">{d}</td>
-                      {variants.map((v) => <td key={v} className="px-0.5 py-0.5 text-center">{cell(dtfs.find((l) => l.key === `dtf|${d}|${v}`))}</td>)}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+        <section className="rounded-2xl border border-border bg-surface p-3 sm:p-4">
+          <p className="mb-1 flex items-baseline justify-between gap-2 px-1 text-sm font-semibold">DTF <span className="num text-xs font-normal text-muted">{dtfs.reduce((s, l) => s + l.available, 0)} libres</span></p>
+          {designs.length === 0 ? <p className="px-1 text-sm text-muted">Sin diseños. Añádelos en «Catálogo».</p>
+            : matrix(designs, variants, (v) => VARIANT_LABEL[v], (d) => d, (d, v) => dtfs.find((l) => l.key === `dtf|${d}|${v}`), "Diseño")}
         </section>
       )}
 
-      <section className="rounded-xl bg-surface p-4">
-        <h2 className="mb-3 text-sm font-semibold">Materiales y productos</h2>
+      <section className="rounded-2xl border border-border bg-surface p-4">
+        <h2 className="mb-2 font-display text-lg">Materiales y productos</h2>
         {generic.length === 0 ? (
           <p className="text-sm text-muted">{production ? "Bolsas, etiquetas, productos terminados… lo que quieras controlar además de prendas y DTF." : "Añade lo que quieras controlar: productos por talla y color, materiales…"} Luego, en cada pedido, elige el artículo y se descontará solo.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-muted"><th className="py-1 pr-2 font-medium">Artículo</th><th className="px-1 py-1 text-right font-medium">Tienes</th><th className="px-1 py-1 text-right font-medium">Reservado</th><th className="px-1 py-1 text-right font-medium">Disponible</th><th className="px-1 py-1 text-right font-medium">Mínimo</th></tr></thead>
-              <tbody>
-                {generic.map((l) => (
-                  <tr key={l.key} className="border-t border-border">
-                    <td className="py-1 pr-1"><button type="button" onClick={() => setTarget(l)} className="min-h-11 w-full text-left font-medium md:min-h-9">{l.label}</button></td>
-                    <td className="px-1 text-right tabular-nums">{l.base}</td>
-                    <td className="px-1 text-right tabular-nums text-muted">{l.reserved || "–"}</td>
-                    <td className="px-1 text-right">{cell(l)}</td>
-                    <td className="px-1 text-right tabular-nums text-muted">{l.min || "–"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="divide-y divide-border">
+            {generic.map((l) => {
+              const st = stockState(l);
+              return (
+                <li key={l.key}>
+                  <button type="button" onClick={() => setTarget(l)} className="flex min-h-14 w-full items-center gap-3 py-2 text-left">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{l.label}</span>
+                      <span className="block text-xs tabular-nums text-muted">{l.base} tienes{l.reserved ? ` − ${l.reserved} reservadas` : ""}{l.min ? ` · mín. ${l.min}` : ""}</span>
+                    </span>
+                    <span className={cn("stk-cell num flex min-h-10 min-w-12 items-center justify-center rounded-[0.75rem] px-2 text-base font-semibold", STATE_CLASS[st])} aria-label={`${l.available} libres, ${STATE_LABEL[st].toLowerCase()}`}>{l.available}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </section>
 
-      <section className="rounded-xl bg-surface p-4">
-        <h2 className="mb-2 text-sm font-semibold">Últimos movimientos</h2>
+      <section className="rounded-2xl border border-border bg-surface p-4">
+        <h2 className="mb-2 font-display text-lg">Últimos movimientos</h2>
         {moves.length === 0 ? <p className="text-sm text-muted">Aún no hay movimientos.</p> : (
           <ul className="divide-y divide-border text-sm">
             {moves.map((m) => (
-              <li key={m.id} className="flex items-center gap-2 py-1.5">
-                <span className="w-20 shrink-0 text-xs tabular-nums text-muted">{formatDate(m.moved_on)}</span>
+              <li key={m.id} className="flex min-h-12 items-center gap-3 py-1.5">
+                <span className={cn("num w-12 shrink-0 font-semibold", m.delta > 0 ? "text-good" : "text-bad")}>{m.delta > 0 ? `+${m.delta}` : m.delta}</span>
                 <span className="min-w-0 flex-1 truncate">{m.label}{m.reason ? <span className="text-muted"> · {m.reason}</span> : null}</span>
                 {m.order_id && <Link href={`/negocios/${businessId}/pedidos?abrir=${m.order_id}`} className="inline-flex min-h-11 shrink-0 items-center text-xs text-accent md:min-h-9">Ver pedido</Link>}
-                <span className={cn("w-12 shrink-0 text-right font-semibold tabular-nums", m.delta > 0 ? "text-good" : "text-bad")}>{m.delta > 0 ? `+${m.delta}` : m.delta}</span>
+                <span className="num w-20 shrink-0 text-right text-xs text-muted">{formatDate(m.moved_on)}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <Sheet open={!!target} onClose={() => { setTarget(null); setError(null); }} title="Ajustar stock">
-        {target && <AdjustForm key={target.key} businessId={businessId} line={target} busy={busy} error={error}
+      <Sheet open={!!target} onClose={() => { setTarget(null); setError(null); }} title="Ajustar">
+        {target && <QuickAdjust key={target.key} businessId={businessId} line={target} busy={busy} error={error} taskId={taskByKey[target.key]}
           onAdjust={(mode, amount, reason) => run(() => adjustStock({ businessId, key: target.key, label: target.label, mode, amount, reason }), () => setTarget(null), "Stock guardado")}
           onMin={(min) => run(() => setStockMin({ businessId, key: target.key, min }), () => setTarget(null), "Mínimo guardado")}
           onEdit={target.key.startsWith("item|") ? () => { const it = items.find((i) => `item|${i.id}` === target.key); setTarget(null); if (it) setEditing(it); } : undefined} />}
@@ -243,56 +261,6 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
       <Sheet open={recalcOpen} onClose={() => setRecalcOpen(false)} title="Recalcular desde pedidos">
         {recalcOpen && <RecalcPanel businessId={businessId} onDone={() => { setRecalcOpen(false); router.refresh(); }} />}
       </Sheet>
-    </div>
-  );
-}
-
-function AdjustForm({ businessId, line, busy, error, onAdjust, onMin, onEdit }: {
-  businessId: string; line: StockLine; busy: boolean; error: string | null;
-  onAdjust: (mode: "in" | "out" | "set", amount: number, reason: string) => void; onMin: (min: number) => void; onEdit?: () => void;
-}) {
-  const [amount, setAmount] = useState(String(line.missing || 1));
-  const [reason, setReason] = useState("");
-  const [min, setMin] = useState(String(line.min));
-  const [history, setHistory] = useState<StockMove[] | null>(null);
-  useEffect(() => { stockHistory(businessId, line.key).then(setHistory).catch(() => setHistory([])); }, [businessId, line.key]);
-  const n = Math.max(0, parseInt(amount, 10) || 0);
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="text-sm">
-        <p className="font-semibold">{line.label}</p>
-        <p className="text-muted">Tienes {line.base}{line.reserved ? ` · ${line.reserved} reservado por pedidos anteriores` : ""} · disponible <strong className={tone(line)}>{line.available}</strong>{line.needed && <> · <span className="text-bad">{lack(line)}</span></>}</p>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Unidades" htmlFor="adj-n"><Input id="adj-n" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
-        <Field label="Motivo (opcional)" htmlFor="adj-r"><Input id="adj-r" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder="Compra, rotura…" /></Field>
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        <Button disabled={busy || n === 0} onClick={() => onAdjust("in", n, reason)}><ArrowDownToLine className="size-4" aria-hidden /> Sumar</Button>
-        <Button variant="secondary" disabled={busy || n === 0} onClick={() => onAdjust("out", n, reason)}><ArrowUpFromLine className="size-4" aria-hidden /> Restar</Button>
-        <Button variant="secondary" disabled={busy} onClick={() => onAdjust("set", n, reason || "Recuento")} title="Deja «Tienes» exactamente en esta cantidad"><SlidersHorizontal className="size-4" aria-hidden /> Fijar</Button>
-      </div>
-      <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); onMin(Math.max(0, parseInt(min, 10) || 0)); }}>
-        <Field label="Stock mínimo (0 = sin mínimo)" htmlFor="adj-min" className="flex-1"><Input id="adj-min" inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} /></Field>
-        <Button type="submit" variant="secondary" disabled={busy}>Guardar mínimo</Button>
-      </form>
-      {onEdit && <Button type="button" variant="ghost" onClick={onEdit}><Pencil className="size-4" aria-hidden /> Editar artículo</Button>}
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <section>
-        <h3 className="mb-1 text-sm font-semibold">Historial</h3>
-        {history === null ? <p className="text-sm text-muted">Cargando…</p> : history.length === 0 ? <p className="text-sm text-muted">Sin movimientos todavía.</p> : (
-          <ul className="divide-y divide-border text-sm">
-            {history.map((m) => (
-              <li key={m.id} className="flex items-center gap-2 py-1.5">
-                <span className="w-20 shrink-0 text-xs tabular-nums text-muted">{formatDate(m.moved_on)}</span>
-                <span className="min-w-0 flex-1 truncate">{m.reason ?? (m.kind === "entrada" ? "Entrada" : m.kind === "salida" ? "Salida" : "Ajuste")}{m.order_label ? <span className="text-muted"> · {m.order_label}</span> : null}</span>
-                {m.order_id && <Link href={`/negocios/${businessId}/pedidos?abrir=${m.order_id}`} className="inline-flex min-h-11 shrink-0 items-center text-xs text-accent md:min-h-9">Ver pedido</Link>}
-                <span className={cn("w-12 shrink-0 text-right font-semibold tabular-nums", m.delta > 0 ? "text-good" : "text-bad")}>{m.delta > 0 ? `+${m.delta}` : m.delta}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }

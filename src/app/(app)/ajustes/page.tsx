@@ -21,6 +21,7 @@ import { DataSettings } from "@/components/account/data-settings";
 import { WidgetSetup } from "@/components/account/widget-setup";
 import { ClaudeConnector } from "@/components/account/claude-connector";
 import { headers } from "next/headers";
+import { LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SocialSettings } from "@/components/social/social-settings";
 import { UnassignedAccounts } from "@/components/account/unassigned-accounts";
@@ -33,6 +34,11 @@ import { AboutYouForm } from "@/components/account/about-you";
 import { AGE_RANGE_IDS, HEARD_FROM_IDS, type AgeRange, type HeardFrom } from "@/lib/onboarding/catalog";
 import { defaultTabsFor, sectionsFor } from "@/lib/features";
 import { getFeatures } from "@/lib/features-server";
+import { BlockIndex, BusinessList, ProfileCard, type ProfileRow } from "@/components/settings/overview";
+import { KINDS } from "@/lib/onboarding/catalog";
+import { nowLocal } from "@/lib/dates";
+import { loadStreak } from "@/lib/ruta/service";
+import { normalizeDone } from "@/lib/ruta/progress";
 
 export const metadata = { title: "Ajustes" };
 
@@ -51,8 +57,8 @@ async function mcpStatus() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-border bg-surface p-4">
-      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
+    <section className="rounded-2xl border border-border bg-surface p-4">
+      <h3 className="mb-3 font-semibold">{title}</h3>
       {children}
     </section>
   );
@@ -62,19 +68,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Group({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <div id={id} className="flex scroll-mt-20 flex-col gap-4">
-      <h2 className="mt-4 font-display text-xl">{title}</h2>
+      <h2 className="mt-6 font-display text-2xl">{title}</h2>
       {children}
     </div>
   );
 }
-
-const GROUPS = [
-  { id: "cuenta", label: "Cuenta" },
-  { id: "avisos", label: "Avisos" },
-  { id: "apariencia", label: "Apariencia y menú" },
-  { id: "funciones", label: "Funciones" },
-  { id: "avanzado", label: "Avanzado" },
-] as const;
 
 export default async function AjustesPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const sp = await searchParams;
@@ -111,15 +109,68 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
   const { data: saved } = await supabase.from("ai_prices").select("model, input_eur_per_mtok, output_eur_per_mtok");
   const price = (model: string, d: { input: number; output: number }) => { const r = saved?.find((x) => x.model === model); return { model, input: r ? Number(r.input_eur_per_mtok) : d.input, output: r ? Number(r.output_eur_per_mtok) : d.output }; };
   const prices = [price(models.fast, DEFAULT_PRICES.fast), ...(models.video !== models.fast ? [price(models.video, DEFAULT_PRICES.video)] : [])];
+  // Cabecera (091/092/093): perfil, cifras de constancia, negocios con su estado y el resumen de cada bloque. Solo lecturas.
+  const today = nowLocal(new Date(), ctx.timezone).date;
+  const rutaCtx = { db: supabase, workspaceId: ctx.workspaceId, userId: ctx.userId, timezone: ctx.timezone };
+  const [uiPrefs, mcp, widget, bizFull, openOrders, members, tasksCount, notesCount, missions] = await Promise.all([
+    getUiPrefs(),
+    f.claude ? mcpStatus() : Promise.resolve(null),
+    f.iphoneWidgets ? widgetStatus() : Promise.resolve(null),
+    supabase.from("businesses").select("id, name, color, kind, is_general").eq("workspace_id", ctx.workspaceId).eq("archived", false).order("sort_order").order("created_at"),
+    supabase.from("orders").select("business_id").eq("workspace_id", ctx.workspaceId).in("status", ["sin_hacer", "en_casa", "en_paquete"]).limit(5000),
+    supabase.from("workspace_members").select("user_id").eq("workspace_id", ctx.workspaceId),
+    supabase.from("tasks").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspaceId).eq("user_id", ctx.userId),
+    supabase.from("notes").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspaceId).eq("user_id", ctx.userId),
+    f.ruta ? supabase.from("ruta_progress").select("missions").eq("workspace_id", ctx.workspaceId).eq("user_id", ctx.userId).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const streak = await loadStreak(rutaCtx, today, missions.data ? normalizeDone(missions.data.missions) : {}).catch(() => null);
+  const open = new Map<string, number>();
+  for (const o of openOrders.data ?? []) open.set(o.business_id, (open.get(o.business_id) ?? 0) + 1);
+  const kindLabel = new Map<string, string>(KINDS.map((k) => [k.id, k.label]));
+  const bizList = (bizFull.data ?? []).map((b) => {
+    const n = open.get(b.id) ?? 0;
+    const state = b.is_general ? "Reparto entre negocios" : n === 0 ? "Nada por enviar" : `${n} ${n === 1 ? "pedido" : "pedidos"} por enviar`;
+    return { id: b.id, name: b.name, color: b.color, general: b.is_general, line: [b.is_general ? null : kindLabel.get(b.kind ?? ""), state].filter(Boolean).join(" · ") };
+  }).sort((a, b) => Number(a.general) - Number(b.general));
+  const realBiz = bizList.filter((b) => !b.general).length;
+  const name = p?.display_name?.trim() || (auth.user?.email ?? "Tú").split("@")[0];
+  const memberCount = members.data?.length ?? 1;
+  const fmtCount = (n: number) => n.toLocaleString("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions);
+  const eur = (micros: number) => (micros / 1_000_000).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+  const hh = (t?: string | null) => (t ?? "").slice(0, 5);
+  const quiet = p && hh(p.quiet_hours_start) !== hh(p.quiet_hours_end) ? `Silencio de ${hh(p.quiet_hours_start)} a ${hh(p.quiet_hours_end)}` : "Sin horas de silencio";
+  const blocks = [
+    { id: "cuenta" as const, label: "Cuenta", summary: `${auth.user?.email ?? ""} · ${profile?.timezone ?? "Europe/Madrid"}` },
+    { id: "avisos" as const, label: "Avisos", summary: `${quiet} · ${(devices ?? []).length === 1 ? "1 dispositivo" : `${(devices ?? []).length} dispositivos`}` },
+    { id: "apariencia" as const, label: "Apariencia y menú", summary: `Claro u oscuro · ${uiPrefs.tabs.length} ${uiPrefs.tabs.length === 1 ? "pestaña" : "pestañas"}` },
+    { id: "funciones" as const, label: "Funciones", summary: ["IA", f.news && "noticias", "redes", f.favorites && "YouTube"].filter(Boolean).join(", ") },
+    ...(advanced ? [{ id: "avanzado" as const, label: "Avanzado", summary: [f.claude && "Claude", f.iphoneWidgets && "widgets", f.ownerTools && "asistente, PROFITY"].filter(Boolean).join(", ") }] : []),
+  ];
+  const shortcuts = [
+    { href: "#revisiones", label: "revisiones" },
+    { href: "#redes", label: "redes" },
+    ...(unassigned.length > 0 ? [{ href: "#sin-negocio", label: "sin-negocio" }] : []),
+    ...(f.claude ? [{ href: "#claude", label: "claude" }] : []),
+    ...(f.iphoneWidgets ? [{ href: "#widgets", label: "widgets" }] : []),
+  ];
+  const profileRows: ProfileRow[] = [
+    { icon: "users", label: "Espacio", value: memberCount <= 1 ? "Solo tú" : `${memberCount} personas` },
+    { icon: "ai", href: "#funciones", label: "IA este mes", value: `${eur(budget.spentMicros)} de ${(budgetCents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })}` },
+    ...(f.claude ? [{ icon: "claude" as const, href: "#claude", label: "Conectar Claude", value: mcp ? "Activo" : "Sin conectar" }] : []),
+    ...(f.iphoneWidgets ? [{ icon: "widgets" as const, href: "#widgets", label: "Widgets de iPhone", value: widget?.status ? "Activos" : "Sin configurar" }] : []),
+  ];
   return (
     <>
       <PageHeader title="Ajustes" />
-      <nav aria-label="Secciones de Ajustes" className="mb-4 flex max-w-xl flex-wrap gap-2">
-        {GROUPS.filter((g) => g.id !== "avanzado" || advanced).map((g) => (
-          <a key={g.id} href={`#${g.id}`} className="inline-flex min-h-11 items-center rounded-full bg-fill px-3 text-sm md:min-h-8">{g.label}</a>
-        ))}
-      </nav>
       <div className="flex max-w-xl flex-col gap-4">
+        <ProfileCard name={name} subtitle={`${f.owner ? "Dueño" : "Tu cuenta"} · ${profile?.timezone ?? "Europe/Madrid"}`} rows={profileRows}
+          stats={[
+            { value: fmtCount(realBiz), label: realBiz === 1 ? "negocio" : "negocios" },
+            { value: streak ? fmtCount(streak.current) : "—", label: "días seguidos" },
+            { value: fmtCount((tasksCount.count ?? 0) + (notesCount.count ?? 0)), label: "tareas y notas" },
+          ]} />
+        <BusinessList businesses={bizList} />
+        <BlockIndex blocks={blocks} shortcuts={shortcuts} />
         <Group id="cuenta" title="Cuenta">
           <Section title="Tu cuenta">
             <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
@@ -170,7 +221,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
 
         <Group id="apariencia" title="Apariencia y menú">
           <Section title="Tema"><ThemeToggle /></Section>
-          <Section title="Navegación"><NavSettings {...await getUiPrefs().then((u) => ({ tabs: u.tabs, showCapture: u.showCapture }))} sections={sectionsFor(f)} defaultTabs={defaultTabsFor(f)} /></Section>
+          <Section title="Navegación"><NavSettings tabs={uiPrefs.tabs} showCapture={uiPrefs.showCapture} sections={sectionsFor(f)} defaultTabs={defaultTabsFor(f)} /></Section>
         </Group>
 
         <Group id="funciones" title="Funciones">
@@ -196,14 +247,14 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
         </Group>
 
         {advanced && <Group id="avanzado" title="Avanzado">
-          {f.claude && <div id="claude" className="scroll-mt-20"><Section title="Conectar Claude"><ClaudeConnector status={await mcpStatus()} /></Section></div>}
-          {f.iphoneWidgets && <div id="widgets" className="scroll-mt-20"><Section title="Widgets de iPhone"><WidgetSetup {...await widgetStatus()} /></Section></div>}
+          {f.claude && <div id="claude" className="scroll-mt-20"><Section title="Conectar Claude"><ClaudeConnector status={mcp} /></Section></div>}
+          {f.iphoneWidgets && <div id="widgets" className="scroll-mt-20"><Section title="Widgets de iPhone">{widget && <WidgetSetup {...widget} />}</Section></div>}
           {f.ownerTools && <Section title="Asistente de configuración"><KeyGenerator /></Section>}
           {f.ownerTools && <Section title="Importar desde PROFITY"><ProfityImport /></Section>}
         </Group>}
 
-        <form action={signOut} className="mt-2">
-          <Button type="submit" variant="secondary">Cerrar sesión</Button>
+        <form action={signOut} className="mt-4">
+          <Button type="submit" variant="secondary" className="min-h-12 w-full text-bad"><LogOut className="size-4" aria-hidden /> Cerrar sesión</Button>
         </form>
       </div>
     </>

@@ -250,6 +250,9 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Iconos Lucide de 1,75 px. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio azul.
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
   - En Noche se mide sobre el color COMPUESTO de la tarjeta más azul (fondo + desenfoque + `--glass-saturate` + cristal oscuro `--dk-glass-fill`), no sobre el token suelto.
+- Stock/Ahorro/Ajustes (16/12): matriz de tallas con `.stk-cell` (`stk-out`/`stk-low`, colores en el bloque «stock, ahorro y ajustes» al final de `globals.css`) y ajuste rápido `QuickAdjust`;
+  Ahorro con cifra grande, detalle con anillo (`.sav-ring-*`), «conseguida» con Buru y confeti (`.sav-confetti`) y cierre de mes por negocio (`monthSuggestion().byBusiness`);
+  Ajustes con perfil, negocios y bloques (`src/components/settings/overview.tsx`) y franja de silencio `QuietRange` + `Toggle` (`settings/quiet-range.tsx`).
 - Portada `/conoce`: Narrative Workflow (4 pasos con capturas reales), ficha «Tarea nueva» calculada con `parseQuickTask` real (`revalidate` diario).
   Capturas: `seed-demo.sql` (incluye stock) → `landing-shots.mjs` (escritorio sin barra lateral) → `to-webp.py`. Linter: `sloplint.mjs --render --url …/conoce` limpio.
 

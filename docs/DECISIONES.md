@@ -559,3 +559,15 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - El aviso de racha se calla en los «días sin avisos» (`quiet_days`): no es urgente, aunque ese día se pueda gastar el congelador.
 - Tarjeta con next/og en el servidor (no canvas): mismo aspecto en todos los móviles. Privacidad por defecto: sin nombre del negocio; opción de ocultar importes.
 - Guías al estilo PERTX: pasos concretos y números sinceros, sin promesas de dinero fácil.
+
+### 16/12 · Diseño elegido en Stock, Ahorro y Ajustes (packs 22, 23 y 25)
+- **Stock** (072, 073, 075): prendas y DTF como matriz de casillas coloreadas (agotada / bajo mínimo / hay, con leyenda y el estado también en el nombre accesible).
+  Tocar una casilla abre `QuickAdjust` (`src/components/stock/quick-adjust.tsx`): la cuenta «tienes − reservadas = libres» como ecuación, contador gigante con −/+ y
+  saltos +1/+5/+10/+25 y el motivo en cápsulas. «Recuento» = `adjustStock` en modo `set`; los demás motivos apuntan la diferencia (`in`/`out`). Mínimo, editar,
+  historial y «Pedir N» (la tarea «Pedir …» que ya existe) siguen ahí. La previsión «te quedas sin ninguna el viernes» de la maqueta no se puso: no hay datos de ritmo fiables.
+- **Ahorro** (077, 079, 081, 082): la cifra grande «Puedes apartar» con su cuenta debajo; huchas en filas que abren el detalle con anillo y «Apartar <€/mes>»,
+  o la celebración con Buru y confeti si está conseguida («Lo he comprado» = `markBought`). El cierre de mes es una tarjeta con el beneficio de cada negocio
+  (`monthSuggestion` devuelve ahora `byBusiness`, agrupando las mismas filas de `stats_totals`) y la propuesta 25/50/75 % u «Otra» → hoja de Apartar.
+- **Ajustes** (091–094): perfil arriba (negocios, días seguidos de la racha real, tareas y notas), accesos (espacio, IA del mes, Claude, widgets), tus negocios con
+  su estado (pedidos por enviar) y los cinco bloques como tarjetas con su resumen; debajo, las mismas secciones con sus anclas. Avisos: franja de silencio de 24 h
+  con luna y sol (dos `input range` accesibles) y cada aviso con interruptor y «cuándo sonará». La personalización de la barra no se tocó (es de otro agente).

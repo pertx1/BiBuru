@@ -666,3 +666,70 @@ html:not(.dark) .skeleton { background: rgb(255 255 255 / 0.45); box-shadow: ins
 svg.lucide { stroke-width: 1.75; }
 /* Colchón de contenido: día de descanso, rayado suave (se distingue de un hueco sin depender del color). */
 .buffer-rest { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-muted) 55%, transparent) 0 2px, transparent 2px 5px); }
+
+/* ── stock, ahorro y ajustes (16/12, packs 22, 23 y 25) ── */
+/* Casillas de la matriz de tallas (072): agotada / bajo mínimo / hay. El estado también va en el texto (aria-label y leyenda). */
+:root {
+  --stk-out-bg: color-mix(in oklab, var(--color-error) 16%, rgb(255 255 255 / 0.5));
+  --stk-out-fg: #b0232b;
+  --stk-low-bg: color-mix(in oklab, #d99a1c 22%, rgb(255 255 255 / 0.5));
+  --stk-low-fg: #7a4a00;
+  --stk-ok-bg: color-mix(in oklab, var(--color-accent) 10%, rgb(255 255 255 / 0.55));
+  --stk-ok-fg: var(--color-ink);
+}
+.dark {
+  --stk-out-bg: rgb(255 120 128 / 0.16);
+  --stk-out-fg: #ffb0b3;
+  --stk-low-bg: rgb(240 180 70 / 0.16);
+  --stk-low-fg: #ffd58f;
+  --stk-ok-bg: rgb(120 160 255 / 0.12);
+  --stk-ok-fg: var(--color-ink);
+}
+.stk-cell { background: var(--stk-ok-bg); color: var(--stk-ok-fg); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
+.dark .stk-cell { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+.dark .stk-dot:not(.stk-out, .stk-low) { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45); }
+.stk-cell.stk-out { background: var(--stk-out-bg); color: var(--stk-out-fg); }
+.stk-cell.stk-low { background: var(--stk-low-bg); color: var(--stk-low-fg); }
+.stk-dot { background: var(--stk-ok-bg); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-accent) 35%, transparent); }
+.stk-dot.stk-out { background: var(--stk-out-bg); box-shadow: inset 0 0 0 1px var(--stk-out-fg); }
+.stk-dot.stk-low { background: var(--stk-low-bg); box-shadow: inset 0 0 0 1px var(--stk-low-fg); }
+.text-warn { color: var(--stk-low-fg); }
+.bg-warn-soft { background: var(--stk-low-bg); }
+/* Contador gigante del ajuste rápido (075): el número cambia con un pequeño salto (solo transform/opacity). */
+.stk-count { animation: stk-pop var(--dur-short) var(--ease-out); }
+@keyframes stk-pop { from { transform: scale(0.92); opacity: 0.6; } to { transform: none; opacity: 1; } }
+
+/* Ahorro: anillo de la hucha (079) y confeti de «conseguida» (081). */
+.sav-ring-track { stroke: color-mix(in oklab, var(--color-accent) 14%, transparent); }
+.dark .sav-ring-track { stroke: rgb(255 255 255 / 0.1); }
+.sav-ring-bar { transition: stroke-dashoffset 900ms var(--ease-out); }
+.sav-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.sav-confetti i {
+  position: absolute; top: -8%; width: 7px; height: 14px; border-radius: 3px;
+  background: var(--c, var(--color-accent)); opacity: 0;
+  animation: sav-fall 3.2s linear var(--d, 0s) infinite;
+}
+@keyframes sav-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(var(--r, 20deg)); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate3d(var(--x, 0px), 520px, 0) rotate(calc(var(--r, 20deg) + 320deg)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sav-confetti i { animation: none; opacity: 0.7; transform: translate3d(0, var(--y, 120px), 0) rotate(var(--r, 20deg)); }
+}
+
+/* Ajustes: franja de horas de silencio (094) con dos asas (luna y sol) sobre una pista de 24 h. */
+.quiet-range { position: relative; height: 44px; }
+.quiet-range input[type="range"] {
+  position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; background: none; pointer-events: none;
+  -webkit-appearance: none; appearance: none;
+}
+.quiet-range input[type="range"]::-webkit-slider-thumb {
+  pointer-events: auto; -webkit-appearance: none; appearance: none; width: 36px; height: 36px; border-radius: 999px;
+  background: transparent; border: 0; cursor: grab;
+}
+.quiet-range input[type="range"]::-moz-range-thumb { pointer-events: auto; width: 36px; height: 36px; border-radius: 999px; background: transparent; border: 0; cursor: grab; }
+.quiet-range input[type="range"]::-webkit-slider-runnable-track { background: transparent; height: 44px; }
+.quiet-range input[type="range"]::-moz-range-track { background: transparent; }
+.quiet-range input[type="range"]:focus-visible { outline: none; }
+.quiet-range input[type="range"]:focus-visible + .quiet-knob { outline: 2px solid var(--ring); outline-offset: 2px; }
