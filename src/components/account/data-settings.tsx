@@ -28,7 +28,7 @@ export function DataSettings({ email }: { email: string }) {
  if (r.ok) window.location.assign("/login"); else setMsg(r.error); }); }}>
           <p className="text-muted">Se borra todo para siempre: negocios, pedidos, gastos, notas, tareas, vídeos y tickets. <strong>No se puede deshacer.</strong> Descarga antes una copia. Escribe <strong>{email}</strong> para confirmar.</p>
           <Input type="email" autoComplete="off" aria-label="Escribe tu correo para confirmar" value={confirm} onChange={(e) => { setConfirm(e.target.value); setMsg(null); }} placeholder={email} />
-          <Button type="submit" disabled={pending || confirm.trim().toLowerCase() !== email.toLowerCase()} className="self-start bg-danger text-white">{pending ? "Borrando…" : "Borrar definitivamente"}</Button>
+          <Button type="submit" disabled={pending || confirm.trim().toLowerCase() !== email.toLowerCase()} className="self-start bg-danger text-white dark:text-background">{pending ? "Borrando…" : "Borrar definitivamente"}</Button>
           {msg && <p role="alert" className="text-danger">{msg}</p>}
         </form>
       </details>

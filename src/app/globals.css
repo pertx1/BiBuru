@@ -48,6 +48,8 @@
   --glass-hi: rgb(255 255 255 / 1);
   --glass-lo: rgb(255 255 255 / 0.45);
   --glass-blur: 30px;
+  --glass-saturate: 2;               /* cuánto aviva el cristal el color de detrás */
+  --glow-white: rgb(255 255 255 / 0.55); /* luz blanca del fondo */
   --font-display-face: "Funnel Display Variable", "Funnel Display", "Funnel Sans Variable", ui-sans-serif, sans-serif;
   --font-body-face: "Funnel Sans Variable", "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
   --font-outlier-face: "Red Hat Mono Variable", "Red Hat Mono", ui-monospace, monospace;
@@ -96,29 +98,29 @@
   --dk-color-paper-3: #12245f;
   --dk-color-ink: #eaf1ff;
   --dk-color-ink-2: #c9d7f7;
-  --dk-color-muted: #9fb2dc;
+  --dk-color-muted: #c0cded;           /* 16/12: ≥ 4,5:1 sobre la tarjeta más azul (antes #9fb2dc, ~1,7:1 compuesto) */
   --dk-color-rule: rgb(255 255 255 / 0.1);
   --dk-color-field: rgb(255 255 255 / 0.2);
   --dk-color-accent: #3781fc;
   --dk-color-accent-2: #5b9bff;
   --dk-color-accent-ink: #ffffff;
   --dk-color-accent-soft: rgb(55 129 252 / 0.22);
-  --dk-color-accent-text: #8fb8ff;
+  --dk-color-accent-text: #b1ceff;
   --dk-color-focus: #8fb8ff;
-  --dk-color-green: #4fd1a5;
+  --dk-color-green: #74e4be;
   --dk-color-green-soft: rgb(79 209 165 / 0.16);
-  --dk-color-error: #ff7b80;
+  --dk-color-error: #ffb0b3;           /* 16/12: antes #ff7b80 (~1,5:1 compuesto) */
   --dk-color-contour: #6f8fd6;
   --dk-color-grid: rgb(255 255 255 / 0.07);
   --dk-color-sheet: #0e2060;
   --dk-color-nav: rgb(6 18 64 / 0.6);
   --dk-color-glow-1: #1d4cff;
-  --dk-color-glow-2: #0a74d9;
+  --dk-color-glow-2: #075bb0;          /* 16/12: «Agua» algo más honda (era #0a74d9): el texto fuera de tarjetas pasa 4,5:1 */
   --dk-color-glow-3: #1951fc;
   --dk-color-glow-4: #0d2f9e;
   --dk-color-wash-1: #041241;
   --dk-color-wash-2: #020822;
-  --dk-glass-fill: rgb(255 255 255 / 0.07);
+  --dk-glass-fill: rgb(14 30 92 / 0.36); /* 16/12: cristal oscuro (era blanco al 7 %); con él todo texto pasa 4,5:1 */
   --dk-glass-fill-strong: rgb(18 38 112 / 0.55);
   --dk-glass-line: rgb(255 255 255 / 0.14);
   --dk-glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.02) 50%, rgb(255 255 255 / 0.06));
@@ -128,6 +130,8 @@
   --dk-fill-strong: rgb(255 255 255 / 0.11);
   --dk-chart-income-area: rgb(143 184 255 / 0.1);
   --dk-key-edge: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.3);
+  --dk-glass-saturate: 1.2;            /* 16/12: con 2 el cristal avivaba las luces azules detrás del texto */
+  --dk-glow-white: rgb(255 255 255 / 0.1); /* 16/12: en Noche la luz blanca del fondo era una mancha gris */
   /* Burbuja de gráficos */
   --tip-good: #7ee6c1;
   --tip-bad: #ffb0b3;
@@ -174,6 +178,8 @@
   --fill-strong: var(--dk-fill-strong);
   --chart-income-area: var(--dk-chart-income-area);
   --key-edge: var(--dk-key-edge);
+  --glass-saturate: var(--dk-glass-saturate);
+  --glow-white: var(--dk-glow-white);
   --tip-bg: #eaf1ff;
   --tip-fg: #0a1a4a;
   --card-shadow: inset 1.5px 1.5px 0 -0.5px var(--glass-hi), inset -1px -1px 0 var(--glass-lo), inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 48px -24px rgb(0 0 0 / 0.75);
@@ -261,7 +267,7 @@ body {
     radial-gradient(52rem 40rem at 78% 108%, color-mix(in oklab, var(--color-glow-3) 45%, transparent), transparent 70%),
     radial-gradient(30rem 24rem at 55% 40%, color-mix(in oklab, var(--color-glow-2) 55%, transparent), transparent 70%),
     radial-gradient(26rem 22rem at 92% 62%, color-mix(in oklab, var(--color-glow-1) 55%, transparent), transparent 70%),
-    radial-gradient(22rem 18rem at 35% 18%, rgb(255 255 255 / 0.55), transparent 70%),
+    radial-gradient(22rem 18rem at 35% 18%, var(--glow-white), transparent 70%),
     linear-gradient(160deg, var(--color-wash-1), var(--color-wash-2)),
     var(--background);
   background-attachment: fixed;
@@ -295,16 +301,16 @@ body {
   border-color: transparent;
   background-image: var(--glass-sheen);
   box-shadow: var(--card-shadow);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(2);
-  backdrop-filter: blur(var(--glass-blur)) saturate(2);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 :is(a, button, label, summary):is(.rounded-full, .rounded-lg, .rounded-md).border-border.bg-surface {
   background-color: var(--glass-fill-strong);
   background-image: var(--glass-sheen);
   border-color: var(--glass-line);
   box-shadow: inset 1px 1px 0 var(--glass-hi), inset -1px -1px 0 var(--glass-lo), 0 6px 16px -10px rgb(25 81 252 / 0.4);
-  -webkit-backdrop-filter: blur(16px) saturate(2);
-  backdrop-filter: blur(16px) saturate(2);
+  -webkit-backdrop-filter: blur(16px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(16px) saturate(var(--glass-saturate));
 }
 :is(a, button, label, summary):is(.rounded-full, .rounded-lg, .rounded-md).border-border.bg-surface:hover {
   background-color: color-mix(in oklab, var(--glass-fill-strong), white 25%);

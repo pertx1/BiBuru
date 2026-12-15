@@ -5,6 +5,8 @@ import { saveNotificationSettings, type NotificationSettings } from "@/app/(app)
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { WEEK_DAYS } from "@/lib/onboarding/plan";
+import { cn } from "@/lib/utils";
 
 const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 const LEADS = [[0, "A su hora"], [5, "5 minutos antes"], [10, "10 minutos antes"], [15, "15 minutos antes"], [30, "30 minutos antes"], [60, "1 hora antes"], [120, "2 horas antes"], [1440, "1 día antes"]] as const;
@@ -42,6 +44,18 @@ export function NotificationSettingsForm({ initial }: { initial: NotificationSet
       </Row>
       <Row label="Horas de silencio">{time("quiet_hours_start")}<span className="text-muted">a</span>{time("quiet_hours_end")}</Row>
       <p className="text-xs text-muted">En horas de silencio no se envía nada; lo que caiga en ese tramo llega al terminar si sigue siendo útil.</p>
+      <Row label="Días sin avisos (sin resumen, atrasadas ni redes; los recordatorios con hora sí suenan)">
+        <span className="flex flex-wrap gap-1" role="group" aria-label="Días sin avisos">
+          {WEEK_DAYS.map((d) => {
+            const off = (s.quiet_days ?? []).includes(d.n);
+            return (
+              <button key={d.n} type="button" aria-pressed={off} aria-label={`${d.name}: ${off ? "sin avisos" : "con avisos"}`}
+                onClick={() => set("quiet_days", off ? (s.quiet_days ?? []).filter((x) => x !== d.n) : [...(s.quiet_days ?? []), d.n])}
+                className={cn("flex size-11 items-center justify-center rounded-full border text-sm font-semibold md:size-9", off ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-muted")}>{d.short}</button>
+            );
+          })}
+        </span>
+      </Row>
       <div className="mt-2 flex items-center gap-3"><Button type="submit" disabled={pending}>{pending ? "Guardando…" : "Guardar"}</Button>{msg && <span role="status" className="text-sm text-muted">{msg}</span>}</div>
     </form>
   );

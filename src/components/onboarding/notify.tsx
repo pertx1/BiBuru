@@ -4,7 +4,7 @@ import { AlarmClock, AtSign, Bell, CalendarClock, Lock, Minus, Moon, Plus, Share
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { savePushSubscription } from "@/app/(app)/ajustes/actions";
 import { ALERTS, type AlertId } from "@/lib/onboarding/catalog";
-import { inQuiet, quietLength, shiftTime } from "@/lib/onboarding/plan";
+import { inQuiet, quietDaysLabel, quietLength, shiftTime, WEEK_DAYS } from "@/lib/onboarding/plan";
 import { cn } from "@/lib/utils";
 import { Buru } from "./buru";
 import { Ghost, Hl, Primary, Screen, Switch, Title, longDate, thousands } from "./ui";
@@ -26,7 +26,8 @@ function needsIosInstall(): boolean {
   return isIos && !standalone;
 }
 
-export type NotifyState = { digestTime: string; alerts: Record<AlertId, boolean>; quiet: { start: string; end: string } };
+/** `quietDays`: días sin avisos no urgentes (0 = domingo); [] = todos los días con avisos. */
+export type NotifyState = { digestTime: string; alerts: Record<AlertId, boolean>; quiet: { start: string; end: string }; quietDays: number[] };
 
 /**
  * Avisos en cuatro tiempos: la pantalla bloqueada con el aviso que cae (061/064) y la hora del resumen; qué avisar (066);
@@ -159,6 +160,22 @@ function QuietPhase({ state, set, onNext }: { state: NotifyState; set: (s: Notif
             </div>
           </div>
         ))}
+      </div>
+      <div className="mt-3 rounded-2xl border border-border bg-surface p-3">
+        <p className="text-xs text-muted" id="ob-days-label">Días con avisos</p>
+        <div className="mt-1.5 flex justify-between gap-1" role="group" aria-labelledby="ob-days-label">
+          {WEEK_DAYS.map((d) => {
+            const on = !state.quietDays.includes(d.n);
+            return (
+              <button key={d.n} type="button" aria-pressed={on} aria-label={`${d.name}: ${on ? "con avisos" : "sin avisos"}`}
+                onClick={() => set({ ...state, quietDays: on ? [...state.quietDays, d.n] : state.quietDays.filter((x) => x !== d.n) })}
+                className={cn("flex size-11 items-center justify-center rounded-full text-sm font-semibold transition-colors", on ? "key-primary text-white" : "bg-fill-strong text-muted")}>{d.short}</button>
+            );
+          })}
+        </div>
+        {quietDaysLabel(state.quietDays) && (
+          <p className="mt-2 text-xs text-muted">{quietDaysLabel(state.quietDays)}, silencio todo el día: sin resumen ni avisos de atrasadas o redes. Los recordatorios de tareas con hora sí suenan.</p>
+        )}
       </div>
       {clash && (
         <div className="ob-drop-msg mt-3 rounded-2xl border border-border bg-surface p-3 text-sm" role="alert">

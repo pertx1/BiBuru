@@ -5,7 +5,7 @@ import { AGE_RANGE_IDS, HEARD_FROM_IDS, KIND_IDS, KINDS, type Kind } from "./cat
 import {
   channelsFor, chapterOf, chaptersFor, clampGoal, expenseCategoriesFor, familyOf, firstName, firstSteps, goalEquivalents, goalFor, homeLayoutFor, inQuiet,
   letterDate, modulesFor, needsBusiness, progressOf, quietLength, shiftTime, sliderToValue, stepsFor, suggestKind, tabsFor, typeDigit, uiPrefsFor,
-  understood, valueToSlider,
+  normalizeQuietDays, quietDaysLabel, suggestChannels, understood, valueToSlider,
 } from "./plan";
 
 describe("onboarding · propuesta", () => {
@@ -226,5 +226,34 @@ describe("onboarding · preguntas y tipos nuevos (16/12)", () => {
     expect(channelsFor("resale", modulesFor("resale"))).toEqual(["Vinted", "Wallapop", "En persona"]);
     expect(channelsFor("digital", modulesFor("digital"))).toEqual(["Gumroad", "Hotmart", "Web"]);
     expect(channelsFor("creator", modulesFor("creator"))).toEqual([]);
+  });
+  it("«Web» (que marca el pedido como pagado) solo se sugiere a tienda online y digitales", () => {
+    for (const k of KIND_IDS) {
+      const hasWeb = channelsFor(k, modulesFor(k)).some((c) => /web/i.test(c));
+      expect(hasWeb, k).toBe(k === "online_shop" || k === "digital");
+    }
+  });
+  it("canales sugeridos en el pedido: los usados primero y luego los del tipo que falten", () => {
+    expect(suggestChannels(["Instagram", " vinted ", null, ""], "resale")).toEqual(["Instagram", "vinted", "Wallapop", "En persona"]);
+    expect(suggestChannels(["Wallapop"], null)).toEqual(["Wallapop"]);
+    expect(suggestChannels([], "creator")).toEqual([]);
+    expect(suggestChannels([], "inventado")).toEqual([]);
+    expect(suggestChannels(["Recomendacion"], "services")).toEqual(["Recomendacion", "Instagram", "Correo"]);
+    expect(suggestChannels(["a", "b", "c"], "online_shop", 4)).toEqual(["a", "b", "c", "Web"]);
+  });
+});
+
+describe("onboarding · días sin avisos", () => {
+  it("se guardan ordenados, sin repetir; ninguno = null", () => {
+    expect(normalizeQuietDays([0, 6, 6])).toEqual([0, 6]);
+    expect(normalizeQuietDays([])).toBeNull();
+    expect(normalizeQuietDays(null)).toBeNull();
+    expect(normalizeQuietDays([7, -1, 1.5, 3])).toEqual([3]);
+  });
+  it("texto de lunes a domingo", () => {
+    expect(quietDaysLabel([0, 6])).toBe("Sábado y domingo");
+    expect(quietDaysLabel([0, 1, 3])).toBe("Lunes, miércoles y domingo");
+    expect(quietDaysLabel([5])).toBe("Viernes");
+    expect(quietDaysLabel(null)).toBeNull();
   });
 });

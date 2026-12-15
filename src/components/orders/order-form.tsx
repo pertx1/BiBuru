@@ -11,6 +11,7 @@ import type { Order, Product } from "@/lib/data";
 import { formatDecimal, formatEUR, orderTotals, toCents } from "@/lib/money";
 import { ORDER_STATUSES, ORDER_STATUS_LABEL } from "@/lib/constants";
 import type { OrderWithPayments } from "@/lib/orders/data";
+import type { Contact } from "@/lib/orders/reminder";
 import { describeFee, feeFor, matchFeeRule, type FeeRule } from "@/lib/orders/fees";
 import { effectsText, resolveLineStock, type StockLinkContext } from "@/lib/stock/link";
 import { GARMENT_KINDS, GARMENT_KIND_LABEL, isHoodieModel, type Catalog } from "@/lib/production/catalog";
@@ -59,6 +60,10 @@ type FormProps = {
   feeRules?: FeeRule[] | null;
   /** Nombre y «Cómo pagarme» del negocio, para «Recordar pago». */
   business?: { name: string; paymentNote: string | null } | null;
+  /** Contacto más reciente del cliente en otros pedidos (para «Recordar pago» si este no tiene el suyo). */
+  contact?: Contact | null;
+  /** Canales sugeridos: los usados en el negocio y los típicos de su tipo. */
+  channels?: string[];
 };
 
 /** «Descartar» el borrador vuelve a montar el formulario en blanco. */
@@ -67,7 +72,7 @@ export function OrderForm(props: FormProps) {
   return <OrderFormInner key={k} {...props} onDiscard={() => { clearDraft(props.businessId); setK((n) => n + 1); }} />;
 }
 
-function OrderFormInner({ businessId, order, products, today, onDone, onDiscard, prefill, stock = null, feeRules = null, business = null }: FormProps & { onDiscard: () => void }) {
+function OrderFormInner({ businessId, order, products, today, onDone, onDiscard, prefill, stock = null, feeRules = null, business = null, contact = null, channels = [] }: FormProps & { onDiscard: () => void }) {
   const toast = useToast();
   const [draft] = useState<Draft | null>(() => (order ? null : readDraft(businessId)));
   const v = (k: string, fallback: string) => draft?.fields[k] ?? fallback;
@@ -172,6 +177,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
   }
 
   const formRef = useRef<HTMLFormElement>(null);
+  const channelRef = useRef<HTMLInputElement>(null);
   const dirty = useRef(false);
   // Las líneas viven en el estado: se guardan en el borrador cuando cambian (solo si ya se ha tocado algo).
   useEffect(() => { if (dirty.current && formRef.current) saveDraft(formRef.current, lines); }, [lines]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -181,6 +187,13 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
     if (order) return;
     const fields = Object.fromEntries([...new FormData(form).entries()].map(([k, x]) => [k, String(x)]));
     try { localStorage.setItem(draftKey(businessId), JSON.stringify({ fields, lines: ls })); } catch { /* sin almacenamiento */ }
+  }
+
+  /** Elegir un canal sugerido: rellena el campo (no controlado) y guarda el borrador como si se hubiera escrito. */
+  function pickChannel(c: string) {
+    if (channelRef.current) channelRef.current.value = c;
+    setChannel(c);
+    if (formRef.current) { dirty.current = true; saveDraft(formRef.current); }
   }
 
   return (
@@ -196,7 +209,18 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
         </Field>
         <Field label="Cliente" htmlFor="o-customer"><Input id="o-customer" name="customer" defaultValue={v("customer", order?.customer ?? prefill?.customer ?? "")} maxLength={120} autoComplete="off" /></Field>
         <Field label="Nº de pedido" htmlFor="o-number"><Input id="o-number" name="order_number" defaultValue={v("order_number", order?.order_number ?? "")} maxLength={40} autoComplete="off" /></Field>
-        <Field label="Canal" htmlFor="o-channel" className="col-span-2"><Input id="o-channel" name="channel" defaultValue={v("channel", order?.channel ?? prefill?.channel ?? "")} onChange={(e) => setChannel(e.target.value)} maxLength={60} placeholder="Instagram, web, Vinted…" aria-describedby="o-channel-hint" /><span id="o-channel-hint" className="mt-1 block text-xs text-muted">Si el canal es «web», el pedido sale como pagado solo.</span></Field>
+        <Field label="Canal" htmlFor="o-channel" className="col-span-2"><Input ref={channelRef} id="o-channel" name="channel" list={channels.length ? "o-channels" : undefined} defaultValue={v("channel", order?.channel ?? prefill?.channel ?? "")} onChange={(e) => setChannel(e.target.value)} maxLength={60} placeholder="Instagram, web, Vinted…" autoComplete="off" aria-describedby="o-channel-hint" />
+          {channels.length > 0 && <>
+            <datalist id="o-channels">{channels.map((c) => <option key={c} value={c} />)}</datalist>
+            {/* Sugerencias: los canales ya usados en el negocio y los típicos de su tipo. Un toque rellena el campo. */}
+            <span className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Canales sugeridos">
+              {channels.slice(0, 8).map((c) => (
+                <button key={c} type="button" onClick={() => pickChannel(c)} aria-pressed={channel.trim().toLowerCase() === c.toLowerCase()}
+                  className={cn("min-h-11 rounded-full border px-3 text-sm md:min-h-8 md:text-xs", channel.trim().toLowerCase() === c.toLowerCase() ? "border-accent bg-accent/15 font-semibold text-foreground" : "border-border text-muted hover:text-foreground")}>{c}</button>
+              ))}
+            </span>
+          </>}
+          <span id="o-channel-hint" className="mt-1 block text-xs text-muted">Si el canal es «web», el pedido sale como pagado solo.</span></Field>
       </div>
 
       <details open={hasContact} className="rounded-lg border border-border px-3 [&[open]]:pb-3">
@@ -275,7 +299,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
         </>}
       </dl>
 
-      {order && <OrderPayments order={order} today={today} business={business} />}
+      {order && <OrderPayments order={order} today={today} business={business} contact={contact} />}
 
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <div className="sticky bottom-0 -mx-4 flex gap-2 bg-surface/95 px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur md:static md:mx-0 md:bg-transparent md:p-0">
