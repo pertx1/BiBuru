@@ -60,6 +60,7 @@ export function CalendarClient({
     router.refresh();
   }
   const [dayOpen, setDayOpen] = useState<string | null>(null);
+  const [sel, setSel] = useState(focus.slice(0, 7) === today.slice(0, 7) ? today : focus);
   const [eventOpen, setEventOpen] = useState<{ event: EventRow | null; draft: EventDraft | null } | null>(null);
   const bizById = new Map(businesses.map((b) => [b.id, b]));
   const eventById = new Map(events.map((e) => [e.id, e]));
@@ -99,23 +100,29 @@ export function CalendarClient({
   }
 
   // -------------------------------------------------------------- vista mes
+  // Maqueta 052 (calendario mes): en el móvil, números grandes con puntos y el día elegido en azul; debajo, su lista con
+  // la hora y «Añadir». En escritorio, la cuadrícula con chips de siempre (tocar un día abre la hoja del día).
   function MonthView() {
     const gridStart = startOfWeek(startOfMonth(focus));
     const weeks = Math.ceil((((new Date(`${endOfMonth(focus)}T00:00:00Z`).getTime() - new Date(`${gridStart}T00:00:00Z`).getTime()) / 86_400_000) + 1) / 7);
     const days = Array.from({ length: weeks * 7 }, (_, i) => addDays(gridStart, i));
+    const pick = (d: string) => { if (window.matchMedia("(min-width: 768px)").matches) setDayOpen(d); else setSel(d); };
     return (
-      <div className="overflow-hidden rounded-xl border border-border bg-surface">
-        <div className="grid grid-cols-7 border-b border-border text-center text-xs text-muted">{WEEKDAYS.map((d) => <div key={d} className="py-1.5">{d}</div>)}</div>
-        <div className="grid grid-cols-7">
+      <div className="overflow-hidden rounded-3xl border border-border bg-surface">
+        <div className="grid grid-cols-7 text-center text-xs font-medium text-muted md:border-b md:border-border">{WEEKDAYS.map((d) => <div key={d} className="py-2"><span className="md:hidden">{d === "mié" ? "X" : d[0].toUpperCase()}</span><span className="hidden md:inline">{d}</span></div>)}</div>
+        <div className="grid grid-cols-7 gap-y-1 px-1 pb-2 md:gap-0 md:p-0">
           {days.map((d, idx) => {
             const dayItems = itemsForDay(items, d);
             const inMonth = d.slice(0, 7) === focus.slice(0, 7);
+            const picked = sel === d;
             return (
-              <DropDay key={d} day={d} role="button" tabIndex={0} aria-label={`${longDay(d)}: ${dayItems.length} elementos`} onClick={() => setDayOpen(d)} onKeyDown={(e) => e.key === "Enter" && setDayOpen(d)}
-                className={cn("min-h-[4.5rem] cursor-pointer border-b border-r border-border p-1 text-left hover:bg-surface-2 md:min-h-28", (idx + 1) % 7 === 0 && "border-r-0", !inMonth && "bg-surface-2/50 text-muted")}>
-                <span className={cn("mb-0.5 inline-flex size-6 items-center justify-center rounded-full text-xs", d === today && "bg-accent font-semibold text-accent-foreground")}>{dayNum(d)}</span>
+              <DropDay key={d} day={d} role="button" tabIndex={0} aria-label={`${longDay(d)}: ${dayItems.length} elementos`} aria-pressed={picked} onClick={() => pick(d)} onKeyDown={(e) => e.key === "Enter" && pick(d)}
+                className={cn("flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-2xl p-1 transition-transform duration-[var(--dur-micro)] active:scale-95 md:min-h-28 md:items-stretch md:justify-start md:rounded-none md:border-b md:border-r md:border-border md:text-left md:hover:bg-surface-2 md:active:scale-100",
+                  (idx + 1) % 7 === 0 && "md:border-r-0", !inMonth && "text-muted md:bg-surface-2/50", picked && "cal-pick")}>
+                <span className={cn("inline-flex size-7 items-center justify-center rounded-full text-[15px] font-medium tabular-nums md:mb-0.5 md:size-6 md:text-xs md:font-normal",
+                  d === today && !picked && "text-accent ring-1 ring-accent md:bg-accent md:font-semibold md:text-accent-foreground md:ring-0")}>{dayNum(d)}</span>
                 {/* móvil: puntos de color; escritorio: chips */}
-                <div className="flex flex-wrap gap-0.5 md:hidden">{dayItems.slice(0, 6).map((i) => <span key={i.key} className="size-1.5 rounded-full" style={{ backgroundColor: colorOf(i) }} />)}</div>
+                <div className="flex h-1.5 gap-0.5 md:hidden">{dayItems.slice(0, 3).map((i) => <span key={i.key} className="size-1.5 rounded-full" style={{ backgroundColor: colorOf(i) }} />)}</div>
                 <div className="hidden flex-col gap-0.5 md:flex">
                   {dayItems.slice(0, 3).map((i) => <Chip key={i.key} i={i} compact />)}
                   {dayItems.length > 3 && <span className="px-1 text-[11px] text-muted">+{dayItems.length - 3} más</span>}
@@ -125,6 +132,39 @@ export function CalendarClient({
           })}
         </div>
       </div>
+    );
+  }
+
+  /** Día elegido en el móvil (debajo del mes): su lista con la hora y «Añadir». */
+  function PickedDay() {
+    const list = itemsForDay(items, sel);
+    const KIND = { event: "Evento", task: "Tarea", post: "Publicación" } as const;
+    return (
+      <section aria-label={longDay(sel)} className="overflow-hidden rounded-3xl border border-border bg-surface md:hidden">
+        <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-3">
+          <div>
+            <p className="text-xs text-muted first-letter:uppercase">{longDay(sel).split(" ")[0]}{sel === today ? " · hoy" : ""}</p>
+            <p className="font-display text-xl">{longDay(sel).split(" ").slice(1).join(" ")}</p>
+          </div>
+          <Button onClick={() => setDayOpen(sel)}><Plus className="size-4" aria-hidden /> Añadir</Button>
+        </div>
+        {list.length === 0 ? <p className="px-4 pb-4 text-sm text-muted">Nada este día.</p> : (
+          <ul className="divide-y divide-border border-t border-border">
+            {list.map((i) => (
+              <li key={i.key}>
+                <button type="button" onClick={() => void openItem(i)} className={cn("flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left hover:bg-fill", i.done && "opacity-60")}>
+                  <span className="num w-11 shrink-0 text-sm text-muted">{i.startTime ?? "todo"}</span>
+                  <span className="size-10 shrink-0 rounded-xl" style={{ background: `linear-gradient(135deg, ${colorOf(i)}55, ${colorOf(i)})` }} aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block truncate font-semibold", i.done && "line-through")}>{i.title}</span>
+                    <span className="block truncate text-xs text-muted">{KIND[i.kind]}{i.location ? ` · ${i.location}` : ""}{i.businessId && bizById.get(i.businessId) ? ` · ${bizById.get(i.businessId)!.name}` : ""}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     );
   }
 
@@ -199,12 +239,13 @@ export function CalendarClient({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1">
-          <Link href={href(view, prev)} aria-label="Anterior" className="flex size-11 items-center justify-center rounded-lg border border-border bg-surface hover:bg-surface-2 md:size-9"><ChevronLeft className="size-4" aria-hidden /></Link>
-          <Link href={href(view, next)} aria-label="Siguiente" className="flex size-11 items-center justify-center rounded-lg border border-border bg-surface hover:bg-surface-2 md:size-9"><ChevronRight className="size-4" aria-hidden /></Link>
-          <Link href={href(view, today)} className="flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 text-sm hover:bg-surface-2 md:min-h-9">Hoy</Link>
+        <div className="flex w-full items-center gap-2 md:w-auto md:flex-1">
+          <Link href={href(view, prev)} aria-label="Anterior" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface hover:bg-surface-2"><ChevronLeft className="size-5" aria-hidden /></Link>
+          <h2 className="flex-1 text-center font-display text-2xl first-letter:uppercase md:order-last md:text-left">{title}</h2>
+          <Link href={href(view, next)} aria-label="Siguiente" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface hover:bg-surface-2 md:order-1"><ChevronRight className="size-5" aria-hidden /></Link>
+          <Link href={href(view, today)} className="hidden min-h-11 items-center rounded-full border border-border bg-surface px-4 text-sm hover:bg-surface-2 md:order-2 md:flex md:min-h-10">Hoy</Link>
         </div>
-        <h2 className="flex-1 text-lg font-semibold first-letter:uppercase">{title}</h2>
+        <Link href={href(view, today)} className="flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-sm hover:bg-surface-2 md:hidden">Hoy</Link>
         <nav aria-label="Vista" className="flex gap-1">
           {([["mes", "Mes"], ["semana", "Semana"], ["agenda", "Agenda"]] as const).map(([v, l]) => (
             <Link key={v} href={href(v, focus)} aria-current={v === view ? "page" : undefined}
@@ -215,7 +256,7 @@ export function CalendarClient({
       </div>
 
       <DndContext sensors={sensors} onDragEnd={(e) => void onDragEnd(e)}>
-        {view === "mes" ? <MonthView /> : view === "semana" ? <WeekView /> : <AgendaView />}
+        {view === "mes" ? <><MonthView /><PickedDay /></> : view === "semana" ? <WeekView /> : <AgendaView />}
       </DndContext>
 
       <Sheet open={dayOpen !== null} onClose={() => setDayOpen(null)} title={dayOpen ? longDay(dayOpen) : ""}>

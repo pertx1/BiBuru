@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CalendarClock, CheckCircle2, Copy, ImagePlus, Loader2, RotateCw, Send, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight, Copy, ImagePlus, Loader2, RotateCw, Send, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createDraft, deletePost, deleteSocialFile, duplicatePost, prepareSocialUpload, registerSocialFile, retryTarget, savePost } from "@/app/(app)/redes/actions";
@@ -14,6 +14,8 @@ import { tiktokModeFor } from "@/lib/social/tiktok-mode";
 import { captionFor } from "@/lib/social/stats";
 import { checkCaption, checkMedia } from "@/lib/social/validate";
 import { cn } from "@/lib/utils";
+import { ContentCalendar, PostThumb, TodayQueue } from "./content-calendar";
+import { PlatformIcon } from "./platform-icon";
 
 type Target = { id: string; account_id: string; mode: string; status: string; error: string | null; permalink: string | null; privacy: string | null; published_at: string | null; external_id: string | null; next_try_at: string | null };
 type Metric = { views: number | null; likes: number | null; comments: number | null; shares: number | null; saves: number | null };
@@ -42,37 +44,55 @@ const inFilter = (p: Post, f: Filter) =>
   || (f === "error" && (p.status === "error" || p.social_post_targets.some((t) => t.status === "error"))) || (f === "hechas" && p.status === "publicada")
   || (f === "tiktok" && p.social_post_targets.some((t) => t.status === "enviada" || t.status === "avisada"));
 
-export function PostsView({ posts, accounts, businesses, today, openId, used, limit, metrics = {}, businessId = null }: { posts: Post[]; accounts: Acc[]; businesses: { id: string; name: string }[]; today: string; openId: string | null; used: number; limit: number; metrics?: Record<string, Metric>; businessId?: string | null }) {
+export function PostsView({ posts, accounts, businesses, today, openId, used, limit, metrics = {}, businessId = null, buffer }: { posts: Post[]; accounts: Acc[]; businesses: { id: string; name: string }[]; today: string; openId: string | null; used: number; limit: number; metrics?: Record<string, Metric>; businessId?: string | null; buffer?: React.ReactNode }) {
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState<string | null>(openId);
   const [pending, start] = useTransition();
   const accById = new Map(accounts.map((a) => [a.id, a]));
+  const platformOf = (id: string) => accById.get(id)?.platform;
   const current = posts.find((p) => p.id === open) ?? null;
   const [filter, setFilter] = useState<Filter>("todas");
   const shown = posts.filter((p) => inFilter(p, filter));
   const upcoming = shown.filter((p) => p.status !== "publicada").sort((a, b) => (a.scheduled_at ?? "9").localeCompare(b.scheduled_at ?? "9"));
   const done = shown.filter((p) => p.status === "publicada");
+  const count = (k: Filter) => posts.filter((p) => inFilter(p, k)).length;
 
+  // Tarjeta de publicación (maqueta 055): miniatura, título, fecha y redes, estado.
   const Row = ({ p }: { p: Post }) => {
     const when = local(p.scheduled_at);
+    const nets = [...new Set(p.social_post_targets.map((t) => platformOf(t.account_id)).filter(Boolean))] as string[];
     return (
       <li>
-        <button type="button" onClick={() => setOpen(p.id)} className="flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left hover:bg-surface-2">
-          <CalendarClock className="size-4 shrink-0 text-muted" aria-hidden />
+        <button type="button" onClick={() => setOpen(p.id)} className="flex min-h-20 w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-left transition-transform duration-[var(--dur-micro)] hover:bg-surface-2 active:scale-[0.99]">
+          <PostThumb kind={p.media_kind} className="size-14" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium">{p.title || p.caption.slice(0, 60) || "(sin texto)"}</span>
-            <span className="block truncate text-xs text-muted">{when.date ? `${when.date.split("-").reverse().join("/")} ${when.time}` : "Sin fecha"} · {p.social_post_targets.map((t) => `${accById.get(t.account_id)?.platform === "tiktok" ? "TikTok" : "IG"}: ${TARGET[t.status] ?? t.status}`).join(" · ") || "sin cuentas"}</span>
+            <span className="block truncate font-semibold">{p.title || p.caption.slice(0, 60) || "(sin texto)"}</span>
+            <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted">
+              <span className="num">{when.date ? `${when.date.split("-").reverse().join("/")} ${when.time}` : "Sin fecha"}</span>
+              {nets.map((n) => <PlatformIcon key={n} platform={n} className="size-3.5" />)}
+            </span>
+            <span className="mt-0.5 block truncate text-xs text-muted">{p.social_post_targets.map((t) => `${platformOf(t.account_id) === "tiktok" ? "TikTok" : "IG"}: ${TARGET[t.status] ?? t.status}`).join(" · ") || "sin cuentas"}</span>
           </span>
-          {p.social_post_targets.some((t) => t.status === "enviada") && <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-foreground">Publícalo en TikTok</span>}
-          <span className={cn("shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold", POST_STATUS[p.status]?.cls)}>{POST_STATUS[p.status]?.label ?? p.status}</span>
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            <span className={cn("rounded-full border px-2 py-0.5 text-xs font-semibold", POST_STATUS[p.status]?.cls)}>{POST_STATUS[p.status]?.label ?? p.status}</span>
+            {p.social_post_targets.some((t) => t.status === "enviada") && <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-foreground">Publícalo en TikTok</span>}
+          </span>
         </button>
       </li>
     );
   };
+  // Tablero de estados (055): Borrador › Programada › Publicada, cifras grandes; tocar filtra la lista.
+  const stage = (k: Filter, label: string) => (
+    <button type="button" onClick={() => setFilter(filter === k ? "todas" : k)} aria-pressed={filter === k}
+      className={cn("flex min-h-20 min-w-0 flex-1 flex-col justify-between rounded-2xl border border-border bg-surface p-3 text-left transition-transform duration-[var(--dur-micro)] active:scale-[0.98]", filter === k && "key-primary border-transparent text-accent-foreground")}>
+      <span className="text-3xl font-semibold tabular-nums tracking-[-0.035em]">{count(k)}</span>
+      <span className={cn("truncate text-xs", filter === k ? "" : "text-muted")}>{label}</span>
+    </button>
+  );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button disabled={pending} onClick={() => start(async () => { const r = await createDraft({ businessId }); if (r.ok) { setOpen(r.id); router.refresh(); } else toast({ message: r.error }); })}><ImagePlus className="size-4" aria-hidden /> Nueva publicación</Button>
         <div className="min-w-48 flex-1 text-right text-xs text-muted md:flex-none">
@@ -80,18 +100,32 @@ export function PostsView({ posts, accounts, businesses, today, openId, used, li
           <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-2"><span className={cn("block h-full rounded-full", used / limit > 0.8 ? "bg-bad" : "bg-income")} style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} /></span>
         </div>
       </div>
-      {accounts.some((a) => a.platform === "tiktok") && <p className="rounded-lg border border-border bg-fill p-3 text-xs">TikTok: mientras TikTok no audite la app, lo que se publique por la API queda <strong>privado (solo tú lo ves)</strong>. Por eso BiBuru lo envía como borrador a tu TikTok o te avisa para publicarlo tú: así sale público.</p>}
-      <nav aria-label="Filtrar publicaciones" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
-        {(Object.keys(FILTERS) as Filter[]).map((k) => {
-          const n = posts.filter((p) => inFilter(p, k)).length;
-          if (k !== "todas" && !n) return null;
-          return <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k} className={cn("flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm md:min-h-9", filter === k ? "bg-accent text-accent-foreground" : "bg-fill")}>{FILTERS[k]} <span className="tabular-nums opacity-80">{n}</span></button>;
-        })}
-      </nav>
-      <section><h2 className="mb-2 text-sm font-semibold">Próximas y borradores</h2>
-        {upcoming.length ? <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">{upcoming.map((p) => <Row key={p.id} p={p} />)}</ul> : <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted">Nada programado. Pulsa «Nueva publicación» o «Usar como idea» en un vídeo de Favoritos.</p>}
+      {accounts.some((a) => a.platform === "tiktok") && <p className="rounded-2xl border border-border bg-fill p-3 text-xs">TikTok: mientras TikTok no audite la app, lo que se publique por la API queda <strong>privado (solo tú lo ves)</strong>. Por eso BiBuru lo envía como borrador a tu TikTok o te avisa para publicarlo tú: así sale público.</p>}
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <ContentCalendar posts={posts} platformOf={platformOf} today={today} businessId={businessId} onOpen={setOpen} />
+        <div className="flex flex-col gap-6">
+          <TodayQueue posts={posts} platformOf={platformOf} today={today} metrics={metrics} onOpen={setOpen} />
+          {buffer}
+        </div>
+      </div>
+      <section aria-labelledby="board-title" className="flex flex-col gap-3">
+        <h2 id="board-title" className="font-display text-2xl">Tus <span className="text-accent">publicaciones</span></h2>
+        <div className="flex items-center gap-1.5">
+          {stage("borradores", "Borrador")}<ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+          {stage("programadas", "Programada")}<ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+          {stage("hechas", "Publicada")}
+        </div>
+        <nav aria-label="Filtrar publicaciones" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+          {(["todas", "tiktok", "error"] as Filter[]).map((k) => {
+            const n = count(k);
+            if (k !== "todas" && !n) return null;
+            return <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k} className={cn("flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm md:min-h-9", filter === k && "border-accent bg-accent text-accent-foreground", k === "error" && filter !== k && "text-bad")}>{FILTERS[k]} <span className="tabular-nums opacity-80">{n}</span></button>;
+          })}
+        </nav>
+        <h3 className="text-sm font-semibold">Próximas y borradores</h3>
+        {upcoming.length ? <ul className="flex flex-col gap-2">{upcoming.map((p) => <Row key={p.id} p={p} />)}</ul> : <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">Nada programado. Pulsa «Nueva publicación» o «Usar como idea» en un vídeo de Favoritos.</p>}
+        {done.length > 0 && <><h3 className="mt-2 text-sm font-semibold">Hechas</h3><ul className="flex flex-col gap-2">{done.slice(0, 30).map((p) => <Row key={p.id} p={p} />)}</ul></>}
       </section>
-      {done.length > 0 && <section><h2 className="mb-2 text-sm font-semibold">Hechas</h2><ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">{done.slice(0, 30).map((p) => <Row key={p.id} p={p} />)}</ul></section>}
       {current && <PostEditor key={current.id} post={current} accounts={accounts} businesses={businesses} today={today} metrics={metrics} onOpen={(id) => { setOpen(id); router.refresh(); }} onClose={() => { setOpen(null); router.refresh(); }} />}
     </div>
   );
@@ -215,6 +249,34 @@ function PostEditor({ post, accounts, businesses, today, metrics, onOpen, onClos
           </ul>
         )}
         <fieldset disabled={locked} className="flex flex-col gap-4">
+          {/* Estudio (maqueta 053): la pregunta grande y el texto en una tarjeta con las redes elegidas y el recuento. */}
+          <div className="flex flex-col gap-2">
+            <p className="font-display text-3xl leading-tight" aria-hidden>¿Qué quieres <span className="text-accent">contar</span>?</p>
+            <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-3 focus-within:ring-2 focus-within:ring-accent">
+              <label htmlFor="sp-cap" className="sr-only">Texto ({f.caption.length}/2200)</label>
+              <textarea id="sp-cap" value={f.caption} maxLength={2200} rows={5} placeholder="Lo que quieres contar, con tus palabras." onChange={(e) => setF({ ...f, caption: e.target.value })}
+                className="w-full resize-y bg-transparent text-base leading-relaxed outline-none placeholder:text-muted md:text-[15px]" />
+              <div className="flex items-center gap-1.5">
+                {[...new Set(accounts.filter((a) => targets.includes(a.id)).map((a) => a.platform))].map((pl) => <span key={pl} className="flex size-8 items-center justify-center rounded-full bg-fill"><PlatformIcon platform={pl} /></span>)}
+                <span className="ml-auto text-xs text-muted">{f.kind === "reel" ? "Reel" : f.kind === "carousel" ? "Carrusel" : "Foto"} · <span className="num">{f.caption.length.toLocaleString("es-ES")}</span>/2.200 caracteres</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p className="mb-1.5 text-sm font-semibold">Publicar en</p>
+            {accounts.length === 0 ? <p className="text-xs text-muted">Conecta Instagram o TikTok arriba.</p> : (
+              <ul className="flex flex-col gap-1.5">
+                {accounts.map((a) => (
+                  <li key={a.id}><label className="flex min-h-11 cursor-pointer flex-wrap items-center gap-2 rounded-2xl border border-border bg-surface px-3 py-2 has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+                    <input type="checkbox" className="size-5" checked={targets.includes(a.id)} onChange={(e) => setTargets((t) => (e.target.checked ? [...t, a.id] : t.filter((x) => x !== a.id)))} />
+                    <PlatformIcon platform={a.platform} />
+                    {a.platform === "tiktok" ? "TikTok" : "Instagram"} @{a.username}{a.platform === "tiktok" && <span className="text-xs text-muted">({MODE[tiktokModeFor(a.scopes)]})</span>}</label></li>
+                ))}
+              </ul>
+            )}
+            {tiktokSel.some((a) => tiktokModeFor(a.scopes) === "draft") && <p className="mt-1 text-xs text-muted">TikTok (borrador): el vídeo llega a tu bandeja de TikTok sin texto (TikTok no deja mandarlo así); en BiBuru tendrás «Copiar texto para TikTok» y un aviso al móvil.</p>}
+            {tiktokSel.length > 0 && f.kind !== "reel" && <p className="mt-1 text-xs text-foreground">TikTok necesita un vídeo: elige «Reel / vídeo».</p>}
+          </div>
           <div>
             <p className="mb-1.5 text-xs text-muted">Fotos o vídeo ({files.length}/10) · JPG, PNG, MP4 o MOV, máx. 50 MB</p>
             <div className="flex flex-wrap gap-2">
@@ -249,26 +311,12 @@ function PostEditor({ post, accounts, businesses, today, metrics, onOpen, onClos
             <Field label="Negocio" htmlFor="sp-biz"><Select id="sp-biz" value={f.business} onChange={(e) => setF({ ...f, business: e.target.value })}><option value="">Ninguno</option>{businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
           </div>
           <Field label="Título interno (opcional)" htmlFor="sp-title"><Input id="sp-title" value={f.title} maxLength={120} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
-          <Field label={`Texto (${f.caption.length}/2200)`} htmlFor="sp-cap"><Textarea id="sp-cap" value={f.caption} maxLength={2200} rows={5} onChange={(e) => setF({ ...f, caption: e.target.value })} /></Field>
           <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5" checked={split} onChange={(e) => setSplit(e.target.checked)} /> Texto distinto para Instagram y TikTok</label>
           {split && <>
             <Field label={`Texto para Instagram (${f.capIg.length}/2200; vacío = el común)`} htmlFor="sp-cap-ig"><Textarea id="sp-cap-ig" value={f.capIg} maxLength={2200} rows={4} onChange={(e) => setF({ ...f, capIg: e.target.value })} /></Field>
             <Field label={`Texto para TikTok (${f.capTt.length}/2200; vacío = el común)`} htmlFor="sp-cap-tt"><Textarea id="sp-cap-tt" value={f.capTt} maxLength={2200} rows={4} onChange={(e) => setF({ ...f, capTt: e.target.value })} /></Field>
           </>}
           <Field label="Hashtags (para todas las redes)" htmlFor="sp-tags"><Input id="sp-tags" value={f.hashtags} maxLength={1000} placeholder="#moda #hechoamano" onChange={(e) => setF({ ...f, hashtags: e.target.value })} /></Field>
-          <div>
-            <p className="mb-1.5 text-xs text-muted">Publicar en</p>
-            {accounts.length === 0 ? <p className="text-xs text-muted">Conecta Instagram o TikTok arriba.</p> : (
-              <ul className="flex flex-col gap-1">
-                {accounts.map((a) => (
-                  <li key={a.id}><label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5" checked={targets.includes(a.id)} onChange={(e) => setTargets((t) => (e.target.checked ? [...t, a.id] : t.filter((x) => x !== a.id)))} />
-                    {a.platform === "tiktok" ? "TikTok" : "Instagram"} @{a.username}{a.platform === "tiktok" && <span className="text-xs text-muted">({MODE[tiktokModeFor(a.scopes)]})</span>}</label></li>
-                ))}
-              </ul>
-            )}
-            {tiktokSel.some((a) => tiktokModeFor(a.scopes) === "draft") && <p className="mt-1 text-xs text-muted">TikTok (borrador): el vídeo llega a tu bandeja de TikTok sin texto (TikTok no deja mandarlo así); en BiBuru tendrás «Copiar texto para TikTok» y un aviso al móvil.</p>}
-            {tiktokSel.length > 0 && f.kind !== "reel" && <p className="mt-1 text-xs text-foreground">TikTok necesita un vídeo: elige «Reel / vídeo».</p>}
-          </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Fecha" htmlFor="sp-date"><Input id="sp-date" type="date" value={f.date} min={today} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
             <Field label="Hora" htmlFor="sp-time"><Input id="sp-time" type="time" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></Field>

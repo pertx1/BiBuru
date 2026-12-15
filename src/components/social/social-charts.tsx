@@ -14,7 +14,25 @@ function Tip({ active, payload, label }: { active?: boolean; payload?: { payload
 }
 
 /** Una serie diaria, con el mismo estilo que el Resumen financiero (área suave o barras, color de «ingresos»). */
-export default function SocialChart({ data, label, kind = "area" }: { data: Pt[]; label: string; kind?: "area" | "bar" }) {
+export default function SocialChart({ data, label, kind = "area", bare = false }: { data: Pt[]; label: string; kind?: "area" | "bar"; bare?: boolean }) {
+  // «bare» (cifra de seguidores, maqueta 063): sin ejes ni rejilla, área con degradado y punto al final.
+  if (bare) {
+    const last = [...data].reverse().find((d) => d.value != null);
+    return (
+      <div className="h-44 w-full md:h-56" role="img" aria-label={`${label} por día`}>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 10, right: 10, left: 4, bottom: 4 }}>
+            <defs><linearGradient id="soc-hero" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--chart-profit)" stopOpacity={0.35} /><stop offset="100%" stopColor="var(--chart-profit)" stopOpacity={0} /></linearGradient></defs>
+            <XAxis dataKey="day" hide /><YAxis hide domain={["dataMin", "dataMax"]} />
+            <Tooltip content={<Tip label={label} />} cursor={{ stroke: "var(--muted)", strokeOpacity: 0.4 }} />
+            <Area dataKey="value" type="monotone" stroke="var(--chart-profit)" strokeWidth={2.5} fill="url(#soc-hero)" fillOpacity={1} connectNulls isAnimationActive={false}
+              dot={(p: { cx?: number; cy?: number; payload?: Pt; index?: number }) => p.payload?.day === last?.day && p.cx != null && p.cy != null
+                ? <circle key="end" cx={p.cx} cy={p.cy} r={5} fill="#fff" stroke="var(--chart-profit)" strokeWidth={2.5} /> : <g key={p.index} />} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  }
   const common = { data, margin: { top: 8, right: 8, left: 0, bottom: 0 } };
   const axes = [
     <CartesianGrid key="g" vertical={false} stroke="var(--border)" strokeDasharray="2 4" />,

@@ -559,3 +559,10 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - El aviso de racha se calla en los «días sin avisos» (`quiet_days`): no es urgente, aunque ese día se pueda gastar el congelador.
 - Tarjeta con next/og en el servidor (no canvas): mismo aspecto en todos los móviles. Privacidad por defecto: sin nombre del negocio; opción de ocultar importes.
 - Guías al estilo PERTX: pasos concretos y números sinceros, sin promesas de dinero fácil.
+
+### 16/12 · Diseño de Redes y Contenido (packs 20 y 21)
+- Se aplica el estilo de las maquetas elegidas sin quitar funciones: cifras grandes, cápsulas, mosaico y Buru. Mismos datos que antes; nada inventado.
+- Lo que las maquetas enseñan y la app no tiene se deja fuera: aprobación (055 → el tablero filtra por estado), propuestas de texto con IA (053 → solo el estudio visual), retención y «bajas» (las APIs no las dan), «Año» en el periodo y el «+» de los mejores huecos (crear con hora exacta cambiaría la acción `createDraft`).
+- Mapa de horas y reloj: media de interacciones por publicación real (franjas de 2 h; un hueco cuenta con 2 publicaciones o más). Ideas = vídeos de Favoritos analizados y sin usar; «Al calendario» = «Usar como idea».
+- Las cuentas van arriba solo si hay que actuar (conectar, renovar, resultado de conectar); si no, al final de la pestaña.
+

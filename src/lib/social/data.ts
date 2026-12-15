@@ -38,7 +38,7 @@ export async function accountStats(accountIds: string | string[], from: string, 
   const { supabase, workspaceId } = await getContext();
   const [daily, media] = await Promise.all([
     supabase.from("social_daily").select("day, followers, reach, views, interactions").eq("workspace_id", workspaceId).in("account_id", ids).gte("day", prevFrom).lte("day", to).order("day").limit(5000),
-    supabase.from("social_media").select("id, caption, permalink, thumbnail_url, posted_at, reach, views, interactions, likes, comments").eq("workspace_id", workspaceId).in("account_id", ids).order("posted_at", { ascending: false }).limit(300),
+    supabase.from("social_media").select("id, account_id, media_type, caption, permalink, thumbnail_url, posted_at, reach, views, interactions, likes, comments, shares, saves").eq("workspace_id", workspaceId).in("account_id", ids).order("posted_at", { ascending: false }).limit(300),
   ]);
   return { daily: aggregateDaily(daily.data ?? []), media: media.data ?? [], from };
 }
@@ -66,4 +66,20 @@ export async function storageUsed() {
   const { supabase, workspaceId } = await getContext();
   const { data } = await supabase.from("social_post_files").select("size_bytes").eq("workspace_id", workspaceId).is("deleted_at", null).limit(5000);
   return (data ?? []).reduce((s, f) => s + Number(f.size_bytes), 0);
+}
+
+/**
+ * Ideas para Contenido (maqueta 059, «ideas con Buru»): vídeos de Favoritos ya analizados, con ideas accionables, que no
+ * se han archivado ni aplicado y que aún no se han usado como idea de una publicación. Los más útiles primero.
+ */
+export async function ideaVideos(businessId: string | null, limit = 3) {
+  const { supabase, workspaceId } = await getContext();
+  let q = supabase.from("saved_videos").select("id, title, source, summary, actions, utility, duration_sec, business_id")
+    .eq("workspace_id", workspaceId).eq("analysis_status", "ready").in("status", ["por_ver", "visto"])
+    .order("utility", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(30);
+  if (businessId) q = q.eq("business_id", businessId);
+  const [{ data }, used] = await Promise.all([q, supabase.from("social_posts").select("source_video_id").eq("workspace_id", workspaceId).not("source_video_id", "is", null).limit(1000)]);
+  const taken = new Set((used.data ?? []).map((p) => p.source_video_id));
+  return (data ?? []).filter((v) => !taken.has(v.id) && Array.isArray(v.actions) && v.actions.length > 0).slice(0, limit)
+    .map((v) => ({ id: v.id, title: v.title, source: v.source, idea: String((v.actions as unknown[])[0] ?? ""), ideas: (v.actions as unknown[]).length, utility: v.utility, durationSec: v.duration_sec }));
 }

@@ -26,12 +26,13 @@ sql(`insert into social_media (workspace_id,account_id,external_id,caption,poste
 await page.goto(`${base}/redes`, { waitUntil: "networkidle" });
 ok(await page.getByText("@akerra_shop").first().isVisible(), "cuenta conectada");
 ok(await page.getByText(/La conexión caduca en \d+ días/).isVisible(), "aviso de caducidad del token");
-ok(await page.getByText("Seguidores", { exact: true }).first().isVisible() && await page.getByText(/vs periodo anterior/).first().isVisible(), "KPIs con comparación con el periodo anterior");
-ok(await page.getByText("Colección otoño").isVisible(), "ranking de publicaciones");
-ok(await page.getByText("Mejores días y horas").isVisible(), "mejores días y horas");
+await page.goto(`${base}/redes?vista=estadisticas`, { waitUntil: "networkidle" });
+ok(await page.getByText(/Seguidores en Instagram/).first().isVisible() && await page.getByText("Alcance", { exact: true }).first().isVisible(), "cifra de seguidores y KPIs");
+ok(await page.getByRole("button", { name: /Colección otoño/ }).isVisible(), "lo que mejor funcionó (mosaico)");
+ok(await page.getByText("mejor hora").first().isVisible(), "reloj de la mejor hora");
 ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "sin scroll horizontal en Redes (móvil)");
 
-await page.getByRole("link", { name: "Publicaciones" }).click();
+await page.getByRole("link", { name: "Contenido" }).click();
 await page.getByRole("button", { name: "Nueva publicación" }).click();
 await page.locator("#sp-cap").waitFor();
 await page.locator("#sp-cap").fill("Nueva camiseta de otoño");

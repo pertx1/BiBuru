@@ -33,9 +33,9 @@ export function BufferPanel({ text, days, target, firstGap, rests, today, busine
   const gaps = days.filter((d) => d.status === "gap").length;
 
   return (
-    <section aria-labelledby="colchon-title" className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:p-5">
+    <section aria-labelledby="colchon-title" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="colchon-title" className="text-base font-semibold">Colchón de contenido</h2>
+        <h2 id="colchon-title" className="font-display text-xl">Colchón de <span className="text-accent">contenido</span></h2>
         <label className="flex items-center gap-2 text-sm text-muted">
           Objetivo
           <Select aria-label="Objetivo de días cubiertos" value={String(target)} disabled={busy} className="w-auto"
@@ -44,7 +44,7 @@ export function BufferPanel({ text, days, target, firstGap, rests, today, busine
           </Select>
         </label>
       </header>
-      <p className="text-sm font-medium">{text}{gaps > 0 && <span className="font-normal text-muted"> · {gaps} {gaps === 1 ? "hueco" : "huecos"}</span>}</p>
+      <p className="text-[15px] font-semibold">{text}{gaps > 0 && <span className="font-normal text-muted"> · {gaps} {gaps === 1 ? "hueco" : "huecos"}</span>}</p>
       <BufferStrip days={days} compact={days.length > 14} />
       <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-hidden>
         <li className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-accent dark:bg-[var(--accent-text)]" />Cubierto</li>
