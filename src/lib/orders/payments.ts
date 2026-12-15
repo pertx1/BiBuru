@@ -34,7 +34,9 @@ export type DueOrder = {
 };
 export type Debtor = { key: string; customer: string; dueCents: number; orders: DueOrder[]; oldestDays: number };
 
-const normalizeName = (s: string | null) => (s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+/** Clave de cliente para agrupar sus pedidos: sin espacios de más ni mayúsculas. */
+export const customerKey = (s: string | null) => (s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+const normalizeName = customerKey;
 
 /** «Quién me debe»: agrupa por cliente (sin distinguir mayúsculas ni espacios), de mayor a menor deuda. */
 export function debtors(orders: DueOrder[], today: string): Debtor[] {

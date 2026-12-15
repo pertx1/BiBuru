@@ -1,3 +1,5 @@
+import { hiddenWidgetGroups } from "@/lib/features";
+import { getFeatures } from "@/lib/features-server";
 import { notFound } from "next/navigation";
 import { ArchiveButton } from "@/components/businesses/archive-button";
 import { HomeGrid } from "@/components/home/home-grid";
@@ -29,7 +31,7 @@ export default async function ResumenPage({ params, searchParams }: { params: Pr
   const nodes = renderWidgetNodes(layout, ctx, (w) => withBusiness(w, id));
   return (
     <div className="flex flex-col gap-5">
-      <HomeGrid layout={layout} nodes={nodes} businesses={ctx.businesses} businessId={id} dateLabel="Resumen"
+      <HomeGrid hiddenGroups={hiddenWidgetGroups(await getFeatures())} layout={layout} nodes={nodes} businesses={ctx.businesses} businessId={id} dateLabel="Resumen"
         toolbar={<PeriodBar period={periodKey} compare={ctx.compare} basePath={`/negocios/${id}`} />} />
       <div className="flex justify-end"><ArchiveButton id={business.id} archived={business.archived} /></div>
     </div>

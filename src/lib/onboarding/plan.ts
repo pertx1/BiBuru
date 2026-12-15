@@ -5,6 +5,7 @@
 import { addMonths } from "@/lib/dates";
 import { SEED_WIDGETS, WIDGET_BY_TYPE, type WidgetInstance } from "@/lib/home/layout";
 import type { SectionKey } from "@/lib/home/nav";
+import { SIMPLE_TABS } from "@/lib/features";
 import {
   GOAL_NETWORKS, KINDS, STATEMENTS, USE_CASES,
   type AgeRange, type AlertId, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type KindFamily, type ModuleId, type StatementId, type UseCase,
@@ -127,19 +128,21 @@ const hasAny = (m: readonly ModuleId[], ...xs: ModuleId[]) => xs.some((x) => m.i
 
 /**
  * Barra inferior para la cuenta nueva (como mucho 5; «Más» va aparte). Solo secciones que encajan con lo encendido:
- * Siempre «Ruta» tras Inicio (cuentas nuevas; al dueño no se le toca la barra). Después:
  * tienda → Negocios primero; contenido → Redes y Calendario primero; servicios → Negocios y Calendario. Sin perfil: lo personal.
+ * Cuentas que no son del dueño (`simple`, ver `src/lib/features.ts`): siempre la barra simple «Inicio · Vender · Crear · Tareas · Ruta»
+ * (sin perfil: Inicio · Tareas · Calendario · Notas · Ruta); «Más» lleva el resto. Ruta solo existe para ellas.
  */
-export function tabsFor(biz: Biz): SectionKey[] {
-  if (!biz) return ["inicio", "ruta", "tareas", "calendario", "notas"];
+export function tabsFor(biz: Biz, o: { simple?: boolean } = {}): SectionKey[] {
+  if (o.simple) return biz ? [...SIMPLE_TABS] : ["inicio", "tareas", "calendario", "notas", "ruta"];
+  if (!biz) return ["inicio", "tareas", "calendario", "notas", "ahorro"];
   const m = biz.modules;
   const money = hasAny(m, "sales", "stock", "expenses", "production");
   const pick = (xs: (SectionKey | false)[]) => Array.from(new Set(xs.filter((x): x is SectionKey => x !== false))).slice(0, 5);
   const tail: (SectionKey | false)[] = [m.includes("goals") && "objetivos", "notas"];
   switch (familyOf(biz.kind)) {
-    case "shop": return pick(["inicio", "ruta", money && "negocios", "tareas", m.includes("social") && "redes", m.includes("content") && "calendario", ...tail]);
-    case "content": return pick(["inicio", "ruta", m.includes("social") && "redes", m.includes("content") && "calendario", "tareas", money && "negocios", ...tail]);
-    default: return pick(["inicio", "ruta", money && "negocios", "tareas", "calendario", m.includes("social") && "redes", ...tail]);
+    case "shop": return pick(["inicio", money && "negocios", "tareas", m.includes("social") && "redes", m.includes("content") && "calendario", ...tail]);
+    case "content": return pick(["inicio", m.includes("social") && "redes", m.includes("content") && "calendario", "tareas", money && "negocios", ...tail]);
+    default: return pick(["inicio", money && "negocios", "tareas", "calendario", m.includes("social") && "redes", ...tail]);
   }
 }
 
@@ -173,8 +176,8 @@ export function homeLayoutFor(biz: Biz): WidgetInstance[] {
 }
 
 /** Preferencias de interfaz que se guardan al terminar. `seeded_widgets` lleva los fijos para que Inicio no los añada después. */
-export function uiPrefsFor(biz: Biz): { mobile_tabs: SectionKey[]; home_widgets: WidgetInstance[]; seeded_widgets: string[] } {
-  return { mobile_tabs: tabsFor(biz), home_widgets: homeLayoutFor(biz), seeded_widgets: SEED_WIDGETS.map((s) => s.type) };
+export function uiPrefsFor(biz: Biz, o: { simple?: boolean } = {}): { mobile_tabs: SectionKey[]; home_widgets: WidgetInstance[]; seeded_widgets: string[] } {
+  return { mobile_tabs: tabsFor(biz, o), home_widgets: homeLayoutFor(biz), seeded_widgets: SEED_WIDGETS.map((s) => s.type) };
 }
 
 /**
@@ -200,24 +203,46 @@ export function expenseCategoriesFor(kind: Kind | null, modules: readonly Module
 }
 
 /**
- * Canales de venta típicos de cada tipo. Hoy `orders.channel` es texto libre y no hay tabla de canales
- * (ver el informe): se deja la lista aquí para cuando exista dónde guardarla. Ojo: un canal con «web» marca el pedido como pagado.
+ * Canales de venta típicos de cada tipo. `orders.channel` es texto libre (sin tabla de canales): se sugieren en el formulario
+ * de pedido (`suggestChannels`). Ojo: un canal con «web» marca el pedido como pagado solo (`sync_web_payment`), así que
+ * «Web» solo se sugiere a la tienda online y a los productos digitales, donde de verdad se cobra al comprar.
  */
 const CHANNELS: Partial<Record<Kind, string[]>> = {
   online_shop: ["Web", "Instagram", "TikTok"],
   local_shop: ["En tienda", "Mercadillo", "Instagram"],
-  custom_apparel: ["Web", "Instagram", "En persona"],
+  custom_apparel: ["Instagram", "En persona", "Encargo"],
   resale: ["Vinted", "Wallapop", "En persona"],
   digital: ["Gumroad", "Hotmart", "Web"],
   custom_made: ["Instagram", "Etsy", "En persona"],
-  services: ["Recomendación", "Instagram", "Web"],
-  photo_video: ["Recomendación", "Instagram", "Web"],
+  services: ["Recomendación", "Instagram", "Correo"],
+  photo_video: ["Recomendación", "Instagram", "Correo"],
   ugc: ["Marca directa", "Agencia", "Plataforma UGC"],
-  agency: ["Recomendación", "Web"],
+  agency: ["Recomendación", "Correo"],
 };
 export function channelsFor(kind: Kind | null, modules: readonly ModuleId[]): string[] {
   if (!kind || !modules.includes("sales")) return [];
   return CHANNELS[kind] ?? [];
+}
+
+const channelSlug = (c: string) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * Canales sugeridos en el formulario de pedido: los ya usados en el negocio (en su orden, del más reciente) y después
+ * los típicos de su tipo (`businesses.kind`) que falten. Sin tipo = solo los usados. Máx. `max`.
+ */
+export function suggestChannels(used: readonly (string | null | undefined)[], kind: string | null | undefined, max = 12): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const typical = kind && (KINDS as readonly { id: string }[]).some((k) => k.id === kind) ? CHANNELS[kind as Kind] ?? [] : [];
+  for (const raw of [...used, ...typical]) {
+    const c = (raw ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
+    const key = channelSlug(c);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(c);
+    if (out.length >= max) break;
+  }
+  return out;
 }
 
 /**
@@ -288,6 +313,26 @@ export function typeDigit(current: number, key: string, max: number): number {
 }
 
 const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+/** Días de la semana de lunes a domingo, con el número de `profiles.quiet_days` (0 = domingo). */
+export const WEEK_DAYS = [
+  { n: 1, short: "L", name: "lunes" }, { n: 2, short: "M", name: "martes" }, { n: 3, short: "X", name: "miércoles" },
+  { n: 4, short: "J", name: "jueves" }, { n: 5, short: "V", name: "viernes" }, { n: 6, short: "S", name: "sábado" }, { n: 0, short: "D", name: "domingo" },
+] as const;
+
+/** Días sin avisos para guardar: ordenados y sin repetir; ninguno = null (todos los días como siempre). */
+export function normalizeQuietDays(days: readonly number[] | null | undefined): number[] | null {
+  const out = [...new Set((days ?? []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+  return out.length ? out : null;
+}
+
+/** «Sábado y domingo», «Lunes, miércoles y domingo»… (en orden de lunes a domingo). null = ninguno. */
+export function quietDaysLabel(days: readonly number[] | null | undefined): string | null {
+  const names = WEEK_DAYS.filter((d) => days?.includes(d.n)).map((d) => d.name);
+  if (!names.length) return null;
+  const txt = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
+  return txt[0].toUpperCase() + txt.slice(1);
+}
+
 /** Horas de silencio (pueden cruzar la medianoche). Inicio = fin: ninguna. */
 export function quietLength(start: string, end: string): number {
   return (((mins(end) - mins(start)) % 1440) + 1440) % 1440 / 60;

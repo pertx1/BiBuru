@@ -24,6 +24,8 @@ export type Prefs = {
   news_enabled?: boolean;
   news_time?: string;
   news_weekends?: boolean;
+  /** Días sin avisos no urgentes (0 = domingo … 6 = sábado). null/vacío = todos los días. */
+  quiet_days?: number[] | null;
 };
 
 export type Push = {
@@ -54,6 +56,15 @@ export function inQuietHours(time: string, start: string, end: string): boolean 
   const t = minutesOf(time), s = minutesOf(start), e = minutesOf(end);
   if (s === e) return false;
   return s < e ? t >= s && t < e : t >= s || t < e;
+}
+
+/**
+ * ¿Es hoy un «día sin avisos»? (`profiles.quiet_days`, 0 = domingo). Ese día no salen los avisos no urgentes
+ * (resumen diario, atrasadas y redes); los recordatorios de tareas y eventos con hora sí suenan. null = nunca.
+ */
+export function isQuietDay(date: string, quietDays: readonly number[] | null | undefined): boolean {
+  if (!quietDays?.length) return false;
+  return quietDays.includes(new Date(`${date}T12:00:00Z`).getUTCDay());
 }
 
 /** now es igual o posterior a `at`, y como máximo `windowMin` minutos después. */
@@ -126,7 +137,7 @@ export type DigestData = {
 
 /** Resumen de la mañana: tareas de hoy, eventos y atrasadas. Se envía a su hora (hasta 3 h de margen). */
 export function planDailyDigest(prefs: Prefs, now: Local, data: DigestData): Push | null {
-  if (!prefs.daily_digest_enabled) return null;
+  if (!prefs.daily_digest_enabled || isQuietDay(now.date, prefs.quiet_days)) return null;
   if (!withinWindow(now, { date: now.date, time: hm(prefs.daily_digest_time) }, 180)) return null;
   const { todayTasks, overdueCount, todayEvents } = data;
   const noDate = data.noDateCount ?? 0;
@@ -146,7 +157,7 @@ export function planDailyDigest(prefs: Prefs, now: Local, data: DigestData): Pus
 
 /** Aviso de la tarde: tareas que siguen atrasadas. */
 export function planOverdueAlert(prefs: Prefs, now: Local, overdueCount: number): Push | null {
-  if (!prefs.overdue_alert_enabled || overdueCount <= 0) return null;
+  if (!prefs.overdue_alert_enabled || overdueCount <= 0 || isQuietDay(now.date, prefs.quiet_days)) return null;
   if (!withinWindow(now, { date: now.date, time: hm(prefs.overdue_alert_time) }, 180)) return null;
   return {
     key: `overdue:${now.date}`, kind: "overdue",
@@ -213,10 +224,11 @@ export function planSavingsPush(now: Local, s: { enabled: boolean; hasJars: bool
 
 /**
  * Racha en peligro: a la hora elegida por la tarde (y hasta 2 h 30 después, sin pasar de medianoche), una vez al día, solo si hay
- * racha viva y hoy aún no se ha apuntado nada. Clave `streak:<día>`. Las horas de silencio las aplica el cron antes.
+ * racha viva y hoy aún no se ha apuntado nada. Clave `streak:<día>`. Las horas de silencio las aplica el cron antes;
+ * los «días sin avisos» (`quiet_days`) también lo callan: no es urgente.
  */
-export function planStreakPush(now: Local, s: { enabled: boolean; time: string; current: number; activeToday: boolean; freezeLeft: boolean }): Push | null {
-  if (!s.enabled || s.current <= 0 || s.activeToday) return null;
+export function planStreakPush(now: Local, s: { enabled: boolean; time: string; current: number; activeToday: boolean; freezeLeft: boolean; quietDays?: readonly number[] | null }): Push | null {
+  if (!s.enabled || s.current <= 0 || s.activeToday || isQuietDay(now.date, s.quietDays)) return null;
   if (!withinWindow(now, { date: now.date, time: hm(s.time) }, 150)) return null;
   const days = s.current === 1 ? "1 día" : `${s.current} días`;
   return {

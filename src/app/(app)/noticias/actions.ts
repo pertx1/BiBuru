@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createNote, createTask, type Actor } from "@/lib/ai/actors";
 import { getContext } from "@/lib/context";
+import { featureDenied } from "@/lib/features-server";
 import { buildSource, KIND_LABELS, type SourceKind } from "@/lib/news/sources";
 import { collectDue, collectSource, ensureNewsSetup, generateDigest, validateSource, type SourceRow } from "@/lib/news/service";
 import type { ActionResult } from "@/lib/schemas";
@@ -18,6 +19,7 @@ const actor = async (): Promise<Actor & { budgetCents: number }> => {
 
 /** «Generar ahora»: actualiza las fuentes y rehace el resumen de hoy (máx. 2 veces al día). */
 export async function generateNewsNow(): Promise<ActionResult & { items?: number }> {
+  { const denied = await featureDenied("news"); if (denied) return denied; } // Noticias: solo el dueño
   const a = await actor();
   await ensureNewsSetup(a.supabase, a.workspaceId, a.userId);
   await collectDue(a.supabase, { workspaceId: a.workspaceId, staleMinutes: 30, limit: 12 });
@@ -79,6 +81,7 @@ export async function saveNewsSettings(input: z.infer<typeof settingsSchema>): P
 const KINDS = Object.keys(KIND_LABELS) as SourceKind[];
 /** Añade una fuente tras comprobar que existe y responde. */
 export async function addNewsSource(kind: SourceKind, input: string, topicId: string | null, lang: "es" | "en" = "es"): Promise<ActionResult & { count?: number }> {
+  { const denied = await featureDenied("news"); if (denied) return denied; } // Noticias: solo el dueño
   if (!KINDS.includes(kind) || (topicId !== null && !uuid.safeParse(topicId).success) || (lang !== "es" && lang !== "en")) return { ok: false, error: "Datos no válidos" };
   const built = buildSource(kind, input, lang);
   if ("error" in built) return { ok: false, error: built.error };
@@ -118,6 +121,7 @@ export async function deleteNewsSource(id: string): Promise<ActionResult> {
 
 /** Vuelve a comprobar una fuente ahora (p. ej. una marcada como caída). */
 export async function checkNewsSource(id: string): Promise<ActionResult & { added?: number }> {
+  { const denied = await featureDenied("news"); if (denied) return denied; } // Noticias: solo el dueño
   if (!uuid.safeParse(id).success) return { ok: false, error: "Datos no válidos" };
   const a = await actor();
   const { data: s } = await a.supabase.from("news_sources").select("id, workspace_id, user_id, kind, name, url, topic_id, active, fail_count").eq("id", id).eq("workspace_id", a.workspaceId).maybeSingle();

@@ -16,6 +16,7 @@ import { PAY_CLASS, PAY_LABEL, payStatus } from "@/lib/orders/payments";
 import { ORDER_STATUSES, ORDER_STATUS_COLOR, ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/constants";
 import type { StockLinkContext } from "@/lib/stock/link";
 import type { FeeRule } from "@/lib/orders/fees";
+import type { Contact } from "@/lib/orders/reminder";
 import { cn } from "@/lib/utils";
 import { OrderForm } from "./order-form";
 import { PaymentForm } from "./order-payments";
@@ -29,7 +30,7 @@ function summary(o: Order) {
  * (en móvil, flotante sobre la barra inferior). El formulario se abre aparte (pantalla completa / panel lateral).
  * El detalle se abre con `?abrir=<id>` (lo carga el servidor con sus cobros); el pedido recién creado llega en `?nuevo=<id>`.
  */
-export function OrdersView({ businessId, orders, products, today, openOrder, highlightId, hideList = false, prefill, stock = null, feeRules = null, business = null }: {
+export function OrdersView({ businessId, orders, products, today, openOrder, highlightId, hideList = false, prefill, stock = null, feeRules = null, business = null, openContact = null, showFees = false, channels = [] }: {
   businessId: string; orders: Order[]; products: Product[]; today: string; openOrder?: OrderWithPayments | null; highlightId?: string | null; hideList?: boolean;
   /** Artículos del inventario para vincular cada línea (y descontarla del stock). */
   stock?: StockLinkContext | null;
@@ -39,6 +40,12 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
   feeRules?: FeeRule[] | null;
   /** Nombre y «Cómo pagarme» del negocio (para «Recordar pago»). */
   business?: { name: string; paymentNote: string | null } | null;
+  /** Contacto más reciente del cliente del pedido abierto (si el pedido no tiene el suyo, para «Recordar pago»). */
+  openContact?: Contact | null;
+  /** El negocio tiene comisiones por canal: cada pedido con comisión la muestra en la lista. */
+  showFees?: boolean;
+  /** Canales sugeridos en el formulario (usados en el negocio + los de su tipo). */
+  channels?: string[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -133,6 +140,7 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
                 </span>
                 <span className="truncate text-xs text-muted">{formatDate(o.order_date)} · {summary(o)}</span>
                 {(st === "partial" || st === "pending") && <span className="text-xs text-bad">Falta cobrar {formatEUR(left)}</span>}
+                {showFees && Number(o.fee_cents ?? 0) > 0 && o.status !== "cancelado" && <span className="text-xs text-muted tabular-nums">Comisión −{formatEUR(Number(o.fee_cents))} · neto {formatEUR(o.total_cents - Number(o.fee_cents))}</span>}
               </button>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 px-4 md:flex-nowrap md:px-0">
@@ -195,12 +203,12 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
 
       <Sheet open={creating} onClose={() => setCreating(false)} title="Nuevo pedido" variant="panel">
         {creating && (
-          <OrderForm key="new" businessId={businessId} order={null} products={products} stock={stock} feeRules={feeRules} today={today} prefill={prefill ?? undefined}
+          <OrderForm key="new" businessId={businessId} order={null} products={products} stock={stock} feeRules={feeRules} channels={channels} today={today} prefill={prefill ?? undefined}
             onDone={(id) => { setCreating(false); if (id) go({ nuevo: id, abrir: null }); router.refresh(); }} />
         )}
       </Sheet>
       <Sheet open={!!openOrder} onClose={closeDetail} title="Detalle del pedido" variant="panel">
-        {openOrder && <OrderForm key={openOrder.id} businessId={businessId} order={openOrder} products={products} stock={stock} feeRules={feeRules} business={business} today={today} onDone={() => { closeDetail(); router.refresh(); }} />}
+        {openOrder && <OrderForm key={openOrder.id} businessId={businessId} order={openOrder} products={products} stock={stock} feeRules={feeRules} channels={channels} business={business} contact={openContact} today={today} onDone={() => { closeDetail(); router.refresh(); }} />}
       </Sheet>
       <Sheet open={!!paying} onClose={() => setPaying(null)} title={`Añadir cobro${paying?.customer ? ` · ${paying.customer}` : ""}`}>
         {paying && <PaymentForm order={paying} today={today} onDone={() => { setPaying(null); router.refresh(); }} />}

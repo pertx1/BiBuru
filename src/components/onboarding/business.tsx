@@ -3,7 +3,7 @@
 import { Check, Ellipsis, Store } from "lucide-react";
 import { useState } from "react";
 import { SECTION_ICONS } from "@/components/layout/nav-items";
-import { SECTION_BY_KEY } from "@/lib/home/nav";
+import { SECTION_BY_KEY, type SectionKey } from "@/lib/home/nav";
 import { APPAREL_MODES, KINDS, MODULES, OFFERED_MODULES, PROFILE_COLORS, type ApparelMode, type Kind, type ModuleId } from "@/lib/onboarding/catalog";
 import { tabsFor } from "@/lib/onboarding/plan";
 import { cn } from "@/lib/utils";
@@ -143,7 +143,10 @@ export function ModulesStep({ name, kind, modules, allowProduction, onToggle, on
   const list = allowProduction ? MODULES : OFFERED_MODULES;
   const k = KINDS.find((x) => x.id === kind);
   const n = modules.length;
-  const tabs = tabsFor({ kind, modules });
+  // Solo el dueño puede encender Producción: es la misma regla que la barra simple (`featuresFor`).
+  const simple = !allowProduction;
+  const tabs = tabsFor({ kind, modules }, { simple });
+  const labelOf = (t: SectionKey) => (simple && t === "negocios" ? "Vender" : SECTION_BY_KEY.get(t)?.label ?? t);
   return (
     <Screen footer={<Primary onClick={onNext} disabled={!n}>{n ? <>Continuar · <span key={n} className="ob-roll">{n}</span> {n === 1 ? "encendida" : "encendidas"}</> : "Enciende al menos una"}</Primary>}>
       <Title align="left" sub={k ? `He encendido lo típico de ${lowerFirst(k.label)}. Toca para cambiarlo.` : "Toca para encender o apagar."}><Hl>Enciende</Hl> lo que vas a usar</Title>
@@ -168,8 +171,8 @@ export function ModulesStep({ name, kind, modules, allowProduction, onToggle, on
           {modules.map((m) => { const Icon = MODULE_ICONS[m]; return <span key={m} className="ob-saved inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-[0.8rem] font-medium"><Icon className="size-3.5 text-accent" aria-hidden />{SECTION[m]}</span>; })}
         </div>
         <p className="mt-4 text-xs text-muted">Tu barra de abajo</p>
-        <div key={tabs.join()} className="ob-drop-msg glass mt-2 flex items-center justify-around gap-0.5 rounded-full px-1.5 py-1.5" aria-label={`Tu barra de abajo: ${tabs.map((t) => SECTION_BY_KEY.get(t)?.label).join(", ")} y Más`}>
-          {[...tabs.map((t, i) => ({ l: SECTION_BY_KEY.get(t)?.label ?? t, I: SECTION_ICONS[t], on: i === 0 })), { l: "Más", I: Ellipsis, on: false }].map((t) => (
+        <div key={tabs.join()} className="ob-drop-msg glass mt-2 flex items-center justify-around gap-0.5 rounded-full px-1.5 py-1.5" aria-label={`Tu barra de abajo: ${tabs.map(labelOf).join(", ")} y Más`}>
+          {[...tabs.map((t, i) => ({ l: labelOf(t), I: simple && t === "negocios" ? Store : SECTION_ICONS[t], on: i === 0 })), { l: "Más", I: Ellipsis, on: false }].map((t) => (
             <span key={t.l} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-1 py-1 text-[0.62rem]", t.on ? "key-primary text-white" : "text-muted")} aria-hidden><t.I className="size-4" /><span className="max-w-full truncate">{t.l}</span></span>
           ))}
         </div>

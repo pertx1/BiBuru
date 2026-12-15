@@ -6,11 +6,30 @@ import { Plus, Search } from "lucide-react";
 import { useCapture } from "@/components/capture/capture-provider";
 import { OPEN_SEARCH_EVENT } from "@/components/search/search-palette";
 import { cn } from "@/lib/utils";
-import { isActive, rutaSidebarItem, sidebarItems } from "./nav-items";
+import type { SectionView } from "@/lib/features";
+import { isActive, toNavItem, type NavItem } from "./nav-items";
 
-export function Sidebar({ inboxCount, showRuta = false }: { inboxCount: number; showRuta?: boolean }) {
+function Item({ item: { href, label, icon: Icon, match }, pathname, inboxCount }: { item: NavItem; pathname: string; inboxCount: number }) {
+  const active = isActive(pathname, href, match);
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex min-h-9 items-center gap-3 rounded-full px-3 text-sm font-medium text-muted hover:bg-fill hover:text-foreground",
+        active && "key-primary text-accent-foreground hover:bg-transparent hover:text-accent-foreground",
+      )}
+    >
+      <Icon className="size-4" strokeWidth={1.5} aria-hidden />
+      <span className="flex-1">{label}</span>
+      {href === "/bandeja" && inboxCount > 0 && <span className="rounded-full bg-accent px-1.5 font-mono text-xs text-accent-foreground ring-1 ring-white/40">{inboxCount}</span>}
+    </Link>
+  );
+}
+
+/** Barra lateral de escritorio. Las secciones llegan ya calculadas para esta cuenta (`sidebarFor`); `secondary` solo en la barra simple. */
+export function Sidebar({ inboxCount, primary, secondary }: { inboxCount: number; primary: SectionView[]; secondary: SectionView[] }) {
   const pathname = usePathname();
-  const items = showRuta ? [sidebarItems[0], rutaSidebarItem, ...sidebarItems.slice(1)] : sidebarItems;
   const capture = useCapture();
   return (
     <aside className="glass sticky top-3 m-3 hidden h-[calc(100dvh-1.5rem)] w-60 shrink-0 flex-col gap-3 overflow-y-auto rounded-[24px] p-3 text-nav-foreground md:flex">
@@ -32,21 +51,11 @@ export function Sidebar({ inboxCount, showRuta = false }: { inboxCount: number; 
         <kbd className="rounded-md border border-border px-1.5 font-mono text-xs">Ctrl K</kbd>
       </button>
       <nav className="flex flex-col gap-0.5" aria-label="Secciones">
-        {items.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={isActive(pathname, href) ? "page" : undefined}
-            className={cn(
-              "flex min-h-9 items-center gap-3 rounded-full px-3 text-sm font-medium text-muted hover:bg-fill hover:text-foreground",
-              isActive(pathname, href) && "key-primary text-accent-foreground hover:bg-transparent hover:text-accent-foreground",
-            )}
-          >
-            <Icon className="size-4" strokeWidth={1.5} aria-hidden />
-            <span className="flex-1">{label}</span>
-            {href === "/bandeja" && inboxCount > 0 && <span className="rounded-full bg-accent px-1.5 font-mono text-xs text-accent-foreground ring-1 ring-white/40">{inboxCount}</span>}
-          </Link>
-        ))}
+        {primary.map((s) => <Item key={s.key} item={toNavItem(s)} pathname={pathname} inboxCount={inboxCount} />)}
+        {secondary.length > 0 && <>
+          <p className="mt-3 px-3 pb-1 text-xs font-medium text-muted">Más</p>
+          {secondary.map((s) => <Item key={s.key} item={toNavItem(s)} pathname={pathname} inboxCount={inboxCount} />)}
+        </>}
       </nav>
     </aside>
   );

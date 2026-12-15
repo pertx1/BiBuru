@@ -490,7 +490,7 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - `.dark:not(html)` re-deriva las variables de la app: un bloque `.dark` dentro de la página en claro heredaba los valores de `:root` y el texto salía oscuro sobre noche.
 - Pendiente:
   - Rachas de verdad.
-  - Días de silencio (068): solo se guardan las horas.
+  - ~~Días de silencio (068): solo se guardan las horas.~~ Hecho el 16/12 (`profiles.quiet_days`).
   - Barra inferior según los módulos.
   - Chips de periodo del teclado (055).
   - El ticket medio de 30 € de las equivalencias es una suposición fija (`AVG_TICKET_EUR`).
@@ -504,10 +504,58 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - Descansos por persona (no por espacio): descansa quien descansa. La publicación asistida se aplaza, no se salta.
 - Contador DAC7 descartado por ahora (a petición).
 
+## Vuelve la descarga de vídeos de TikTok, solo para el dueño (16/12)
+- A petición del dueño («da igual que no sea legal del todo»): se recupera lo quitado el 14/12 (commit 12402ed). Con su cuenta, el análisis baja
+  el vídeo (página pública con cookies → respaldo tikwm.com) y la IA lo ve entero; si falla, sigue como el 14/12 (oEmbed: título, autor, portada + «Subir el vídeo»).
+- Solo el dueño: `isOwner()` con sesión; en el cron y en segundo plano, `isOwnerEmail` con el correo del usuario (`auth.admin.getUserById`, 10 min en memoria).
+  Las demás cuentas siguen con la vía oficial: así una app que se venda no baja vídeos de TikTok de nadie más.
+- Interruptor: `TIKTOK_DOWNLOAD=off` lo apaga del todo; `TIKTOK_FETCH_FALLBACK=off` quita solo tikwm. Mismas protecciones que antes (solo https a
+  TikTok/sus CDN/tikwm, comprobado en cada redirección; máx. 50 MB; 12 s la página, 30 s el vídeo).
+- El cron vuelve a poner en cola, de 5 en 5 y una sola vez, los TikTok del dueño analizados solo con texto (`tiktok_fetch` null u «ok» sin vídeo completo);
+  tras intentarlo queda «ok» (con vídeo) o «failed» (no se repite; en la ficha, «Reintentar con el vídeo»).
+- Riesgo asumido: va contra las condiciones de TikTok (pueden bloquear la IP de Vercel o cambiar la página; tikwm es un tercero sin garantías).
+  `scripts/e2e/tiktok-video.mjs` vuelve (el usuario de prueba es dueño).
+
+### 16/12 · Pendientes: contraste en Noche, recordar pago, comisiones, canales, «Sobre ti» y días sin avisos
+- Contraste en Noche medido sobre los colores COMPUESTOS (fondo + desenfoque + `saturate` + cristal), no sobre los tokens sueltos: con el
+  cristal blanco al 7 % y `saturate(2)`, la tarjeta más azul (móvil, arriba a la derecha) quedaba en ~rgb(45 128 255) y ni el texto principal pasaba.
+  - Arreglo solo con tokens de Noche (`--dk-*`): cristal oscuro `rgb(14 30 92 / .36)` (el que ya decía el diseño), `--glass-saturate` 1,2, la luz blanca
+    del fondo al 10 % (`--glow-white`, en Noche era una mancha gris) y «Agua» algo más honda. Texto: muted `#c0cded`, error `#ffb0b3`, acento `#b1ceff`, verde `#74e4be`.
+  - Peor caso tras el cambio: error 4,6:1, muted 5,0:1 (también sobre el fondo sin tarjeta). El claro no cambia (mismos valores con los tokens nuevos).
+  - El botón «Borrar definitivamente» (`bg-danger`) lleva texto oscuro en Noche: el blanco sobre el rojo claro no se leía.
+- Recordar pago desde el detalle: si al pedido le falta teléfono, Instagram o correo, se toma el más reciente de otros pedidos del mismo cliente
+  (`customerContact`, misma clave de cliente que «Quién me debe»), campo a campo. No se escribe nada en el pedido.
+- Comisiones: con reglas en el negocio, la barra de totales sale también sin filtros (todos los pedidos) y cada pedido con comisión la enseña con su neto.
+  El CSV añade «Comisión» solo si el negocio tiene reglas: sin reglas el CSV de siempre (Akerra no cambia).
+- Canales sugeridos en el pedido (`suggestChannels`): primero los ya usados en el negocio, después los del tipo que falten. Sin tabla nueva.
+  «Web» solo para tienda online y digitales, porque un canal con «web» marca el pedido como pagado; a los demás se les sugiere «Correo» / «Encargo».
+- Ajustes › Cuenta › «Sobre ti»: edad y «¿Por dónde nos conociste?» (opcionales, `saveAboutYou` con Zod).
+- Días sin avisos (068): `profiles.quiet_days smallint[]` (0 = domingo, null = como siempre). Esos días no salen el resumen diario, las atrasadas ni
+  los avisos de redes; los recordatorios de tareas y eventos con hora sí. Se eligen en la pantalla de silencio del onboarding y en Ajustes › Avisos.
+  Noticias, revisiones y el aviso de ahorro no cambian (tienen su propio día u horario).
+
+### 16/12 · Versión simple para las cuentas que no son del dueño
+- Una sola regla, pura y con tests: `featuresFor({ owner })` en `src/lib/features.ts`. El servidor la calcula con `getFeatures()` (correo del JWT, sin otra llamada); el navegador recibe las listas ya hechas.
+- El dueño no ve ningún cambio: mismas secciones, nombres, orden de la barra lateral, barra por defecto, «Más», widgets y Ajustes (lo comprueban los tests).
+- Otras cuentas: sin Noticias, Favoritos de vídeos, Widgets de iPhone, Conector de Claude ni Proyectos. Nada se borra: solo se oculta.
+  - Las URLs las redirige el proxy (a Inicio; `/api/google` a Ajustes). Las acciones que crean o gastan IA lo comprueban (`featureDenied`).
+  - Las claves ya creadas (widget, atajo, Claude) dejan de valer para esas cuentas; los crons de Noticias y Vídeos solo trabajan para el dueño.
+  - Para saber qué ids son del dueño sin sesión: `owner_user_ids(correos)` (solo service_role, devuelve ids, nunca correos) con caché de 10 min.
+  - El conector de Claude no se desconecta si la comprobación falla por la base de datos (como con la clave).
+- Barra simple «Inicio · Vender · Crear · Tareas · Más».
+  - Vender = Negocios con otro nombre e icono (no hay página nueva).
+  - Crear = nueva clave de sección (`crear`) que abre Redes y está activa también en Calendario; arriba de las dos, «Contenido | Calendario».
+  - «Más» no repite lo que ya va dentro de una pestaña. En escritorio, las 4 arriba y el resto bajo «Más».
+- No se pisa lo elegido: una barra guardada se respeta quitando lo oculto; si no queda nada, la simple. El onboarding de una cuenta que no es del dueño guarda la barra simple (`tabsFor(biz, { simple })`).
+- Pendiente: la búsqueda del Asistente (chat) aún puede citar vídeos antiguos; el módulo de producción ya era del dueño (Facturas y PROFITY, sin cambios).
+
 ### 16/12 · Ruta, racha real y tarjeta «Mis números»
 - La ruta se elige por el tipo y la etapa del negocio principal, y se puede cambiar. Las misiones van por id: lo hecho en una ruta cuenta en otra.
 - Misiones automáticas por recuentos (`ruta_facts`) que se guardan con su día: no se desmarcan si luego baja el recuento (borrar un gasto no te quita la misión).
 - Racha: un congelador por semana natural, no acumulable. Hoy sin actividad = «en peligro», no rota. Las tareas completadas cuentan para quien las creó (no hay `completed_by`).
-- El dueño no recibe nada automático (ni widget ni pestaña). El aviso de racha nace apagado en cuentas antiguas y encendido en las nuevas.
+- El dueño no ve la Ruta (encaja en `featuresFor`: `ruta = !owner`); el aviso de racha nace apagado en cuentas antiguas y encendido en las nuevas.
+- Otras cuentas: Ruta como quinta pestaña de la barra simple (5 + «Más», el máximo), la última para que con el botón + pase sola a «Más».
+  Se prefirió a dejarla solo en «Más» porque la racha pide abrirla a diario; en Inicio, además, el widget va arriba.
+- El aviso de racha se calla en los «días sin avisos» (`quiet_days`): no es urgente, aunque ese día se pueda gastar el congelador.
 - Tarjeta con next/og en el servidor (no canvas): mismo aspecto en todos los móviles. Privacidad por defecto: sin nombre del negocio; opción de ocultar importes.
 - Guías al estilo PERTX: pasos concretos y números sinceros, sin promesas de dinero fácil.

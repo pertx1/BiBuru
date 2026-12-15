@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addMinutes, eventOccurrences, inQuietHours, planDailyDigest, planEventReminders, planOverdueAlert, planStreakPush, planTaskPushes, planWeeklyReview, type Local, type Prefs,
+  addMinutes, eventOccurrences, inQuietHours, isQuietDay, planDailyDigest, planEventReminders, planOverdueAlert, planStreakPush, planTaskPushes, planWeeklyReview, type Local, type Prefs,
 } from "./planning";
 
 const prefs: Prefs = {
@@ -115,10 +115,39 @@ describe("racha en peligro", () => {
     expect(planStreakPush(L("2026-12-15", "21:00"), { ...base, activeToday: true })).toBeNull();
     expect(planStreakPush(L("2026-12-15", "21:00"), { ...base, current: 0 })).toBeNull();
     expect(planStreakPush(L("2026-12-15", "21:00"), { ...base, enabled: false })).toBeNull();
+    expect(planStreakPush(L("2026-12-15", "21:00"), { ...base, quietDays: [2] })).toBeNull(); // martes = día sin avisos
+    expect(planStreakPush(L("2026-12-15", "21:00"), { ...base, quietDays: [0] })).not.toBeNull();
   });
   it("sin congelador, el texto lo dice; 1 día en singular", () => {
     const n = planStreakPush(L("2026-12-15", "21:00"), { ...base, current: 1, freezeLeft: false })!;
     expect(n.title).toBe("Tu racha de 1 día está en peligro");
     expect(n.body).toContain("Ya gastaste el congelador");
+  });
+});
+
+describe("días sin avisos (quiet_days, 0 = domingo)", () => {
+  const data = { todayTasks: [{ title: "Llamar", due_time: "09:00" }], overdueCount: 2, todayEvents: [] };
+  const weekend = { ...prefs, quiet_days: [6, 0] };
+  it("isQuietDay: null o vacío = nunca; cuenta el día de la semana local", () => {
+    expect(isQuietDay("2026-10-10", null)).toBe(false);
+    expect(isQuietDay("2026-10-10", [])).toBe(false);
+    expect(isQuietDay("2026-10-10", [6, 0])).toBe(true);  // sábado
+    expect(isQuietDay("2026-10-11", [6, 0])).toBe(true);  // domingo
+    expect(isQuietDay("2026-10-12", [6, 0])).toBe(false); // lunes
+  });
+  it("sin días elegidos no cambia nada", () => {
+    expect(planDailyDigest({ ...prefs, quiet_days: null }, L("2026-10-10", "08:00"), data)).toEqual(planDailyDigest(prefs, L("2026-10-10", "08:00"), data));
+    expect(planOverdueAlert({ ...prefs, quiet_days: null }, L("2026-10-10", "17:00"), 2)).not.toBeNull();
+  });
+  it("ese día no salen el resumen ni las atrasadas; el resto de días sí", () => {
+    expect(planDailyDigest(weekend, L("2026-10-10", "08:00"), data)).toBeNull();
+    expect(planOverdueAlert(weekend, L("2026-10-11", "17:00"), 2)).toBeNull();
+    expect(planDailyDigest(weekend, L("2026-10-12", "08:00"), data)).not.toBeNull();
+    expect(planOverdueAlert(weekend, L("2026-10-12", "17:00"), 2)).not.toBeNull();
+  });
+  it("los recordatorios de tareas con hora sí suenan ese día", () => {
+    const now = new Date("2026-10-10T08:00:00Z"); // sábado, 10:00 en Madrid
+    const t = { id: "t1", title: "Recoger pedido", due_date: "2026-10-10", due_time: "10:00", remind_at: "2026-10-10T08:00:00.000Z" };
+    expect(planTaskPushes([t], "Europe/Madrid", now).pushes).toHaveLength(1);
   });
 });

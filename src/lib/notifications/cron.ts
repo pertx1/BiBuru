@@ -113,12 +113,12 @@ export async function runReminders(admin: AdminClient, send: Sender, now: Date =
     }
 
     // Racha en peligro: solo en su ventana de la tarde y a quien tiene una ruta empezada (las cuentas de antes lo tienen apagado).
-    const streakProbe = planStreakPush(local, { enabled: p.streak_alert_enabled === true, time: p.streak_alert_time ?? "20:30", current: 1, activeToday: false, freezeLeft: true });
+    const streakProbe = planStreakPush(local, { enabled: p.streak_alert_enabled === true, time: p.streak_alert_time ?? "20:30", current: 1, activeToday: false, freezeLeft: true, quietDays: p.quiet_days });
     if (streakProbe) {
       const { data: rp } = await admin.from("ruta_progress").select("missions").eq("user_id", p.user_id).eq("workspace_id", ws).maybeSingle();
       if (rp) {
         const st = await loadStreak({ db: admin, workspaceId: ws, userId: p.user_id, timezone: p.timezone }, local.date, normalizeDone(rp.missions)).catch(() => null);
-        const n = st && planStreakPush(local, { enabled: true, time: p.streak_alert_time ?? "20:30", current: st.current, activeToday: st.activeToday, freezeLeft: st.freezeLeft });
+        const n = st && planStreakPush(local, { enabled: true, time: p.streak_alert_time ?? "20:30", current: st.current, activeToday: st.activeToday, freezeLeft: st.freezeLeft, quietDays: p.quiet_days });
         if (n) pushes.push(n);
       }
     }

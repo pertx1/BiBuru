@@ -4,7 +4,7 @@ import { getContext } from "@/lib/context";
 import { isOwner } from "@/lib/owner-server";
 import { KINDS } from "@/lib/onboarding/catalog";
 import { formatDate, todayISO } from "@/lib/dates";
-import { expenseCategoriesFor, firstSteps, goalFor, letterDate, needsBusiness, uiPrefsFor } from "@/lib/onboarding/plan";
+import { expenseCategoriesFor, firstSteps, goalFor, letterDate, needsBusiness, normalizeQuietDays, uiPrefsFor } from "@/lib/onboarding/plan";
 import { answersSchema, progressSchema } from "@/lib/onboarding/schema";
 import type { Stage } from "@/lib/onboarding/catalog";
 import { routeFor } from "@/lib/ruta/catalog";
@@ -44,7 +44,10 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
     daily_digest_enabled: a.alerts.digest, task_reminders_enabled: a.alerts.tasks,
     overdue_alert_enabled: a.alerts.overdue, social_alerts_enabled: a.alerts.social,
   } : {};
-  const quiet = a.quiet ? { quiet_hours_start: a.quiet.start, quiet_hours_end: a.quiet.end } : {};
+  const quiet = {
+    ...(a.quiet ? { quiet_hours_start: a.quiet.start, quiet_hours_end: a.quiet.end } : {}),
+    ...(a.quietDays ? { quiet_days: normalizeQuietDays(a.quietDays) } : {}),
+  };
   // Edad y origen: se pueden saltar (null). El texto de «Otro» solo si eligió «Otro».
   const about = {
     age_range: a.ageRange ?? null, heard_from: a.heardFrom ?? null,
@@ -101,7 +104,8 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
     }
 
     // La app se adapta: barra inferior e Inicio según el tipo y lo encendido. Solo esta cuenta nueva y sin pisar nada guardado.
-    const ui = uiPrefsFor(adapt);
+    // Cuentas que no son del dueño: barra simple «Inicio · Vender · Crear · Tareas · Más» (ver `src/lib/features.ts`).
+    const ui = uiPrefsFor(adapt, { simple: !(await isOwner()) });
     const { error: uiErr } = await supabase.from("user_ui_prefs").upsert(
       { user_id: userId, workspace_id: workspaceId, mobile_tabs: ui.mobile_tabs, home_widgets: ui.home_widgets as unknown as Json, seeded_widgets: ui.seeded_widgets },
       { onConflict: "user_id,workspace_id", ignoreDuplicates: true },

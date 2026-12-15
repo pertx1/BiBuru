@@ -1,3 +1,5 @@
+import { hiddenWidgetGroups } from "@/lib/features";
+import { getFeatures } from "@/lib/features-server";
 import { HomeGrid } from "@/components/home/home-grid";
 import { PeriodBar } from "@/components/home/period-bar";
 import { renderWidgetNodes } from "@/components/home/render-nodes";
@@ -25,7 +27,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <div className="flex flex-col gap-3">
       <BudgetBanner />
-      <HomeGrid layout={layout} nodes={nodes} businesses={ctx.businesses} dateLabel={dateLabel} toolbar={<PeriodBar period={periodKey} compare={ctx.compare} />} />
+      <HomeGrid hiddenGroups={hiddenWidgetGroups(await getFeatures())} layout={layout} nodes={nodes} businesses={ctx.businesses} dateLabel={dateLabel} toolbar={<PeriodBar period={periodKey} compare={ctx.compare} />} />
     </div>
   );
 }

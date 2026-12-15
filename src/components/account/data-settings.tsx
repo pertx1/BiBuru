@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 const SETS = [["pedidos", "Pedidos"], ["lineas", "Líneas de pedido"], ["gastos", "Gastos"], ["ingresos", "Ingresos"], ["tareas", "Tareas"], ["notas", "Notas"], ["videos", "Vídeos"]] as const;
 
 /** Exportación de datos y borrado de cuenta. */
-export function DataSettings({ email }: { email: string }) {
+/** `videos`: el CSV de vídeos solo sale a quien tiene Favoritos (el dueño); el JSON completo lo lleva todo igual. */
+export function DataSettings({ email, videos = true }: { email: string; videos?: boolean }) {
   const [confirm, setConfirm] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -20,7 +21,7 @@ export function DataSettings({ email }: { email: string }) {
         <p className="mb-2 text-muted">Tus datos son tuyos. Descárgalos cuando quieras.</p>
         <a href="/api/export?formato=json" download className={link}><Download className="size-4" aria-hidden /> Todo (JSON)</a>
         <p className="mb-1 mt-3 font-medium">Para Excel (CSV)</p>
-        <div className="flex flex-wrap gap-2">{SETS.map(([k, l]) => <a key={k} href={`/api/export?formato=csv&conjunto=${k}`} download className={link}>{l}</a>)}</div>
+        <div className="flex flex-wrap gap-2">{SETS.filter(([k]) => videos || k !== "videos").map(([k, l]) => <a key={k} href={`/api/export?formato=csv&conjunto=${k}`} download className={link}>{l}</a>)}</div>
       </div>
       <details className="rounded-xl border border-danger/40 p-3">
         <summary className="min-h-11 md:min-h-9 cursor-pointer font-medium text-danger">Borrar mi cuenta y todos mis datos</summary>
@@ -28,7 +29,7 @@ export function DataSettings({ email }: { email: string }) {
  if (r.ok) window.location.assign("/login"); else setMsg(r.error); }); }}>
           <p className="text-muted">Se borra todo para siempre: negocios, pedidos, gastos, notas, tareas, vídeos y tickets. <strong>No se puede deshacer.</strong> Descarga antes una copia. Escribe <strong>{email}</strong> para confirmar.</p>
           <Input type="email" autoComplete="off" aria-label="Escribe tu correo para confirmar" value={confirm} onChange={(e) => { setConfirm(e.target.value); setMsg(null); }} placeholder={email} />
-          <Button type="submit" disabled={pending || confirm.trim().toLowerCase() !== email.toLowerCase()} className="self-start bg-danger text-white">{pending ? "Borrando…" : "Borrar definitivamente"}</Button>
+          <Button type="submit" disabled={pending || confirm.trim().toLowerCase() !== email.toLowerCase()} className="self-start bg-danger text-white dark:text-background">{pending ? "Borrando…" : "Borrar definitivamente"}</Button>
           {msg && <p role="alert" className="text-danger">{msg}</p>}
         </form>
       </details>

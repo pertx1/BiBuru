@@ -5,7 +5,7 @@ import { AGE_RANGE_IDS, HEARD_FROM_IDS, KIND_IDS, KINDS, type Kind } from "./cat
 import {
   channelsFor, chapterOf, chaptersFor, clampGoal, expenseCategoriesFor, familyOf, firstName, firstSteps, goalEquivalents, goalFor, homeLayoutFor, inQuiet,
   letterDate, modulesFor, needsBusiness, progressOf, quietLength, shiftTime, sliderToValue, stepsFor, suggestKind, tabsFor, typeDigit, uiPrefsFor,
-  understood, valueToSlider,
+  normalizeQuietDays, quietDaysLabel, suggestChannels, understood, valueToSlider,
 } from "./plan";
 
 describe("onboarding · propuesta", () => {
@@ -175,15 +175,21 @@ describe("onboarding · preguntas y tipos nuevos (16/12)", () => {
     for (const k of KIND_IDS) {
       const t = tabsFor({ kind: k, modules: modulesFor(k) });
       expect(normalizeTabs(t)).toEqual(t);
-      expect(t.slice(0, 2)).toEqual(["inicio", "ruta"]);
+      expect(t).not.toContain("ruta");
       expect(t).toContain("tareas");
     }
-    expect(tabsFor({ kind: "resale", modules: modulesFor("resale") }).slice(0, 3)).toEqual(["inicio", "ruta", "negocios"]);
-    expect(tabsFor({ kind: "creator", modules: modulesFor("creator") }).slice(0, 4)).toEqual(["inicio", "ruta", "redes", "calendario"]);
+    expect(tabsFor({ kind: "resale", modules: modulesFor("resale") }).slice(0, 2)).toEqual(["inicio", "negocios"]);
+    expect(tabsFor({ kind: "creator", modules: modulesFor("creator") }).slice(0, 3)).toEqual(["inicio", "redes", "calendario"]);
     expect(tabsFor({ kind: "photo_video", modules: modulesFor("photo_video") })).toContain("calendario");
     expect(tabsFor({ kind: "personal_brand", modules: modulesFor("personal_brand") })).not.toContain("negocios");
     expect(tabsFor({ kind: "resale", modules: ["sales", "goals"] })).not.toContain("redes");
-    expect(tabsFor(null)).toEqual(["inicio", "ruta", "tareas", "calendario", "notas"]);
+    expect(tabsFor(null)).toEqual(["inicio", "tareas", "calendario", "notas", "ahorro"]);
+  });
+  it("cuentas que no son del dueño: barra simple «Inicio · Vender · Crear · Tareas · Ruta» (sin perfil, lo personal)", () => {
+    expect(tabsFor({ kind: "resale", modules: modulesFor("resale") }, { simple: true })).toEqual(["inicio", "negocios", "crear", "tareas", "ruta"]);
+    expect(tabsFor({ kind: "creator", modules: modulesFor("creator") }, { simple: true })).toEqual(["inicio", "negocios", "crear", "tareas", "ruta"]);
+    expect(tabsFor(null, { simple: true })).toEqual(["inicio", "tareas", "calendario", "notas", "ruta"]);
+    expect(uiPrefsFor({ kind: "resale", modules: modulesFor("resale") }, { simple: true }).mobile_tabs).toEqual(["inicio", "negocios", "crear", "tareas", "ruta"]);
   });
 
   it("Inicio: widgets del catálogo, sin repetir y según el tipo", () => {
@@ -228,5 +234,34 @@ describe("onboarding · preguntas y tipos nuevos (16/12)", () => {
     expect(channelsFor("resale", modulesFor("resale"))).toEqual(["Vinted", "Wallapop", "En persona"]);
     expect(channelsFor("digital", modulesFor("digital"))).toEqual(["Gumroad", "Hotmart", "Web"]);
     expect(channelsFor("creator", modulesFor("creator"))).toEqual([]);
+  });
+  it("«Web» (que marca el pedido como pagado) solo se sugiere a tienda online y digitales", () => {
+    for (const k of KIND_IDS) {
+      const hasWeb = channelsFor(k, modulesFor(k)).some((c) => /web/i.test(c));
+      expect(hasWeb, k).toBe(k === "online_shop" || k === "digital");
+    }
+  });
+  it("canales sugeridos en el pedido: los usados primero y luego los del tipo que falten", () => {
+    expect(suggestChannels(["Instagram", " vinted ", null, ""], "resale")).toEqual(["Instagram", "vinted", "Wallapop", "En persona"]);
+    expect(suggestChannels(["Wallapop"], null)).toEqual(["Wallapop"]);
+    expect(suggestChannels([], "creator")).toEqual([]);
+    expect(suggestChannels([], "inventado")).toEqual([]);
+    expect(suggestChannels(["Recomendacion"], "services")).toEqual(["Recomendacion", "Instagram", "Correo"]);
+    expect(suggestChannels(["a", "b", "c"], "online_shop", 4)).toEqual(["a", "b", "c", "Web"]);
+  });
+});
+
+describe("onboarding · días sin avisos", () => {
+  it("se guardan ordenados, sin repetir; ninguno = null", () => {
+    expect(normalizeQuietDays([0, 6, 6])).toEqual([0, 6]);
+    expect(normalizeQuietDays([])).toBeNull();
+    expect(normalizeQuietDays(null)).toBeNull();
+    expect(normalizeQuietDays([7, -1, 1.5, 3])).toEqual([3]);
+  });
+  it("texto de lunes a domingo", () => {
+    expect(quietDaysLabel([0, 6])).toBe("Sábado y domingo");
+    expect(quietDaysLabel([0, 1, 3])).toBe("Lunes, miércoles y domingo");
+    expect(quietDaysLabel([5])).toBe("Viernes");
+    expect(quietDaysLabel(null)).toBeNull();
   });
 });

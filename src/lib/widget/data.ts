@@ -1,4 +1,5 @@
 import "server-only";
+import { isOwnerUserId } from "@/lib/owner-admin";
 import { createHash, randomBytes } from "node:crypto";
 import { nowLocal, startOfMonth } from "@/lib/dates";
 import type { AdminClient } from "@/lib/supabase/admin";
@@ -22,6 +23,8 @@ export type WidgetData = {
 export async function widgetData(admin: AdminClient, token: string): Promise<WidgetData | null> {
   const { data: t } = await admin.from("widget_tokens").select("id, user_id, workspace_id").eq("token_hash", hashWidgetToken(token)).maybeSingle();
   if (!t) return null;
+  // Los widgets de iPhone son solo del dueño (`featuresFor`): para otras cuentas la clave no vale.
+  if (!(await isOwnerUserId(admin, t.user_id))) return null;
   const ws = t.workspace_id;
   const { data: p } = await admin.from("profiles").select("timezone").eq("user_id", t.user_id).maybeSingle();
   const today = nowLocal(new Date(), p?.timezone ?? "Europe/Madrid").date;

@@ -36,6 +36,7 @@ export type Initial = {
   heardFromOther: string;
   digestTime: string;
   quiet: { start: string; end: string };
+  quietDays: number[];
   today: string; // ISO, Europe/Madrid
 };
 
@@ -68,6 +69,7 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
     digestTime: initial.digestTime,
     alerts: { digest: true, tasks: true, overdue: true, social: false },
     quiet: initial.quiet,
+    quietDays: initial.quietDays,
   });
   const [letter, setLetter] = useState("");
   const [pledged, setPledged] = useState(false);
@@ -220,7 +222,7 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
               name: name.trim(), useCases, stage, statements, digestTime: notify.digestTime,
               business: withBiz ? { name: biz ?? "Mi negocio", kind, color, modules, apparelMode: kind === "custom_apparel" ? apparelMode : null } : null,
               goal: goalSpec ? goal : null, goalNetwork: goalSpec?.type === "followers" ? network : null,
-              alerts: notify.alerts as Record<AlertId, boolean>, quiet: notify.quiet, letter: letter.trim() || null, pledged, streak: streakOn,
+              alerts: notify.alerts as Record<AlertId, boolean>, quiet: notify.quiet, quietDays: notify.quietDays, letter: letter.trim() || null, pledged, streak: streakOn,
               ageRange, heardFrom, heardFromOther: heardFrom === "other" ? heardOther.trim() || null : null,
             })}
             onDone={(items) => { setCreated(items); go("done"); }} />

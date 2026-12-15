@@ -29,6 +29,10 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/login/actions";
 import { isOwnerEmail } from "@/lib/owner";
+import { AboutYouForm } from "@/components/account/about-you";
+import { AGE_RANGE_IDS, HEARD_FROM_IDS, type AgeRange, type HeardFrom } from "@/lib/onboarding/catalog";
+import { defaultTabsFor, sectionsFor } from "@/lib/features";
+import { getFeatures } from "@/lib/features-server";
 
 export const metadata = { title: "Ajustes" };
 
@@ -76,7 +80,9 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
-  const owner = isOwnerEmail(auth.user?.email);
+  // Lo que solo tiene el dueño (Noticias, vídeos, Claude, widgets de iPhone, asistente y PROFITY) no sale en otras cuentas.
+  const f = await getFeatures();
+  const advanced = f.claude || f.iphoneWidgets || f.ownerTools;
   const { data: profile } = await supabase
     .from("profiles")
     .select("*")
@@ -84,14 +90,15 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
 
   const { data: devices } = await supabase.from("push_subscriptions").select("id, endpoint, user_agent, created_at, last_success_at").order("created_at");
   const p = profile;
-  const { data: integ } = await supabase.from("integrations").select("account_email, last_sync_at, last_sync_error, last_sync_added, sync_likes, sync_playlists").eq("provider", "google").maybeSingle();
   const ctx = await getContext();
-  await ensureNewsSetup(supabase, ctx.workspaceId, ctx.userId);
-  const [{ data: newsTopics }, { data: newsSources }] = await Promise.all([
+  const none = { data: null };
+  const { data: integ } = f.favorites ? await supabase.from("integrations").select("account_email, last_sync_at, last_sync_error, last_sync_added, sync_likes, sync_playlists").eq("provider", "google").maybeSingle() : none;
+  if (f.news) await ensureNewsSetup(supabase, ctx.workspaceId, ctx.userId);
+  const [{ data: newsTopics }, { data: newsSources }] = f.news ? await Promise.all([
     supabase.from("news_topics").select("id, name, description, keywords, color, active").eq("workspace_id", ctx.workspaceId).order("sort_order"),
     supabase.from("news_sources").select("id, kind, name, handle, topic_id, active, status, last_error, last_checked_at, preset").eq("workspace_id", ctx.workspaceId).order("created_at"),
-  ]);
-  const { data: feeds } = await supabase.from("youtube_feeds").select("id, title, last_checked_at, last_error, last_added").eq("workspace_id", ctx.workspaceId).order("created_at");
+  ]) : [none, none];
+  const { data: feeds } = f.favorites ? await supabase.from("youtube_feeds").select("id, title, last_checked_at, last_error, last_added").eq("workspace_id", ctx.workspaceId).order("created_at") : none;
   const budgetCents = p?.ai_monthly_budget_cents ?? 1000;
   const budget = await getBudget({ supabase: ctx.supabase, workspaceId: ctx.workspaceId, timezone: ctx.timezone, budgetCents });
   const { data: bizRows } = await supabase.from("businesses").select("id, name").eq("workspace_id", ctx.workspaceId).eq("archived", false).order("name");
@@ -108,7 +115,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
     <>
       <PageHeader title="Ajustes" />
       <nav aria-label="Secciones de Ajustes" className="mb-4 flex max-w-xl flex-wrap gap-2">
-        {GROUPS.map((g) => (
+        {GROUPS.filter((g) => g.id !== "avanzado" || advanced).map((g) => (
           <a key={g.id} href={`#${g.id}`} className="inline-flex min-h-11 items-center rounded-full bg-fill px-3 text-sm md:min-h-8">{g.label}</a>
         ))}
       </nav>
@@ -124,7 +131,16 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
               <dd>{((profile?.ai_monthly_budget_cents ?? 1000) / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })} / mes</dd>
             </dl>
           </Section>
-          <Section title="Tus datos"><DataSettings email={auth.user?.email ?? ""} /></Section>
+          {p && (
+            <Section title="Sobre ti (opcional)">
+              <AboutYouForm initial={{
+                age_range: (AGE_RANGE_IDS as string[]).includes(p.age_range ?? "") ? (p.age_range as AgeRange) : null,
+                heard_from: (HEARD_FROM_IDS as string[]).includes(p.heard_from ?? "") ? (p.heard_from as HeardFrom) : null,
+                heard_from_other: p.heard_from_other ?? "",
+              }} />
+            </Section>
+          )}
+          <Section title="Tus datos"><DataSettings email={auth.user?.email ?? ""} videos={f.favorites} /></Section>
           <Section title="Instalar la app"><InstallGuide /></Section>
         </Group>
 
@@ -132,11 +148,12 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
           <Section title="Avisos en este dispositivo"><PushSetup vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} devices={devices ?? []} /></Section>
           {p && (
             <Section title="Qué avisos quieres">
-              <NotificationSettingsForm initial={{
+              <NotificationSettingsForm showStreak={f.ruta} initial={{
                 task_reminders_enabled: p.task_reminders_enabled, event_lead_minutes: p.event_lead_minutes, quiet_hours_start: p.quiet_hours_start, quiet_hours_end: p.quiet_hours_end,
                 daily_digest_enabled: p.daily_digest_enabled, daily_digest_time: p.daily_digest_time, overdue_alert_enabled: p.overdue_alert_enabled, overdue_alert_time: p.overdue_alert_time,
                 weekly_review_enabled: p.weekly_review_enabled, weekly_review_dow: p.weekly_review_dow, weekly_review_time: p.weekly_review_time,
                 streak_alert_enabled: p.streak_alert_enabled, streak_alert_time: p.streak_alert_time,
+                quiet_days: p.quiet_days ?? null,
               }} />
             </Section>
           )}
@@ -153,7 +170,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
 
         <Group id="apariencia" title="Apariencia y menú">
           <Section title="Tema"><ThemeToggle /></Section>
-          <Section title="Navegación"><NavSettings {...await getUiPrefs().then((u) => ({ tabs: u.tabs, showCapture: u.showCapture }))} /></Section>
+          <Section title="Navegación"><NavSettings {...await getUiPrefs().then((u) => ({ tabs: u.tabs, showCapture: u.showCapture }))} sections={sectionsFor(f)} defaultTabs={defaultTabsFor(f)} /></Section>
         </Group>
 
         <Group id="funciones" title="Funciones">
@@ -161,29 +178,29 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
             <BudgetBanner />
             <AiSettingsForm hasKey={hasGeminiKey()} budgetEur={budgetCents / 100} autoApply={p?.ai_auto_apply ?? false} spentMicros={budget.spentMicros} pct={budget.pct} byFeature={budget.byFeature} prices={prices} />
           </Section>
-          <Section title="Noticias">
+          {f.news && <Section title="Noticias">
             <NewsSettings settings={{ enabled: p?.news_enabled ?? true, time: (p?.news_time ?? "08:00").slice(0, 5), weekends: p?.news_weekends ?? true }} topics={newsTopics ?? []} sources={(newsSources ?? []) as SourceView[]} />
-          </Section>
+          </Section>}
           <div id="redes" className="scroll-mt-20"><Section title="Redes">
             <SocialSettings initial={{ social_alerts_enabled: p?.social_alerts_enabled ?? false }} />
           </Section></div>
           {unassigned.length > 0 && <div id="sin-negocio" className="scroll-mt-20"><Section title="Cuentas sin negocio"><UnassignedAccounts accounts={unassigned} businesses={businesses} /></Section></div>}
-          <Section title="YouTube y vídeos">
+          {f.favorites && <Section title="YouTube y vídeos">
             <YoutubeSettings configured={!!googleConfig() && !!process.env.TOKEN_ENCRYPTION_KEY} longMinutes={p?.video_long_minutes ?? 20} flash={sp.google}
               status={integ ? { email: integ.account_email, lastSyncAt: integ.last_sync_at, lastError: integ.last_sync_error, lastAdded: integ.last_sync_added, likes: integ.sync_likes, playlists: Array.isArray(integ.sync_playlists) ? (integ.sync_playlists as { id: string; title: string }[]) : [] } : null} />
             <div className="mt-4 border-t border-border pt-4">
               <h4 className="mb-3 text-sm font-medium">Listas de YouTube sin Google Cloud</h4>
-              <PlaylistFeeds feeds={(feeds ?? []).map((f) => ({ id: f.id, title: f.title, lastCheckedAt: f.last_checked_at, lastError: f.last_error, lastAdded: f.last_added }))} />
+              <PlaylistFeeds feeds={(feeds ?? []).map((x) => ({ id: x.id, title: x.title, lastCheckedAt: x.last_checked_at, lastError: x.last_error, lastAdded: x.last_added }))} />
             </div>
-          </Section>
+          </Section>}
         </Group>
 
-        <Group id="avanzado" title="Avanzado">
-          <div id="claude" className="scroll-mt-20"><Section title="Conectar Claude"><ClaudeConnector status={await mcpStatus()} /></Section></div>
-          <div id="widgets" className="scroll-mt-20"><Section title="Widgets de iPhone"><WidgetSetup {...await widgetStatus()} /></Section></div>
-          {owner && <Section title="Asistente de configuración"><KeyGenerator /></Section>}
-          {owner && <Section title="Importar desde PROFITY"><ProfityImport /></Section>}
-        </Group>
+        {advanced && <Group id="avanzado" title="Avanzado">
+          {f.claude && <div id="claude" className="scroll-mt-20"><Section title="Conectar Claude"><ClaudeConnector status={await mcpStatus()} /></Section></div>}
+          {f.iphoneWidgets && <div id="widgets" className="scroll-mt-20"><Section title="Widgets de iPhone"><WidgetSetup {...await widgetStatus()} /></Section></div>}
+          {f.ownerTools && <Section title="Asistente de configuración"><KeyGenerator /></Section>}
+          {f.ownerTools && <Section title="Importar desde PROFITY"><ProfityImport /></Section>}
+        </Group>}
 
         <form action={signOut} className="mt-2">
           <Button type="submit" variant="secondary">Cerrar sesión</Button>

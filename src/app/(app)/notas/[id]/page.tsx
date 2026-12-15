@@ -1,3 +1,4 @@
+import { getFeatures } from "@/lib/features-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -13,7 +14,7 @@ export default async function NotaPage({ params }: { params: Promise<{ id: strin
   if (!z.uuid().safeParse(id).success) notFound();
   const note = await getNote(id);
   if (!note) notFound();
-  const [folders, tags, businesses, categories] = await Promise.all([listFolders(), listTags(), listBusinesses(), listCategories()]);
+  const [folders, tags, businesses, categories] = await Promise.all([listFolders(), listTags(), listBusinesses(), getFeatures().then((f) => (f.projects ? listCategories() : []))]);
   const lite = (t: { id: string; name: string; color: string }) => ({ id: t.id, name: t.name, color: t.color });
   return (
     <>

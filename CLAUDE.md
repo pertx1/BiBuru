@@ -114,6 +114,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   - El cron (`planTaskPushes`) envía con la clave `task:<id>:<remind_at>` y la etiqueta `task:<id>`, y abre `/tareas/<id>`.
   - Después pone `remind_at = null` con compare-and-set. Con más de 2 h de retraso lo descarta.
   - Respeta `profiles.task_reminders_enabled` y las horas de silencio.
+- Días sin avisos: `profiles.quiet_days` (0 = domingo, null = todos). Esos días no salen resumen, atrasadas ni redes (`isQuietDay`); los recordatorios con hora sí.
 - Eventos: los recordatorios se calculan en cada pasada. `reminders` solo guarda los recordatorios sueltos.
 - El service worker muestra SIEMPRE una notificación por cada push (obligatorio en iOS) y abre `/aviso/<tipo>/<id>`.
 
@@ -145,7 +146,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Los módulos de `src/lib/favorites/*` que usan servidor no se importan desde componentes de cliente (usar `labels.ts` para constantes compartidas).
 - Cualquier fetch a dominios externos desde enlaces del usuario se limita a dominios conocidos (anti-SSRF).
 - Análisis de vídeos: máx. `VIDEO_CONCURRENCY` (2) a la vez por espacio (reclamo + cola en `analyzeAndDrain`); más daban 429 en Gemini. Un 429 vuelve a la cola con la espera de Gemini sin gastar intento (`src/lib/ai/errors.ts`). Velocidad: `mediaResolution: low`, `thinking: "low"` (`src/lib/ai/thinking.ts`), menos fps en vídeos largos y la lista se refresca sola.
-- TikTok, solo vía oficial (14/12, «100 % legal»): título, autor y portada con el oEmbed de TikTok (`src/lib/favorites/tiktok-video.ts`, solo www.tiktok.com); la IA analiza texto + portada. Nunca se baja el vídeo (ni página con cookies ni tikwm): para que lo vea entero, la persona lo sube («Subir el vídeo»). Re-analizar respeta categoría y negocio ya puestos.
+- TikTok (16/12, vuelve la descarga SOLO para el dueño, a petición; va contra las condiciones de TikTok): con `isOwner()` (o `isOwnerEmail` del usuario en el cron, `tiktokDownloadFor`) el análisis baja el vídeo (página pública con sus cookies → respaldo tikwm.com) con `fetchTiktokVideo` (`src/lib/favorites/tiktok-video.ts`: solo https a TikTok/sus CDN/tikwm también en cada redirección, máx. 50 MB, tiempos máximos) y la IA lo ve entero; `tiktok_fetch` = si se bajó. Si falla, o para las demás cuentas, vía oficial: título, autor y portada con el oEmbed, la IA analiza texto + portada y «Subir el vídeo». `TIKTOK_DOWNLOAD=off` lo apaga del todo (`TIKTOK_FETCH_FALLBACK=off` quita tikwm). El cron vuelve a analizar una vez los TikTok del dueño hechos solo con texto. Re-analizar respeta categoría y negocio ya puestos.
 - Importar Favoritos/«Me gusta» de TikTok desde el archivo de «Descargar tus datos» (`tiktok-export.ts`, se lee en el navegador; `importTiktokExport` recibe solo números de vídeo; `added_via = 'tiktok_import'`). TikTok no tiene API para esto.
 - Atajo de iPhone «Compartir → BiBuru»: `POST /api/compartir` (`{ clave, enlace }`, público en el proxy) con clave personal en `share_tokens` (solo hash, RLS por `user_id`); lógica en `src/lib/favorites/share.ts`.
 - Listas por RSS (`youtube_feeds`, `src/lib/favorites/rss.ts`): alternativa sin Google Cloud. Solo se pide `https://www.youtube.com/feeds/videos.xml?playlist_id=<id validado>`; el feed trae ~15 vídeos y nada privado/oculto. Las revisa el cron de `/api/cron/videos` (las que llevan >1 h) y, de respaldo, abrir Favoritos (`after()`).
@@ -159,7 +160,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Reordenar categorías sin volver a analizar (`src/lib/favorites/recategorize.ts`, `feature = 'recategorize'`): título + resumen de 40 vídeos por llamada al modelo rápido. `saved_videos.recategorized_at` (null = pendiente; se reclama la tanda antes de llamar, porque las precargas de la página lanzan varias pasadas a la vez) y `category_manual` (elegida a mano: no se toca). Corre al abrir Favoritos, en el cron de vídeos y con «Reordenar vídeos con IA».
 
 ## Inicio personalizable y navegación
-- Barra lateral (`nav-items.ts`) sin Revisión ni Objetivos (a petición): siguen en «Más», en la barra inferior si se eligen y en sus widgets.
+- Barra lateral (`sidebarFor` en `src/lib/features.ts`; iconos en `nav-items.ts`) sin Revisión ni Objetivos (a petición): siguen en «Más», en la barra inferior si se eligen y en sus widgets.
 - Catálogo de widgets en `src/lib/home/layout.ts` (metadatos puros: grupo, tamaños, ajustes, vista previa, por defecto) y componentes en
   `src/components/home/registry.tsx`. **Añadir un widget** = crear su componente (async, carga sus datos) + darlo de alta en `WIDGETS` y en el registro.
 - Disposición y barra en `user_ui_prefs` (por usuario + espacio; RLS `user_id = auth.uid()`, como `push_subscriptions`: son preferencias personales).
@@ -248,6 +249,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Letra Funnel Display (títulos, cifras grandes) y Funnel Sans (cuerpo), autoalojadas; `.num` en Red Hat Mono. Marca en minúscula «biburu» con Buru (`public/brand/buru*.webp`, iconos en `public/icons`).
 - Iconos Lucide de 1,75 px. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio azul.
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
+  - En Noche se mide sobre el color COMPUESTO de la tarjeta más azul (fondo + desenfoque + `--glass-saturate` + cristal oscuro `--dk-glass-fill`), no sobre el token suelto.
 - Portada `/conoce`: Narrative Workflow (4 pasos con capturas reales), ficha «Tarea nueva» calculada con `parseQuickTask` real (`revalidate` diario).
   Capturas: `seed-demo.sql` (incluye stock) → `landing-shots.mjs` (escritorio sin barra lateral) → `to-webp.py`. Linter: `sloplint.mjs --render --url …/conoce` limpio.
 
@@ -330,6 +332,12 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   el asistente de configuración y PROFITY (y sus acciones lo comprueban) y puede ENCENDER «Módulo de producción» (otra cuenta lo conserva si ya estaba activo).
 - Ajustes en cinco bloques con atajos arriba: Cuenta, Avisos, Apariencia y menú, Funciones, Avanzado. Se mantienen `#sin-negocio`, `#revisiones`, `#redes`, `#claude`, `#widgets`.
   «Listas de YouTube» va dentro de «YouTube y vídeos». Objetivos NO se fusiona con Revisión (cambiaría la navegación del dueño).
+- **Versión simple (16/12)**: `featuresFor({ owner })` (`src/lib/features.ts`, pura) decide qué ve cada cuenta; servidor `getFeatures()`, al cliente por props. El dueño no ve NINGÚN cambio.
+  - Sin dueño: fuera Noticias, Favoritos (YouTube/TikTok/RSS/atajo), Widgets de iPhone, Conector de Claude y Proyectos. Nada se borra.
+  - URLs: `blockedRedirect` en `proxy.ts`. Acciones: `featureDenied`. Claves de widget/atajo/Claude: `isOwnerUserId`. Crons de noticias y vídeos: `ownerUserIds` (RPC `owner_user_ids`, solo servidor).
+  - Barra simple «Inicio · Vender · Crear · Tareas · Más» (`SIMPLE_TABS`): Vender = Negocios renombrado; `crear` abre Redes y cuenta en Calendario (`CreateTabs` arriba).
+  - Navegación siempre con `sectionsFor` / `visibleTabs` / `moreFor` / `sidebarFor`: lo guardado se respeta quitando lo oculto. Widgets: `filterLayout` y `hiddenWidgetGroups`.
+  - Función nueva solo del dueño = una bandera en `Features` + su regla ahí (y su test).
 
 ## Onboarding (cuenta, 15/12)
 - `/bienvenida` (fuera de `(app)`): `src/components/onboarding/onboarding.tsx` (cliente, sin zod) + `bienvenida/actions.ts` (`saveOnboardingProgress`, `finishOnboarding`).
@@ -358,17 +366,20 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Tipos con `family` (shop/services/content): + resale, digital, custom_made, photo_video, ugc. «Ropa personalizada» pregunta el modo
   (`businesses.apparel_mode` print/stock): «stock» = sin Producción (`modulesFor(kind, { allowProduction, apparelMode })`).
 - La app se adapta SOLO en `finishOnboarding` (cuenta nueva): `uiPrefsFor` → `user_ui_prefs` (barra `tabsFor`, Inicio `homeLayoutFor`) con upsert
-  `ignoreDuplicates` (nunca pisa); categorías de gasto `expenseCategoriesFor`; primeros pasos por tipo. `channelsFor` existe pero no se guarda (`orders.channel` es texto libre).
+  `ignoreDuplicates` (nunca pisa); categorías de gasto `expenseCategoriesFor`; primeros pasos por tipo.
+- Canales: `suggestChannels` (usados en el negocio + los de `businesses.kind`) como chips y datalist en el pedido; nada en BD. «Web» solo para tienda online y digitales (marca pagado).
+- Edad y origen se cambian en Ajustes › Cuenta › «Sobre ti» (`saveAboutYou`).
 
 ## Comisiones por canal
 - `channel_fees` (por espacio, FK compuesta al negocio): canal + `percent_bp` (0–5000) + `fixed_cents` (0–100 €), única por negocio y `channel_key` (`fee_channel_key`: sin mayúsculas ni acentos).
 - `orders.fee_cents` lo mantiene SIEMPRE la BD (trigger `orders_set_fee`; `channel_fees_refresh_orders` recalcula el negocio al tocar una regla): refleja las reglas actuales.
   Gana la regla cuyo canal aparece como palabras completas en el del pedido (la más larga); % redondeado al céntimo + fijo, nunca más que el total. Mismo cálculo en `src/lib/orders/fees.ts`.
+- Con reglas, la lista de pedidos enseña los totales también sin filtros y la comisión de cada pedido; el CSV añade «Comisión» solo entonces.
 - La comisión es un gasto más: `stats_totals/monthly/daily` la suman a `expense_cents` y `stats_expenses_by_category` añade «Comisiones». Sin reglas, cifras idénticas (`tests/channel-fees.test.ts`).
 - UI: Editar negocio → «Comisiones por canal» (sugerencias orientativas con aviso); el pedido muestra «Comisión −X €» y el neto.
 
 ## Recordar pago
-- `src/lib/orders/reminder.ts` (mensaje, wa.me / ig.me / mailto, «Recordado hace N días»). Hoja `RemindPaymentButton` en Quién me debe, detalle del pedido y widget de cobros;
+- `src/lib/orders/reminder.ts` (mensaje, wa.me / ig.me / mailto, «Recordado hace N días»). Desde el detalle, lo que falte del contacto sale del pedido más reciente del mismo cliente (`customerContact`). Hoja `RemindPaymentButton` en Quién me debe, detalle del pedido y widget de cobros;
   `markReminded` guarda `orders.last_reminder_at`. Contacto opcional en el pedido (`customer_phone`, `customer_instagram`, `customer_email`) y `businesses.payment_note` («Cómo pagarme», ≤ 200). Nunca se inventa el dato de pago.
 
 ## Stock parado
@@ -389,10 +400,11 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Comprobación automática con `ruta_facts(ws)` (recuentos, security invoker). Una misión detectada se guarda con su día y ya no se desmarca sola.
 - Racha real (`streak.ts`, pura, días de pared): cuenta un día si la persona apunta algo (pedido, gasto, nota, captura, publicación, tarea completada; `ruta_activity_days`) o completa una misión.
   Un congelador por semana (lunes–domingo) tapa el primer día perdido; un segundo fallo la rompe. Hoy sin actividad no la rompe todavía.
-- Aviso «Racha en peligro» (`planStreakPush`, clave `streak:<día>`, `/api/cron/reminders`): a `profiles.streak_alert_time` (20:30), ventana de 2,5 h sin pasar de medianoche, respeta horas de silencio.
+- Aviso «Racha en peligro» (`planStreakPush`, clave `streak:<día>`, `/api/cron/reminders`): a `profiles.streak_alert_time` (20:30), ventana de 2,5 h sin pasar de medianoche, respeta horas de silencio y `quiet_days`.
   Solo a quien tiene `ruta_progress`. `streak_alert_enabled`: false en cuentas antiguas, true en las nuevas (el onboarding guarda «Sin rachas» = false). Ajustes → Avisos.
-- Dueño: nada automático. Widget `ruta` fuera de `DEFAULT_LAYOUT`/`SEED_WIDGETS`; en la barra lateral solo para cuentas que no son del dueño; siempre en «Más».
-  Cuentas nuevas: `tabsFor` pone Ruta segunda y `homeLayoutFor` la pone arriba; `finishOnboarding` crea la ruta con «start» hecha.
+- Dueño: no ve nada (flag `features.ruta = !owner`): ni sección, ni «Más», ni widget (grupo oculto), ni botón en Estadísticas, ni ajuste del aviso. La URL `/ruta` no se bloquea.
+- Otras cuentas: barra simple «Inicio · Vender · Crear · Tareas · Ruta · Más» (`SIMPLE_TABS`; Ruta la última: con el botón + caben 4 y pasa a «Más»), también en la barra lateral.
+  `tabsFor(…, { simple })` la incluye (sin perfil: Inicio · Tareas · Calendario · Notas · Ruta); `homeLayoutFor` pone el widget arriba; `finishOnboarding` crea la ruta con «start» hecha.
 - Tarjeta «Mis números» (`/api/ruta/tarjeta`, next/og): 1080×1920 o 1080×1350, mes actual (mismos días del anterior) o pasado, cifras de `stats_totals`, racha.
   Por defecto oculta el nombre del negocio; «Ocultar importes» deja solo % y racha. Fuentes TTF estáticas y Buru en PNG en `assets/ruta/` (Satori no lee woff2 variables).
   Botón «Compartir mis números» en `/ruta` y Estadísticas (Web Share con archivo; si no, descarga). Muestras: `npx tsx scripts/demo/ruta-cards.tsx <carpeta>`.

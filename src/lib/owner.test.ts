@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOwnerEmail } from "./owner";
+import { isOwnerEmail, ownerEmailList } from "./owner";
 
 describe("isOwnerEmail", () => {
   it("sin listas, todos son dueños (nada cambia hasta configurarlo)", () => {
@@ -16,5 +16,13 @@ describe("isOwnerEmail", () => {
   });
   it("sin correo no es dueño si hay lista", () => {
     expect(isOwnerEmail(null, { owners: "a@x.com" })).toBe(false);
+  });
+});
+
+describe("ownerEmailList", () => {
+  it("null sin listas (todos dueños); si no, la de OWNER_EMAILS o la de ALLOWED_EMAILS", () => {
+    expect(ownerEmailList({})).toBeNull();
+    expect(ownerEmailList({ owners: "A@x.com", allowed: "b@x.com" })).toEqual(["a@x.com"]);
+    expect(ownerEmailList({ allowed: "b@x.com c@x.com" })).toEqual(["b@x.com", "c@x.com"]);
   });
 });

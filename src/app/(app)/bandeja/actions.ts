@@ -11,6 +11,7 @@ import { sessionAiContext } from "@/lib/ai/session";
 import { addVideoByUrl, analyzeSoon } from "@/lib/favorites/service";
 import { allUrls, classifyVideoUrl, firstUrl } from "@/lib/favorites/url";
 import { getContext } from "@/lib/context";
+import { getFeatures } from "@/lib/features-server";
 import type { Json } from "@/lib/supabase/database.types";
 import { captureSchema } from "@/lib/notes/schemas";
 import type { ActionResult } from "@/lib/schemas";
@@ -40,7 +41,8 @@ export async function captureItem(input: z.input<typeof captureSchema>): Promise
   // La captura ya está a salvo. La IA clasifica DESPUÉS, sin bloquear; si falla, queda pendiente con reintento (cron).
   const newId = inserted?.[0]?.id;
   // Un enlace de vídeo (TikTok, YouTube) pegado en la captura rápida va directo a Favoritos y se analiza solo.
-  const videoLinks = allUrls(p.data.text).map((u) => classifyVideoUrl(u)).filter((r) => r && r.source !== "other");
+  // Solo con Favoritos (el dueño); en las demás cuentas el enlace sigue el camino normal (nota/propuesta).
+  const videoLinks = (await getFeatures()).favorites ? allUrls(p.data.text).map((u) => classifyVideoUrl(u)).filter((r) => r && r.source !== "other") : [];
   if (newId && videoLinks.length && p.data.text.replace(/https?:\/\/\S+/g, "").trim().length < 200) {
     const a = { supabase, workspaceId, userId, timezone: "Europe/Madrid" };
     let firstId: string | null = null;
@@ -159,7 +161,7 @@ export async function acceptProposal(id: string, edited?: unknown): Promise<Acti
     else if (p.kind === "link") {
       // Vídeos de YouTube / TikTok → Favoritos (se analizan en segundo plano). Cualquier otro enlace → nota.
       const ref = classifyVideoUrl(firstUrl(p.url ?? item.raw_text) ?? "");
-      if (ref && ref.source !== "other") {
+      if (ref && ref.source !== "other" && (await getFeatures()).favorites) {
         const r = await addVideoByUrl(a, ref.url);
         if (!r.ok) throw new Error(r.error);
         if (!r.duplicate && r.id && hasGeminiKey()) analyzeSoon(a.userId, a.workspaceId, r.id);

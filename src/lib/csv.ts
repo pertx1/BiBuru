@@ -17,18 +17,23 @@ export function toCsv(header: string[], rows: (string | number | null | undefine
 
 export type OrderRow = {
   order_date: string; order_number: string | null; customer: string | null; channel: string | null; status: string;
-  total_cents: number; cost_cents: number; order_items: { product_name: string; color: string | null; size: string | null; quantity: number; unit_price_cents: number; unit_cost_cents: number }[];
+  total_cents: number; cost_cents: number; fee_cents?: number | null; order_items: { product_name: string; color: string | null; size: string | null; quantity: number; unit_price_cents: number; unit_cost_cents: number }[];
 };
 
-/** Una fila por línea de pedido (los datos del pedido se repiten). */
-export function ordersToCsv(orders: OrderRow[]): string {
+/**
+ * Una fila por línea de pedido (los datos del pedido se repiten).
+ * `withFee`: añade la columna «Comisión» del pedido (solo si el negocio tiene reglas de comisión; sin ellas el CSV no cambia).
+ */
+export function ordersToCsv(orders: OrderRow[], { withFee = false }: { withFee?: boolean } = {}): string {
   const rows = orders.flatMap((o) =>
     o.order_items.map((i) => [
       formatDate(o.order_date), o.order_number, o.customer, o.channel, o.status, i.product_name, i.color, i.size, i.quantity,
       formatDecimal(i.unit_price_cents), formatDecimal(i.unit_cost_cents), formatDecimal(i.quantity * i.unit_price_cents), formatDecimal(o.total_cents),
+      ...(withFee ? [formatDecimal(Number(o.fee_cents ?? 0))] : []),
     ]),
   );
-  return toCsv(["Fecha", "Nº pedido", "Cliente", "Canal", "Estado", "Producto", "Color", "Talla", "Cantidad", "Precio ud.", "Coste ud.", "Total línea", "Total pedido"], rows);
+  const header = ["Fecha", "Nº pedido", "Cliente", "Canal", "Estado", "Producto", "Color", "Talla", "Cantidad", "Precio ud.", "Coste ud.", "Total línea", "Total pedido"];
+  return toCsv(withFee ? [...header, "Comisión"] : header, rows);
 }
 
 export type ExpenseRow = {

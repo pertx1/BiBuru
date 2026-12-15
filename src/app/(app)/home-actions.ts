@@ -6,7 +6,9 @@ import { getContext } from "@/lib/context";
 import { z } from "zod";
 import { BUSINESS_WIDGETS, normalizeLayout, type WidgetInstance } from "@/lib/home/layout";
 import { layoutSchema } from "@/lib/home/layout-schema";
-import { MAX_TABS, maxTabs, normalizeTabs, SECTION_BY_KEY, type SectionKey } from "@/lib/home/nav";
+import { MAX_TABS, maxTabs, normalizeTabs, type SectionKey } from "@/lib/home/nav";
+import { filterLayout, sectionsFor } from "@/lib/features";
+import { getFeatures } from "@/lib/features-server";
 import type { Json } from "@/lib/supabase/database.types";
 import type { ActionResult } from "@/lib/schemas";
 
@@ -24,7 +26,7 @@ async function savePrefs(patch: Patch): Promise<ActionResult> {
 export async function saveHomeLayout(layout: WidgetInstance[]): Promise<ActionResult> {
   const p = layoutSchema.safeParse(layout);
   if (!p.success) return { ok: false, error: "Disposición no válida" };
-  const r = await savePrefs({ home_widgets: normalizeLayout(p.data) as unknown as Json });
+  const r = await savePrefs({ home_widgets: filterLayout(normalizeLayout(p.data), await getFeatures()) as unknown as Json });
   if (r.ok) revalidatePath("/");
   return r;
 }
@@ -64,7 +66,8 @@ export async function resetBusinessLayout(businessId: string): Promise<ActionRes
 /** Secciones de la barra inferior (en orden): máx. 5, o 4 si se muestra el botón +. «Más» es fijo. */
 export async function saveMobileTabs(tabs: SectionKey[], showCapture = false): Promise<ActionResult> {
   const max = maxTabs(showCapture === true);
-  if (!Array.isArray(tabs) || tabs.length < 1 || tabs.length > MAX_TABS || tabs.some((t) => !SECTION_BY_KEY.has(t)) || new Set(tabs).size !== tabs.length) {
+  const allowed = new Set(sectionsFor(await getFeatures()).map((s) => s.key));
+  if (!Array.isArray(tabs) || tabs.length < 1 || tabs.length > MAX_TABS || tabs.some((t) => !allowed.has(t)) || new Set(tabs).size !== tabs.length) {
     return { ok: false, error: `Elige entre 1 y ${max} secciones` };
   }
   // Con el botón + solo caben 4: si sobran, se quedan las primeras.

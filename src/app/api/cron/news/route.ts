@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { checkCron } from "@/lib/cron-auth";
 import { runNewsCron } from "@/lib/news/service";
+import { ownerUserIds } from "@/lib/owner-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,10 @@ async function handle(request: NextRequest) {
   const denied = checkCron(request);
   if (denied) return denied;
   try {
-    return NextResponse.json({ ok: true, ...(await runNewsCron(createAdminClient())) }, { headers: { "Cache-Control": "no-store" } });
+    const admin = createAdminClient();
+    // Solo las cuentas del dueño tienen Noticias (`featuresFor`): las demás no recogen ni gastan IA.
+    const onlyUsers = await ownerUserIds(admin);
+    return NextResponse.json({ ok: true, ...(await runNewsCron(admin, new Date(), { onlyUsers })) }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("[cron] news:", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Error en las noticias" }, { status: 500 });

@@ -1,4 +1,5 @@
 import { CalendarClient, type CalView } from "@/components/calendar/calendar-client";
+import { CreateTabs } from "@/components/layout/create-tabs";
 import { PageHeader } from "@/components/layout/page-header";
 import { listBusinesses } from "@/lib/data";
 import { addDays, endOfMonth, isValidISO, startOfMonth, startOfWeek } from "@/lib/dates";
@@ -27,6 +28,7 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader title="Calendario" subtitle="Eventos y tareas con fecha. Toca un día para añadir algo." />
+      <CreateTabs active="calendario" />
       <CalendarClient view={view} focus={focus} today={now.date} items={items} events={events.data ?? []} goals={goals.map((g) => ({ id: g.id, title: g.title }))}
         businesses={businesses.map((b) => ({ id: b.id, name: b.name, color: b.color }))} />
     </>
