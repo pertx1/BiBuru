@@ -89,17 +89,42 @@ isOneToOne: false
                   ]
                 },"businesses": {
                   Row: {
-                    "apparel_mode": string | null,"archived": boolean,"brand": Json | null,"color": string,"created_at": string,"description": string | null,"goal_hint": string | null,"icon": string,"id": string,"is_general": boolean,"kind": string | null,"modules": (string)[],"name": string,"onboarded_at": string | null,"production_enabled": boolean,"sort_order": number,"updated_at": string,"user_id": string,"workspace_id": string
+                    "apparel_mode": string | null,"archived": boolean,"brand": Json | null,"color": string,"created_at": string,"description": string | null,"goal_hint": string | null,"icon": string,"id": string,"is_general": boolean,"kind": string | null,"modules": (string)[],"name": string,"onboarded_at": string | null,"payment_note": string | null,"production_enabled": boolean,"sort_order": number,"updated_at": string,"user_id": string,"workspace_id": string
                   }
                   Insert: {
-                    "apparel_mode"?: string | null,"archived"?: boolean,"brand"?: Json | null,"color"?: string,"created_at"?: string,"description"?: string | null,"goal_hint"?: string | null,"icon"?: string,"id"?: string,"is_general"?: boolean,"kind"?: string | null,"modules"?: (string)[],"name": string,"onboarded_at"?: string | null,"production_enabled"?: boolean,"sort_order"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                    "apparel_mode"?: string | null,"archived"?: boolean,"brand"?: Json | null,"color"?: string,"created_at"?: string,"description"?: string | null,"goal_hint"?: string | null,"icon"?: string,"id"?: string,"is_general"?: boolean,"kind"?: string | null,"modules"?: (string)[],"name": string,"onboarded_at"?: string | null,"payment_note"?: string | null,"production_enabled"?: boolean,"sort_order"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id": string
                   }
                   Update: {
-                    "apparel_mode"?: string | null,"archived"?: boolean,"brand"?: Json | null,"color"?: string,"created_at"?: string,"description"?: string | null,"goal_hint"?: string | null,"icon"?: string,"id"?: string,"is_general"?: boolean,"kind"?: string | null,"modules"?: (string)[],"name"?: string,"onboarded_at"?: string | null,"production_enabled"?: boolean,"sort_order"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                    "apparel_mode"?: string | null,"archived"?: boolean,"brand"?: Json | null,"color"?: string,"created_at"?: string,"description"?: string | null,"goal_hint"?: string | null,"icon"?: string,"id"?: string,"is_general"?: boolean,"kind"?: string | null,"modules"?: (string)[],"name"?: string,"onboarded_at"?: string | null,"payment_note"?: string | null,"production_enabled"?: boolean,"sort_order"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "businesses_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"channel_fees": {
+                  Row: {
+                    "business_id": string,"channel": string,"channel_key": string | null,"created_at": string,"fixed_cents": number,"id": string,"percent_bp": number,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "business_id": string,"channel": string,"channel_key"?: never,"created_at"?: string,"fixed_cents"?: number,"id"?: string,"percent_bp"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "business_id"?: string,"channel"?: string,"channel_key"?: never,"created_at"?: string,"fixed_cents"?: number,"id"?: string,"percent_bp"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "channel_fees_business_id_workspace_id_fkey"
+      columns: ["business_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "channel_fees_workspace_id_fkey"
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"
@@ -771,13 +796,13 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "auto_paid_off": boolean,"business_id": string,"channel": string | null,"cost_cents": number,"created_at": string,"customer": string | null,"due_cents": number | null,"external_id": string | null,"fts": unknown,"id": string,"notes": string | null,"order_date": string,"order_number": string | null,"paid_cents": number,"payment_reviewed": boolean,"status": string,"total_cents": number,"updated_at": string,"user_id": string,"workspace_id": string
+                    "auto_paid_off": boolean,"business_id": string,"channel": string | null,"cost_cents": number,"created_at": string,"customer": string | null,"customer_email": string | null,"customer_instagram": string | null,"customer_phone": string | null,"due_cents": number | null,"external_id": string | null,"fee_cents": number,"fts": unknown,"id": string,"last_reminder_at": string | null,"notes": string | null,"order_date": string,"order_number": string | null,"paid_cents": number,"payment_reviewed": boolean,"status": string,"total_cents": number,"updated_at": string,"user_id": string,"workspace_id": string
                   }
                   Insert: {
-                    "auto_paid_off"?: boolean,"business_id": string,"channel"?: string | null,"cost_cents"?: number,"created_at"?: string,"customer"?: string | null,"due_cents"?: never,"external_id"?: string | null,"fts"?: never,"id"?: string,"notes"?: string | null,"order_date"?: string,"order_number"?: string | null,"paid_cents"?: number,"payment_reviewed"?: boolean,"status"?: string,"total_cents"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                    "auto_paid_off"?: boolean,"business_id": string,"channel"?: string | null,"cost_cents"?: number,"created_at"?: string,"customer"?: string | null,"customer_email"?: string | null,"customer_instagram"?: string | null,"customer_phone"?: string | null,"due_cents"?: never,"external_id"?: string | null,"fee_cents"?: number,"fts"?: never,"id"?: string,"last_reminder_at"?: string | null,"notes"?: string | null,"order_date"?: string,"order_number"?: string | null,"paid_cents"?: number,"payment_reviewed"?: boolean,"status"?: string,"total_cents"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id": string
                   }
                   Update: {
-                    "auto_paid_off"?: boolean,"business_id"?: string,"channel"?: string | null,"cost_cents"?: number,"created_at"?: string,"customer"?: string | null,"due_cents"?: never,"external_id"?: string | null,"fts"?: never,"id"?: string,"notes"?: string | null,"order_date"?: string,"order_number"?: string | null,"paid_cents"?: number,"payment_reviewed"?: boolean,"status"?: string,"total_cents"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                    "auto_paid_off"?: boolean,"business_id"?: string,"channel"?: string | null,"cost_cents"?: number,"created_at"?: string,"customer"?: string | null,"customer_email"?: string | null,"customer_instagram"?: string | null,"customer_phone"?: string | null,"due_cents"?: never,"external_id"?: string | null,"fee_cents"?: number,"fts"?: never,"id"?: string,"last_reminder_at"?: string | null,"notes"?: string | null,"order_date"?: string,"order_number"?: string | null,"paid_cents"?: number,"payment_reviewed"?: boolean,"status"?: string,"total_cents"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -1760,6 +1785,9 @@ isOneToOne: false
               "amount_cents": number,"business_id": string,"category_id": string,"expense_date": string,"expense_id": string,"origin_business_id": string,"percent_bp": number
             }[]
                            },
+"fee_channel_key":
+{ Args: { "p": string }; Returns: string
+                           },
 "is_web_channel":
 { Args: { "p": string }; Returns: boolean
                            },
@@ -1771,6 +1799,9 @@ isOneToOne: false
                            },
 "materialize_recurring_expenses":
 { Args: { "up_to"?: string,"ws": string }; Returns: number
+                           },
+"order_fee_for":
+{ Args: { "p_business": string,"p_channel": string,"p_total": number,"p_ws": string }; Returns: number
                            },
 "personal_savings_summary":
 { Args: { "ws": string }; Returns: {

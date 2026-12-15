@@ -28,24 +28,27 @@ export async function saveBusiness(_prev: ActionResult | null, fd: FormData): Pr
   const parsed = businessSchema.safeParse({
     id: str(fd, "id") || undefined, name: str(fd, "name"), description: str(fd, "description"),
     color: str(fd, "color"), icon: str(fd, "icon"), production_enabled: fd.get("production_enabled") === "on",
+    payment_note: str(fd, "payment_note"),
   });
   if (!parsed.success) return firstError(parsed.error);
   const { supabase, workspaceId, userId } = await getContext();
-  const { id, ...v } = parsed.data;
+  const { id, payment_note, ...v } = parsed.data;
   const description = v.description ?? null;
+  // Solo se toca «Cómo pagarme» si el formulario lo trae (vacío = quitarlo).
+  const extra = payment_note === undefined ? {} : { payment_note: payment_note || null };
   // Solo el dueño activa producción; otra cuenta puede mantenerla si ya estaba activa, pero no encenderla.
   if (v.production_enabled && !(await isOwner())) {
     const { data: prev } = id ? await supabase.from("businesses").select("production_enabled").eq("id", id).eq("workspace_id", workspaceId).maybeSingle() : { data: null };
     v.production_enabled = prev?.production_enabled ?? false;
   }
   if (id) {
-    const { error } = await supabase.from("businesses").update({ ...v, description }).eq("id", id).eq("workspace_id", workspaceId);
+    const { error } = await supabase.from("businesses").update({ ...v, ...extra, description }).eq("id", id).eq("workspace_id", workspaceId);
     if (error) return dbError("business.update", error);
     refresh();
     return { ok: true, id };
   }
   const { data, error } = await supabase
-    .from("businesses").insert({ ...v, description, workspace_id: workspaceId, user_id: userId }).select("id").single();
+    .from("businesses").insert({ ...v, ...extra, description, workspace_id: workspaceId, user_id: userId }).select("id").single();
   if (error) return dbError("business.insert", error);
   refresh();
   return { ok: true, id: data.id };
@@ -79,6 +82,7 @@ export async function saveOrder(input: OrderPayload): Promise<ActionResult> {
   const row = {
     business_id: o.business_id, order_date: o.order_date, status: o.status,
     order_number: o.order_number ?? null, customer: o.customer ?? null, channel: o.channel ?? null, notes: o.notes ?? null,
+    customer_phone: o.customer_phone ?? null, customer_instagram: o.customer_instagram?.replace(/^@/, "") ?? null, customer_email: o.customer_email ?? null,
   };
 
   let orderId = id;

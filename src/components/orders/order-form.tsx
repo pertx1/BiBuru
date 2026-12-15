@@ -11,6 +11,7 @@ import type { Order, Product } from "@/lib/data";
 import { formatDecimal, formatEUR, orderTotals, toCents } from "@/lib/money";
 import { ORDER_STATUSES, ORDER_STATUS_LABEL } from "@/lib/constants";
 import type { OrderWithPayments } from "@/lib/orders/data";
+import { describeFee, feeFor, matchFeeRule, type FeeRule } from "@/lib/orders/fees";
 import { effectsText, resolveLineStock, type StockLinkContext } from "@/lib/stock/link";
 import { GARMENT_KINDS, GARMENT_KIND_LABEL, isHoodieModel, type Catalog } from "@/lib/production/catalog";
 import { resolveStockEffect } from "@/lib/production/stock";
@@ -41,6 +42,7 @@ export function orderToPayload(o: Order): OrderPayload {
   return {
     id: o.id, business_id: o.business_id, order_date: o.order_date, order_number: o.order_number ?? undefined,
     customer: o.customer ?? undefined, channel: o.channel ?? undefined, status: o.status as OrderPayload["status"], notes: o.notes ?? undefined,
+    customer_phone: o.customer_phone ?? undefined, customer_instagram: o.customer_instagram ?? undefined, customer_email: o.customer_email ?? undefined,
     items: o.order_items.map((i) => ({
       product_id: i.product_id, stock_key: i.stock_key, product_name: i.product_name, color: i.color ?? undefined, size: i.size ?? undefined, garment: i.garment ?? undefined,
       quantity: i.quantity, unit_price: formatDecimal(i.unit_price_cents), unit_cost: formatDecimal(i.unit_cost_cents),
@@ -53,6 +55,10 @@ type FormProps = {
   prefill?: { customer?: string; channel?: string };
   /** Inventario del negocio: cada línea se elige de aquí (y descuenta del stock). null = sin inventario. */
   stock?: StockLinkContext | null;
+  /** Comisiones por canal del negocio: vista previa de la comisión (la que cuenta la calcula la base de datos al guardar). */
+  feeRules?: FeeRule[] | null;
+  /** Nombre y «Cómo pagarme» del negocio, para «Recordar pago». */
+  business?: { name: string; paymentNote: string | null } | null;
 };
 
 /** «Descartar» el borrador vuelve a montar el formulario en blanco. */
@@ -61,7 +67,7 @@ export function OrderForm(props: FormProps) {
   return <OrderFormInner key={k} {...props} onDiscard={() => { clearDraft(props.businessId); setK((n) => n + 1); }} />;
 }
 
-function OrderFormInner({ businessId, order, products, today, onDone, onDiscard, prefill, stock = null }: FormProps & { onDiscard: () => void }) {
+function OrderFormInner({ businessId, order, products, today, onDone, onDiscard, prefill, stock = null, feeRules = null, business = null }: FormProps & { onDiscard: () => void }) {
   const toast = useToast();
   const [draft] = useState<Draft | null>(() => (order ? null : readDraft(businessId)));
   const v = (k: string, fallback: string) => draft?.fields[k] ?? fallback;
@@ -80,9 +86,15 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
       : [newLine()],
   );
 
+  const [channel, setChannel] = useState(() => v("channel", order?.channel ?? prefill?.channel ?? ""));
   const totals = orderTotals(
     lines.map((l) => ({ quantity: Math.max(parseInt(l.quantity, 10) || 0, 0), unitPriceCents: toCents(l.unit_price) ?? 0, unitCostCents: toCents(l.unit_cost) ?? 0 })),
   );
+
+  // Comisión del canal: en vivo con las reglas del negocio; sin reglas cargadas, la guardada en el pedido.
+  const feeRule = feeRules ? matchFeeRule(channel, feeRules) : null;
+  const fee = feeRules ? feeFor(totals.totalCents, feeRule) : order && order.channel === channel ? Number(order.fee_cents ?? 0) : 0;
+  const hasContact = !!(order?.customer_phone || order?.customer_instagram || order?.customer_email || draft?.fields.customer_phone || draft?.fields.customer_instagram || draft?.fields.customer_email);
 
   const setLine = (key: string, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   // Pedido anterior al descuento automático: solo descuentan las líneas a las que elijas un artículo (ver `saveOrder`).
@@ -134,6 +146,8 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
       id: order?.id, business_id: businessId, order_date: String(fd.get("order_date")),
       order_number: String(fd.get("order_number") ?? ""), customer: String(fd.get("customer") ?? ""),
       channel: String(fd.get("channel") ?? ""), status: String(fd.get("status")) as OrderPayload["status"], notes: String(fd.get("notes") ?? ""),
+      customer_phone: String(fd.get("customer_phone") ?? "").trim(), customer_instagram: String(fd.get("customer_instagram") ?? "").trim(),
+      customer_email: String(fd.get("customer_email") ?? "").trim(),
       items: lines.map((l) => ({
         product_id: l.product_id, stock_key: l.stock_key || null, product_name: l.product_name, color: l.color, size: l.size, garment: l.garment || null,
         quantity: l.quantity, unit_price: l.unit_price, unit_cost: l.unit_cost,
@@ -182,8 +196,17 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
         </Field>
         <Field label="Cliente" htmlFor="o-customer"><Input id="o-customer" name="customer" defaultValue={v("customer", order?.customer ?? prefill?.customer ?? "")} maxLength={120} autoComplete="off" /></Field>
         <Field label="Nº de pedido" htmlFor="o-number"><Input id="o-number" name="order_number" defaultValue={v("order_number", order?.order_number ?? "")} maxLength={40} autoComplete="off" /></Field>
-        <Field label="Canal" htmlFor="o-channel" className="col-span-2"><Input id="o-channel" name="channel" defaultValue={v("channel", order?.channel ?? prefill?.channel ?? "")} maxLength={60} placeholder="Instagram, web, Vinted…" aria-describedby="o-channel-hint" /><span id="o-channel-hint" className="mt-1 block text-xs text-muted">Si el canal es «web», el pedido sale como pagado solo.</span></Field>
+        <Field label="Canal" htmlFor="o-channel" className="col-span-2"><Input id="o-channel" name="channel" defaultValue={v("channel", order?.channel ?? prefill?.channel ?? "")} onChange={(e) => setChannel(e.target.value)} maxLength={60} placeholder="Instagram, web, Vinted…" aria-describedby="o-channel-hint" /><span id="o-channel-hint" className="mt-1 block text-xs text-muted">Si el canal es «web», el pedido sale como pagado solo.</span></Field>
       </div>
+
+      <details open={hasContact} className="rounded-lg border border-border px-3 [&[open]]:pb-3">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Contacto del cliente <span className="ml-1 font-normal text-muted">(opcional, para recordar pagos)</span></summary>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Field label="Teléfono" htmlFor="o-phone"><Input id="o-phone" name="customer_phone" type="tel" inputMode="tel" autoComplete="off" defaultValue={v("customer_phone", order?.customer_phone ?? "")} maxLength={20} placeholder="600 000 000" /></Field>
+          <Field label="Instagram" htmlFor="o-ig"><Input id="o-ig" name="customer_instagram" autoComplete="off" autoCapitalize="none" defaultValue={v("customer_instagram", order?.customer_instagram ? `@${order.customer_instagram}` : "")} maxLength={31} placeholder="@usuario" /></Field>
+          <Field label="Correo" htmlFor="o-email"><Input id="o-email" name="customer_email" type="email" autoComplete="off" autoCapitalize="none" defaultValue={v("customer_email", order?.customer_email ?? "")} maxLength={254} placeholder="nombre@correo.com" /></Field>
+        </div>
+      </details>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-sm font-medium">Líneas del pedido</legend>
@@ -245,10 +268,14 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
       <dl className="grid grid-cols-3 gap-2 rounded-lg bg-surface-2 p-3 text-sm">
         <div><dt className="text-xs text-muted">Total</dt><dd className="font-semibold tabular-nums">{formatEUR(totals.totalCents)}</dd></div>
         <div><dt className="text-xs text-muted">Coste</dt><dd className="tabular-nums">{formatEUR(totals.costCents)}</dd></div>
-        <div><dt className="text-xs text-muted">Beneficio</dt><dd className="font-semibold tabular-nums">{formatEUR(totals.profitCents)}</dd></div>
+        <div><dt className="text-xs text-muted">Beneficio</dt><dd className="font-semibold tabular-nums">{formatEUR(totals.profitCents - fee)}</dd></div>
+        {(fee > 0 || feeRule) && <>
+          <div className="col-span-2 border-t border-border pt-2"><dt className="text-xs text-muted">Comisión{feeRule ? ` ${feeRule.channel} (${describeFee(feeRule)})` : " del canal"}</dt><dd className="tabular-nums">−{formatEUR(fee)}</dd></div>
+          <div className="border-t border-border pt-2"><dt className="text-xs text-muted">Neto</dt><dd className="font-semibold tabular-nums">{formatEUR(totals.totalCents - fee)}</dd></div>
+        </>}
       </dl>
 
-      {order && <OrderPayments order={order} today={today} />}
+      {order && <OrderPayments order={order} today={today} business={business} />}
 
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <div className="sticky bottom-0 -mx-4 flex gap-2 bg-surface/95 px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur md:static md:mx-0 md:bg-transparent md:p-0">

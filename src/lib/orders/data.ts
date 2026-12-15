@@ -51,7 +51,7 @@ export async function listOrdersFiltered(businessId: string, f: OrderFilters, li
 /** Importes de todos los pedidos que cumplen el filtro (para los totales de lo filtrado). */
 export async function filteredOrderAmounts(businessId: string, f: OrderFilters) {
   const { supabase, workspaceId } = await getContext();
-  const base = supabase.from("orders").select("status, payment_reviewed, total_cents, cost_cents, paid_cents, due_cents").eq("workspace_id", workspaceId).eq("business_id", businessId).limit(20000);
+  const base = supabase.from("orders").select("status, payment_reviewed, total_cents, cost_cents, fee_cents, paid_cents, due_cents").eq("workspace_id", workspaceId).eq("business_id", businessId).limit(20000);
   const { data, error } = await (await filtered(base as never, businessId, f) as typeof base);
   if (error) throw new Error(`totales: ${error.message}`);
   return data;
@@ -68,7 +68,7 @@ export async function getOrderWithPayments(businessId: string, orderId: string):
 /** Pedidos con algo pendiente de cobro (de un negocio o de todos). */
 export async function listDueOrders(businessId?: string): Promise<DueOrder[]> {
   const { supabase, workspaceId } = await getContext();
-  let q = supabase.from("orders").select("id, customer, order_number, order_date, due_cents, business_id").eq("workspace_id", workspaceId).gt("due_cents", 0).order("order_date").limit(5000);
+  let q = supabase.from("orders").select("id, customer, order_number, order_date, due_cents, business_id, customer_phone, customer_instagram, customer_email, last_reminder_at").eq("workspace_id", workspaceId).gt("due_cents", 0).order("order_date").limit(5000);
   if (businessId) q = q.eq("business_id", businessId);
   const { data, error } = await q;
   if (error) throw new Error(`deudas: ${error.message}`);
@@ -108,4 +108,13 @@ export async function countByStatus(businessId: string, f: OrderFilters, statuse
     return [s, count ?? 0] as const;
   }));
   return Object.fromEntries(counts);
+}
+
+/** Reglas de comisión por canal de un negocio (Ajustes del negocio y vista previa del pedido). */
+export async function listFeeRules(businessId: string) {
+  const { supabase, workspaceId } = await getContext();
+  const { data, error } = await supabase.from("channel_fees").select("id, business_id, channel, percent_bp, fixed_cents")
+    .eq("workspace_id", workspaceId).eq("business_id", businessId).order("channel");
+  if (error) throw new Error(`comisiones: ${error.message}`);
+  return data;
 }

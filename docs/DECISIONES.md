@@ -495,3 +495,11 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
   - Chips de periodo del teclado (055).
   - El ticket medio de 30 € de las equivalencias es una suposición fija (`AVG_TICKET_EUR`).
 
+
+### 16/12 · Onboarding que se adapta, comisiones, recordar pago, stock parado y colchón
+- Edad y origen en columnas de `profiles` (contables, nullables, saltables). La adaptación (barra, Inicio, categorías) solo al terminar el onboarding y sin pisar `user_ui_prefs`: el dueño no cambia.
+- Tipos nuevos (a petición): Reventa, Productos digitales, Creador UGC, Personalización, Foto y vídeo; ropa con modo «estampo yo» / «compro el stock». Canales por tipo definidos pero sin guardar (no hay dónde).
+- Comisiones con las reglas actuales: cambiar una regla recalcula los pedidos del negocio (beneficio «real sin pensar»; si hiciera falta, añadir vigencia). Cuentan como gasto en todas las `stats_*` sin cambiar su firma.
+- Recordar pago no envía nada: abre WhatsApp, Instagram o correo con el texto y apunta la fecha.
+- Descansos por persona (no por espacio): descansa quien descansa. La publicación asistida se aplaza, no se salta.
+- Contador DAC7 descartado por ahora (a petición).

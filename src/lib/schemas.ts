@@ -42,6 +42,8 @@ export const businessSchema = z.object({
   color: hexColor,
   icon: z.enum(BUSINESS_ICONS),
   production_enabled: z.boolean().default(false),
+  /** «Cómo pagarme» (Bizum, IBAN…) para «Recordar pago». undefined = no tocar. */
+  payment_note: z.preprocess((v) => (typeof v === "string" ? v.trim() : v), z.string().max(200, "Como mucho 200 caracteres").optional()),
 });
 
 export const orderItemSchema = z.object({
@@ -65,6 +67,10 @@ export const orderSchema = z.object({
   order_number: optText(40),
   customer: optText(120),
   channel: optText(60),
+  // Contacto del cliente (opcional) para «Recordar pago».
+  customer_phone: z.preprocess(emptyToUndef, z.string().trim().max(20).regex(/^\+?[\d\s().-]{6,20}$/, "Teléfono no válido").optional()),
+  customer_instagram: z.preprocess(emptyToUndef, z.string().trim().max(31).regex(/^@?[A-Za-z0-9._]{1,30}$/, "Usuario de Instagram no válido").optional()),
+  customer_email: z.preprocess(emptyToUndef, z.email("Correo no válido").max(254).optional()),
   status: z.enum(ORDER_STATUSES),
   notes: optText(2000),
   items: z.array(orderItemSchema).min(1, "Añade al menos una línea").max(100),

@@ -54,6 +54,12 @@ describe("filtros", () => {
     expect(filteredTotals([
       { status: "enviado", payment_reviewed: true, total_cents: 1000, paid_cents: 400, cost_cents: 300, due_cents: 600 },
       { status: "cancelado", payment_reviewed: true, total_cents: 9000, paid_cents: 0, cost_cents: 0, due_cents: 0 },
-    ])).toEqual({ count: 2, totalCents: 1000, paidCents: 400, dueCents: 600, profitCents: 700 });
+    ])).toEqual({ count: 2, totalCents: 1000, paidCents: 400, dueCents: 600, feeCents: 0, profitCents: 700 });
+  });
+  it("la comisión del canal resta del beneficio (la del cancelado no cuenta)", () => {
+    expect(filteredTotals([
+      { status: "enviado", payment_reviewed: true, total_cents: 1000, paid_cents: 1000, cost_cents: 300, due_cents: 0, fee_cents: 46 },
+      { status: "cancelado", payment_reviewed: true, total_cents: 9000, paid_cents: 0, cost_cents: 0, due_cents: 0, fee_cents: 900 },
+    ])).toMatchObject({ feeCents: 46, profitCents: 654 });
   });
 });

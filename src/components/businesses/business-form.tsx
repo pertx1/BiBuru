@@ -4,6 +4,8 @@ import { Pencil, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { saveBusiness } from "@/app/(app)/negocios/actions";
+import type { SavedFeeRule } from "@/app/(app)/negocios/fees-actions";
+import { ChannelFees } from "./channel-fees";
 import { Button } from "@/components/ui/button";
 import { Field, Select, Textarea } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -18,8 +20,11 @@ const ICON_LABELS: Record<string, string> = {
   repeat: "Reventa", download: "Descarga", wand: "Varita", aperture: "Objetivo de cámara", video: "Vídeo",
 };
 
-/** `canProduction`: solo el dueño puede activar el módulo de producción (si ya está activo, se sigue viendo). */
-export function BusinessFormButton({ business, canProduction = true }: { business?: Business; canProduction?: boolean }) {
+/**
+ * `canProduction`: solo el dueño puede activar el módulo de producción (si ya está activo, se sigue viendo).
+ * `feeRules`: comisiones por canal del negocio (solo al editar; null = no se pudieron leer y no se muestra la sección).
+ */
+export function BusinessFormButton({ business, canProduction = true, feeRules = null }: { business?: Business; canProduction?: boolean; feeRules?: SavedFeeRule[] | null }) {
   const [open, setOpen] = useState(false);
   const [color, setColor] = useState(business?.color ?? BUSINESS_COLORS[0]);
   const router = useRouter();
@@ -71,9 +76,15 @@ export function BusinessFormButton({ business, canProduction = true }: { busines
               ))}
             </div>
           </fieldset>
+          {business && (
+            <Field label="Cómo pagarme (opcional)" htmlFor="b-pay" hint="Se añade a «Recordar pago». Por ejemplo: Bizum al 600 000 000 o IBAN ES00 0000…">
+              <Textarea id="b-pay" name="payment_note" defaultValue={business.payment_note ?? ""} maxLength={200} className="min-h-16" />
+            </Field>
+          )}
           {state && !state.ok && <p role="alert" className="text-sm text-danger">{state.error}</p>}
           <Button type="submit" disabled={pending}>{pending ? "Guardando…" : "Guardar"}</Button>
         </form>
+        {business && feeRules && <div className="mt-4"><ChannelFees businessId={business.id} initial={feeRules} /></div>}
       </Sheet>
     </>
   );

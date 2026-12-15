@@ -161,7 +161,8 @@ export const MCP_READ_TOOLS: McpTool<McpCtx>[] = [
       return [
         `Pedido${o.order_number ? ` nº ${o.order_number}` : ""} · ${bizName(list, o.business_id)} · ${formatDate(o.order_date)}`,
         `Cliente: ${o.customer ?? "—"} · Canal: ${o.channel ?? "—"} · Estado: ${ORDER_STATUS_LABEL[o.status as OrderStatus] ?? o.status}`,
-        `Total ${eur(o.total_cents)} · coste ${eur(o.cost_cents)} · cobrado ${eur(o.paid_cents)} · falta ${eur(o.due_cents)}`,
+        `Total ${eur(o.total_cents)} · coste ${eur(o.cost_cents)}${Number(o.fee_cents) > 0 ? ` · comisión del canal −${eur(o.fee_cents)} (neto ${eur(Number(o.total_cents) - Number(o.fee_cents))})` : ""} · cobrado ${eur(o.paid_cents)} · falta ${eur(o.due_cents)}`,
+        o.last_reminder_at ? `Último recordatorio de pago: ${formatDate(o.last_reminder_at.slice(0, 10))}` : "",
         "Líneas:", ...lines,
         o.order_payments.length ? `Cobros:\n${o.order_payments.map((p) => `- ${formatDate(p.paid_on)} ${eur(p.amount_cents)} (${p.method}${p.note ? `, ${p.note}` : ""})`).join("\n")}` : "Sin cobros.",
         o.notes ? `Notas: ${o.notes}` : "",
@@ -176,15 +177,20 @@ export const MCP_READ_TOOLS: McpTool<McpCtx>[] = [
     input: z.object({ negocio }),
     async run(c, a) {
       const biz = (await businessArg(c, a.negocio)) ?? null;
-      let q = c.db.from("orders").select("id, customer, order_date, due_cents, business_id").eq("workspace_id", c.workspaceId).gt("due_cents", 0);
+      let q = c.db.from("orders").select("id, customer, order_date, due_cents, business_id, last_reminder_at").eq("workspace_id", c.workspaceId).gt("due_cents", 0);
       if (biz) q = q.eq("business_id", biz);
       const { data } = await q.order("order_date").limit(5000);
       if (!data?.length) return "Nadie te debe nada. 🎉";
-      const by = new Map<string, { total: number; n: number; oldest: string }>();
-      for (const o of data) { const k = o.customer?.trim() || "Sin cliente"; const x = by.get(k) ?? { total: 0, n: 0, oldest: o.order_date }; x.total += Number(o.due_cents); x.n++; if (o.order_date < x.oldest) x.oldest = o.order_date; by.set(k, x); }
+      const by = new Map<string, { total: number; n: number; oldest: string; reminded: string | null }>();
+      for (const o of data) {
+        const k = o.customer?.trim() || "Sin cliente"; const x = by.get(k) ?? { total: 0, n: 0, oldest: o.order_date, reminded: null };
+        x.total += Number(o.due_cents); x.n++; if (o.order_date < x.oldest) x.oldest = o.order_date;
+        if (o.last_reminder_at && (!x.reminded || o.last_reminder_at > x.reminded)) x.reminded = o.last_reminder_at;
+        by.set(k, x);
+      }
       const t = today(c);
       return [`Te deben ${eur(data.reduce((x, o) => x + Number(o.due_cents), 0))} en ${data.length} pedidos:`,
-        ...[...by].sort((x, y) => y[1].total - x[1].total).map(([k, v]) => `- ${k}: ${eur(v.total)} (${v.n} ${v.n === 1 ? "pedido" : "pedidos"}, el más antiguo de hace ${Math.round((Date.parse(t) - Date.parse(v.oldest)) / 864e5)} días)`)].join("\n");
+        ...[...by].sort((x, y) => y[1].total - x[1].total).map(([k, v]) => `- ${k}: ${eur(v.total)} (${v.n} ${v.n === 1 ? "pedido" : "pedidos"}, el más antiguo de hace ${Math.round((Date.parse(t) - Date.parse(v.oldest)) / 864e5)} días${v.reminded ? `; recordado el ${formatDate(v.reminded.slice(0, 10))}` : ""})`)].join("\n");
     },
   }),
 

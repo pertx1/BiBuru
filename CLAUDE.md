@@ -351,3 +351,31 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   - La carta → tarea con la carta en `notes` para dentro de 3 meses (`letterDate`).
   - Objetivo de seguidores con red (`goalNetwork`) en el título.
   - La racha es solo motivación: la app aún no tiene rachas.
+
+## Onboarding que se adapta (16/12)
+- Preguntas que se pueden saltar: edad (`profiles.age_range`: under_16/16_17/18_24/25_34/35_plus/undisclosed) tras el nombre y «¿Por dónde nos conociste?»
+  (`heard_from` + `heard_from_other` ≤ 80, solo con «Otro») tras «En qué punto». Migración `20261216000001`.
+- Tipos con `family` (shop/services/content): + resale, digital, custom_made, photo_video, ugc. «Ropa personalizada» pregunta el modo
+  (`businesses.apparel_mode` print/stock): «stock» = sin Producción (`modulesFor(kind, { allowProduction, apparelMode })`).
+- La app se adapta SOLO en `finishOnboarding` (cuenta nueva): `uiPrefsFor` → `user_ui_prefs` (barra `tabsFor`, Inicio `homeLayoutFor`) con upsert
+  `ignoreDuplicates` (nunca pisa); categorías de gasto `expenseCategoriesFor`; primeros pasos por tipo. `channelsFor` existe pero no se guarda (`orders.channel` es texto libre).
+
+## Comisiones por canal
+- `channel_fees` (por espacio, FK compuesta al negocio): canal + `percent_bp` (0–5000) + `fixed_cents` (0–100 €), única por negocio y `channel_key` (`fee_channel_key`: sin mayúsculas ni acentos).
+- `orders.fee_cents` lo mantiene SIEMPRE la BD (trigger `orders_set_fee`; `channel_fees_refresh_orders` recalcula el negocio al tocar una regla): refleja las reglas actuales.
+  Gana la regla cuyo canal aparece como palabras completas en el del pedido (la más larga); % redondeado al céntimo + fijo, nunca más que el total. Mismo cálculo en `src/lib/orders/fees.ts`.
+- La comisión es un gasto más: `stats_totals/monthly/daily` la suman a `expense_cents` y `stats_expenses_by_category` añade «Comisiones». Sin reglas, cifras idénticas (`tests/channel-fees.test.ts`).
+- UI: Editar negocio → «Comisiones por canal» (sugerencias orientativas con aviso); el pedido muestra «Comisión −X €» y el neto.
+
+## Recordar pago
+- `src/lib/orders/reminder.ts` (mensaje, wa.me / ig.me / mailto, «Recordado hace N días»). Hoja `RemindPaymentButton` en Quién me debe, detalle del pedido y widget de cobros;
+  `markReminded` guarda `orders.last_reminder_at`. Contacto opcional en el pedido (`customer_phone`, `customer_instagram`, `customer_email`) y `businesses.payment_note` («Cómo pagarme», ≤ 200). Nunca se inventa el dato de pago.
+
+## Stock parado
+- `stock_idle(ws, biz?)` (security invoker): última salida (movimiento negativo) y entrada por artículo; `src/lib/stock/dead.ts` aplica 30/60/90 días. Coste `unit_cost_cents`
+  (nulo = «sin coste»; en artículos, el del producto vinculado). Vista «Sin moverse» bajo Stock (`?parado=`), acción `setStockCost`, widget `stock-dead` (solo desde «Editar»).
+
+## Colchón de contenido y modo descanso
+- `src/lib/content/buffer.ts` (puro, días de pared): cuentan programada/publicando/publicada y borradores con fecha; objetivo en `user_ui_prefs.content_buffer_days` (7).
+  Bloque en RedesView y widget `content-buffer`; «Crear para el …» = `createDraft({ day })` (borrador a las 12:00).
+- `rest_periods` por persona (RLS `user_id`). En descanso: no hay huecos, sin alertas de redes (`restingNow`), la asistida de TikTok se aplaza a `restEnd` y la Revisión cuenta el descanso aparte. Lo programado sale igual.
