@@ -623,6 +623,56 @@ html:not(.dark) .skeleton { background: rgb(255 255 255 / 0.45); box-shadow: ins
 @keyframes ob-drip { 0%, 60%, 100% { transform: none; opacity: 0.6; } 30% { transform: translateY(-12px); opacity: 1; } }
 .ob-drip { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8fb0ff 55%, #3d86ff); box-shadow: 0 0 12px rgb(92 200 255 / 0.7); animation: ob-drip 1.2s var(--ob-sine) infinite both; animation-delay: calc(var(--i, 0) * 0.15s); }
 
+/* ── Animaciones comunes (16/12; ver CLAUDE.md › «Diseño» › Animaciones) ──
+ * Solo transform/opacity; el estilo base de cada pieza es su estado final (con reduced-motion se ve quieta y completa).
+ * Curvas: --ob-soft (suave), --ob-spring (muelle), --ob-sine (seno). Orden con --i. */
+/* 038 · cascada: cada pieza sube 18 px y aparece, 70 ms detrás de la anterior. */
+@keyframes anim-rise { from { opacity: 0; transform: translateY(18px); } }
+.anim-rise { animation: anim-rise 520ms var(--ob-soft) both; animation-delay: calc(var(--i, 0) * 70ms); }
+/* 022/092 · barras que crecen desde la base · 020 · barras que se llenan. */
+@keyframes anim-grow-y { from { transform: scaleY(0); } }
+.anim-grow-y { transform-origin: 50% 100%; animation: anim-grow-y 640ms var(--ob-spring) both; animation-delay: calc(120ms + var(--i, 0) * 60ms); }
+@keyframes anim-grow-x { from { transform: scaleX(0); } }
+.anim-grow-x { transform-origin: 0 50%; animation: anim-grow-x 760ms var(--ob-spring) both; animation-delay: calc(140ms + var(--i, 0) * 90ms); }
+/* 019/093 · cifra de rodillo: cada dígito es una columna 0–9 que rueda hasta su valor (--n) de derecha a izquierda. */
+.odo { display: inline-flex; align-items: flex-end; white-space: pre; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.odo-col { display: inline-block; height: 1.15em; overflow: hidden; }
+.odo-reel { display: flex; flex-direction: column; transform: translateY(calc(var(--n, 0) * -1.15em)); animation: odo-roll 1100ms var(--ob-soft) both; animation-delay: calc(80ms + var(--i, 0) * 45ms); }
+.odo-reel > span { height: 1.15em; }
+@keyframes odo-roll { from { transform: translateY(0); } }
+/* 099 · el anillo se cierra: el arco entra girando desde atrás. */
+@keyframes anim-ring { from { opacity: 0; transform: rotate(-140deg); } }
+.anim-ring { transform-origin: 50% 50%; animation: anim-ring 1100ms var(--ob-soft) both 120ms; }
+/* 026 · pulsar hunde (Button, .key-primary, pestañas): escala .96 con muelle al soltar. */
+.press { transition: transform 200ms var(--ob-spring), background-color 120ms, box-shadow 120ms, color 120ms; }
+.press:active { transform: scale(0.96) translateY(1px); transition-duration: 90ms; }
+/* 033 · interruptor: la bola cruza con muelle (Switch de src/components/ui). */
+.switch-knob { transition: translate 340ms var(--ob-spring), transform 340ms var(--ob-spring); }
+[role="switch"]:active .switch-knob { transform: scaleX(1.18); }
+/* 094 · la insignia salta al aparecer. */
+@keyframes anim-pop { 0% { transform: scale(0); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.anim-pop { animation: anim-pop 420ms var(--ob-spring) both; }
+/* 027/087 · la cápsula de la barra viaja con muelle; el icono activo sube un pelo. */
+.nav-capsule { transition: transform 480ms var(--ob-spring), opacity 180ms var(--ob-soft); will-change: transform; }
+.nav-icon { transition: translate 320ms var(--ob-spring), transform 320ms var(--ob-spring); }
+@keyframes nav-tip { 0% { opacity: 0; transform: translate(-50%, 6px) scale(0.9); } 12%, 78% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+.nav-tip { animation: nav-tip 1600ms var(--ob-soft) both; }
+/* 034/068 · «Más» se despliega: los accesos brotan en cascada de 35 ms. */
+@keyframes anim-sprout { from { opacity: 0; transform: scale(0.8) translateY(8px); } }
+.anim-sprout { animation: anim-sprout 420ms var(--ob-spring) both; animation-delay: calc(var(--i, 0) * 35ms); }
+/* 009 · Buru sin conexión: gris (filtro fijo en el componente) y se mece. */
+@keyframes buru-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.buru-offline { animation: buru-sway 3s var(--ob-sine) infinite both; }
+/* 012 · Buru diminuto salta en el botón mientras guarda; el texto sube. */
+@keyframes buru-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 20% { transform: scale(1.1, 0.88); } 50% { transform: translateY(-5px) scale(0.95, 1.06); } 80% { transform: scale(1.06, 0.94); } }
+.buru-hop { animation: buru-hop 720ms var(--ob-soft) infinite both; }
+@keyframes anim-up-in { from { opacity: 0; transform: translateY(70%); } }
+.anim-up-in { animation: anim-up-in 300ms var(--ob-soft) both; }
+/* Bocadillo de Buru (pantallas-a/002): cristal con la cola hacia Buru; entra con muelle. */
+@keyframes bubble-in { from { opacity: 0; transform: translateX(-10px) scale(0.92); } }
+.buru-bubble { position: relative; transform-origin: 0 60%; animation: bubble-in 520ms var(--ob-spring) both 160ms; }
+.buru-bubble::before { content: ""; position: absolute; left: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; transform: rotate(45deg); background: inherit; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); border-bottom-left-radius: 3px; }
+
 /* Áreas seguras del iPhone (notch y barra de inicio). */
 .pt-safe { padding-top: env(safe-area-inset-top); }
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }

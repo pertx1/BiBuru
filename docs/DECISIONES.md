@@ -576,3 +576,9 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - «¿Dónde ganas más?» (042) por canal a partir de los pedidos del periodo (coste de lo vendido + comisión), avisando de que no incluye gastos generales; «Beneficio mes a mes» compara con el mismo mes del año anterior (043).
 - No aplicados aquí (son de otras secciones): hucha que se llena (a/041), stock bajo (a/044), captura en cola (a/046, b/095), aviso push (a/047), publicación (a/048), noticias (a/049), IA escribe (a/050).
   Producción (022–024), resumen bento/cartera (025–027), dictar a Buru (012) y éxito con confeti (029) quedan fuera: o son de Producción/Inicio o necesitarían funciones nuevas.
+## Inicio, barra y animaciones comunes (16/12)
+- Inicio mezcla las maquetas elegidas (Buru saluda, rejilla iOS/bento, creadora, anillo, cartera) SIN dejar de ser el Inicio de widgets: mismos widgets, datos y personalización; solo cambia cómo se pintan.
+- El saludo de Buru no usa IA: frase y «Empieza por aquí» salen de cifras reales (pedidos sin hacer, deuda, tareas de hoy, próxima publicación); con horas de silencio Buru duerme.
+- El anillo del Resumen financiero mide el beneficio del mes contra un objetivo de beneficio activo; sin objetivo, contra el mes pasado. La previsión es lineal y no sale antes del día 3 (con dos días es ruido).
+- Barra inferior solo iconos con cápsula que viaja (el nombre sale un instante al cambiar y va en `aria-label`). «Más» en rejilla y la barra se elige con interruptores y vista previa; mismos datos (`user_ui_prefs`) y acciones.
+- Animaciones comunes solo con transform/opacity y estado final por defecto: sin JS ni reduced-motion, todo se ve quieto y completo. La cifra de rodillo es CSS puro para usarse en componentes de servidor.

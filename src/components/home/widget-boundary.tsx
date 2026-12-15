@@ -10,7 +10,7 @@ export class WidgetBoundary extends Component<{ title: string; children: ReactNo
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div role="alert" className="flex h-full min-h-28 flex-col justify-center gap-2 rounded-xl border border-border bg-surface p-4 text-sm">
+      <div role="alert" className="flex h-full min-h-28 flex-col justify-center gap-2 rounded-[22px] border border-border bg-surface p-4 text-sm">
         <p className="font-medium">{this.props.title}</p>
         <p className="text-muted">No se pudo cargar este widget.</p>
         <button type="button" className="min-h-11 self-start rounded-lg border border-border px-3 text-sm hover:bg-surface-2" onClick={() => location.reload()}>Reintentar</button>

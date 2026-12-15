@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowUp, RefreshCw, Sparkles } from "lucide-react";
 import { generateHomeAiNote } from "@/app/(app)/home-actions";
+import { Buru, Thinking } from "@/components/brand/buru";
 
 /** Campo para preguntar al asistente: abre el chat con la pregunta ya enviada. */
 export function AiAskForm() {
@@ -31,7 +32,8 @@ export function AiNote({ kind, initial, stale, hasKey }: { kind: "brief" | "sugg
   return (
     <div className="flex flex-1 flex-col gap-2">
       {text ? <div className="whitespace-pre-line text-sm leading-relaxed">{text}</div>
-        : pending ? <div className="flex flex-col gap-2" aria-busy="true" aria-label="Generando"><div className="skeleton h-3 w-full" /><div className="skeleton h-3 w-5/6" /><div className="skeleton h-3 w-2/3" /></div>
+        // Buru piensa mientras la IA escribe (animaciones-a/010).
+        : pending ? <div className="flex items-center gap-3" aria-busy="true" aria-label="Generando"><Buru size={56} mood="think" glow={false} /><Thinking /><span className="text-sm text-muted">Buru está pensando…</span></div>
         : <p className="text-sm text-muted">{kind === "brief" ? "Aún no hay resumen de hoy." : "Pulsa para que la IA te diga qué hacer ahora."}</p>}
       {error && <p role="alert" className="text-xs text-danger">{error}</p>}
       {(kind === "suggestion" ? !text || stale : !text) && (

@@ -16,7 +16,7 @@ function Item({ item: { href, label, icon: Icon, match }, pathname, inboxCount }
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-9 items-center gap-3 rounded-full px-3 text-sm font-medium text-muted hover:bg-fill hover:text-foreground",
+        "press flex min-h-9 items-center gap-3 rounded-full px-3 text-sm font-medium text-muted hover:bg-fill hover:text-foreground",
         active && "key-primary text-accent-foreground hover:bg-transparent hover:text-accent-foreground",
       )}
     >

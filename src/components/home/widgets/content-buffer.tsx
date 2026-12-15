@@ -12,7 +12,7 @@ export async function ContentBufferWidget({ w, ctx }: WidgetProps) {
   const base = biz ? `/negocios/${biz.id}/redes` : "/redes";
   return (
     <WidgetCard title={`Colchón de contenido${biz ? ` · ${biz.name}` : ""}`} href={`${base}?vista=contenido`}>
-      <p className="text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]">
+      <p className="font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em]">
         {b.covered}<span className="text-base font-normal text-muted"> / {b.needed}</span>
         <span className="ml-1 text-sm font-normal text-muted">días</span>
       </p>
