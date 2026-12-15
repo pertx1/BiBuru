@@ -260,6 +260,9 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - **Animaciones comunes** (solo transform/opacity; estado final por defecto; reduced-motion las apaga): `<Buru mood="breathe|surprise|think|sleep|offline">` y `<Thinking />` (`components/brand/buru.tsx`),
   `<Odometer value="1.486 €" />` (cifra de rodillo, vale en servidor), `<ProgressRing pct label>`, `<SaveButton>` (Buru salta mientras guarda; `useFormStatus` o `pending`), `<Switch>`;
   clases `.press` (pulsar hunde; ya en `Button`), `.anim-rise` (cascada con `--i`), `.anim-grow-x/.anim-grow-y` (barras), `.anim-sprout`, `.anim-pop` (insignias), `.anim-ring`. Ver bloque «Animaciones comunes» en `globals.css`.
+- Stock/Ahorro/Ajustes (16/12): matriz de tallas con `.stk-cell` (`stk-out`/`stk-low`, colores en el bloque «stock, ahorro y ajustes» al final de `globals.css`) y ajuste rápido `QuickAdjust`;
+  Ahorro con cifra grande, detalle con anillo (`.sav-ring-*`), «conseguida» con Buru y confeti (`.sav-confetti`) y cierre de mes por negocio (`monthSuggestion().byBusiness`);
+  Ajustes con perfil, negocios y bloques (`src/components/settings/overview.tsx`) y franja de silencio `QuietRange` + `Toggle` (`settings/quiet-range.tsx`).
 - Portada `/conoce`: Narrative Workflow (4 pasos con capturas reales), ficha «Tarea nueva» calculada con `parseQuickTask` real (`revalidate` diario).
   Capturas: `seed-demo.sql` (incluye stock) → `landing-shots.mjs` (escritorio sin barra lateral) → `to-webp.py`. Linter: `sloplint.mjs --render --url …/conoce` limpio.
 

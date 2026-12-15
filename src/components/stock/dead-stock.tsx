@@ -13,9 +13,9 @@ import { CostEditor } from "./cost-editor";
 export function DeadStockPanel({ businessId, summary, hrefFor }: { businessId: string; summary: DeadSummary; hrefFor: (days: number) => string }) {
   const { lines, days } = summary;
   return (
-    <section id="sin-moverse" aria-labelledby="sin-moverse-title" className="flex scroll-mt-20 flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:p-5">
+    <section id="sin-moverse" aria-labelledby="sin-moverse-title" className="flex scroll-mt-20 flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="sin-moverse-title" className="flex items-center gap-2 text-base font-semibold"><Hourglass className="size-4 text-muted" aria-hidden /> Sin moverse</h2>
+        <h2 id="sin-moverse-title" className="flex items-center gap-2 font-display text-lg"><Hourglass className="size-4 text-muted" aria-hidden /> Sin moverse</h2>
         <nav aria-label="Días sin salir" className="flex gap-1.5">
           {DEAD_WINDOWS.map((d) => (
             <Link key={d} href={hrefFor(d)} scroll={false} aria-current={d === days ? "page" : undefined}
@@ -31,7 +31,7 @@ export function DeadStockPanel({ businessId, summary, hrefFor }: { businessId: s
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <p className="text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]">{formatEUR(summary.valueCents)}</p>
+            <p className="font-display text-[2.25rem] leading-none tabular-nums tracking-[-0.035em]">{formatEUR(summary.valueCents)}</p>
             <p className="text-sm text-muted">
               inmovilizado en {summary.units} {summary.units === 1 ? "unidad" : "unidades"} · {lines.length} {lines.length === 1 ? "artículo" : "artículos"}
               {summary.unpriced > 0 && ` · ${summary.unpriced} sin coste (no suman)`}
@@ -45,8 +45,8 @@ export function DeadStockPanel({ businessId, summary, hrefFor }: { businessId: s
                   <p className="text-xs text-muted">{GROUP_LABEL[l.group]} · {idleLabel(l)}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="text-sm tabular-nums">{l.quantity} u.</span>
-                  <span className="text-sm font-semibold tabular-nums">{l.valueCents == null ? "—" : formatEUR(l.valueCents)}</span>
+                  <span className="stk-cell stk-low num rounded-full px-2.5 py-0.5 text-sm font-semibold">{l.quantity} u.</span>
+                  <span className="num text-sm font-semibold">{l.valueCents == null ? "—" : formatEUR(l.valueCents)}</span>
                   <CostEditor businessId={businessId} itemKey={l.key} label={l.label} cost={l.unitCost} fromProduct={l.unitCostCents == null && l.unitCost != null} />
                   <span title={l.suggestion.hint} className="rounded-full border border-accent/40 px-2.5 py-0.5 text-xs font-semibold text-accent">{l.suggestion.label}</span>
                 </div>

@@ -17,9 +17,9 @@ export default async function AhorroPage({ searchParams }: { searchParams: Promi
   const apartar = /^\d{1,10}$/.test(sp.apartar ?? "") ? Number(sp.apartar) : null;
   return (
     <>
-      <PageHeader title="Ahorro" subtitle="Lo disponible es el beneficio neto de tus negocios menos lo que ya has apartado. Apartar no cuenta como gasto de ningún negocio." />
+      <PageHeader title="Ahorro" />
       <SavingsView data={data} today={today}
-        month={{ label: new Date(`${today}T12:00:00Z`).toLocaleDateString("es-ES", { month: "long", timeZone: "UTC" }), profit: month.profit, suggested: month.suggested }} openApartar={apartar} />
+        month={{ label: new Date(`${today}T12:00:00Z`).toLocaleDateString("es-ES", { month: "long", timeZone: "UTC" }), profit: month.profit, suggested: month.suggested, byBusiness: month.byBusiness }} openApartar={apartar} />
     </>
   );
 }

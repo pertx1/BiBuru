@@ -11,7 +11,7 @@ import { euros, jarStats, moveError, savingsTotals, statusAfter, suggestedSaving
 type Db = SupabaseClient<Database>;
 export type SavingsCtx = { db: Db; workspaceId: string; userId: string; today: string };
 export type JarView = Jar & ReturnType<typeof jarStats> & { notes: string | null; achieved_at: string | null };
-export type HistoryItem = { id: string; type: "personal" | "jar"; kind: string; amount_cents: number; moved_on: string; note: string | null; label: string; created_at: string };
+export type HistoryItem = { id: string; type: "personal" | "jar"; kind: string; amount_cents: number; moved_on: string; note: string | null; label: string; created_at: string; jarId?: string };
 export class SavingsError extends Error {}
 
 export const MOVEMENT_LABEL: Record<string, string> = { income: "Ingreso personal", expense: "Gasto personal", owner_pay: "Me pago" };
@@ -42,7 +42,7 @@ export async function loadSavings(c: SavingsCtx) {
     ...(movs.data ?? []).map((m) => ({ id: m.id, type: "personal" as const, kind: m.kind, amount_cents: Number(m.amount_cents), moved_on: m.moved_on, note: m.note, created_at: m.created_at,
       label: m.kind === "owner_pay" ? `Me pago${m.business_id && bizName.get(m.business_id) ? ` de ${bizName.get(m.business_id)}` : ""}` : MOVEMENT_LABEL[m.kind] })),
     ...(moves.data ?? []).map((m) => ({ id: m.id, type: "jar" as const, kind: Number(m.amount_cents) > 0 ? "apartar" : "sacar", amount_cents: Math.abs(Number(m.amount_cents)), moved_on: m.moved_on, note: m.note, created_at: m.created_at,
-      label: `${Number(m.amount_cents) > 0 ? "Apartado a" : "Sacado de"} ${jarName.get(m.jar_id) ?? "hucha"}` })),
+      label: `${Number(m.amount_cents) > 0 ? "Apartado a" : "Sacado de"} ${jarName.get(m.jar_id) ?? "hucha"}`, jarId: m.jar_id })),
   ].sort((a, b) => b.moved_on.localeCompare(a.moved_on) || b.created_at.localeCompare(a.created_at));
   return { totals, jars: jarViews, history, monthlyReminder: settings.data?.monthly_reminder ?? true };
 }
@@ -143,7 +143,16 @@ export async function deleteHistoryItem(c: SavingsCtx, type: "personal" | "jar",
 export async function monthSuggestion(c: Pick<SavingsCtx, "db" | "workspaceId" | "today">) {
   const { data } = await c.db.rpc("stats_totals", { ws: c.workspaceId, p_from: startOfMonth(c.today), p_to: endOfMonth(c.today) });
   const profit = (data ?? []).reduce((t, r) => t + Number(r.income_cents) - Number(r.expense_cents), 0);
-  return { profit, suggested: suggestedSaving(profit), text: `${euros(suggestedSaving(profit))} (la mitad de ${euros(profit)} de beneficio)` };
+  // El mes en cascada por negocio (cierre de mes, pantallas-b/082): mismas cifras, solo se agrupan.
+  const perBiz = new Map<string, number>();
+  for (const r of data ?? []) perBiz.set(r.business_id, (perBiz.get(r.business_id) ?? 0) + Number(r.income_cents) - Number(r.expense_cents));
+  const ids = [...perBiz.keys()];
+  const { data: names } = ids.length ? await c.db.from("businesses").select("id, name, is_general").eq("workspace_id", c.workspaceId).in("id", ids) : { data: [] };
+  const info = new Map((names ?? []).map((b) => [b.id, b]));
+  const byBusiness = ids.map((id) => ({ id, name: info.get(id)?.name ?? "Negocio", general: info.get(id)?.is_general ?? false, profit: perBiz.get(id) ?? 0 }))
+    .filter((b) => b.profit !== 0)
+    .sort((a, b) => Number(a.general) - Number(b.general) || b.profit - a.profit);
+  return { profit, suggested: suggestedSaving(profit), byBusiness, text: `${euros(suggestedSaving(profit))} (la mitad de ${euros(profit)} de beneficio)` };
 }
 
 /** Busca una hucha por nombre (sin tildes ni mayúsculas, vale una parte) entre las no archivadas. */
