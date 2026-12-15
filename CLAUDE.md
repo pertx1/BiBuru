@@ -254,7 +254,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 ## Móvil
 - `npm run test:mobile` (con la app local levantada, ver `scripts/e2e/README.md`) falla si alguna pantalla tiene scroll horizontal; informa de zonas < 44 px y letra < 16 px.
 - Zonas de 44 px solo en móvil (`min-h-11 md:min-h-…`). Gestos: `SwipeRow` (tareas) y `PullToRefresh` (layout).
-- Los avisos (`ToastProvider`) se muestran como `popover` para quedar encima de los `<dialog>` abiertos.
+- Los avisos (`ToastProvider`) se muestran como `popover` para quedar encima de los `<dialog>` abiertos y, con una hoja modal abierta, se pintan DENTRO de ella (portal): fuera, el modal los deja inertes y «Deshacer» no se puede pulsar.
 
 ## Sincronización de redes (sin mensajes)
 - Los mensajes y comentarios de Instagram y TikTok se quitaron (a petición). Las tablas `social_threads`/`social_messages`/`social_saved_replies`

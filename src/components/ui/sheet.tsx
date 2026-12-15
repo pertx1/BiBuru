@@ -53,12 +53,12 @@ export function Sheet({
       {open && (
         <div className="flex flex-col gap-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:p-6">
           <div className={cn("flex items-center justify-between gap-4", variant === "panel" && "sticky top-0 z-10 -mx-4 -mt-4 bg-background/95 px-4 py-2 backdrop-blur md:-mx-6 md:-mt-6 md:px-6")}>
-            <h2 className="font-display text-xl">{title}</h2>
+            <h2 className="min-w-0 font-display text-xl">{title}</h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Cerrar"
-              className="flex size-11 items-center justify-center rounded-md border border-border bg-surface text-muted shadow-[var(--key-edge)] hover:text-foreground md:size-9"
+              className="flex size-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-muted shadow-[var(--key-edge)] hover:text-foreground md:size-9"
             >
               <X className="size-5" aria-hidden />
             </button>

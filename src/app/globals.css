@@ -658,3 +658,5 @@ html:not(.dark) .skeleton { background: rgb(255 255 255 / 0.45); box-shadow: ins
 .text-profit { color: var(--accent-text); }
 /* Iconos Lucide de trazo fino (1,75 px); heredan tinta o gris del texto. */
 svg.lucide { stroke-width: 1.75; }
+/* Colchón de contenido: día de descanso, rayado suave (se distingue de un hueco sin depender del color). */
+.buffer-rest { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-muted) 55%, transparent) 0 2px, transparent 2px 5px); }

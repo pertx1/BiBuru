@@ -70,7 +70,7 @@ export function BusinessFormButton({ business, canProduction = true, feeRules = 
               {BUSINESS_COLORS.map((c) => (
                 <button
                   key={c} type="button" onClick={() => setColor(c)} aria-label={`Color ${c}`} aria-pressed={color === c}
-                  className={cn("size-10 rounded-full border-2 border-transparent", color === c && "border-foreground")}
+                  className={cn("size-11 rounded-full border-2 border-transparent md:size-10", color === c && "border-foreground")}
                   style={{ backgroundColor: c }}
                 />
               ))}

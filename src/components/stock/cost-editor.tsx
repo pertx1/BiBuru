@@ -38,7 +38,7 @@ export function CostEditor({ businessId, itemKey, label, cost, fromProduct }: { 
     });
   };
   return (
-    <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); save(); }}>
+    <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); save(); }} onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); setEditing(false); } }}>
       <label className="sr-only" htmlFor={`cost-${itemKey}`}>Coste por unidad de {label} (€)</label>
       <Input id={`cost-${itemKey}`} inputMode="decimal" autoFocus placeholder="€/u" value={value} onChange={(e) => setValue(e.target.value)} className="w-24" />
       <Button type="submit" variant="secondary" disabled={busy} className="px-3">Guardar</Button>

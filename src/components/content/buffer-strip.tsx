@@ -16,10 +16,10 @@ export function BufferStrip({ days, compact = false }: { days: BufferDay[]; comp
               className={cn(
                 "block w-full rounded-full border",
                 compact ? "h-2" : "h-2.5",
-                d.status === "covered" && "border-transparent bg-accent",
-                d.status === "draft" && "border-accent/60 bg-accent/30",
-                d.status === "gap" && "border-dashed border-bad/60 bg-transparent",
-                d.status === "rest" && "border-border bg-fill",
+                d.status === "covered" && "border-transparent bg-accent dark:bg-[var(--accent-text)]",
+                d.status === "draft" && "border-accent bg-transparent",
+                d.status === "gap" && "border-dashed border-bad bg-transparent",
+                d.status === "rest" && "buffer-rest border-border",
               )}
               aria-hidden
             />

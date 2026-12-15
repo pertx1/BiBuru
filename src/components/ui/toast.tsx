@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 type ToastOptions = { message: string; actionLabel?: string; onAction?: () => void; durationMs?: number };
 type ToastState = ToastOptions & { id: number };
@@ -11,14 +12,25 @@ export const useToast = () => useContext(ToastContext);
 /** Avisos breves con botón opcional (p. ej. "Deshacer"). */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<ToastState | null>(null);
+  // Hoja abierta en la que se pinta el aviso. Un <dialog> modal deja «inerte» todo lo de fuera (también un popover):
+  // el aviso se vería pero «Deshacer» no se podría pulsar. Dentro de la hoja sí; al cerrarse, vuelve al documento.
+  const [host, setHost] = useState<HTMLDialogElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const show = useCallback((t: ToastOptions) => {
     clearTimeout(timer.current);
+    const modals = document.querySelectorAll<HTMLDialogElement>("dialog[open]");
+    setHost([...modals].filter((d) => d.matches(":modal")).at(-1) ?? null);
     setToast({ ...t, id: Date.now() });
     timer.current = setTimeout(() => setToast(null), t.durationMs ?? 6000);
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!host) return;
+    const back = () => setHost(null);
+    host.addEventListener("close", back);
+    return () => host.removeEventListener("close", back);
+  }, [host]);
 
   // Con una hoja abierta (<dialog> modal, que va en la «capa superior»), el aviso quedaría debajo y no se vería.
   // Se muestra como popover para ponerlo encima de todo; se vuelve a abrir en cada aviso para quedar el último.
@@ -30,11 +42,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       if (el.matches(":popover-open")) el.hidePopover!();
       if (toast) el.showPopover();
     } catch { /* navegador sin popover: se queda como capa normal */ }
-  }, [toast]);
+  }, [toast, host]);
 
-  return (
-    <ToastContext.Provider value={show}>
-      {children}
+  const toastBox = (
       <div
         ref={box}
         popover="manual"
@@ -59,6 +69,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           </div>
         )}
       </div>
+  );
+  return (
+    <ToastContext.Provider value={show}>
+      {children}
+      {host ? createPortal(toastBox, host) : toastBox}
     </ToastContext.Provider>
   );
 }

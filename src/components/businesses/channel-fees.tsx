@@ -68,7 +68,7 @@ export function ChannelFees({ businessId, initial }: { businessId: string; initi
     <section aria-labelledby="fees-title" className="flex flex-col gap-3 border-t border-border pt-4">
       <div>
         <h3 id="fees-title" className="text-sm font-semibold">Comisiones por canal</h3>
-        <p className="text-xs text-muted">Lo que se queda cada plataforma o medio de pago. Se resta del beneficio de cada pedido según su canal (da igual mayúsculas o acentos). Sin comisiones, no se resta nada.</p>
+        <p className="text-xs text-muted">Lo que se queda cada plataforma o medio de pago. Se resta del beneficio de cada pedido según su canal (da igual mayúsculas o acentos). Sin comisiones, no se resta nada. Cada comisión se guarda al momento.</p>
       </div>
 
       {sorted.length > 0 && (

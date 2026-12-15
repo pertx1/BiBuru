@@ -18,7 +18,7 @@ export async function ContentBufferWidget({ w, ctx }: WidgetProps) {
       </p>
       <p className="mb-2 text-xs text-muted">{v.text}</p>
       <BufferStrip days={b.days} compact={w.size === "s" || b.days.length > 14} />
-      {w.size !== "s" && b.firstGap && <div className="mt-3"><CreateInGap day={b.firstGap} businessId={biz?.id ?? null} basePath={base} variant="secondary" /></div>}
+      {w.size !== "s" && b.firstGap && <div className="mt-3"><CreateInGap day={b.firstGap} today={ctx.today} businessId={biz?.id ?? null} basePath={base} variant="secondary" /></div>}
     </WidgetCard>
   );
 }

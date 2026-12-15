@@ -46,8 +46,14 @@ export function BufferPanel({ text, days, target, firstGap, rests, today, busine
       </header>
       <p className="text-sm font-medium">{text}{gaps > 0 && <span className="font-normal text-muted"> · {gaps} {gaps === 1 ? "hueco" : "huecos"}</span>}</p>
       <BufferStrip days={days} compact={days.length > 14} />
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-hidden>
+        <li className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-accent dark:bg-[var(--accent-text)]" />Cubierto</li>
+        <li className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full border border-accent" />Solo borrador</li>
+        <li className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full border border-dashed border-bad" />Hueco</li>
+        <li className="flex items-center gap-1.5"><span className="buffer-rest h-2 w-4 rounded-full border border-border" />Descanso</li>
+      </ul>
       <div className="flex flex-wrap items-center gap-2">
-        {firstGap && <CreateInGap day={firstGap} businessId={businessId} basePath={basePath} />}
+        {firstGap && <CreateInGap day={firstGap} today={today} businessId={businessId} basePath={basePath} />}
         <Button type="button" variant="secondary" onClick={() => setRestOpen((o) => !o)} aria-expanded={restOpen}>
           <Moon className="size-4" aria-hidden /> Modo descanso{rests.length ? ` (${rests.length})` : ""}
         </Button>

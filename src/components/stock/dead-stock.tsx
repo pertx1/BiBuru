@@ -31,7 +31,7 @@ export function DeadStockPanel({ businessId, summary, hrefFor }: { businessId: s
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <p className="num text-[1.65rem] font-semibold tracking-[-0.035em]">{formatEUR(summary.valueCents)}</p>
+            <p className="text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]">{formatEUR(summary.valueCents)}</p>
             <p className="text-sm text-muted">
               inmovilizado en {summary.units} {summary.units === 1 ? "unidad" : "unidades"} · {lines.length} {lines.length === 1 ? "artículo" : "artículos"}
               {summary.unpriced > 0 && ` · ${summary.unpriced} sin coste (no suman)`}
@@ -48,7 +48,7 @@ export function DeadStockPanel({ businessId, summary, hrefFor }: { businessId: s
                   <span className="text-sm tabular-nums">{l.quantity} u.</span>
                   <span className="text-sm font-semibold tabular-nums">{l.valueCents == null ? "—" : formatEUR(l.valueCents)}</span>
                   <CostEditor businessId={businessId} itemKey={l.key} label={l.label} cost={l.unitCost} fromProduct={l.unitCostCents == null && l.unitCost != null} />
-                  <span title={l.suggestion.hint} className="rounded-full border border-accent/40 px-2.5 py-0.5 text-xs font-semibold text-accent-text">{l.suggestion.label}</span>
+                  <span title={l.suggestion.hint} className="rounded-full border border-accent/40 px-2.5 py-0.5 text-xs font-semibold text-accent">{l.suggestion.label}</span>
                 </div>
               </li>
             ))}
