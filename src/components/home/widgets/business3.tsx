@@ -107,7 +107,7 @@ export async function StockSummaryWidget({ w, ctx }: WidgetProps) {
   const missing = inv.lines.filter((l) => l.needed).length;
   return (
     <WidgetCard title={`Resumen de stock · ${biz.name}`} href={`/negocios/${biz.id}/stock`}>
-      <p className="text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]">{inv.lines.reduce((s, l) => s + Math.max(0, l.base), 0)}<span className="ml-1 text-sm font-normal text-muted">unidades</span></p>
+      <p className="font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em]">{inv.lines.reduce((s, l) => s + Math.max(0, l.base), 0)}<span className="ml-1 text-sm font-normal text-muted">unidades</span></p>
       <p className="text-xs text-muted">{priced ? `Valor a coste: ${formatEUR(value)}` : "Sin coste: vincula los artículos a un producto con coste para ver su valor."}{missing ? ` · ${missing} por pedir` : ""}</p>
       <ul className="mt-2 flex flex-col divide-y divide-border text-sm">
         {groups.map(([g, label]) => {
@@ -129,7 +129,7 @@ export async function PrintBagWidget({ w, ctx }: WidgetProps) {
   const left = lines.filter((l) => !l.checked);
   return (
     <WidgetCard title={`Bolsa imprenta · ${biz.name}`} href={`/negocios/${biz.id}/bolsa`}>
-      <p className="text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]">{left.reduce((s, l) => s + l.quantity, 0)}<span className="ml-1 text-sm font-normal text-muted">por meter · {bag.pendingOrders} pedidos</span></p>
+      <p className="font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em]">{left.reduce((s, l) => s + l.quantity, 0)}<span className="ml-1 text-sm font-normal text-muted">por meter · {bag.pendingOrders} pedidos</span></p>
       {left.length === 0 ? <p className="text-sm text-muted">Bolsa completa o sin pedidos «Sin hacer».</p> : (
         <ul className="mt-1 flex flex-col divide-y divide-border text-sm">
           {left.slice(0, w.size === "l" ? 8 : 4).map((l) => <li key={l.key} className="flex min-h-10 items-center justify-between gap-2"><span className="truncate">{l.label}</span><span className="tabular-nums">{l.quantity}</span></li>)}

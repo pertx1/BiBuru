@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Sparkline } from "@/components/goals/sparkline";
+import { Odometer } from "@/components/ui/odometer";
+import { ProgressRing } from "@/components/ui/progress-ring";
 import { diffDays, formatDate } from "@/lib/dates";
 import { formatGoalValue, progressPct } from "@/lib/tasks/goals";
 import { getGoal, goalLike, listGoals, type GoalView } from "@/lib/tasks/data";
@@ -9,13 +11,11 @@ import type { WidgetProps } from "../types";
 const valueText = (g: GoalView, v: number) => g.measure_type === "milestones" ? `${g.live.milestonesDone ?? 0} de ${g.live.milestonesTotal ?? 0} hitos` : formatGoalValue(g.measure_type as never, v);
 
 function Ring({ pct, color, size = 88 }: { pct: number; color: string; size?: number }) {
-  const r = 15.5, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+  const p = Math.max(0, Math.min(100, pct));
   return (
-    <svg viewBox="0 0 36 36" width={size} height={size} role="img" aria-label={`${Math.round(p)} %`} className="shrink-0">
-      <circle cx="18" cy="18" r={r} fill="none" stroke="var(--surface-2)" strokeWidth="3.5" />
-      <circle cx="18" cy="18" r={r} fill="none" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(p / 100) * c} ${c}`} transform="rotate(-90 18 18)" />
-      <text x="18" y="20.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--foreground)">{Math.round(p)}%</text>
-    </svg>
+    <ProgressRing pct={p} size={size} stroke={Math.round(size / 9)} tone={color.startsWith("var(--accent") ? undefined : color} label={`${Math.round(p)} %`}>
+      <span className="text-base font-semibold tabular-nums tracking-[-0.03em]"><Odometer value={`${Math.round(p)} %`} /></span>
+    </ProgressRing>
   );
 }
 
@@ -25,8 +25,8 @@ function GoalRingCard({ title, g, ctx, extra, compact }: { title: string; g: Goa
   const color = ctx.businesses.find((b) => b.id === g.business_id)?.color ?? "var(--accent-strong)";
   return (
     <WidgetCard title={title} href={`/objetivos/${g.id}`}>
-      <Link href={`/objetivos/${g.id}`} className={compact ? "flex flex-col items-start gap-2" : "flex items-center gap-3"}>
-        <Ring pct={p.pct} color={color} size={compact ? 64 : 88} />
+      <Link href={`/objetivos/${g.id}`} className={compact ? "flex flex-col items-center gap-2 text-center" : "flex items-center gap-3"}>
+        <Ring pct={p.pct} color={color} size={compact ? 96 : 104} />
         <span className="min-w-0">
           <span className="line-clamp-2 font-semibold leading-snug">{g.title}</span>
           <span className="block text-xs tabular-nums text-muted">{valueText(g, p.value)}{g.measure_type !== "milestones" && ` de ${valueText(g, p.target)}`}</span>

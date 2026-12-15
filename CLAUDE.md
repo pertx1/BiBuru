@@ -250,6 +250,11 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Iconos Lucide de 1,75 px. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio azul.
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
   - En Noche se mide sobre el color COMPUESTO de la tarjeta más azul (fondo + desenfoque + `--glass-saturate` + cristal oscuro `--dk-glass-fill`), no sobre el token suelto.
+- Inicio (16/12, pack 15): «Buru saluda» (`components/home/greeting.tsx`, lógica pura en `lib/home/greeting.ts`) + rejilla tipo iOS/bento (`WidgetCard` 22 px, `BigNum`);
+  Resumen financiero = anillo del mes hacia un objetivo de beneficio (o el mes pasado) con previsión; Ahorro = cartera; Redes = fichas de creadora. Barra inferior solo iconos con cápsula que viaja (`bottom-nav.tsx`), «Más» en rejilla, Navegación con vista previa e interruptores.
+- **Animaciones comunes** (solo transform/opacity; estado final por defecto; reduced-motion las apaga): `<Buru mood="breathe|surprise|think|sleep|offline">` y `<Thinking />` (`components/brand/buru.tsx`),
+  `<Odometer value="1.486 €" />` (cifra de rodillo, vale en servidor), `<ProgressRing pct label>`, `<SaveButton>` (Buru salta mientras guarda; `useFormStatus` o `pending`), `<Switch>`;
+  clases `.press` (pulsar hunde; ya en `Button`), `.anim-rise` (cascada con `--i`), `.anim-grow-x/.anim-grow-y` (barras), `.anim-sprout`, `.anim-pop` (insignias), `.anim-ring`. Ver bloque «Animaciones comunes» en `globals.css`.
 - Portada `/conoce`: Narrative Workflow (4 pasos con capturas reales), ficha «Tarea nueva» calculada con `parseQuickTask` real (`revalidate` diario).
   Capturas: `seed-demo.sql` (incluye stock) → `landing-shots.mjs` (escritorio sin barra lateral) → `to-webp.py`. Linter: `sloplint.mjs --render --url …/conoce` limpio.
 

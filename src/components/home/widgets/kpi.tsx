@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getRangeSeries, getRangeTotals } from "@/lib/home/data";
 import { pairSeries } from "@/lib/home/period";
 import { formatEUR, marginPct } from "@/lib/money";
+import { Odometer } from "@/components/ui/odometer";
 import { KpiChartLazy } from "../charts/lazy";
 import { Delta } from "../widget-card";
 import { businessOf, type WidgetProps } from "../types";
@@ -21,14 +22,14 @@ async function KpiWidget({ w, ctx, metric }: WidgetProps & { metric: "sales" | "
   const margin = metric === "profit" ? marginPct(current.profit, current.income) : null;
   const compact = w.size === "s";
   return (
-    <section className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-surface p-4">
+    <section className="flex h-full min-w-0 flex-col rounded-[22px] border border-border bg-surface p-4">
       <Link href={biz ? `/negocios/${biz.id}/estadisticas` : "/negocios"} className="block" aria-label={`${title}: abrir estadísticas`}>
         <h2 className="flex items-center gap-1.5 truncate text-[13px] font-medium text-muted">
           {biz && <span className="size-2 shrink-0 rounded-full" style={{ background: biz.color }} aria-hidden />}
           {title}{biz ? ` · ${biz.name}` : ""}
         </h2>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <p className={`font-semibold tabular-nums tracking-[-0.035em] ${compact ? "text-xl" : "text-[1.65rem]"}`}>{formatEUR(value)}</p>
+        <div className={compact ? "mt-2 flex flex-col items-start gap-1.5" : "mt-1 flex flex-wrap items-baseline gap-x-2"}>
+          <p className={`font-semibold leading-tight tabular-nums tracking-[-0.035em] ${compact ? "text-[1.6rem]" : "text-[2rem] md:text-[2.25rem]"} ${value < 0 ? "text-bad" : ""}`}><Odometer value={formatEUR(value).replace(/,00(?=\s*€)/, "")} /></p>
           {ctx.compare && <Delta current={value} previous={before} />}
         </div>
         <p className="text-xs text-muted">

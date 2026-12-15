@@ -3,7 +3,7 @@
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Maximize2, Plus, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { Check, GripVertical, LayoutGrid, Maximize2, Plus, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { loadWidgetOptions, resetBusinessLayout, resetHomeLayout, saveBusinessLayout, saveHomeLayout, type WidgetOptions } from "@/app/(app)/home-actions";
 import { SearchButton } from "@/components/search/search-button";
@@ -18,18 +18,25 @@ import { WidgetSkeleton } from "./widget-card";
 
 type Props = {
   layout: WidgetInstance[]; nodes: Record<string, ReactNode>; businesses: BizOption[]; dateLabel: string; toolbar: ReactNode;
+  /** Título grande de la cabecera (Inicio); sin él, solo la fecha (Resumen de un negocio, que ya tiene su cabecera). */
+  title?: string;
+  /** Bloque entre la cabecera y la rejilla (Inicio: «Buru saluda»). Se oculta al editar. */
+  intro?: ReactNode;
   /** Resumen de un negocio: misma rejilla, pero solo widgets de negocio, con el negocio fijo y guardado aparte. */
   businessId?: string;
   /** Grupos del catálogo que esta cuenta no tiene (Noticias, Favoritos…), ya calculados en el servidor (`hiddenWidgetGroups`). */
   hiddenGroups?: WidgetGroup[];
 };
 
-function Item({ w, node, editing, onSize, onSettings, onRemove }: { w: WidgetInstance; node: ReactNode; editing: boolean; onSize: () => void; onSettings: () => void; onRemove: () => void }) {
+/** La cascada de entrada (animaciones-a/038) solo la primera vez por sesión de la app: al volver a Inicio no se repite. */
+let cascadePlayed = false;
+
+function Item({ w, node, editing, index, cascade, onSize, onSettings, onRemove }: { w: WidgetInstance; node: ReactNode; editing: boolean; index: number; cascade: boolean; onSize: () => void; onSettings: () => void; onRemove: () => void }) {
   const meta = WIDGET_BY_TYPE.get(w.type)!;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: w.id, disabled: !editing });
   const btn = "flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-foreground";
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={cn("relative flex min-w-0 flex-col", SIZE_CLASSES[w.size], isDragging && "z-20 opacity-80")}>
+    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={cn("relative flex min-w-0 flex-col", SIZE_CLASSES[w.size], w.size === "s" && "min-h-40", isDragging && "z-20 scale-[1.03] opacity-90")}>
       {editing && (
         // En edición, los controles van en una fila encima del widget (no tapan su contenido).
         <div className="mb-1.5 flex items-center justify-between gap-1">
@@ -40,7 +47,8 @@ function Item({ w, node, editing, onSize, onSettings, onRemove }: { w: WidgetIns
           <button type="button" className={cn(btn, "text-danger")} onClick={onRemove} aria-label={`Quitar «${meta.title}»`}><X className="size-5" aria-hidden /></button>
         </div>
       )}
-      <div className={cn("flex-1", editing && "pointer-events-none max-h-56 select-none overflow-hidden rounded-xl opacity-80 ring-2 ring-accent/40")} aria-hidden={editing || undefined}>
+      <div className={cn("flex-1 [&>*]:h-full", cascade && !editing && "anim-rise", editing && "pointer-events-none max-h-56 select-none overflow-hidden rounded-[22px] opacity-80 ring-2 ring-accent/40")}
+        style={cascade ? ({ "--i": Math.min(index, 8) } as React.CSSProperties) : undefined} aria-hidden={editing || undefined}>
         {node ?? <WidgetSkeleton tall={w.size === "l"} />}
       </div>
     </div>
@@ -48,7 +56,7 @@ function Item({ w, node, editing, onSize, onSettings, onRemove }: { w: WidgetIns
 }
 
 /** Rejilla de Inicio: 2 columnas en móvil y 4 en escritorio. En modo edición: mover (arrastrando, también con el dedo), tamaño, ajustes, quitar y añadir. */
-export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolbar, businessId, hiddenGroups = [] }: Props) {
+export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolbar, title, intro, businessId, hiddenGroups = [] }: Props) {
   const save = (next: WidgetInstance[]) => (businessId ? saveBusinessLayout(businessId, next) : saveHomeLayout(next));
   const reset = () => (businessId ? resetBusinessLayout(businessId) : resetHomeLayout());
   const catalog = (businessId ? WIDGETS.filter((m) => BUSINESS_WIDGETS.has(m.type)) : WIDGETS).filter((m) => !hiddenGroups.includes(m.group));
@@ -80,19 +88,27 @@ export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolba
     toast({ message: `«${WIDGET_BY_TYPE.get(w.type)!.title}» quitado`, actionLabel: "Deshacer", onAction: () => persist(before) });
   };
   const editingW = layout.find((w) => w.id === settingsId) ?? null;
+  const [cascade] = useState(() => !cascadePlayed);
+  useEffect(() => { cascadePlayed = true; }, []);
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex min-h-12 items-center justify-between gap-2">
-        <p className="truncate text-sm font-medium text-muted first-letter:uppercase">{dateLabel}</p>
-        <div className="flex items-center gap-2">
+      {/* Cabecera (pantallas-a/003 y 010): fecha pequeña, título grande y botones redondos de cristal. */}
+      <div className="flex min-h-12 items-end justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-muted first-letter:uppercase">{dateLabel}</p>
+          {title && <h1 className="font-display text-[2rem] leading-tight md:text-4xl">{title}</h1>}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
           {!businessId && <SearchButton />}
           <button type="button" onClick={() => setEditing((e) => !e)} aria-pressed={editing}
-            className={cn("min-h-11 rounded-full px-4 text-sm font-semibold", editing ? "bg-accent text-accent-foreground" : "border border-border bg-surface")}>
+            className={cn("press flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold", editing ? "key-primary" : "border border-border bg-surface")}>
+            {editing ? <Check className="size-4" aria-hidden /> : <LayoutGrid className="size-4" aria-hidden />}
             {editing ? "Listo" : businessId ? "Editar resumen" : "Editar"}
           </button>
         </div>
       </div>
+      {!editing && intro}
       {editing ? (
         <div className="flex flex-wrap gap-2">
           <Button type="button" onClick={() => setGallery(true)}><Plus className="size-4" aria-hidden /> Añadir widget</Button>
@@ -106,9 +122,9 @@ export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolba
       {layout.length === 0 && <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted">{businessId ? "El Resumen está vacío." : "Inicio está vacío."} Pulsa «Editar» → «Añadir widget».</p>}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={layout.map((w) => w.id)} strategy={rectSortingStrategy}>
-          <div className="grid grid-cols-2 gap-3 md:grid-flow-row-dense md:grid-cols-4">
-            {layout.map((w) => (
-              <Item key={w.id} w={w} node={nodes[w.id]} editing={editing} onSize={() => cycleSize(w)} onSettings={() => setSettingsId(w.id)}
+          <div className="grid grid-cols-2 gap-3 md:grid-flow-row-dense md:grid-cols-4 md:gap-4">
+            {layout.map((w, i) => (
+              <Item key={w.id} w={w} node={nodes[w.id]} editing={editing} index={i} cascade={cascade} onSize={() => cycleSize(w)} onSettings={() => setSettingsId(w.id)}
                 onRemove={() => remove(w)} />
             ))}
           </div>
@@ -126,7 +142,7 @@ export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolba
                 <ul className="grid grid-cols-2 gap-2 md:grid-cols-3">
                   {items.map((m) => (
                     <li key={m.type}>
-                      <button type="button" onClick={() => add(m.type)} className="flex h-full w-full flex-col gap-2 rounded-xl border border-border bg-background p-2 text-left hover:border-accent">
+                      <button type="button" onClick={() => add(m.type)} className="press flex h-full w-full flex-col gap-2 rounded-[20px] border border-border bg-background p-2 text-left hover:border-accent">
                         <WidgetPreview kind={m.preview} />
                         <span className="text-sm font-semibold">{m.title}</span>
                         <span className="text-xs text-muted">{m.description}</span>

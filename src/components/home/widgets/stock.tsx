@@ -15,7 +15,7 @@ export async function StockMissingWidget({ w, ctx }: WidgetProps) {
   const href = biz ? `/negocios/${biz.id}/stock` : targets[0] ? `/negocios/${targets[0].id}/stock` : "/negocios";
   return (
     <WidgetCard title={`Stock que falta${biz ? ` · ${biz.name}` : ""}`} href={href}>
-      <p className={`text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em] ${all.length ? "text-bad" : ""}`}>{all.length}<span className="ml-1 text-sm font-normal text-muted">{all.length === 1 ? "artículo" : "artículos"}</span></p>
+      <p className={`font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em] ${all.length ? "text-bad" : ""}`}>{all.length}<span className="ml-1 text-sm font-normal text-muted">{all.length === 1 ? "artículo" : "artículos"}</span></p>
       {all.length === 0 ? <p className="text-sm text-muted">No falta nada. 🎉</p> : (
         <ul className="mt-1 flex flex-col divide-y divide-border">
           {shown.map((l) => (
@@ -45,7 +45,7 @@ export async function StockDeadWidget({ w, ctx }: WidgetProps) {
     <WidgetCard title={`Stock parado${biz ? ` · ${biz.name}` : ""}`} href={hrefOf(biz?.id ?? s.lines[0]?.businessId ?? ctx.businesses[0]?.id)}>
       {s.lines.length === 0 ? <p className="text-sm text-muted">Nada parado más de {days} días. 🎉</p> : (
         <>
-          <p className="text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]">{formatEUR(s.valueCents)}</p>
+          <p className="font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em]">{formatEUR(s.valueCents)}</p>
           <p className="text-xs text-muted">
             {s.units} {s.units === 1 ? "unidad" : "unidades"} sin salir en {days} días{s.unpriced ? ` · ${s.unpriced} sin coste` : ""}
           </p>

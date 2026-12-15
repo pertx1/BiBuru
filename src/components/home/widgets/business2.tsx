@@ -4,14 +4,14 @@ import { getExpensesByCategory, getTotalsByBusiness } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
 import { formatEUR } from "@/lib/money";
 import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/schemas";
-import { Delta, WidgetCard } from "../widget-card";
+import { BigNum, Delta, WidgetCard } from "../widget-card";
 import { businessOf, type WidgetProps } from "../types";
 
 const PENDING: OrderStatus[] = ["sin_hacer", "en_casa", "en_paquete"];
 
 /** Barra horizontal fina con la parte proporcional al máximo. */
 function Bar({ value, max, color }: { value: number; max: number; color: string }) {
-  return <div className="h-2 overflow-hidden rounded-full bg-surface-2"><div className="h-full rounded-full" style={{ width: `${max > 0 ? Math.max(2, (value / max) * 100) : 0}%`, background: color }} /></div>;
+  return <div className="h-2 overflow-hidden rounded-full bg-surface-2"><div className="anim-grow-x h-full rounded-full" style={{ width: `${max > 0 ? Math.max(2, (value / max) * 100) : 0}%`, background: color }} /></div>;
 }
 
 /** Gastos por categoría en el periodo de arriba (misma función que Estadísticas). */
@@ -23,7 +23,7 @@ export async function ExpensesCategoryWidget({ w, ctx }: WidgetProps) {
   const shown = rows.slice(0, w.size === "l" ? 8 : 5);
   return (
     <WidgetCard title={`Gastos por categoría${biz ? ` · ${biz.name}` : ""}`} href={biz ? `/negocios/${biz.id}/gastos` : "/negocios"}>
-      <p className="text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]">{formatEUR(total)}</p>
+      <p className="font-display text-[2rem] leading-tight font-semibold tabular-nums tracking-[-0.035em]">{formatEUR(total)}</p>
       {shown.length === 0 ? <p className="text-sm text-muted">Sin gastos en el periodo.</p> : (
         <ul className="mt-2 flex flex-col gap-2.5">
           {shown.map((r) => (
@@ -52,7 +52,7 @@ export async function OrdersWidget({ w, ctx }: WidgetProps) {
   const color = new Map(ctx.businesses.map((b) => [b.id, b.color]));
   return (
     <WidgetCard title={`${pending ? "Pedidos pendientes" : "Últimos pedidos"}${biz ? ` · ${biz.name}` : ""}`} href={biz ? `/negocios/${biz.id}/pedidos` : "/negocios"}>
-      {pending && <p className="text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]">{count ?? 0}<span className="ml-1 text-sm font-normal text-muted">sin enviar</span></p>}
+      {pending && <div className="flex items-baseline gap-1.5"><BigNum value={String(count ?? 0)} /><span className="text-sm text-muted">sin enviar</span></div>}
       {(data ?? []).length === 0 ? <p className="text-sm text-muted">{pending ? "Todo enviado. 🎉" : "Aún no hay pedidos."}</p> : (
         <ul className="mt-1 flex flex-col divide-y divide-border">
           {data!.map((o) => (

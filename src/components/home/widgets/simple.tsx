@@ -6,19 +6,39 @@ import { getContext } from "@/lib/context";
 import { formatDuration } from "@/lib/favorites/url";
 import { countInbox, listInbox } from "@/lib/notes/data";
 import { formatGoalValue, progressPct } from "@/lib/tasks/goals";
-import { nowLocal } from "@/lib/dates";
+import { nowLocal, zonedToUtc } from "@/lib/dates";
+import { Odometer } from "@/components/ui/odometer";
+import { cn } from "@/lib/utils";
 import { getCalendarItems, getNow, goalLike, listGoals, listReminders, listTasks } from "@/lib/tasks/data";
 import { groupTasks } from "@/lib/tasks/groups";
-import { WidgetCard } from "../widget-card";
+import { BigNum, WidgetCard } from "../widget-card";
 import { businessOf, type WidgetProps } from "../types";
 
-/** Tareas de hoy y atrasadas; se marcan desde aquí (reutiliza la lista de Tareas). */
+/**
+ * Tareas de hoy y atrasadas; se marcan desde aquí (reutiliza la lista de Tareas). Arriba, «hechas/total» de hoy con una barra
+ * por tramos como el widget de la rejilla iOS (pantallas-a/003).
+ */
 export async function TasksTodayWidget({ w, ctx }: WidgetProps) {
-  const tasks = await listTasks("hoy");
+  const { supabase, workspaceId, timezone } = await getContext();
+  const [tasks, doneQ] = await Promise.all([
+    listTasks("hoy"),
+    supabase.from("tasks").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).eq("status", "done").gte("completed_at", zonedToUtc(ctx.today, "00:00", timezone).toISOString()),
+  ]);
   const max = w.size === "l" ? 12 : 6;
   const groups = groupTasks("hoy", tasks, ctx.today).map((g) => ({ ...g, tasks: g.tasks.slice(0, max) }));
+  const done = doneQ.count ?? 0, total = done + tasks.length;
   return (
     <WidgetCard title="Tareas de hoy" href="/tareas">
+      {total > 0 && (
+        <div className="mb-2">
+          <p className="font-display text-[2rem] font-semibold leading-tight tabular-nums tracking-[-0.035em]"><Odometer value={String(done)} /><span className="text-xl text-muted">/{total}</span></p>
+          <div className="mt-1.5 flex gap-1" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} de ${total} tareas de hoy hechas`}>
+            {total <= 12
+              ? Array.from({ length: total }, (_, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < done ? "anim-grow-x bg-accent-strong" : "bg-fill")} style={{ "--i": i } as React.CSSProperties} />)
+              : <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill"><span className="anim-grow-x block h-full rounded-full bg-accent-strong" style={{ width: `${(done / total) * 100}%` }} /></span>}
+          </div>
+        </div>
+      )}
       <TaskList groups={groups} businesses={ctx.businesses} today={ctx.today} empty={{ title: "Nada pendiente para hoy", text: "Disfruta del día o adelanta algo de la semana." }} compact />
     </WidgetCard>
   );
@@ -63,7 +83,7 @@ export async function GoalsActiveWidget({ w, ctx }: WidgetProps) {
     <WidgetCard title={`Objetivos activos${biz ? ` · ${biz.name}` : ""}`} href={biz ? `/objetivos?negocio=${biz.id}` : "/objetivos"}>
       {goals.length === 0 ? <p className="text-sm text-muted">No hay objetivos activos.</p> : (
         <ul className="flex flex-col gap-3">
-          {goals.map((g) => {
+          {goals.map((g, i) => {
             const p = progressPct(goalLike(g), g.live);
             const color = ctx.businesses.find((b) => b.id === g.business_id)?.color ?? "var(--accent-strong)";
             return (
@@ -71,7 +91,7 @@ export async function GoalsActiveWidget({ w, ctx }: WidgetProps) {
                 <Link href={`/objetivos/${g.id}`} className="block">
                   <div className="flex items-baseline justify-between gap-2 text-sm"><span className="truncate font-medium">{g.title}</span><span className="shrink-0 font-semibold tabular-nums">{Math.round(p.pct).toLocaleString("es-ES")} %</span></div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(p.pct)} aria-valuemin={0} aria-valuemax={100} aria-label={g.title}>
-                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, p.pct)}%`, background: color }} />
+                    <div className="anim-grow-x h-full rounded-full" style={{ width: `${Math.min(100, p.pct)}%`, background: color, "--i": i } as React.CSSProperties} />
                   </div>
                   <p className="mt-1 text-xs tabular-nums text-muted">{g.measure_type === "milestones" ? `${g.live.milestonesDone ?? 0} de ${g.live.milestonesTotal ?? 0} hitos` : `${formatGoalValue(g.measure_type as never, p.value)} de ${formatGoalValue(g.measure_type as never, p.target)}`}</p>
                 </Link>
@@ -89,7 +109,7 @@ export async function InboxWidget({ w }: WidgetProps) {
   const [count, items] = await Promise.all([countInbox(), w.size === "m" ? listInbox("open") : Promise.resolve([])]);
   return (
     <WidgetCard title="Bandeja de entrada" href="/bandeja">
-      <p className="flex items-center gap-2"><Inbox className="size-5 text-accent" aria-hidden /><span className="text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]">{count}</span></p>
+      <div className="flex items-center gap-2"><Inbox className="size-5 text-accent" aria-hidden /><BigNum value={String(count)} /></div>
       <p className="text-xs text-muted">{count === 1 ? "captura por revisar" : "capturas por revisar"}</p>
       {items.length > 0 && <ul className="mt-2 flex flex-col gap-1 text-sm">{items.slice(0, 3).map((i) => <li key={i.id} className="truncate">{i.raw_text}</li>)}</ul>}
     </WidgetCard>
@@ -103,7 +123,7 @@ export async function VideosToWatchWidget({ w }: WidgetProps) {
     .eq("workspace_id", workspaceId).eq("status", "por_ver").order("created_at", { ascending: false }).limit(w.size === "m" ? 4 : 2);
   return (
     <WidgetCard title="Vídeos por ver" href="/favoritos">
-      <p className="flex items-center gap-2"><Video className="size-5 text-accent" aria-hidden /><span className="text-[1.65rem] font-semibold tabular-nums tracking-[-0.035em]">{count ?? 0}</span></p>
+      <div className="flex items-center gap-2"><Video className="size-5 text-accent" aria-hidden /><BigNum value={String(count ?? 0)} /></div>
       <ul className="mt-2 flex flex-col gap-2">
         {(data ?? []).map((v) => (
           <li key={v.id}>

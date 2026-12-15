@@ -559,3 +559,10 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - El aviso de racha se calla en los «días sin avisos» (`quiet_days`): no es urgente, aunque ese día se pueda gastar el congelador.
 - Tarjeta con next/og en el servidor (no canvas): mismo aspecto en todos los móviles. Privacidad por defecto: sin nombre del negocio; opción de ocultar importes.
 - Guías al estilo PERTX: pasos concretos y números sinceros, sin promesas de dinero fácil.
+
+## Inicio, barra y animaciones comunes (16/12)
+- Inicio mezcla las maquetas elegidas (Buru saluda, rejilla iOS/bento, creadora, anillo, cartera) SIN dejar de ser el Inicio de widgets: mismos widgets, datos y personalización; solo cambia cómo se pintan.
+- El saludo de Buru no usa IA: frase y «Empieza por aquí» salen de cifras reales (pedidos sin hacer, deuda, tareas de hoy, próxima publicación); con horas de silencio Buru duerme.
+- El anillo del Resumen financiero mide el beneficio del mes contra un objetivo de beneficio activo; sin objetivo, contra el mes pasado. La previsión es lineal y no sale antes del día 3 (con dos días es ruido).
+- Barra inferior solo iconos con cápsula que viaja (el nombre sale un instante al cambiar y va en `aria-label`). «Más» en rejilla y la barra se elige con interruptores y vista previa; mismos datos (`user_ui_prefs`) y acciones.
+- Animaciones comunes solo con transform/opacity y estado final por defecto: sin JS ni reduced-motion, todo se ve quieto y completo. La cifra de rodillo es CSS puro para usarse en componentes de servidor.

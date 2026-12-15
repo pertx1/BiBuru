@@ -3,8 +3,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  // Cápsulas (tema Cristal): la principal azul con brillo, la secundaria de cristal; al pulsar se hunden 1 px.
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 [&_svg]:shrink-0 text-[15px] font-medium transition-[background-color,transform,box-shadow] duration-[var(--dur-micro)] active:translate-y-px disabled:pointer-events-none disabled:opacity-40 md:min-h-10 md:text-sm",
+  // Cápsulas (tema Cristal): la principal azul con brillo, la secundaria de cristal; al pulsar se hunden (`.press`, animaciones-a/026).
+  "press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 [&_svg]:shrink-0 text-[15px] font-medium disabled:pointer-events-none disabled:opacity-40 md:min-h-10 md:text-sm",
   {
     variants: {
       variant: {

@@ -1,6 +1,9 @@
 import { hiddenWidgetGroups } from "@/lib/features";
 import { getFeatures } from "@/lib/features-server";
+import { Suspense } from "react";
+import { BuruGreeting, BuruGreetingSkeleton } from "@/components/home/greeting";
 import { HomeGrid } from "@/components/home/home-grid";
+import { WidgetBoundary } from "@/components/home/widget-boundary";
 import { PeriodBar } from "@/components/home/period-bar";
 import { renderWidgetNodes } from "@/components/home/render-nodes";
 import type { HomeCtx } from "@/components/home/types";
@@ -13,7 +16,7 @@ import { getNow } from "@/lib/tasks/data";
 
 export const metadata = { title: "Inicio" };
 
-/** Inicio: rejilla de widgets configurable. Cada widget carga sus datos por separado (Suspense) y aislado (si falla, no rompe los demás). */
+/** Inicio: Buru saluda (resumen + tres acciones) y la rejilla de widgets configurable. Cada widget carga sus datos por separado (Suspense) y aislado (si falla, no rompe los demás). */
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ periodo?: string; comparar?: string }> }) {
   const sp = await searchParams;
   const [{ layout }, now, businesses] = await Promise.all([getUiPrefs(), getNow(), listBusinesses()]);
@@ -27,7 +30,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <div className="flex flex-col gap-3">
       <BudgetBanner />
-      <HomeGrid hiddenGroups={hiddenWidgetGroups(await getFeatures())} layout={layout} nodes={nodes} businesses={ctx.businesses} dateLabel={dateLabel} toolbar={<PeriodBar period={periodKey} compare={ctx.compare} />} />
+      <HomeGrid hiddenGroups={hiddenWidgetGroups(await getFeatures())} layout={layout} nodes={nodes} businesses={ctx.businesses} dateLabel={dateLabel} title="Inicio"
+        intro={<WidgetBoundary title="Resumen de hoy"><Suspense fallback={<BuruGreetingSkeleton />}><BuruGreeting /></Suspense></WidgetBoundary>}
+        toolbar={<PeriodBar period={periodKey} compare={ctx.compare} />} />
     </div>
   );
 }
