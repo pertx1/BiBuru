@@ -79,12 +79,13 @@ export async function collectSource(db: Db, s: SourceRow, topics: { id: string; 
 }
 
 /** Recoge las fuentes activas que llevan más de `staleMinutes` sin leerse (pocas por vez para no pasar del tiempo de Vercel). */
-export async function collectDue(db: Db, o: { workspaceId?: string; staleMinutes?: number; limit?: number; now?: Date } = {}) {
+export async function collectDue(db: Db, o: { workspaceId?: string; workspaceIds?: string[]; staleMinutes?: number; limit?: number; now?: Date } = {}) {
   const now = o.now ?? new Date();
   const cutoff = new Date(now.getTime() - (o.staleMinutes ?? 60) * 60_000).toISOString();
   let q = db.from("news_sources").select("id, workspace_id, user_id, kind, name, url, topic_id, active, fail_count").eq("active", true)
     .or(`last_fetched_at.is.null,last_fetched_at.lt.${cutoff}`).order("last_fetched_at", { ascending: true, nullsFirst: true }).limit(o.limit ?? 12);
   if (o.workspaceId) q = q.eq("workspace_id", o.workspaceId);
+  if (o.workspaceIds) q = q.in("workspace_id", o.workspaceIds);
   const { data: sources } = await q;
   if (!sources?.length) return { sources: 0, added: 0, failed: 0 };
   const wsIds = [...new Set(sources.map((s) => s.workspace_id))];
@@ -209,14 +210,19 @@ export function newsDue(p: Pick<NewsProfile, "news_enabled" | "news_time" | "new
 }
 
 /** Cron de noticias (cada 15 min): recoge fuentes pendientes y genera el resumen de quien le toque. */
-export async function runNewsCron(db: Db, now = new Date()) {
-  const { data: profiles } = await db.from("profiles").select("user_id, default_workspace_id, timezone, ai_monthly_budget_cents, news_enabled, news_time, news_weekends").eq("news_enabled", true).limit(50);
+export async function runNewsCron(db: Db, now = new Date(), o: { onlyUsers?: Set<string> | null } = {}) {
+  // Noticias es solo del dueño (`featuresFor`): con `onlyUsers` (sus ids) el resto de cuentas ni recoge fuentes ni gasta IA.
+  if (o.onlyUsers && !o.onlyUsers.size) return { users: 0, generated: 0, collected: 0 };
+  let pq = db.from("profiles").select("user_id, default_workspace_id, timezone, ai_monthly_budget_cents, news_enabled, news_time, news_weekends").eq("news_enabled", true);
+  if (o.onlyUsers) pq = pq.in("user_id", [...o.onlyUsers]);
+  const { data: profiles } = await pq.limit(50);
   const out = { users: 0, generated: 0, collected: 0 };
   for (const p of (profiles ?? []) as NewsProfile[]) {
     if (!p.default_workspace_id) continue;
     await ensureNewsSetup(db, p.default_workspace_id, p.user_id);
   }
-  out.collected = (await collectDue(db, { now, limit: 12 })).added;
+  const wsIds = o.onlyUsers ? [...new Set(((profiles ?? []) as NewsProfile[]).flatMap((p) => (p.default_workspace_id ? [p.default_workspace_id] : [])))] : undefined;
+  out.collected = wsIds && !wsIds.length ? 0 : (await collectDue(db, { now, limit: 12, workspaceIds: wsIds })).added;
   for (const p of (profiles ?? []) as NewsProfile[]) {
     if (!p.default_workspace_id || !newsDue(p, nowLocal(now, p.timezone))) continue;
     out.users++;

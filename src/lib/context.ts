@@ -11,6 +11,7 @@ export const getContext = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
+  const email = typeof data?.claims?.email === "string" ? data.claims.email : null;
   if (!userId) redirect("/login");
 
   const load = () => supabase.from("profiles").select("default_workspace_id, timezone, display_name, onboarded_at").eq("user_id", userId).maybeSingle();
@@ -35,5 +36,6 @@ export const getContext = cache(async () => {
     timezone: profile.timezone,
     displayName: profile.display_name,
     onboarded: profile.onboarded_at !== null,
+    email,
   };
 });

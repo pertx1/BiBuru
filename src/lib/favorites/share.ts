@@ -1,4 +1,5 @@
 import "server-only";
+import { isOwnerUserId } from "@/lib/owner-admin";
 import { createHash, randomBytes } from "node:crypto";
 import type { Actor } from "@/lib/ai/actors";
 import { hasGeminiKey } from "@/lib/ai/gemini";
@@ -22,6 +23,8 @@ export type ShareResult = { added: number; duplicates: number; invalid: number; 
 export async function saveShared(admin: AdminClient, token: string, text: string): Promise<ShareResult | null> {
   const { data: t } = await admin.from("share_tokens").select("id, user_id, workspace_id, uses").eq("token_hash", hashShareToken(token)).maybeSingle();
   if (!t) return null;
+  // Favoritos (y su atajo) es solo del dueño (`featuresFor`): para otras cuentas la clave no vale.
+  if (!(await isOwnerUserId(admin, t.user_id))) return null;
   const { data: p } = await admin.from("profiles").select("timezone").eq("user_id", t.user_id).maybeSingle();
   const a: Actor = { supabase: admin, workspaceId: t.workspace_id, userId: t.user_id, timezone: p?.timezone ?? "Europe/Madrid" };
   const out: ShareResult = { added: 0, duplicates: 0, invalid: 0 };

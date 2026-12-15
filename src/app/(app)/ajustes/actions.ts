@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContext } from "@/lib/context";
+import { featureDenied } from "@/lib/features-server";
 import { isOwner } from "@/lib/owner-server";
 import { webPushSender } from "@/lib/notifications/push";
 import { newWidgetToken } from "@/lib/widget/data";
@@ -226,6 +227,8 @@ export async function runProfityImport(text: string, names: z.infer<typeof impor
 export async function createWidgetToken(origin: string): Promise<{ ok: true; script: string } | { ok: false; error: string }> {
   const o = z.url().max(200).safeParse(origin);
   if (!o.success || !/^https?:\/\//.test(o.data)) return { ok: false, error: "Dirección no válida" };
+  const denied = await featureDenied("iphoneWidgets");
+  if (denied) return denied;
   const { supabase, workspaceId, userId } = await getContext();
   const { token, hash } = newWidgetToken();
   await supabase.from("widget_tokens").delete().eq("user_id", userId).eq("workspace_id", workspaceId);
@@ -249,6 +252,8 @@ export async function revokeWidgetToken(): Promise<{ ok: boolean; error?: string
 export async function createMcpToken(origin: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const o = z.url().max(200).safeParse(origin);
   if (!o.success || !/^https?:\/\//.test(o.data)) return { ok: false, error: "Dirección no válida" };
+  const denied = await featureDenied("claude");
+  if (denied) return denied;
   const { supabase, workspaceId, userId } = await getContext();
   const { token, hash } = newMcpToken();
   await supabase.from("mcp_tokens").delete().eq("user_id", userId).eq("workspace_id", workspaceId);

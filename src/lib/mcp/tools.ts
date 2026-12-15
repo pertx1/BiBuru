@@ -1,4 +1,5 @@
 import "server-only";
+import { ownerUserIds } from "@/lib/owner-admin";
 import { z } from "zod";
 import { addDays, formatDate, nowLocal, startOfMonth } from "@/lib/dates";
 import { formatEUR as formatEuros } from "@/lib/money";
@@ -34,6 +35,11 @@ export async function mcpContext(db: AdminClient, token: string, origin: string,
   if (r.error) { console.error("[mcp] clave (base de datos):", r.error.message); return "unavailable"; }
   const t = r.data;
   if (!t) return "invalid";
+  // El conector de Claude es solo del dueño (`featuresFor`). Si no se puede comprobar ahora, no se desconecta a Claude.
+  try {
+    const owners = await ownerUserIds(db);
+    if (owners && !owners.has(t.user_id)) return "invalid";
+  } catch (e) { console.error("[mcp] dueño:", e instanceof Error ? e.message : e); }
   let tz = tzCache.get(t.user_id);
   if (!tz || Date.now() - tz.at > 600_000) {
     const { data: p } = await db.from("profiles").select("timezone").eq("user_id", t.user_id).maybeSingle();

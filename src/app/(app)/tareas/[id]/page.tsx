@@ -1,3 +1,4 @@
+import { getFeatures } from "@/lib/features-server";
 import { AlarmClock, ChevronLeft, Repeat } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,7 +22,7 @@ export const metadata = { title: "Tarea" };
 export default async function TareaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [task, now, businesses, goals, categories] = await Promise.all([getTask(id), getNow(), listBusinesses(), listGoals({ status: "active" }), listCategories()]);
+  const [task, now, businesses, goals, categories] = await Promise.all([getTask(id), getNow(), listBusinesses(), listGoals({ status: "active" }), getFeatures().then((f) => (f.projects ? listCategories() : []))]);
   if (!task) notFound(); // no existe o es de otro espacio
   const done = task.status === "done";
   const biz = businesses.find((b) => b.id === task.business_id);

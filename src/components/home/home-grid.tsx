@@ -20,6 +20,8 @@ type Props = {
   layout: WidgetInstance[]; nodes: Record<string, ReactNode>; businesses: BizOption[]; dateLabel: string; toolbar: ReactNode;
   /** Resumen de un negocio: misma rejilla, pero solo widgets de negocio, con el negocio fijo y guardado aparte. */
   businessId?: string;
+  /** Grupos del catálogo que esta cuenta no tiene (Noticias, Favoritos…), ya calculados en el servidor (`hiddenWidgetGroups`). */
+  hiddenGroups?: WidgetGroup[];
 };
 
 function Item({ w, node, editing, onSize, onSettings, onRemove }: { w: WidgetInstance; node: ReactNode; editing: boolean; onSize: () => void; onSettings: () => void; onRemove: () => void }) {
@@ -46,10 +48,10 @@ function Item({ w, node, editing, onSize, onSettings, onRemove }: { w: WidgetIns
 }
 
 /** Rejilla de Inicio: 2 columnas en móvil y 4 en escritorio. En modo edición: mover (arrastrando, también con el dedo), tamaño, ajustes, quitar y añadir. */
-export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolbar, businessId }: Props) {
+export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolbar, businessId, hiddenGroups = [] }: Props) {
   const save = (next: WidgetInstance[]) => (businessId ? saveBusinessLayout(businessId, next) : saveHomeLayout(next));
   const reset = () => (businessId ? resetBusinessLayout(businessId) : resetHomeLayout());
-  const catalog = businessId ? WIDGETS.filter((m) => BUSINESS_WIDGETS.has(m.type)) : WIDGETS;
+  const catalog = (businessId ? WIDGETS.filter((m) => BUSINESS_WIDGETS.has(m.type)) : WIDGETS).filter((m) => !hiddenGroups.includes(m.group));
   const toast = useToast();
   const [layout, setLayout] = useState(initial);
   const [prev, setPrev] = useState(initial);

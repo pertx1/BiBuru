@@ -1,3 +1,4 @@
+import { CreateTabs } from "@/components/layout/create-tabs";
 import { PageHeader } from "@/components/layout/page-header";
 import { RedesView, type RedesSP } from "@/components/social/redes-view";
 
@@ -9,6 +10,7 @@ export default async function RedesPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title="Redes" />
+      <CreateTabs active="redes" />
       <RedesView sp={sp} basePath="/redes" />
     </>
   );

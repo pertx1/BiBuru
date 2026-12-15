@@ -1,43 +1,31 @@
 import {
-  AtSign, Bookmark, Briefcase, Calendar, CircleCheck, ClipboardList, Ellipsis, FileText, Folder, House, Inbox, MessageSquare, Rss, Settings2, Target, Wallet,
+  AtSign, Bookmark, Briefcase, Calendar, CircleCheck, ClipboardList, Ellipsis, FileText, Folder, House, Inbox, MessageSquare, Rss, Settings2, SquarePen, Store, Target, Wallet,
   type LucideIcon,
 } from "lucide-react";
 
-import { SECTION_BY_KEY, type SectionKey } from "@/lib/home/nav";
+import type { SectionView } from "@/lib/features";
+import { isActiveHref } from "@/lib/features";
+import type { SectionKey } from "@/lib/home/nav";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon };
-
-/** Barra lateral de escritorio. Revisión y Objetivos no van aquí (a petición): siguen en «Más», en la barra inferior si se eligen y en sus widgets. */
-export const sidebarItems: NavItem[] = [
-  { href: "/", label: "Inicio", icon: House },
-  { href: "/chat", label: "Asistente", icon: MessageSquare },
-  { href: "/bandeja", label: "Bandeja", icon: Inbox },
-  { href: "/tareas", label: "Tareas", icon: CircleCheck },
-  { href: "/calendario", label: "Calendario", icon: Calendar },
-  { href: "/negocios", label: "Negocios", icon: Briefcase },
-  { href: "/proyectos", label: "Proyectos", icon: Folder },
-  { href: "/noticias", label: "Noticias", icon: Rss },
-  { href: "/redes", label: "Redes", icon: AtSign },
-  { href: "/ahorro", label: "Ahorro", icon: Wallet },
-  { href: "/notas", label: "Notas", icon: FileText },
-  { href: "/favoritos", label: "Favoritos", icon: Bookmark },
-  { href: "/ajustes", label: "Ajustes", icon: Settings2 },
-];
+export type NavItem = { href: string; label: string; icon: LucideIcon; match?: string[] };
 
 /** Iconos geométricos y sobrios (sin dibujos como hucha, megáfono o chispas), a petición. Icono de cada sección (la barra inferior se elige en Ajustes → Navegación, ver `src/lib/home/nav.ts`). */
 export const SECTION_ICONS: Record<SectionKey, LucideIcon> = {
   inicio: House, revision: ClipboardList, tareas: CircleCheck, negocios: Briefcase, proyectos: Folder, calendario: Calendar, objetivos: Target, noticias: Rss, redes: AtSign,
-  notas: FileText, favoritos: Bookmark, bandeja: Inbox, chat: MessageSquare, ajustes: Settings2, ahorro: Wallet,
+  notas: FileText, favoritos: Bookmark, bandeja: Inbox, chat: MessageSquare, ajustes: Settings2, ahorro: Wallet, crear: SquarePen,
 };
+export const ICON_OVERRIDES = { store: Store } as const;
 
-/** Pestañas de la barra inferior: las elegidas + «Más» siempre al final. */
-export function mobileTabItems(tabs: SectionKey[]): NavItem[] {
-  return [
-    ...tabs.map((k) => { const s = SECTION_BY_KEY.get(k)!; return { href: s.href, label: s.label, icon: SECTION_ICONS[k] }; }),
-    { href: "/mas", label: "Más", icon: Ellipsis },
-  ];
+/** Icono de una sección tal como la ve esta cuenta (p. ej. «Vender» lleva tienda). */
+export const sectionIcon = (s: Pick<SectionView, "key" | "icon">): LucideIcon => (s.icon ? ICON_OVERRIDES[s.icon] : SECTION_ICONS[s.key]);
+
+export const toNavItem = (s: SectionView): NavItem => ({ href: s.href, label: s.label, icon: sectionIcon(s), match: s.match });
+
+/** Pestañas de la barra inferior: las elegidas (ya con el nombre de esta cuenta) + «Más» siempre al final. */
+export function mobileTabItems(tabs: SectionView[]): NavItem[] {
+  return [...tabs.map(toNavItem), { href: "/mas", label: "Más", icon: Ellipsis }];
 }
 
-export function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+export function isActive(pathname: string, href: string, match?: string[]) {
+  return (match ?? [href]).some((h) => isActiveHref(pathname, h));
 }

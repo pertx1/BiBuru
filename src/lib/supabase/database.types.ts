@@ -1803,6 +1803,9 @@ isOneToOne: false
 "order_fee_for":
 { Args: { "p_business": string,"p_channel": string,"p_total": number,"p_ws": string }; Returns: number
                            },
+"owner_user_ids":
+{ Args: { "p_emails": string[] }; Returns: string[]
+                           },
 "personal_savings_summary":
 { Args: { "ws": string }; Returns: {
               "expense_cents": number,"has_opening": boolean,"income_cents": number,"opening_cents": number,"owner_pay_cents": number,"saved_cents": number

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { checkCron } from "@/lib/cron-auth";
 import { syncYoutube } from "@/lib/favorites/service";
 import { googleConfig } from "@/lib/favorites/youtube";
+import { ownerUserIds } from "@/lib/owner-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,11 @@ async function handle(request: NextRequest) {
   if (!googleConfig() || !process.env.TOKEN_ENCRYPTION_KEY) return NextResponse.json({ ok: true, skipped: "Google sin configurar" });
   try {
     const admin = createAdminClient();
-    const { data } = await admin.from("integrations").select("user_id, workspace_id, sync_likes, sync_playlists, last_sync_at").eq("provider", "google").limit(20);
+    // Solo las cuentas del dueño tienen Favoritos (`featuresFor`).
+    const onlyUsers = await ownerUserIds(admin);
+    let q = admin.from("integrations").select("user_id, workspace_id, sync_likes, sync_playlists, last_sync_at").eq("provider", "google");
+    if (onlyUsers) q = q.in("user_id", [...onlyUsers]);
+    const { data } = onlyUsers && !onlyUsers.size ? { data: [] } : await q.limit(20);
     let added = 0, errors = 0;
     for (const i of data ?? []) {
       const r = await syncYoutube(admin, i);

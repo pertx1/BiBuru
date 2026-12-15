@@ -3,7 +3,7 @@
  * El botón + de captura en el centro es opcional (`show_capture_button`, apagado por defecto); con él caben 4 secciones.
  * Se guarda en `user_ui_prefs.mobile_tabs` (null = por defecto).
  */
-export type SectionKey = "inicio" | "revision" | "tareas" | "negocios" | "proyectos" | "calendario" | "objetivos" | "noticias" | "redes" | "notas" | "favoritos" | "bandeja" | "chat" | "ajustes" | "ahorro";
+export type SectionKey = "inicio" | "revision" | "tareas" | "negocios" | "proyectos" | "calendario" | "objetivos" | "noticias" | "redes" | "notas" | "favoritos" | "bandeja" | "chat" | "ajustes" | "ahorro" | "crear";
 
 export const SECTIONS: { key: SectionKey; href: string; label: string; long: string }[] = [
   { key: "inicio", href: "/", label: "Inicio", long: "Inicio" },
@@ -21,8 +21,12 @@ export const SECTIONS: { key: SectionKey; href: string; label: string; long: str
   { key: "bandeja", href: "/bandeja", label: "Bandeja", long: "Bandeja de entrada" },
   { key: "chat", href: "/chat", label: "Asistente", long: "Asistente (chat con IA)" },
   { key: "ajustes", href: "/ajustes", label: "Ajustes", long: "Ajustes" },
+  // Solo en la barra simple de las cuentas que no son del dueño (ver `src/lib/features.ts`): Redes y Calendario juntos.
+  { key: "crear", href: "/redes", label: "Crear", long: "Crear (contenido y calendario)" },
 ];
 export const SECTION_BY_KEY = new Map(SECTIONS.map((s) => [s.key, s]));
+/** Secciones que solo existen en la barra simple (cuentas que no son del dueño). */
+export const SIMPLE_ONLY: readonly SectionKey[] = ["crear"];
 
 export const MAX_TABS = 5;
 export const MAX_TABS_WITH_CAPTURE = 4;
@@ -39,7 +43,7 @@ export function normalizeTabs(raw: unknown, max: number = MAX_TABS): SectionKey[
 
 /** Lo que va en «Más»: todo lo que no está en la barra (Ajustes siempre, para no perderlo). */
 export function moreSections(tabs: SectionKey[]) {
-  return SECTIONS.filter((s) => !tabs.includes(s.key) || s.key === "ajustes");
+  return SECTIONS.filter((s) => !SIMPLE_ONLY.includes(s.key) && (!tabs.includes(s.key) || s.key === "ajustes"));
 }
 
 /** Reparto alrededor del botón + (si se muestra): con la pestaña «Más» incluida, la mitad (redondeando a la baja) a la izquierda. */

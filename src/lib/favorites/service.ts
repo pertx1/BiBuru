@@ -341,7 +341,7 @@ export function analyzeSoon(userId: string, workspaceId: string, videoId: string
 const RECOVERABLE = ["RESOURCE_EXHAUSTED", "429", "quota", "UNAVAILABLE", "overloaded", "análisis válido"];
 /** Lotes de TikTok analizados antes de bajar el vídeo que vuelven a la cola en cada pasada (sin saturar a TikTok ni a Gemini). */
 /** Cola (cron): hasta `limit` vídeos pendientes por pasada, de uno en uno y sin pasarse del tiempo de la función. */
-export async function processVideoQueue(admin: AdminClient, limit = 6, budgetMs = 40_000) {
+export async function processVideoQueue(admin: AdminClient, limit = 6, budgetMs = 40_000, onlyUsers: Set<string> | null = null) {
   const started = Date.now();
   const now = new Date().toISOString();
   // Un análisis que lleva más de 10 minutos «en curso» se quedó colgado (la función se cortó): vuelve a la cola.
@@ -349,8 +349,11 @@ export async function processVideoQueue(admin: AdminClient, limit = 6, budgetMs 
   // Los que fallaron por el límite de Gemini o por respuesta cortada (antes de este arreglo) vuelven solos a la cola.
   await admin.from("saved_videos").update({ analysis_status: "pending", analysis_attempts: 0, analysis_error: null, analysis_next_try_at: null })
     .eq("analysis_status", "error").or(RECOVERABLE.map((t) => `analysis_error.ilike.%${t}%`).join(","));
-  const { data: rows } = await admin.from("saved_videos").select("id, user_id, workspace_id")
-    .eq("analysis_status", "pending").or(`analysis_next_try_at.is.null,analysis_next_try_at.lte.${now}`).order("created_at").limit(limit);
+  let pending = admin.from("saved_videos").select("id, user_id, workspace_id")
+    .eq("analysis_status", "pending").or(`analysis_next_try_at.is.null,analysis_next_try_at.lte.${now}`);
+  // Favoritos es solo del dueño: los vídeos de otras cuentas se quedan en la cola, sin gastar IA.
+  if (onlyUsers) pending = pending.in("user_id", [...onlyUsers]);
+  const { data: rows } = onlyUsers && !onlyUsers.size ? { data: [] } : await pending.order("created_at").limit(limit);
   const out: Record<AnalyzeOutcome, number> = { ready: 0, needs_confirm: 0, retry: 0, blocked: 0, rate_limited: 0, queued: 0, error: 0, skipped: 0 };
   const stopped = new Set<string>(); // espacios al límite o con otro análisis en curso: se dejan para la próxima pasada
   let processed = 0;
@@ -451,12 +454,13 @@ export async function syncPlaylistFeed(admin: AdminClient, feed: FeedRow, f: typ
 }
 
 /** Revisa las listas que llevan más de `staleMinutes` sin mirarse (desde el cron y al abrir Favoritos). */
-export async function syncStaleFeeds(admin: AdminClient, o: { workspaceId?: string; staleMinutes?: number; limit?: number } = {}) {
+export async function syncStaleFeeds(admin: AdminClient, o: { workspaceId?: string; staleMinutes?: number; limit?: number; onlyUsers?: Set<string> | null } = {}) {
   const cutoff = new Date(Date.now() - (o.staleMinutes ?? 60) * 60_000).toISOString();
   let q = admin.from("youtube_feeds").select("id, workspace_id, user_id, playlist_id, title")
     .or(`last_checked_at.is.null,last_checked_at.lt.${cutoff}`).order("last_checked_at", { ascending: true, nullsFirst: true }).limit(o.limit ?? 5);
   if (o.workspaceId) q = q.eq("workspace_id", o.workspaceId);
-  const { data } = await q;
+  if (o.onlyUsers) q = q.in("user_id", [...o.onlyUsers]);
+  const { data } = o.onlyUsers && !o.onlyUsers.size ? { data: [] } : await q;
   let added = 0, errors = 0;
   for (const feed of data ?? []) {
     const r = await syncPlaylistFeed(admin, feed);
@@ -498,7 +502,7 @@ export async function importTiktokIds(a: Actor, items: { id: string; date: strin
 
 // ------------------------------------------------------------------ reordenar categorías (sin volver a analizar)
 /** Tandas de vídeos analizados pendientes de reordenar, de un espacio o de cualquiera (cron), mientras quede tiempo. */
-export async function recategorizePending(admin: AdminClient, o: { workspaceId?: string; budgetMs?: number } = {}): Promise<{ batches: number; changed: number }> {
+export async function recategorizePending(admin: AdminClient, o: { workspaceId?: string; budgetMs?: number; onlyUsers?: Set<string> | null } = {}): Promise<{ batches: number; changed: number }> {
   const started = Date.now();
   const out = { batches: 0, changed: 0 };
   const touched = new Set<string>();
@@ -506,7 +510,8 @@ export async function recategorizePending(admin: AdminClient, o: { workspaceId?:
     let q = admin.from("saved_videos").select("id, title, channel, summary, category_id, workspace_id, user_id")
       .is("recategorized_at", null).eq("analysis_status", "ready").eq("category_manual", false);
     if (o.workspaceId) q = q.eq("workspace_id", o.workspaceId);
-    const { data: first } = await q.order("created_at").limit(1).maybeSingle();
+    if (o.onlyUsers) q = q.in("user_id", [...o.onlyUsers]);
+    const { data: first } = o.onlyUsers && !o.onlyUsers.size ? { data: null } : await q.order("created_at").limit(1).maybeSingle();
     if (!first) {
       // Todo reordenado: fuera las categorías que se han quedado vacías.
       for (const ws of touched) await deleteEmptyCategories(admin, ws).catch(() => []);

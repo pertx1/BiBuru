@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasAccess } from "@/lib/allowed-emails";
 import { getPublicEnv } from "@/lib/env-public";
+import { blockedRedirect, featuresFor } from "@/lib/features";
+import { isOwnerEmail } from "@/lib/owner";
 
 const PUBLIC_PATHS = ["/conoce", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/mcp", "/.well-known"];
 
@@ -47,6 +49,16 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);
+  }
+  // Secciones que esta cuenta no tiene (Noticias, Favoritos, Proyectos… solo del dueño): a Inicio o a la sección padre.
+  if (allowed) {
+    const to = blockedRedirect(pathname, featuresFor({ owner: isOwnerEmail(email) }));
+    if (to) {
+      const url = request.nextUrl.clone();
+      url.pathname = to;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
   }
   return response;
 }

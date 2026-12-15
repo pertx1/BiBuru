@@ -1,21 +1,22 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
-import { SECTION_ICONS } from "@/components/layout/nav-items";
-import { moreSections } from "@/lib/home/nav";
+import { sectionIcon } from "@/components/layout/nav-items";
+import { moreFor } from "@/lib/features";
+import { getFeatures } from "@/lib/features-server";
 import { getUiPrefs } from "@/lib/home/prefs";
 
 export const metadata = { title: "Más" };
 
 /** Todo lo que no está en la barra inferior (se elige en Ajustes → Navegación). */
 export default async function MasPage() {
-  const { tabs } = await getUiPrefs();
+  const [{ tabs }, features] = await Promise.all([getUiPrefs(), getFeatures()]);
   return (
     <>
       <PageHeader title="Más" />
       <ul className="overflow-hidden rounded-xl bg-surface">
-        {moreSections(tabs).map((s) => {
-          const Icon = SECTION_ICONS[s.key];
+        {moreFor(tabs, features).map((s) => {
+          const Icon = sectionIcon(s);
           return (
             <li key={s.key}>
               <Link href={s.href} className="flex min-h-12 items-center gap-3.5 pl-4 active:bg-fill md:hover:bg-fill">

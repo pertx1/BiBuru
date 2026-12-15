@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createNote, createTask, type Actor } from "@/lib/ai/actors";
 import { hasGeminiKey } from "@/lib/ai/gemini";
 import { getContext } from "@/lib/context";
+import { featureDenied } from "@/lib/features-server";
 import { after } from "next/server";
 import { addVideoByUrl, adminVideoContext, analyzeSoon, analyzeVideo, estimateVideoCost, importTiktokIds, deleteEmptyCategories, recategorizePending, syncPlaylistFeed, syncYoutube, type FeedRow } from "@/lib/favorites/service";
 import { allUrls } from "@/lib/favorites/url";
@@ -24,6 +25,7 @@ const actorOf = async (): Promise<Actor> => { const c = await getContext(); retu
 
 /** Guarda un enlace en Favoritos. El análisis se hace después, en segundo plano. */
 export async function addVideo(url: string): Promise<ActionResult & { duplicate?: boolean }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const text = z.string().trim().min(8).max(2000).safeParse(url);
   if (!text.success) return { ok: false, error: "Pega un enlace de vídeo" };
   const a = await actorOf();
@@ -39,6 +41,7 @@ export async function addVideo(url: string): Promise<ActionResult & { duplicate?
  * Devuelve cuántos son nuevos, repetidos, no disponibles (privados/borrados) o no válidos.
  */
 export async function addVideos(text: string, note?: string): Promise<{ ok: true; added: number; duplicates: number; unavailable: number; invalid: number; firstId?: string } | { ok: false; error: string }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const t = z.string().trim().min(8).max(20000).safeParse(text);
   const urls = t.success ? allUrls(t.data) : [];
   if (!urls.length) return { ok: false, error: "No hay ningún enlace (debe empezar por https://)" };
@@ -65,6 +68,7 @@ const VIDEO_MIME = ["video/mp4", "video/quicktime", "video/webm"] as const;
 
 /** Coste estimado del análisis completo y lo que queda de presupuesto este mes (para enseñarlo antes de subir). */
 export async function estimateFullAnalysis(id: string, durationSec: number): Promise<{ ok: true; costEur: number; remainingEur: number; fits: boolean } | { ok: false; error: string }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const p = z.object({ id: uuid, d: z.number().min(1).max(36000) }).safeParse({ id, d: durationSec });
   if (!p.success) return { ok: false, error: "Datos no válidos" };
   if (!hasGeminiKey()) return { ok: false, error: "La IA no está configurada (falta GEMINI_API_KEY)." };
@@ -77,6 +81,7 @@ export async function estimateFullAnalysis(id: string, durationSec: number): Pro
 
 /** URL firmada de un solo uso para subir el vídeo directamente a Storage (no pasa por el servidor: límite de 4,5 MB de Vercel). */
 export async function createVideoUpload(id: string, input: { size: number; mime: string; durationSec: number }): Promise<{ ok: true; path: string; token: string } | { ok: false; error: string }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const p = z.object({ id: uuid, size: z.number().int().min(1).max(MAX_UPLOAD), mime: z.enum(VIDEO_MIME), durationSec: z.number().min(1).max(36000) }).safeParse({ id, ...input });
   if (!p.success) return { ok: false, error: input.size > MAX_UPLOAD ? "El vídeo pasa de 50 MB. Guárdalo con menos calidad o recórtalo." : "Formato no válido (MP4, MOV o WebM)." };
   const est = await estimateFullAnalysis(id, p.data.durationSec);
@@ -96,6 +101,7 @@ export async function createVideoUpload(id: string, input: { size: number; mime:
 
 /** Tras subir: lanza el análisis completo (el archivo se borra al terminar, salga bien o mal). */
 export async function startFullAnalysis(id: string, path: string): Promise<ActionResult> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   if (!uuid.safeParse(id).success || !z.string().max(300).safeParse(path).success) return { ok: false, error: "Datos no válidos" };
   const a = await actorOf();
   if (!path.startsWith(`${a.workspaceId}/${id}-`)) return { ok: false, error: "Subida no válida" };
@@ -130,6 +136,7 @@ export async function updateVideo(id: string, patch: { category_id?: string | nu
 
 /** «Reordenar con IA»: vuelve a poner la categoría de todos los vídeos analizados con el árbol actual (no los elegidos a mano). */
 export async function recategorizeAll(): Promise<ActionResult & { pending?: number }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   if (!hasGeminiKey()) return { ok: false, error: "La IA no está configurada (falta GEMINI_API_KEY)." };
   const a = await actorOf();
   const { error, count } = await a.supabase.from("saved_videos").update({ recategorized_at: null }, { count: "exact" })
@@ -151,6 +158,7 @@ export async function deleteVideo(id: string): Promise<ActionResult> {
 
 /** Confirma el análisis de un vídeo largo: completo (con coste) o ligero (solo texto, casi gratis). */
 export async function confirmAnalysis(id: string, mode: "video" | "light"): Promise<ActionResult> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   if (!uuid.safeParse(id).success || (mode !== "video" && mode !== "light")) return { ok: false, error: "Datos no válidos" };
   if (!hasGeminiKey()) return { ok: false, error: "La IA no está configurada (falta GEMINI_API_KEY)." };
   const a = await actorOf();
@@ -169,6 +177,7 @@ export async function confirmAnalysis(id: string, mode: "video" | "light"): Prom
 
 /** Vuelve a poner un vídeo en la cola de análisis (tras un error). */
 export async function retryAnalysis(id: string): Promise<ActionResult> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   if (!uuid.safeParse(id).success) return { ok: false, error: "Vídeo no válido" };
   const a = await actorOf();
   const { error } = await a.supabase.from("saved_videos").update({ analysis_status: "pending", analysis_attempts: 0, analysis_error: null, analysis_next_try_at: null }).eq("id", id).eq("workspace_id", a.workspaceId);
@@ -279,6 +288,7 @@ export async function createCategory(name: string, parentId: string | null = nul
 
 // ------------------------------------------------------------------ YouTube
 export async function syncYoutubeNow(): Promise<ActionResult & { added?: number }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const a = await actorOf();
   const admin = createAdminClient();
   const { data: i } = await admin.from("integrations").select("user_id, workspace_id, sync_likes, sync_playlists, last_sync_at").eq("user_id", a.userId).eq("provider", "google").maybeSingle();
@@ -291,6 +301,7 @@ export async function syncYoutubeNow(): Promise<ActionResult & { added?: number 
 
 /** Listas de reproducción propias, para que elijas cuáles sincronizar. */
 export async function loadPlaylists(): Promise<ActionResult & { playlists?: { id: string; title: string; count: number }[] }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const a = await actorOf();
   const admin = createAdminClient();
   const { data } = await admin.from("integrations").select("refresh_token_enc").eq("user_id", a.userId).eq("provider", "google").maybeSingle();
@@ -303,6 +314,7 @@ export async function loadPlaylists(): Promise<ActionResult & { playlists?: { id
 
 const syncSchema = z.object({ sync_likes: z.boolean(), sync_playlists: z.array(z.object({ id: z.string().min(5).max(80), title: z.string().max(120) })).max(10) });
 export async function saveSyncSettings(input: z.infer<typeof syncSchema>): Promise<ActionResult> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const p = syncSchema.safeParse(input);
   if (!p.success) return { ok: false, error: "Datos no válidos" };
   const a = await actorOf();
@@ -342,6 +354,7 @@ function analyzeNew(a: Actor, ids: string[]) {
 }
 
 export async function addPlaylistFeed(url: string): Promise<ActionResult & { added?: number }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const text = z.string().trim().min(10).max(2000).safeParse(url);
   const playlistId = text.success ? parsePlaylistId(text.data) : null;
   if (!playlistId) return { ok: false, error: "Pega el enlace de una lista de YouTube (el que lleva «list=»)." };
@@ -368,6 +381,7 @@ export async function removePlaylistFeed(id: string): Promise<ActionResult> {
 }
 
 export async function checkPlaylistFeedsNow(): Promise<ActionResult & { added?: number }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const a = await actorOf();
   const { data: feeds } = await a.supabase.from("youtube_feeds").select("id, workspace_id, user_id, playlist_id, title").eq("workspace_id", a.workspaceId).limit(MAX_FEEDS);
   if (!feeds?.length) return { ok: false, error: "Añade primero una lista" };
@@ -393,6 +407,7 @@ const tiktokImportSchema = z.object({
 
 /** El navegador lee el archivo y manda solo los números de los vídeos, de 500 en 500. El análisis va solo, de 2 en 2. */
 export async function importTiktokExport(input: z.infer<typeof tiktokImportSchema>): Promise<ActionResult & { added?: number; duplicates?: number }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const p = tiktokImportSchema.safeParse(input);
   if (!p.success) return { ok: false, error: "Datos no válidos" };
   const a = await actorOf();
@@ -409,6 +424,7 @@ export async function importTiktokExport(input: z.infer<typeof tiktokImportSchem
 // ------------------------------------------------------------------ atajo de iPhone «Compartir → BiBuru»
 /** Crea (o cambia) la clave personal del atajo. Se devuelve una sola vez; la anterior deja de valer. */
 export async function createShareToken(): Promise<ActionResult & { token?: string }> {
+  { const denied = await featureDenied("favorites"); if (denied) return denied; } // Favoritos: solo el dueño
   const a = await actorOf();
   const { token, hash } = newShareToken();
   await a.supabase.from("share_tokens").delete().eq("user_id", a.userId).eq("workspace_id", a.workspaceId);
