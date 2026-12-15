@@ -4,7 +4,7 @@ import { pairSeries } from "@/lib/home/period";
 import { formatEUR, marginPct } from "@/lib/money";
 import { KpiChartLazy } from "../charts/lazy";
 import { Delta } from "../widget-card";
-import { businessOf, type WidgetProps } from "../types";
+import { businessOf, type WidgetProps, bizLabel } from "../types";
 
 const PERIOD_TEXT = { hoy: "hoy", "7d": "últimos 7 días", "30d": "últimos 30 días", mes: "este mes", ano: "este año" } as const;
 
@@ -25,7 +25,7 @@ async function KpiWidget({ w, ctx, metric }: WidgetProps & { metric: "sales" | "
       <Link href={biz ? `/negocios/${biz.id}/estadisticas` : "/negocios"} className="block" aria-label={`${title}: abrir estadísticas`}>
         <h2 className="flex items-center gap-1.5 truncate text-[13px] font-medium text-muted">
           {biz && <span className="size-2 shrink-0 rounded-full" style={{ background: biz.color }} aria-hidden />}
-          {title}{biz ? ` · ${biz.name}` : ""}
+          {title}{bizLabel(biz, ctx)}
         </h2>
         <div className={compact ? "mt-2 flex flex-col items-start gap-1.5" : "mt-1 flex flex-wrap items-baseline gap-x-2"}>
           <p className={`font-semibold leading-tight tabular-nums tracking-[-0.035em] ${compact ? "text-[1.6rem]" : "text-[2rem] md:text-[2.25rem]"} ${value < 0 ? "text-bad" : ""}`}>{formatEUR(value).replace(/,00(?=\s*€)/, "")}</p>

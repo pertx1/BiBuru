@@ -4,7 +4,7 @@ import { NewsImage } from "@/components/news/news-image";
 import { getContext } from "@/lib/context";
 import type { DigestContent } from "@/lib/news/digest";
 import { WidgetCard } from "../widget-card";
-import { businessOf, type WidgetProps } from "../types";
+import { businessOf, type WidgetProps, bizLabel } from "../types";
 
 async function todayDigest(today: string) {
   const { supabase, userId, workspaceId } = await getContext();
@@ -60,7 +60,7 @@ export async function NewsBusinessWidget({ w, ctx }: WidgetProps) {
   const d = await todayDigest(ctx.today);
   const items = (d?.content.items ?? []).filter((i) => i.business === biz.name);
   return (
-    <WidgetCard title={`Noticias · ${biz.name}`} href={`/noticias?negocio=${encodeURIComponent(biz.name)}`}>
+    <WidgetCard title={`Noticias${bizLabel(biz, ctx)}`} href={`/noticias?negocio=${encodeURIComponent(biz.name)}`}>
       {!d ? waiting : items.length === 0 ? <p className="text-sm text-muted">Hoy ninguna noticia aplica directamente a {biz.name}.</p> : (
         <ul className="flex flex-col gap-3">
           {items.slice(0, w.size === "l" ? 6 : 3).map((i) => (

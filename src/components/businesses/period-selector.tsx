@@ -34,7 +34,12 @@ export function PeriodSelector({
           </Link>
         ))}
       </div>
-      <form method="get" action={basePath} className="flex flex-wrap items-end gap-2 text-sm">
+      {/* Fechas libres plegadas (menos ruido): se abren solas si el periodo es personalizado. */}
+      <details open={preset === "custom"} className="group">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm text-muted hover:text-foreground md:min-h-9 [&::-webkit-details-marker]:hidden">
+          {preset === "custom" ? "Fechas elegidas" : "Elegir fechas"}<span aria-hidden className="transition-transform group-open:rotate-180">▾</span>
+        </summary>
+      <form method="get" action={basePath} className="mt-1 flex flex-wrap items-end gap-2 text-sm">
         {Object.entries(extraParams ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
         <input type="hidden" name="periodo" value="custom" />
         <label className="flex flex-col gap-1 text-xs text-muted">Desde
@@ -43,10 +48,11 @@ export function PeriodSelector({
         <label className="flex flex-col gap-1 text-xs text-muted">Hasta
           <input type="date" name="hasta" defaultValue={to} className="min-h-11 md:min-h-10 rounded-lg border border-border bg-surface px-2 text-base text-foreground md:text-sm" />
         </label>
-        <button type="submit" className={cn("min-h-11 md:min-h-10 rounded-lg border border-border bg-surface px-3 hover:bg-surface-2", preset === "custom" && "border-accent")}>
+        <button type="submit" className={cn("min-h-11 md:min-h-10 rounded-full border border-border bg-surface px-4 hover:bg-surface-2", preset === "custom" && "border-accent")}>
           Aplicar
         </button>
       </form>
+      </details>
     </div>
   );
 }

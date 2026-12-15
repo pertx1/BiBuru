@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { getCalendarItems, getNow, goalLike, listGoals, listReminders, listTasks } from "@/lib/tasks/data";
 import { groupTasks } from "@/lib/tasks/groups";
 import { BigNum, WidgetCard } from "../widget-card";
-import { businessOf, type WidgetProps } from "../types";
+import { businessOf, type WidgetProps, bizLabel } from "../types";
 
 /**
  * Tareas de hoy y atrasadas; se marcan desde aquí (reutiliza la lista de Tareas). Arriba, «hechas/total» de hoy con una barra
@@ -59,7 +59,7 @@ export async function AgendaTodayWidget({ w, ctx }: WidgetProps) {
           {shown.map((e) => (
             <li key={e.key} className="flex min-w-0 gap-2 text-sm">
               {e.reminder ? <Bell className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden /> : <CalendarDays className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />}
-              <span className="min-w-0"><span className="block truncate font-medium">{e.title}</span><span className="text-xs tabular-nums text-muted">{e.label}</span></span>
+              <span className="min-w-0"><span className="line-clamp-2 break-words font-medium leading-snug">{e.title}</span><span className="text-xs tabular-nums text-muted">{e.label}</span></span>
             </li>
           ))}
           {items.length > shown.length && <li className="text-xs text-muted">y {items.length - shown.length} más</li>}
@@ -79,7 +79,7 @@ export async function GoalsActiveWidget({ w, ctx }: WidgetProps) {
   const biz = businessOf(w, ctx);
   const goals = (await listGoals({ status: "active", businessId: biz?.id })).slice(0, w.size === "l" ? 8 : 4);
   return (
-    <WidgetCard title={`Objetivos activos${biz ? ` · ${biz.name}` : ""}`} href={biz ? `/objetivos?negocio=${biz.id}` : "/objetivos"}>
+    <WidgetCard title={`Objetivos activos${bizLabel(biz, ctx)}`} href={biz ? `/objetivos?negocio=${biz.id}` : "/objetivos"}>
       {goals.length === 0 ? <p className="text-sm text-muted">No hay objetivos activos.</p> : (
         <ul className="flex flex-col gap-3">
           {goals.map((g, i) => {
@@ -107,7 +107,7 @@ export async function GoalsActiveWidget({ w, ctx }: WidgetProps) {
 export async function InboxWidget({ w }: WidgetProps) {
   const [count, items] = await Promise.all([countInbox(), w.size === "m" ? listInbox("open") : Promise.resolve([])]);
   return (
-    <WidgetCard title="Bandeja de entrada" href="/bandeja">
+    <WidgetCard title="Bandeja" href="/bandeja">
       <div className="flex items-center gap-2"><Inbox className="size-5 text-accent" aria-hidden /><BigNum value={String(count)} /></div>
       <p className="text-xs text-muted">{count === 1 ? "captura por revisar" : "capturas por revisar"}</p>
       {items.length > 0 && <ul className="mt-2 flex flex-col gap-1 text-sm">{items.slice(0, 3).map((i) => <li key={i.id} className="truncate">{i.raw_text}</li>)}</ul>}

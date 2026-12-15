@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/empty/empty-state";
 import Link from "next/link";
 import { BufferPanel } from "@/components/content/buffer-panel";
 import { PostsView } from "@/components/social/posts-view";
@@ -98,7 +99,7 @@ export async function RedesView({ sp, businessId, basePath }: { sp: RedesSP; bus
       {view === "estadisticas" && (
         accounts.length
           ? <SocialStats accounts={accounts} current={single?.id ?? null} days={days} {...await accountStats(statsIds, from, to, prevFrom)} to={to} prevFrom={prevFrom} nowMs={nowMs} href={(o) => keep({ vista: "estadisticas", dias: String(days), cuenta: single?.id, ...o })} />
-          : <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">Conecta una cuenta para ver sus estadísticas. Se guarda una foto de los datos cada día para tener tu propio histórico.</p>
+          : <EmptyState size="inline" buru="think" title="Aún sin" highlight="estadísticas" text="Conecta una cuenta para ver sus cifras. Se guarda una foto de los datos cada día para tener tu propio histórico." />
       )}
       {!accountsFirst && accountsBlock}
     </div>

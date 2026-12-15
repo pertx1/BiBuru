@@ -4,7 +4,7 @@ import { getContext } from "@/lib/context";
 import { addDays } from "@/lib/dates";
 import { bestOfWeek } from "@/lib/social/stats";
 import { WidgetCard } from "../widget-card";
-import { businessOf, type WidgetProps } from "../types";
+import { businessOf, type WidgetProps, bizLabel } from "../types";
 
 const n = (v: number | null | undefined) => (v == null ? "—" : v.toLocaleString("es-ES"));
 /** Seguidores como en la maqueta de la creadora (pantallas-a/004): 12.480 · 38,2 mil. */
@@ -20,7 +20,7 @@ export async function SocialFollowersWidget({ w, ctx }: WidgetProps) {
   let accQ = supabase.from("social_accounts").select("id, platform, username").eq("workspace_id", workspaceId);
   if (biz) accQ = accQ.eq("business_id", biz.id);
   const { data: accs } = await accQ;
-  const title = biz ? `Seguidores · ${biz.name}` : "Seguidores";
+  const title = `Seguidores${bizLabel(biz, ctx)}`;
   const href = biz ? `/negocios/${biz.id}/redes` : "/redes";
   if (!accs?.length) return <WidgetCard title={title} href={href}>{empty}</WidgetCard>;
   const { data: rows } = await supabase.from("social_daily").select("account_id, day, followers").eq("workspace_id", workspaceId).gte("day", addDays(ctx.today, -9)).not("followers", "is", null).order("day");
