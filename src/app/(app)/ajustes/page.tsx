@@ -29,6 +29,8 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/login/actions";
 import { isOwnerEmail } from "@/lib/owner";
+import { AboutYouForm } from "@/components/account/about-you";
+import { AGE_RANGE_IDS, HEARD_FROM_IDS, type AgeRange, type HeardFrom } from "@/lib/onboarding/catalog";
 
 export const metadata = { title: "Ajustes" };
 
@@ -124,6 +126,15 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
               <dd>{((profile?.ai_monthly_budget_cents ?? 1000) / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })} / mes</dd>
             </dl>
           </Section>
+          {p && (
+            <Section title="Sobre ti (opcional)">
+              <AboutYouForm initial={{
+                age_range: (AGE_RANGE_IDS as string[]).includes(p.age_range ?? "") ? (p.age_range as AgeRange) : null,
+                heard_from: (HEARD_FROM_IDS as string[]).includes(p.heard_from ?? "") ? (p.heard_from as HeardFrom) : null,
+                heard_from_other: p.heard_from_other ?? "",
+              }} />
+            </Section>
+          )}
           <Section title="Tus datos"><DataSettings email={auth.user?.email ?? ""} /></Section>
           <Section title="Instalar la app"><InstallGuide /></Section>
         </Group>
@@ -136,6 +147,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
                 task_reminders_enabled: p.task_reminders_enabled, event_lead_minutes: p.event_lead_minutes, quiet_hours_start: p.quiet_hours_start, quiet_hours_end: p.quiet_hours_end,
                 daily_digest_enabled: p.daily_digest_enabled, daily_digest_time: p.daily_digest_time, overdue_alert_enabled: p.overdue_alert_enabled, overdue_alert_time: p.overdue_alert_time,
                 weekly_review_enabled: p.weekly_review_enabled, weekly_review_dow: p.weekly_review_dow, weekly_review_time: p.weekly_review_time,
+                quiet_days: p.quiet_days ?? null,
               }} />
             </Section>
           )}

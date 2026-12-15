@@ -20,7 +20,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (kind === "pedidos") {
     const { data, error } = await supabase.from("orders").select("*, order_items(*)").eq("business_id", business.data).order("order_date", { ascending: false }).limit(50_000);
     if (error) return NextResponse.json({ error: "No se pudo exportar" }, { status: 500 });
-    csv = ordersToCsv(data as OrderRow[]);
+    // «Comisión» solo si el negocio tiene reglas de comisión por canal (sin reglas, el CSV de siempre).
+    const { count: feeRules } = await supabase.from("channel_fees").select("id", { count: "exact", head: true }).eq("business_id", business.data);
+    csv = ordersToCsv(data as OrderRow[], { withFee: (feeRules ?? 0) > 0 });
   } else {
     // Los suyos y su parte de los repartidos (el importe es lo que le toca a este negocio).
     const { data: biz } = await supabase.from("businesses").select("workspace_id").eq("id", business.data).maybeSingle();

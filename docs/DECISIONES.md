@@ -490,7 +490,7 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - `.dark:not(html)` re-deriva las variables de la app: un bloque `.dark` dentro de la página en claro heredaba los valores de `:root` y el texto salía oscuro sobre noche.
 - Pendiente:
   - Rachas de verdad.
-  - Días de silencio (068): solo se guardan las horas.
+  - ~~Días de silencio (068): solo se guardan las horas.~~ Hecho el 16/12 (`profiles.quiet_days`).
   - Barra inferior según los módulos.
   - Chips de periodo del teclado (055).
   - El ticket medio de 30 € de las equivalencias es una suposición fija (`AVG_TICKET_EUR`).
@@ -503,3 +503,21 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - Recordar pago no envía nada: abre WhatsApp, Instagram o correo con el texto y apunta la fecha.
 - Descansos por persona (no por espacio): descansa quien descansa. La publicación asistida se aplaza, no se salta.
 - Contador DAC7 descartado por ahora (a petición).
+
+### 16/12 · Pendientes: contraste en Noche, recordar pago, comisiones, canales, «Sobre ti» y días sin avisos
+- Contraste en Noche medido sobre los colores COMPUESTOS (fondo + desenfoque + `saturate` + cristal), no sobre los tokens sueltos: con el
+  cristal blanco al 7 % y `saturate(2)`, la tarjeta más azul (móvil, arriba a la derecha) quedaba en ~rgb(45 128 255) y ni el texto principal pasaba.
+  - Arreglo solo con tokens de Noche (`--dk-*`): cristal oscuro `rgb(14 30 92 / .36)` (el que ya decía el diseño), `--glass-saturate` 1,2, la luz blanca
+    del fondo al 10 % (`--glow-white`, en Noche era una mancha gris) y «Agua» algo más honda. Texto: muted `#c0cded`, error `#ffb0b3`, acento `#b1ceff`, verde `#74e4be`.
+  - Peor caso tras el cambio: error 4,6:1, muted 5,0:1 (también sobre el fondo sin tarjeta). El claro no cambia (mismos valores con los tokens nuevos).
+  - El botón «Borrar definitivamente» (`bg-danger`) lleva texto oscuro en Noche: el blanco sobre el rojo claro no se leía.
+- Recordar pago desde el detalle: si al pedido le falta teléfono, Instagram o correo, se toma el más reciente de otros pedidos del mismo cliente
+  (`customerContact`, misma clave de cliente que «Quién me debe»), campo a campo. No se escribe nada en el pedido.
+- Comisiones: con reglas en el negocio, la barra de totales sale también sin filtros (todos los pedidos) y cada pedido con comisión la enseña con su neto.
+  El CSV añade «Comisión» solo si el negocio tiene reglas: sin reglas el CSV de siempre (Akerra no cambia).
+- Canales sugeridos en el pedido (`suggestChannels`): primero los ya usados en el negocio, después los del tipo que falten. Sin tabla nueva.
+  «Web» solo para tienda online y digitales, porque un canal con «web» marca el pedido como pagado; a los demás se les sugiere «Correo» / «Encargo».
+- Ajustes › Cuenta › «Sobre ti»: edad y «¿Por dónde nos conociste?» (opcionales, `saveAboutYou` con Zod).
+- Días sin avisos (068): `profiles.quiet_days smallint[]` (0 = domingo, null = como siempre). Esos días no salen el resumen diario, las atrasadas ni
+  los avisos de redes; los recordatorios de tareas y eventos con hora sí. Se eligen en la pantalla de silencio del onboarding y en Ajustes › Avisos.
+  Noticias, revisiones y el aviso de ahorro no cambian (tienen su propio día u horario).

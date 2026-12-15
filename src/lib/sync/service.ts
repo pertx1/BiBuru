@@ -1,7 +1,7 @@
 import "server-only";
 import { after } from "next/server";
 import { addDays, nowLocal } from "@/lib/dates";
-import { inQuietHours } from "@/lib/notifications/planning";
+import { inQuietHours, isQuietDay } from "@/lib/notifications/planning";
 import { webPushSender, type PushSub } from "@/lib/notifications/push";
 import { igProfile, IgError } from "@/lib/social/instagram";
 import { socialToken, upsertIgMedia, type SocialAccount } from "@/lib/social/service";
@@ -56,8 +56,9 @@ export async function syncAccount(admin: AdminClient, acc: Row, now = new Date()
 
 /** Avisos opcionales (Ajustes → «Avisos de redes»): cifra redonda, caída brusca y publicación por encima de la media. */
 async function alertsFor(admin: AdminClient, acc: Row, followers: number | null, now: Date) {
-  const { data: p } = await admin.from("profiles").select("social_alerts_enabled, timezone, quiet_hours_start, quiet_hours_end").eq("user_id", acc.user_id).maybeSingle();
+  const { data: p } = await admin.from("profiles").select("social_alerts_enabled, timezone, quiet_hours_start, quiet_hours_end, quiet_days").eq("user_id", acc.user_id).maybeSingle();
   if (!p?.social_alerts_enabled) return;
+  if (isQuietDay(nowLocal(now, p.timezone).date, p.quiet_days)) return; // día sin avisos (no urgentes)
   if (inQuietHours(nowLocal(now, p.timezone).time, String(p.quiet_hours_start).slice(0, 5), String(p.quiet_hours_end).slice(0, 5))) return;
   if ((await restingNow(admin, acc.user_id, now)).resting) return; // modo descanso: sin avisos de redes
   const yesterday = addDays(nowLocal(now, p.timezone).date, -1);

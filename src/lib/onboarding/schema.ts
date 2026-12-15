@@ -31,6 +31,8 @@ export const answersSchema = z.object({
   goalNetwork: z.enum(GOAL_NETWORK_IDS as [GoalNetwork, ...GoalNetwork[]]).nullable().optional(),
   alerts: z.object({ digest: z.boolean(), tasks: z.boolean(), overdue: z.boolean(), social: z.boolean() }).optional(),
   quiet: z.object({ start: hhmm, end: hhmm }).nullable().optional(),
+  // Días sin avisos no urgentes (0 = domingo); [] o ausente = todos los días.
+  quietDays: z.array(z.number().int().min(0).max(6)).max(7).optional(),
   letter: z.string().trim().max(1000).nullable().optional(),
   pledged: z.boolean().optional(),
   // Preguntas del 16/12 (se pueden saltar): edad y por dónde nos conoció.

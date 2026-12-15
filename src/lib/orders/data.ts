@@ -2,7 +2,8 @@ import "server-only";
 import { getContext } from "@/lib/context";
 import type { Order } from "@/lib/data";
 import type { Database } from "@/lib/supabase/database.types";
-import type { DueOrder, OrderFilters } from "./payments";
+import { customerKey, type DueOrder, type OrderFilters } from "./payments";
+import { contactOf, type Contact } from "./reminder";
 
 export type Payment = Database["public"]["Tables"]["order_payments"]["Row"];
 export type OrderWithPayments = Order & { order_payments: Payment[] };
@@ -73,6 +74,25 @@ export async function listDueOrders(businessId?: string): Promise<DueOrder[]> {
   const { data, error } = await q;
   if (error) throw new Error(`deudas: ${error.message}`);
   return data.map((o) => ({ ...o, due_cents: Number(o.due_cents ?? 0) }));
+}
+
+/**
+ * Contacto del cliente para «Recordar pago» desde el detalle: lo más reciente de sus pedidos en el negocio (teléfono,
+ * Instagram y correo por separado), como hace «Quién me debe». Mismo cliente = mismo nombre sin mayúsculas ni espacios de más.
+ */
+export async function customerContact(businessId: string, customer: string | null | undefined): Promise<Contact | null> {
+  const key = customerKey(customer ?? null);
+  if (!key) return null;
+  // Patrón amplio (los comodines de LIKE del nombre cuentan como cualquier carácter); el filtro exacto va después.
+  const pattern = `%${key.split(" ").map((w) => w.replace(/[\\%_]/g, "_")).join("%")}%`;
+  const { supabase, workspaceId } = await getContext();
+  const { data, error } = await supabase.from("orders").select("customer, order_date, due_cents, order_number, customer_phone, customer_instagram, customer_email")
+    .eq("workspace_id", workspaceId).eq("business_id", businessId).ilike("customer", pattern)
+    .or("customer_phone.not.is.null,customer_instagram.not.is.null,customer_email.not.is.null")
+    .order("order_date", { ascending: false }).limit(200);
+  if (error) throw new Error(`contacto: ${error.message}`);
+  const same = data.filter((o) => customerKey(o.customer) === key).map((o) => ({ ...o, due_cents: Number(o.due_cents ?? 0) }));
+  return same.length ? contactOf(same) : null;
 }
 
 export async function countUnreviewed(businessId: string): Promise<number> {

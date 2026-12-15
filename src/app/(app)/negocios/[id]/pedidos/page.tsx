@@ -7,10 +7,11 @@ import { getBusiness, getOrder, listProducts, PAGE_SIZE } from "@/lib/data";
 import { addMonths, startOfMonth, todayISO } from "@/lib/dates";
 import { formatEUR } from "@/lib/money";
 import { StatusChips } from "@/components/orders/status-chips";
-import { countByStatus, countUnreviewed, filteredOrderAmounts, getCollections, getOrderWithPayments, listDueOrders, listFeeRules, listOrdersFiltered, orderFacets, type OrderWithPayments } from "@/lib/orders/data";
+import { countByStatus, countUnreviewed, filteredOrderAmounts, getCollections, getOrderWithPayments, listDueOrders, listFeeRules, listOrdersFiltered, orderFacets, customerContact, type OrderWithPayments } from "@/lib/orders/data";
 import { debtors, filteredTotals, hasFilters, parseOrderFilters, receivables } from "@/lib/orders/payments";
 import { ORDER_STATUSES } from "@/lib/schemas";
 import { loadStockLinkContext } from "@/lib/stock/service";
+import { suggestChannels } from "@/lib/onboarding/plan";
 
 export const metadata = { title: "Pedidos" };
 
@@ -30,20 +31,25 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
   const debtsView = sp.vista === "deudas";
   const openId = sp.abrir && UUID.test(sp.abrir) ? sp.abrir : null;
 
-  const [orders, products, openOrder, due, unreviewed, facets, amounts, collections, stock, statusCounts, business, feeRules] = await Promise.all([
+  const [orders, products, openOrder, due, unreviewed, facets, collections, stock, statusCounts, business, feeRules] = await Promise.all([
     listOrdersFiltered(id, filters, limit),
     listProducts(id),
     openId ? safe<OrderWithPayments | null>(getOrderWithPayments(id, openId), null).then(async (o) => o ?? (await getOrder(id, openId)) as OrderWithPayments | null) : Promise.resolve(null),
     safe(listDueOrders(id), []),
     safe(countUnreviewed(id), 0),
     orderFacets(id),
-    hasFilters(filters) ? safe(filteredOrderAmounts(id, filters), null) : Promise.resolve(null),
     debtsView ? safe(getCollections(startOfMonth(addMonths(today, -11)), today, id), []) : Promise.resolve([]),
     safe(loadStockLinkContext(id), null),
     debtsView ? Promise.resolve({}) : safe(countByStatus(id, filters, ORDER_STATUSES), {}),
     safe(getBusiness(id), null),
     safe(listFeeRules(id), []),
   ]);
+  // Totales: con filtros (lo filtrado) o, si el negocio tiene comisiones por canal, también sin filtros (todos los pedidos).
+  // Sin reglas y sin filtros no aparece nada nuevo.
+  const hasFees = feeRules.length > 0;
+  const amounts = !debtsView && (hasFilters(filters) || hasFees) ? await safe(filteredOrderAmounts(id, filters), null) : null;
+  // Recordar pago desde el detalle: si el pedido no tiene contacto, el más reciente de otros pedidos del mismo cliente.
+  const openContact = openOrder ? await safe(customerContact(id, openOrder.customer), null) : null;
   const bizInfo = business ? { name: business.name, paymentNote: business.payment_note } : null;
   const owed = receivables(due, today);
   const totals = amounts ? filteredTotals(amounts.map((r) => ({ ...r, paid_cents: Number(r.paid_cents), due_cents: Number(r.due_cents ?? 0) }))) : null;
@@ -68,19 +74,19 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
           <StatusChips counts={statusCounts} statuses={ORDER_STATUSES} current={filters.status} hrefFor={(st) => `?${keep({ estado: st ?? undefined, limite: undefined })}`} />
           <OrderFilters businessId={id} customers={facets.customers} channels={facets.channels} products={products.map((p) => p.name)} />
           {totals && (
-            <dl className={`grid grid-cols-2 gap-2 rounded-xl border border-border bg-surface p-3 text-sm ${totals.feeCents > 0 ? "md:grid-cols-6" : "md:grid-cols-5"}`}>
+            <dl className={`grid grid-cols-2 gap-2 rounded-xl border border-border bg-surface p-3 text-sm ${totals.feeCents > 0 || hasFees ? "md:grid-cols-6" : "md:grid-cols-5"}`}>
               <div><dt className="text-xs text-muted">Pedidos</dt><dd className="font-semibold tabular-nums">{totals.count}</dd></div>
               <div><dt className="text-xs text-muted">Importe</dt><dd className="font-semibold tabular-nums">{formatEUR(totals.totalCents)}</dd></div>
               <div><dt className="text-xs text-muted">Cobrado</dt><dd className="font-semibold tabular-nums text-income">{formatEUR(totals.paidCents)}</dd></div>
               <div><dt className="text-xs text-muted">Pendiente</dt><dd className="font-semibold tabular-nums text-bad">{formatEUR(totals.dueCents)}</dd></div>
-              {totals.feeCents > 0 && <div><dt className="text-xs text-muted">Comisiones</dt><dd className="font-semibold tabular-nums">−{formatEUR(totals.feeCents)}</dd></div>}
+              {(totals.feeCents > 0 || hasFees) && <div><dt className="text-xs text-muted">Comisiones</dt><dd className="font-semibold tabular-nums">−{formatEUR(totals.feeCents)}</dd></div>}
               <div><dt className="text-xs text-muted">Beneficio</dt><dd className={`font-semibold tabular-nums ${totals.profitCents >= 0 ? "text-good" : "text-bad"}`}>{formatEUR(totals.profitCents)}</dd></div>
             </dl>
           )}
         </>
       )}
 
-      <OrdersView businessId={id} orders={debtsView ? [] : orders} products={products} today={today} openOrder={openOrder} highlightId={sp.nuevo && UUID.test(sp.nuevo) ? sp.nuevo : null} hideList={debtsView} stock={stock} feeRules={feeRules} business={bizInfo}
+      <OrdersView businessId={id} orders={debtsView ? [] : orders} products={products} today={today} openOrder={openOrder} openContact={openContact} showFees={hasFees} channels={suggestChannels(facets.channels, business?.kind)} highlightId={sp.nuevo && UUID.test(sp.nuevo) ? sp.nuevo : null} hideList={debtsView} stock={stock} feeRules={feeRules} business={bizInfo}
         prefill={sp.crear === "1" ? { customer: sp.para?.slice(0, 120), channel: sp.via?.slice(0, 60) } : null} />
       {!debtsView && (
         <div className="flex items-center justify-between text-sm">

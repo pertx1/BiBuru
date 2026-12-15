@@ -9,6 +9,8 @@ import { newWidgetToken } from "@/lib/widget/data";
 import { newMcpToken } from "@/lib/mcp/token";
 import { buildWidgetScript } from "@/lib/widget/script";
 import type { ActionResult } from "@/lib/schemas";
+import { AGE_RANGE_IDS, HEARD_FROM_IDS, type AgeRange, type HeardFrom } from "@/lib/onboarding/catalog";
+import { normalizeQuietDays } from "@/lib/onboarding/plan";
 
 const OWNER_ONLY = "Esta opción no está disponible en tu cuenta.";
 
@@ -65,14 +67,17 @@ const settingsSchema = z.object({
   daily_digest_enabled: z.boolean(), daily_digest_time: hhmm,
   overdue_alert_enabled: z.boolean(), overdue_alert_time: hhmm,
   weekly_review_enabled: z.boolean(), weekly_review_dow: z.number().int().min(0).max(6), weekly_review_time: hhmm,
+  // Días sin avisos no urgentes (0 = domingo); vacío o null = todos los días. Ausente = no se toca.
+  quiet_days: z.array(z.number().int().min(0).max(6)).max(7).nullable().optional(),
 });
 export type NotificationSettings = z.infer<typeof settingsSchema>;
 
 export async function saveNotificationSettings(input: NotificationSettings): Promise<ActionResult> {
   const p = settingsSchema.safeParse(input);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Datos no válidos" };
+  const { quiet_days, ...rest } = p.data;
   const { supabase, userId } = await getContext();
-  const { error } = await supabase.from("profiles").update(p.data).eq("user_id", userId);
+  const { error } = await supabase.from("profiles").update({ ...rest, ...(quiet_days !== undefined ? { quiet_days: normalizeQuietDays(quiet_days) } : {}) }).eq("user_id", userId);
   if (error) { console.error("[settings] notifications:", error.message); return { ok: false, error: "No se pudo guardar" }; }
   revalidatePath("/ajustes");
   return { ok: true };
@@ -263,6 +268,29 @@ export async function revokeMcpToken(): Promise<{ ok: boolean; error?: string }>
   const { supabase, workspaceId, userId } = await getContext();
   const { error } = await supabase.from("mcp_tokens").delete().eq("user_id", userId).eq("workspace_id", workspaceId);
   if (error) return { ok: false, error: "No se pudo desconectar" };
+  revalidatePath("/ajustes");
+  return { ok: true };
+}
+
+// ------------------------------------------------------------------ Cuenta: edad y «¿Por dónde nos conociste?»
+
+const aboutSchema = z.object({
+  age_range: z.enum(AGE_RANGE_IDS as [AgeRange, ...AgeRange[]]).nullable(),
+  heard_from: z.enum(HEARD_FROM_IDS as [HeardFrom, ...HeardFrom[]]).nullable(),
+  heard_from_other: z.string().trim().max(80, "Máximo 80 caracteres").nullable().optional(),
+});
+export type AboutYou = z.input<typeof aboutSchema>;
+
+/** Edad y origen (opcionales: null = sin responder). El texto de «Otro» solo se guarda con «Otro». */
+export async function saveAboutYou(input: AboutYou): Promise<ActionResult> {
+  const p = aboutSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Datos no válidos" };
+  const { age_range, heard_from, heard_from_other } = p.data;
+  const { supabase, userId } = await getContext();
+  const { error } = await supabase.from("profiles").update({
+    age_range, heard_from, heard_from_other: heard_from === "other" ? heard_from_other || null : null,
+  }).eq("user_id", userId);
+  if (error) { console.error("[settings] about:", error.message); return { ok: false, error: "No se pudo guardar" }; }
   revalidatePath("/ajustes");
   return { ok: true };
 }

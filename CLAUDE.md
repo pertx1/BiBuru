@@ -114,6 +114,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   - El cron (`planTaskPushes`) envía con la clave `task:<id>:<remind_at>` y la etiqueta `task:<id>`, y abre `/tareas/<id>`.
   - Después pone `remind_at = null` con compare-and-set. Con más de 2 h de retraso lo descarta.
   - Respeta `profiles.task_reminders_enabled` y las horas de silencio.
+- Días sin avisos: `profiles.quiet_days` (0 = domingo, null = todos). Esos días no salen resumen, atrasadas ni redes (`isQuietDay`); los recordatorios con hora sí.
 - Eventos: los recordatorios se calculan en cada pasada. `reminders` solo guarda los recordatorios sueltos.
 - El service worker muestra SIEMPRE una notificación por cada push (obligatorio en iOS) y abre `/aviso/<tipo>/<id>`.
 
@@ -248,6 +249,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Letra Funnel Display (títulos, cifras grandes) y Funnel Sans (cuerpo), autoalojadas; `.num` en Red Hat Mono. Marca en minúscula «biburu» con Buru (`public/brand/buru*.webp`, iconos en `public/icons`).
 - Iconos Lucide de 1,75 px. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio azul.
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
+  - En Noche se mide sobre el color COMPUESTO de la tarjeta más azul (fondo + desenfoque + `--glass-saturate` + cristal oscuro `--dk-glass-fill`), no sobre el token suelto.
 - Portada `/conoce`: Narrative Workflow (4 pasos con capturas reales), ficha «Tarea nueva» calculada con `parseQuickTask` real (`revalidate` diario).
   Capturas: `seed-demo.sql` (incluye stock) → `landing-shots.mjs` (escritorio sin barra lateral) → `to-webp.py`. Linter: `sloplint.mjs --render --url …/conoce` limpio.
 
@@ -358,17 +360,20 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Tipos con `family` (shop/services/content): + resale, digital, custom_made, photo_video, ugc. «Ropa personalizada» pregunta el modo
   (`businesses.apparel_mode` print/stock): «stock» = sin Producción (`modulesFor(kind, { allowProduction, apparelMode })`).
 - La app se adapta SOLO en `finishOnboarding` (cuenta nueva): `uiPrefsFor` → `user_ui_prefs` (barra `tabsFor`, Inicio `homeLayoutFor`) con upsert
-  `ignoreDuplicates` (nunca pisa); categorías de gasto `expenseCategoriesFor`; primeros pasos por tipo. `channelsFor` existe pero no se guarda (`orders.channel` es texto libre).
+  `ignoreDuplicates` (nunca pisa); categorías de gasto `expenseCategoriesFor`; primeros pasos por tipo.
+- Canales: `suggestChannels` (usados en el negocio + los de `businesses.kind`) como chips y datalist en el pedido; nada en BD. «Web» solo para tienda online y digitales (marca pagado).
+- Edad y origen se cambian en Ajustes › Cuenta › «Sobre ti» (`saveAboutYou`).
 
 ## Comisiones por canal
 - `channel_fees` (por espacio, FK compuesta al negocio): canal + `percent_bp` (0–5000) + `fixed_cents` (0–100 €), única por negocio y `channel_key` (`fee_channel_key`: sin mayúsculas ni acentos).
 - `orders.fee_cents` lo mantiene SIEMPRE la BD (trigger `orders_set_fee`; `channel_fees_refresh_orders` recalcula el negocio al tocar una regla): refleja las reglas actuales.
   Gana la regla cuyo canal aparece como palabras completas en el del pedido (la más larga); % redondeado al céntimo + fijo, nunca más que el total. Mismo cálculo en `src/lib/orders/fees.ts`.
+- Con reglas, la lista de pedidos enseña los totales también sin filtros y la comisión de cada pedido; el CSV añade «Comisión» solo entonces.
 - La comisión es un gasto más: `stats_totals/monthly/daily` la suman a `expense_cents` y `stats_expenses_by_category` añade «Comisiones». Sin reglas, cifras idénticas (`tests/channel-fees.test.ts`).
 - UI: Editar negocio → «Comisiones por canal» (sugerencias orientativas con aviso); el pedido muestra «Comisión −X €» y el neto.
 
 ## Recordar pago
-- `src/lib/orders/reminder.ts` (mensaje, wa.me / ig.me / mailto, «Recordado hace N días»). Hoja `RemindPaymentButton` en Quién me debe, detalle del pedido y widget de cobros;
+- `src/lib/orders/reminder.ts` (mensaje, wa.me / ig.me / mailto, «Recordado hace N días»). Desde el detalle, lo que falte del contacto sale del pedido más reciente del mismo cliente (`customerContact`). Hoja `RemindPaymentButton` en Quién me debe, detalle del pedido y widget de cobros;
   `markReminded` guarda `orders.last_reminder_at`. Contacto opcional en el pedido (`customer_phone`, `customer_instagram`, `customer_email`) y `businesses.payment_note` («Cómo pagarme», ≤ 200). Nunca se inventa el dato de pago.
 
 ## Stock parado

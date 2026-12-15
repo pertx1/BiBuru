@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/dates";
 import { formatDecimal, formatEUR } from "@/lib/money";
 import { METHOD_LABEL, PAY_CLASS, PAY_LABEL, PAYMENT_METHODS, payStatus, type PaymentMethod } from "@/lib/orders/payments";
 import type { Payment } from "@/lib/orders/data";
+import type { Contact } from "@/lib/orders/reminder";
 import { cn } from "@/lib/utils";
 import { RemindPaymentButton } from "./remind-payment";
 
@@ -45,7 +46,11 @@ export function PaymentForm({ order, today, onDone }: { order: OrderLite; today:
 }
 
 /** Cobros de un pedido: estado, lista, pendiente, «Recordar pago» y alta. */
-export function OrderPayments({ order, today, business = null }: { order: OrderLite; today: string; business?: { name: string; paymentNote: string | null } | null }) {
+export function OrderPayments({ order, today, business = null, contact = null }: {
+  order: OrderLite; today: string; business?: { name: string; paymentNote: string | null } | null;
+  /** Contacto más reciente del cliente en sus otros pedidos: rellena lo que este pedido no tenga. */
+  contact?: Contact | null;
+}) {
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [pending, start] = useTransition();
@@ -63,8 +68,9 @@ export function OrderPayments({ order, today, business = null }: { order: OrderL
       </dl>
       {(st === "pending" || st === "partial") && left > 0 && order.order_date && (
         <RemindPaymentButton customer={order.customer ?? null} businessName={business?.name} paymentNote={business?.paymentNote}
-          orders={[{ id: order.id, order_number: order.order_number ?? null, order_date: order.order_date, due_cents: left, customer_phone: order.customer_phone,
-            customer_instagram: order.customer_instagram, customer_email: order.customer_email, last_reminder_at: order.last_reminder_at }]} />
+          orders={[{ id: order.id, order_number: order.order_number ?? null, order_date: order.order_date, due_cents: left,
+            customer_phone: order.customer_phone?.trim() || contact?.phone, customer_instagram: order.customer_instagram?.trim() || contact?.instagram,
+            customer_email: order.customer_email?.trim() || contact?.email, last_reminder_at: order.last_reminder_at }]} />
       )}
       {st === "unreviewed" && <p className="text-xs text-muted">Pedido anterior a los cobros: no cuenta como deuda hasta que lo revises (añade un cobro o márcalo en la lista).</p>}
       {(order.order_payments ?? []).length > 0 && (

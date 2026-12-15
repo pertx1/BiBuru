@@ -4,7 +4,7 @@ import { getContext } from "@/lib/context";
 import { isOwner } from "@/lib/owner-server";
 import { KINDS } from "@/lib/onboarding/catalog";
 import { formatDate, todayISO } from "@/lib/dates";
-import { expenseCategoriesFor, firstSteps, goalFor, letterDate, needsBusiness, uiPrefsFor } from "@/lib/onboarding/plan";
+import { expenseCategoriesFor, firstSteps, goalFor, letterDate, needsBusiness, normalizeQuietDays, uiPrefsFor } from "@/lib/onboarding/plan";
 import { answersSchema, progressSchema } from "@/lib/onboarding/schema";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -42,7 +42,10 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
     daily_digest_enabled: a.alerts.digest, task_reminders_enabled: a.alerts.tasks,
     overdue_alert_enabled: a.alerts.overdue, social_alerts_enabled: a.alerts.social,
   } : {};
-  const quiet = a.quiet ? { quiet_hours_start: a.quiet.start, quiet_hours_end: a.quiet.end } : {};
+  const quiet = {
+    ...(a.quiet ? { quiet_hours_start: a.quiet.start, quiet_hours_end: a.quiet.end } : {}),
+    ...(a.quietDays ? { quiet_days: normalizeQuietDays(a.quietDays) } : {}),
+  };
   // Edad y origen: se pueden saltar (null). El texto de «Otro» solo si eligió «Otro».
   const about = {
     age_range: a.ageRange ?? null, heard_from: a.heardFrom ?? null,

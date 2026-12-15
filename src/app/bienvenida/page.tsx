@@ -4,7 +4,7 @@ import { getContext } from "@/lib/context";
 import { todayISO } from "@/lib/dates";
 import { isOwner } from "@/lib/owner-server";
 import { AGE_RANGE_IDS, HEARD_FROM_IDS, STATEMENT_IDS, STAGE_IDS, USE_CASE_IDS, type AgeRange, type HeardFrom, type StatementId, type UseCase } from "@/lib/onboarding/catalog";
-import { STEPS, type Step } from "@/lib/onboarding/plan";
+import { normalizeQuietDays, STEPS, type Step } from "@/lib/onboarding/plan";
 import { Onboarding, type Initial } from "@/components/onboarding/onboarding";
 
 export const metadata: Metadata = { title: "Bienvenida" };
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Bienvenida" };
 export default async function WelcomePage() {
   const { supabase, userId, onboarded } = await getContext();
   if (onboarded) redirect("/");
-  const { data } = await supabase.from("profiles").select("display_name, use_cases, onboarding, onboarding_step, daily_digest_time, quiet_hours_start, quiet_hours_end, age_range, heard_from, heard_from_other").eq("user_id", userId).maybeSingle();
+  const { data } = await supabase.from("profiles").select("display_name, use_cases, onboarding, onboarding_step, daily_digest_time, quiet_hours_start, quiet_hours_end, quiet_days, age_range, heard_from, heard_from_other").eq("user_id", userId).maybeSingle();
 
   // Lo guardado a medias se relee con cuidado (nunca se confía en el jsonb).
   const saved = (data?.onboarding && typeof data.onboarding === "object" && !Array.isArray(data.onboarding) ? data.onboarding : {}) as Record<string, unknown>;
@@ -33,6 +33,7 @@ export default async function WelcomePage() {
     heardFromOther: data?.heard_from_other ?? "",
     digestTime: (data?.daily_digest_time ?? "08:00").slice(0, 5),
     quiet: { start: (data?.quiet_hours_start ?? "22:00").slice(0, 5), end: (data?.quiet_hours_end ?? "08:00").slice(0, 5) },
+    quietDays: normalizeQuietDays(data?.quiet_days) ?? [],
     today: todayISO(),
   };
 

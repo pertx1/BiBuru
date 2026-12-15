@@ -62,6 +62,9 @@ d("Borrado de cuenta", () => {
     await expect(db.query("update profiles set age_range='12' where user_id=$1", [u])).rejects.toThrow(/age_range/);
     await expect(db.query("update profiles set heard_from='radio' where user_id=$1", [u])).rejects.toThrow(/heard_from/);
     await expect(db.query("update profiles set heard_from_other=repeat('x', 81) where user_id=$1", [u])).rejects.toThrow(/heard_from_other/);
+    expect((await db.query("select quiet_days from profiles where user_id=$1", [u])).rows[0].quiet_days).toBeNull();
+    await expect(db.query("update profiles set quiet_days='{7}' where user_id=$1", [u])).rejects.toThrow(/quiet_days/);
+    await expect(db.query("update profiles set quiet_days='{-1,2}' where user_id=$1", [u])).rejects.toThrow(/quiet_days/);
     await expect(db.query("insert into businesses (workspace_id,user_id,name,apparel_mode) values ($1,$2,'R','both')", [ws, u])).rejects.toThrow(/apparel_mode/);
     await expect(db.query("insert into businesses (workspace_id,user_id,name,kind) values ($1,$2,'R','lemonade')", [ws, u])).rejects.toThrow(/kind/);
     for (const kind of ["resale", "digital", "custom_made", "photo_video", "ugc"]) {
@@ -76,6 +79,9 @@ d("Borrado de cuenta", () => {
       await db.query("update profiles set age_range='18_24', heard_from='other', heard_from_other='Un pódcast' where user_id=$1", [u]);
       expect((await db.query("select age_range, heard_from, heard_from_other from profiles")).rows).toEqual([{ age_range: "18_24", heard_from: "other", heard_from_other: "Un pódcast" }]);
       await db.query("update profiles set age_range='undisclosed', heard_from=null, heard_from_other=null where user_id=$1", [u]);
+      // Días sin avisos (0 = domingo): la persona los cambia en su perfil.
+      await db.query("update profiles set quiet_days='{0,6}' where user_id=$1", [u]);
+      expect((await db.query("select quiet_days from profiles")).rows).toEqual([{ quiet_days: [0, 6] }]);
     } finally {
       await db.query("rollback");
     }
