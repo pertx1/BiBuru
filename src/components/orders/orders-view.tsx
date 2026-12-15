@@ -239,7 +239,7 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
           <section className="ped-rise flex flex-col items-center gap-3 rounded-3xl border border-border bg-surface px-5 py-8 text-center">
             <Image src="/brand/buru-128.webp" alt="" width={128} height={128} className="ped-buru size-32" />
             <h2 className="font-display text-2xl">Aún no hay <span className="text-[var(--accent-text)]">pedidos</span></h2>
-            <p className="max-w-xs text-sm text-muted">Apunta el primero y aquí verás qué tienes que hacer, quién te debe y cuánto llevas.</p>
+            <p className="max-w-xs text-sm text-muted">Tus pedidos de todos los chats, en un sitio. Apunta tu primera venta y aquí verás qué falta, quién te debe y cuánto llevas.</p>
             <Button type="button" onClick={() => setCreating(true)} className="min-h-12"><Plus className="size-4" aria-hidden /> Apuntar el primer pedido</Button>
             <ul className="mt-2 flex w-full max-w-sm flex-col gap-2 text-left text-sm">
               <li className="flex items-center gap-3 rounded-2xl bg-fill px-3 py-2.5"><Shirt className="size-4 shrink-0 text-muted" aria-hidden />Qué hay que hacer y en qué estado está cada pedido</li>

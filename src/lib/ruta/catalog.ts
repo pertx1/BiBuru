@@ -2,7 +2,7 @@
  * Rutas guiadas (datos puros, sin Zod: los usa el cliente). Cada ruta son etapas con ids de misiones de `missions.ts`.
  * Qué ruta toca: por tipo de negocio y etapa (`routeFor`). La persona puede cambiarla; el progreso se guarda por misión.
  */
-import { KINDS, type Kind, type KindFamily, type Stage } from "@/lib/onboarding/catalog";
+import { KINDS, type Kind, type KindFamily, type Stage, type StartPoint } from "@/lib/onboarding/catalog";
 import { MISSION_BY_ID, type FactKey, type Guide, type MissionDef } from "./missions";
 
 export type RouteStage = { id: string; title: string; missions: string[] };
@@ -11,7 +11,7 @@ export type RouteDef = { id: string; title: string; short: string; promise: stri
 export const ROUTES: RouteDef[] = [
   {
     id: "primera-venta", title: "De la idea a tu primera venta", short: "Primera venta", audience: "Tiendas, ropa, reventa, digitales y personalización",
-    promise: "Sin promesas de hacerte rico: pasos pequeños para vender la primera unidad y saber si ganas dinero con ella.",
+    promise: "Tu primera venta, paso a paso: misiones cortas para vender la primera unidad y saber si de verdad ganas dinero con ella.",
     stages: [
       { id: "aterriza", title: "Aterriza la idea", missions: ["start", "idea-note", "competitors", "goal"] },
       { id: "numeros", title: "Números antes de vender", missions: ["first-product", "priced", "margin", "first-expense"] },
@@ -33,7 +33,7 @@ export const ROUTES: RouteDef[] = [
   },
   {
     id: "mil-seguidores", title: "Tus primeros 1.000 seguidores", short: "1.000 seguidores", audience: "Creadores de contenido y marca personal",
-    promise: "Sin trucos ni compras de seguidores: un tema claro, un ritmo que aguantes y aprender de lo que funciona.",
+    promise: "Sin comprar seguidores: un tema claro, publicar sin quemarte y aprender de lo que funciona.",
     stages: [
       { id: "tema", title: "Elige de qué hablas", missions: ["start", "niche-note", "goal", "watch-5"] },
       { id: "ideas", title: "Ideas de sobra", missions: ["ideas-5", "hooks", "connect-social"] },
@@ -74,10 +74,16 @@ const familyOfKind = (kind: Kind | null): KindFamily | null => (kind ? KINDS.fin
 /**
  * Ruta propuesta: sin negocio → «Tu semana en orden»; contenido → 1.000 seguidores; ya vende (etapa «Ya funciona» o «Varias»)
  * o negocio sin tipo (cuentas de antes) → números claros; tiendas → primera venta; servicios → primer cliente.
+ * `start` (respuesta de la bienvenida «¿Ya vendes, ya creas o empiezas de cero?») manda si está:
+ * crea → 1.000 seguidores; vende → números claros (contenido → 1.000 seguidores);
+ * de cero → la de empezar de su familia (primera venta, primer cliente o 1.000 seguidores); las dos → la regla de siempre.
  */
-export function routeFor(kind: Kind | null, stage: Stage | null, hasBusiness: boolean): string {
+export function routeFor(kind: Kind | null, stage: Stage | null, hasBusiness: boolean, start: StartPoint | null = null): string {
   if (!hasBusiness) return "organizate";
   const family = familyOfKind(kind);
+  if (start === "create") return "mil-seguidores";
+  if (start === "zero") return family === "content" ? "mil-seguidores" : family === "services" ? "primer-cliente" : "primera-venta";
+  if (start === "sell") return family === "content" ? "mil-seguidores" : "numeros-claros";
   if (family === "content") return "mil-seguidores";
   if (!kind || stage === "growing" || stage === "several") return "numeros-claros";
   return family === "shop" ? "primera-venta" : "primer-cliente";

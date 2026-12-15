@@ -678,3 +678,14 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 - Pedidos: cabecera en plural («4 pedidos sin hacer por …»); los selectores de estado y pago no se parten («Sin llegar», «Pago parcial»); el aviso de deslizar va junto a «Seleccionar»; los controles de cada fila se ocultan al seleccionar; el total del día solo sale si hay más de un pedido. Un negocio sin pedidos ve solo el `EmptyState`, sin casillas, filtros ni pie.
 - Cobros: «Debe X» bajo la cifra, métodos en 3 + 2, un solo botón principal («Cobrar X» / «Añadir cobro»). Quién me debe: pedidos como pastillas finas, «Crear tarea» como icono junto a «Recordar pago». Recordar pago: canales en tres fichas.
 - Gastos: vacío con `EmptyState`; reparto sin la frase repetida («Total 100 %» en verde basta). Estadísticas: cifras de canales con la letra normal (no mono), sin «Producto y talla» si repite productos ni «Colores» vacío. Stock: sin columnas de talla vacías, «Pedir ya» en dos líneas, enlaces con `--accent-text`. Bolsa: botones juntos.
+
+## 16/12 · Enfoque «Gana dinero en redes, aunque empieces hoy»
+- **Mensaje y público**: gente de 15 a 30 años que vende o crea en redes (o quiere empezar). Tres piezas: EMPIEZA (Ruta, misiones y racha), VENDE (pedidos, cobros, stock),
+  CREA (contenido y redes). Frase: «Tus pedidos, tu contenido y tu dinero en un sitio. Y si empiezas de cero, te guiamos paso a paso.»
+- **Dónde cambia el texto**: login (titular + subtítulo + «¿Qué es BiBuru?» a `/conoce`), descripción de `layout.tsx` y `manifest.ts`, privacidad, intro y final de la bienvenida,
+  acuerdo de la promesa según el punto de partida, vacíos de Pedidos/Negocios/Redes y promesas de las rutas «primera-venta» y «mil-seguidores».
+  Cabeceras de Vender (`/negocios`) y Crear (`/redes`) solo con `features.simpleNav`: el dueño sigue viendo «Negocios» y «Redes» como siempre.
+- **Pregunta nueva** tras el nombre: «¿Ya vendes, ya creas o empiezas de cero?» (`STARTS`: sell/create/both/zero). Se guarda en el jsonb `profiles.onboarding.start` (sin migración).
+  - Preselecciona (`presetFor`/`applyStart`, nunca pisa lo tocado a mano): vendo → «Vendo productos» + «Estoy empezando»; creo → «Creo contenido»; las dos → ambos; de cero → etapa «Tengo una idea» y la pantalla de uso pregunta «¿Por dónde te gustaría empezar?». El tipo sale de `suggestKind`.
+  - Ruta (`routeFor(…, start)`): de cero → la de empezar de su familia (primera venta / primer cliente / 1.000 seguidores); vendo → «numeros-claros» (contenido → 1.000 seguidores); creo → «mil-seguidores»; las dos → regla de siempre. `loadRuta` también lo lee.
+  - Barra e Inicio (solo cuentas que no son del dueño, sin quitar nada): creo → «Crear» antes de «Vender»; de cero → «Ruta» tras Inicio. En Inicio, vendo sube pedidos y cobros bajo «Tu ruta»; creo, los de redes.

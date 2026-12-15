@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDays, nowLocal } from "@/lib/dates";
-import type { Kind, Stage } from "@/lib/onboarding/catalog";
+import { START_IDS, type Kind, type Stage, type StartPoint } from "@/lib/onboarding/catalog";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { routeFor, ROUTE_BY_ID, type Facts } from "./catalog";
 import { missionDays, normalizeDone, normalizeSteps, routeById, routeView, syncAuto, type DoneMap, type RouteView, type StepsMap } from "./progress";
@@ -51,8 +51,10 @@ export async function loadRuta(c: RutaCtx): Promise<RutaData> {
   ]);
   if (row.error) throw new Error(row.error.message);
   if (facts.error) console.error("[ruta] hechos:", facts.error.message);
-  const stage = ((profile.data?.onboarding as { stage?: Stage } | null)?.stage ?? null) as Stage | null;
-  const suggested = routeFor(biz?.kind ?? null, stage, biz !== null);
+  const ob = (profile.data?.onboarding ?? null) as { stage?: Stage; start?: unknown } | null;
+  const stage = (ob?.stage ?? null) as Stage | null;
+  const start = (START_IDS as string[]).includes(String(ob?.start)) ? (ob!.start as StartPoint) : null;
+  const suggested = routeFor(biz?.kind ?? null, stage, biz !== null, start);
   const f: Facts = { ...((facts.data as Facts | null) ?? {}), onboarded: 1 };
   f.income_any = (f.orders ?? 0) + (f.incomes ?? 0);
 

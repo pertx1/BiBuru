@@ -38,7 +38,7 @@ export function TopPosts({ media, platforms }: { media: TopMedia[]; platforms: R
             className={cn("inline-flex min-h-11 shrink-0 items-center rounded-full border border-border bg-surface px-4 text-sm font-medium md:min-h-9", by === k && "border-accent bg-accent text-accent-foreground")}>{BY[k]}</button>
         ))}
       </div>
-      {top.length === 0 ? <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">Sin publicaciones todavía.</p> : (
+      {top.length === 0 ? <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">Sin publicaciones todavía. Cuando publiques, aquí verás lo que mejor te funciona.</p> : (
         <ol className="grid auto-rows-[7.5rem] grid-cols-3 gap-2 sm:auto-rows-[9rem] lg:auto-rows-[11rem]">
           {top.map((m, i) => (
             <li key={m.id} className={cn(TILE[i], top.length < 3 && i === 0 && "col-span-3")}>

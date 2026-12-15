@@ -8,13 +8,13 @@ import { finishOnboarding, saveOnboardingProgress } from "@/app/bienvenida/actio
 import { formatDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import {
-  KINDS, MODULES, PROFILE_COLORS, STAGES, USE_CASES,
-  type AgeRange, type AlertId, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type ModuleId, type StatementId, type UseCase,
+  KINDS, MODULES, PROFILE_COLORS, STAGES, STARTS, USE_CASES,
+  type AgeRange, type StartPoint, type AlertId, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type ModuleId, type StatementId, type UseCase,
 } from "@/lib/onboarding/catalog";
 import {
-  chapterOf, chaptersFor, firstName, firstSteps, goalFor, letterDate, modulesFor, needsBusiness, progressOf, stepsFor, suggestKind, understood, type Step,
+  applyStart, chapterOf, chaptersFor, firstName, firstSteps, goalFor, letterDate, modulesFor, needsBusiness, progressOf, stepsFor, suggestKind, understood, type Step,
 } from "@/lib/onboarding/plan";
-import { AgeStep, HeardStep, NameStep, StageStep, UseStep } from "./about";
+import { AgeStep, HeardStep, NameStep, StageStep, StartStep, UseStep } from "./about";
 import { BuildStep, type Layer } from "./build";
 import { BusinessStep, KindStep, ModulesStep } from "./business";
 import { DoneStep } from "./done";
@@ -28,6 +28,7 @@ import { Scene, thousands } from "./ui";
 export type Initial = {
   step: Step;
   name: string;
+  start: StartPoint | null;
   useCases: UseCase[];
   stage: string | null;
   statements: Partial<Record<StatementId, boolean>>;
@@ -52,6 +53,7 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
   const [back, setBack] = useState(false);
   const [intro, setIntro] = useState(0);
   const [name, setName] = useState(initial.name);
+  const [start, setStart] = useState<StartPoint | null>(initial.start);
   const [useCases, setUseCases] = useState<UseCase[]>(initial.useCases);
   const [stage, setStage] = useState<string | null>(initial.stage);
   const [statements, setStatements] = useState(initial.statements);
@@ -89,7 +91,7 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
   type Saved = { ageRange?: AgeRange | null; heardFrom?: HeardFrom | null };
   function answersNow(patch: Saved = {}) {
     const a = { ageRange, heardFrom, ...patch };
-    return { name: name.trim(), useCases, stage, statements, ...a, heardFromOther: a.heardFrom === "other" ? heardOther.trim() || null : null };
+    return { name: name.trim(), start, useCases, stage, statements, ...a, heardFromOther: a.heardFrom === "other" ? heardOther.trim() || null : null };
   }
   function go(to: Step, opts: { back?: boolean; patch?: Saved } = {}) {
     setBack(opts.back === true);
@@ -124,7 +126,7 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
   const progress = progressOf(steps, step);
   const counted: Step[] = steps.filter((s) => s !== "intro" && s !== "build" && s !== "done");
   const pos = counted.indexOf(step) + 1;
-  const saved = [nick, ...USE_CASES.filter((u) => useCases.includes(u.id)).map((u) => u.label), STAGES.find((s) => s.id === stage)?.label].filter(Boolean) as string[];
+  const saved = [nick, STARTS.find((s) => s.id === start)?.label, ...USE_CASES.filter((u) => useCases.includes(u.id)).map((u) => u.label), STAGES.find((s) => s.id === stage)?.label].filter(Boolean) as string[];
   const showSaved = ["use", "stage", "statements"].includes(step) && saved.length > 0;
 
   const layers: Layer[] = [
@@ -172,7 +174,12 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
           <AgeStep nick={nick} value={ageRange} onChange={setAgeRange} onNext={next} onSkip={() => { setAgeRange(null); advance({ ageRange: null }); }} />
         )}
 
-        {step === "use" && <UseStep nick={nick} value={useCases} onChange={setUseCases} onNext={next} />}
+        {step === "start" && (
+          <StartStep nick={nick} value={start} onNext={next}
+            onChange={(v) => { const r = applyStart({ useCases, stage }, start, v); setUseCases(r.useCases); setStage(r.stage); setStart(v); }} />
+        )}
+
+        {step === "use" && <UseStep nick={nick} value={useCases} onChange={setUseCases} onNext={next} fresh={start === "zero"} />}
 
         {step === "stage" && <StageStep value={stage} onChange={setStage} onNext={next} />}
 
@@ -212,14 +219,14 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
         )}
 
         {step === "promise" && (
-          <PromiseStep nick={nick} bizName={biz} hasSales={modules.includes("sales")} goalText={goalTitle} today={initial.today}
+          <PromiseStep nick={nick} start={start} bizName={biz} hasSales={modules.includes("sales")} goalText={goalTitle} today={initial.today}
             letter={letter} setLetter={setLetter} onSigned={() => setPledged(true)} onStreak={setStreakOn} onDone={next} />
         )}
 
         {step === "build" && (
           <BuildStep layers={layers}
             run={() => finishOnboarding({
-              name: name.trim(), useCases, stage, statements, digestTime: notify.digestTime,
+              name: name.trim(), start, useCases, stage, statements, digestTime: notify.digestTime,
               business: withBiz ? { name: biz ?? "Mi negocio", kind, color, modules, apparelMode: kind === "custom_apparel" ? apparelMode : null } : null,
               goal: goalSpec ? goal : null, goalNetwork: goalSpec?.type === "followers" ? network : null,
               alerts: notify.alerts as Record<AlertId, boolean>, quiet: notify.quiet, quietDays: notify.quietDays, letter: letter.trim() || null, pledged, streak: streakOn,

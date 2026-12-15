@@ -53,7 +53,7 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
     age_range: a.ageRange ?? null, heard_from: a.heardFrom ?? null,
     heard_from_other: a.heardFrom === "other" ? a.heardFromOther?.trim() || null : null,
   };
-  const saved = { stage: a.stage, statements: a.statements, goalNetwork: a.goalNetwork ?? null, pledged: a.pledged === true } as Json;
+  const saved = { start: a.start ?? null, stage: a.stage, statements: a.statements, goalNetwork: a.goalNetwork ?? null, pledged: a.pledged === true } as Json;
   let claim = supabase.from("profiles")
     .update({ onboarding_step: "building", display_name: a.name, use_cases: a.useCases, daily_digest_time: a.digestTime, onboarding: saved, streak_alert_enabled: a.streak !== false, ...about, ...alerts, ...quiet })
     .eq("user_id", userId).is("onboarded_at", null);
@@ -105,7 +105,9 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
 
     // La app se adapta: barra inferior e Inicio según el tipo y lo encendido. Solo esta cuenta nueva y sin pisar nada guardado.
     // Cuentas que no son del dueño: barra simple «Inicio · Vender · Crear · Tareas · Más» (ver `src/lib/features.ts`).
-    const ui = uiPrefsFor(adapt, { simple: !(await isOwner()) });
+    // El punto de partida («¿Ya vendes, ya creas o empiezas de cero?») solo reordena, y solo en cuentas que no son del dueño.
+    const simple = !(await isOwner());
+    const ui = uiPrefsFor(adapt, { simple, start: simple ? a.start ?? null : null });
     const { error: uiErr } = await supabase.from("user_ui_prefs").upsert(
       { user_id: userId, workspace_id: workspaceId, mobile_tabs: ui.mobile_tabs, home_widgets: ui.home_widgets as unknown as Json, seeded_widgets: ui.seeded_widgets },
       { onConflict: "user_id,workspace_id", ignoreDuplicates: true },
@@ -128,7 +130,7 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
       if (error) console.error("[onboarding] carta:", error.message); else created.push(`Tu carta, de vuelta el ${formatDate(letterDate(today))}`);
     }
     // La Ruta: la que encaja con el tipo y la etapa; terminar la bienvenida es su primera misión (hoy cuenta para la racha).
-    const route = routeFor(biz?.kind ?? null, (a.stage ?? null) as Stage | null, !!biz);
+    const route = routeFor(biz?.kind ?? null, (a.stage ?? null) as Stage | null, !!biz, a.start ?? null);
     const { error: rErr } = await supabase.from("ruta_progress").upsert(
       { workspace_id: workspaceId, user_id: userId, route_id: route, missions: { start: todayISO() }, started_on: todayISO() },
       { onConflict: "user_id,workspace_id", ignoreDuplicates: true },

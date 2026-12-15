@@ -8,11 +8,13 @@ import type { SectionKey } from "@/lib/home/nav";
 import { SIMPLE_TABS } from "@/lib/features";
 import {
   GOAL_NETWORKS, KINDS, STATEMENTS, USE_CASES,
-  type AgeRange, type AlertId, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type KindFamily, type ModuleId, type StatementId, type UseCase,
+  type AgeRange, type AlertId, type ApparelMode, type GoalNetwork, type HeardFrom, type Kind, type KindFamily, type ModuleId, type Stage, type StartPoint,
+  type StatementId, type UseCase,
 } from "./catalog";
 
 export type Answers = {
   name: string;
+  start?: StartPoint | null;
   useCases: UseCase[];
   stage: string | null;
   statements: Partial<Record<StatementId, boolean>>;
@@ -28,6 +30,34 @@ export type Answers = {
   heardFrom?: HeardFrom | null;
   heardFromOther?: string | null;
 };
+
+/**
+ * Lo que se preselecciona según de dónde parte («¿Ya vendes, ya creas o empiezas de cero?»). Solo propone: la persona
+ * puede cambiarlo en las preguntas siguientes. «Empiezo de cero» deja el uso sin marcar (elige qué probar) y la etapa en «idea».
+ */
+const START_PRESETS: Record<StartPoint, { useCases: UseCase[]; stage: Stage }> = {
+  sell: { useCases: ["products"], stage: "starting" },
+  create: { useCases: ["content"], stage: "starting" },
+  both: { useCases: ["products", "content"], stage: "starting" },
+  zero: { useCases: [], stage: "idea" },
+};
+export function presetFor(start: StartPoint | null | undefined): { useCases: UseCase[]; stage: Stage | null } {
+  return start ? { useCases: [...START_PRESETS[start].useCases], stage: START_PRESETS[start].stage } : { useCases: [], stage: null };
+}
+
+const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x));
+
+/**
+ * Al elegir (o cambiar) el punto de partida: rellena uso y etapa solo si están vacíos o siguen siendo la preselección
+ * de la respuesta anterior. Lo que la persona ya tocó a mano no se pisa.
+ */
+export function applyStart(cur: { useCases: readonly UseCase[]; stage: string | null }, prev: StartPoint | null | undefined, next: StartPoint): { useCases: UseCase[]; stage: string | null } {
+  const was = presetFor(prev);
+  const now = presetFor(next);
+  const useUntouched = cur.useCases.length === 0 || (prev != null && sameSet(cur.useCases, was.useCases));
+  const stageUntouched = cur.stage === null || (prev != null && cur.stage === was.stage);
+  return { useCases: useUntouched ? now.useCases : [...cur.useCases], stage: stageUntouched ? now.stage : cur.stage };
+}
 
 /** ¿Hace falta crear un perfil (negocio, marca o canal)? Solo no si únicamente quiere organizarse. */
 export function needsBusiness(useCases: readonly UseCase[]): boolean {
@@ -132,8 +162,8 @@ const hasAny = (m: readonly ModuleId[], ...xs: ModuleId[]) => xs.some((x) => m.i
  * Cuentas que no son del dueño (`simple`, ver `src/lib/features.ts`): siempre la barra simple «Inicio · Vender · Crear · Tareas · Ruta»
  * (sin perfil: Inicio · Tareas · Calendario · Notas · Ruta); «Más» lleva el resto. Ruta solo existe para ellas.
  */
-export function tabsFor(biz: Biz, o: { simple?: boolean } = {}): SectionKey[] {
-  if (o.simple) return biz ? [...SIMPLE_TABS] : ["inicio", "tareas", "calendario", "notas", "ruta"];
+export function tabsFor(biz: Biz, o: { simple?: boolean; start?: StartPoint | null } = {}): SectionKey[] {
+  if (o.simple) return simpleTabsFor(biz !== null, o.start ?? null);
   if (!biz) return ["inicio", "tareas", "calendario", "notas", "ahorro"];
   const m = biz.modules;
   const money = hasAny(m, "sales", "stock", "expenses", "production");
@@ -144,6 +174,16 @@ export function tabsFor(biz: Biz, o: { simple?: boolean } = {}): SectionKey[] {
     case "content": return pick(["inicio", m.includes("social") && "redes", m.includes("content") && "calendario", "tareas", money && "negocios", ...tail]);
     default: return pick(["inicio", money && "negocios", "tareas", "calendario", m.includes("social") && "redes", ...tail]);
   }
+}
+
+/**
+ * Barra simple ordenada según de dónde parte, sin quitar nada (mismas secciones que `SIMPLE_TABS`):
+ * crea → «Crear» delante de «Vender»; empieza de cero → «Ruta» justo tras Inicio. Vende o las dos: la de siempre.
+ */
+function simpleTabsFor(withBiz: boolean, start: StartPoint | null): SectionKey[] {
+  const base: SectionKey[] = withBiz ? [...SIMPLE_TABS] : ["inicio", "tareas", "calendario", "notas", "ruta"];
+  const front: SectionKey[] = start === "create" && withBiz ? ["crear"] : start === "zero" ? ["ruta"] : [];
+  return front.length ? ["inicio", ...front, ...base.filter((t) => t !== "inicio" && !front.includes(t))] : base;
 }
 
 /** Qué módulo necesita cada widget para tener sentido (los que no salen aquí valen siempre). */
@@ -164,9 +204,20 @@ const HOME_BY_FAMILY: Record<KindFamily | "none", string[]> = {
   none: ["ruta", "tasks-today", "agenda-today", "quick-capture", "tasks-nodate", "week-glance", "notes-recent", "savings"],
 };
 
+/** Según de dónde parte, qué sube justo debajo de «Tu ruta» (sin quitar nada; solo si ya estaba). */
+const HOME_FRONT: Partial<Record<StartPoint, string[]>> = {
+  sell: ["orders", "pending-receivables"],
+  create: ["social-upcoming", "social-followers", "week-glance"],
+};
+
 /** Disposición de Inicio para la cuenta nueva (todos los widgets existen en el catálogo; ids `onb-N`). */
-export function homeLayoutFor(biz: Biz): WidgetInstance[] {
-  const types = biz ? HOME_BY_FAMILY[familyOf(biz.kind)].filter((t) => WIDGET_NEEDS[t]?.(biz.modules) ?? true) : HOME_BY_FAMILY.none;
+export function homeLayoutFor(biz: Biz, o: { start?: StartPoint | null } = {}): WidgetInstance[] {
+  let types = biz ? HOME_BY_FAMILY[familyOf(biz.kind)].filter((t) => WIDGET_NEEDS[t]?.(biz.modules) ?? true) : HOME_BY_FAMILY.none;
+  const front = (o.start && HOME_FRONT[o.start]?.filter((t) => types.includes(t))) || [];
+  if (front.length) {
+    const head = types.filter((t) => t === "ruta");
+    types = [...head, ...front, ...types.filter((t) => t !== "ruta" && !front.includes(t))];
+  }
   return types.flatMap((type, i): WidgetInstance[] => {
     const meta = WIDGET_BY_TYPE.get(type);
     if (!meta) return [];
@@ -176,8 +227,8 @@ export function homeLayoutFor(biz: Biz): WidgetInstance[] {
 }
 
 /** Preferencias de interfaz que se guardan al terminar. `seeded_widgets` lleva los fijos para que Inicio no los añada después. */
-export function uiPrefsFor(biz: Biz, o: { simple?: boolean } = {}): { mobile_tabs: SectionKey[]; home_widgets: WidgetInstance[]; seeded_widgets: string[] } {
-  return { mobile_tabs: tabsFor(biz, o), home_widgets: homeLayoutFor(biz), seeded_widgets: SEED_WIDGETS.map((s) => s.type) };
+export function uiPrefsFor(biz: Biz, o: { simple?: boolean; start?: StartPoint | null } = {}): { mobile_tabs: SectionKey[]; home_widgets: WidgetInstance[]; seeded_widgets: string[] } {
+  return { mobile_tabs: tabsFor(biz, o), home_widgets: homeLayoutFor(biz, { start: o.start }), seeded_widgets: SEED_WIDGETS.map((s) => s.type) };
 }
 
 /**
@@ -249,7 +300,7 @@ export function suggestChannels(used: readonly (string | null | undefined)[], ki
  * Pasos de la pantalla en orden (los del perfil solo si hace falta perfil). El compromiso va antes de «build»
  * para que la carta y la firma viajen en la misma llamada que crea todo.
  */
-export const STEPS = ["intro", "name", "age", "use", "stage", "heard", "statements", "understand", "pause", "business", "kind", "modules", "goal", "pause2", "notify", "promise", "build", "done"] as const;
+export const STEPS = ["intro", "name", "start", "age", "use", "stage", "heard", "statements", "understand", "pause", "business", "kind", "modules", "goal", "pause2", "notify", "promise", "build", "done"] as const;
 export type Step = (typeof STEPS)[number];
 const BUSINESS_STEPS: readonly Step[] = ["pause", "business", "kind", "modules", "goal"];
 

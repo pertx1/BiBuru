@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Moon, Package, PiggyBank, Receipt, Wallet, type LucideIcon } from "lucide-react";
+import { Camera, Flag, Flame, Moon, Receipt, Wallet, type LucideIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Buru } from "./buru";
@@ -22,11 +22,11 @@ function Cascade({ text, hl, hlClass }: { text: string; hl: string; hlClass: str
 }
 
 const ORBIT: { icon: LucideIcon; text: string; num?: string; pos: string }[] = [
-  { icon: Receipt, text: "Pedido 128", num: "45,00 €", pos: "left-0 top-6" },
-  { icon: Package, text: "Pedir camisetas M", pos: "right-0 top-24" },
-  { icon: Camera, text: "Reel del taller · jue", pos: "left-0 top-[15.5rem]" },
-  { icon: Wallet, text: "Gasolina", num: "38,20 €", pos: "right-0 top-[19.5rem]" },
-  { icon: PiggyBank, text: "Hucha AirPods", num: "62 %", pos: "left-16 bottom-0" },
+  { icon: Receipt, text: "Pedido por Instagram", num: "45,00 €", pos: "left-0 top-6" },
+  { icon: Flag, text: "Primera misión", pos: "right-0 top-24" },
+  { icon: Camera, text: "Reel · jueves", pos: "left-0 top-[15.5rem]" },
+  { icon: Wallet, text: "Me deben", num: "40,00 €", pos: "right-0 top-[19.5rem]" },
+  { icon: Flame, text: "Racha", num: "5 días", pos: "left-16 bottom-0" },
 ];
 
 /** Bienvenida: cuatro diapositivas, cada una con su escena. Se pasan con los botones o deslizando. */
@@ -45,11 +45,11 @@ export function Intro({ i, setI, onDone, nowTime }: { i: number; setI: (n: numbe
         {i === 0 && (
           <div className="relative flex flex-1 flex-col pt-14 text-white">
             <p className="num text-sm text-white/75">1 / {INTRO_SLIDES}</p>
-            <h1 className="mt-4 font-display text-[3.1rem] leading-[0.98]"><Cascade text="Todo lo tuyo, en un solo sitio." hl="un solo sitio." hlClass="text-[#a9e4ff]" /></h1>
-            <p className="ob-rise mt-5 max-w-[19rem] text-[1.05rem] leading-snug text-white/85" style={{ "--i": 7 } as React.CSSProperties}>Pedidos, gastos, tareas, ideas y redes. Sin libretas ni mil apps.</p>
-            <div className="pointer-events-none absolute -right-16 bottom-24">
+            <h1 className="mt-4 font-display text-[3.1rem] leading-[0.98]"><Cascade text="Gana dinero en redes, aunque empieces hoy." hl="aunque empieces hoy." hlClass="text-[#a9e4ff]" /></h1>
+            <p className="ob-rise mt-5 max-w-[19rem] text-[1.05rem] leading-snug text-white/85" style={{ "--i": 7 } as React.CSSProperties}>Tus pedidos, tu contenido y tu dinero en un sitio. Y si empiezas de cero, te guío paso a paso.</p>
+            <div className="pointer-events-none absolute -right-12 -bottom-2">
               <span className="ob-halo absolute inset-6 rounded-full bg-[radial-gradient(closest-side,rgb(169_228_255/0.55),transparent)]" aria-hidden />
-              <div className="ob-drop"><Buru size={300} priority glow={false} /></div>
+              <div className="ob-drop"><Buru size={250} priority glow={false} /></div>
             </div>
           </div>
         )}
@@ -66,15 +66,15 @@ export function Intro({ i, setI, onDone, nowTime }: { i: number; setI: (n: numbe
               ))}
             </div>
             <div className="mt-auto pt-6 text-center">
-              <h1 className="font-display text-[2.2rem] leading-[1.04]"><Cascade text="Todo lo tuyo, girando en orden" hl="girando en orden" hlClass="text-[#86abff]" /></h1>
-              <p className="mt-2 text-muted">Buru en el centro; tus cosas, a su alrededor.</p>
+              <h1 className="font-display text-[2.2rem] leading-[1.04]"><Cascade text="Empieza, vende y crea. Todo en orden" hl="Todo en orden" hlClass="text-[#86abff]" /></h1>
+              <p className="mt-2 text-muted">Tus misiones, tus pedidos de todos los chats y tus vídeos, alrededor de Buru.</p>
             </div>
           </div>
         )}
         {i === 2 && (
           <div className="relative flex flex-1 flex-col pt-14 text-center">
             <h1 className="font-display text-[2.35rem] leading-[1.05]"><Cascade text="Hola. Soy Buru y no se me olvida nada." hl="no se me olvida nada." hlClass="text-accent" /></h1>
-            <p className="mt-3 text-muted">Ni un pedido, ni un gasto, ni quién te debe.</p>
+            <p className="mt-3 text-muted">Ni un pedido, ni un vídeo, ni quién te debe.</p>
             <span className="ob-piece absolute top-[12.5rem] right-2 rotate-6 rounded-full border border-border bg-surface px-3.5 py-1.5 text-sm font-semibold" style={{ "--i": 6 } as React.CSSProperties}>¡Holaaa!</span>
             <div className="pointer-events-none absolute -bottom-40 left-1/2 -ml-[13rem]">
               <div className="ob-drop"><Buru size={416} look={look} priority /></div>

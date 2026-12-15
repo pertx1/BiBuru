@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { normalizeLayout, SEED_WIDGETS, WIDGET_BY_TYPE } from "@/lib/home/layout";
 import { normalizeTabs } from "@/lib/home/nav";
-import { AGE_RANGE_IDS, HEARD_FROM_IDS, KIND_IDS, KINDS, type Kind } from "./catalog";
+import { AGE_RANGE_IDS, HEARD_FROM_IDS, KIND_IDS, KINDS, START_IDS, STARTS, type Kind } from "./catalog";
 import {
-  channelsFor, chapterOf, chaptersFor, clampGoal, expenseCategoriesFor, familyOf, firstName, firstSteps, goalEquivalents, goalFor, homeLayoutFor, inQuiet,
+  applyStart, channelsFor, chapterOf, presetFor, chaptersFor, clampGoal, expenseCategoriesFor, familyOf, firstName, firstSteps, goalEquivalents, goalFor, homeLayoutFor, inQuiet,
   letterDate, modulesFor, needsBusiness, progressOf, quietLength, shiftTime, sliderToValue, stepsFor, suggestKind, tabsFor, typeDigit, uiPrefsFor,
   normalizeQuietDays, quietDaysLabel, suggestChannels, understood, valueToSlider,
 } from "./plan";
@@ -126,7 +126,7 @@ describe("onboarding · propuesta", () => {
 describe("onboarding · preguntas y tipos nuevos (16/12)", () => {
   it("edad y origen van en la parte 1, tras el nombre y antes de las frases", () => {
     const all = stepsFor(["products"], goalFor(modulesFor("online_shop")));
-    expect(all.indexOf("age")).toBe(all.indexOf("name") + 1);
+    expect(all.indexOf("age")).toBe(all.indexOf("start") + 1);
     expect(all.indexOf("heard")).toBeGreaterThan(all.indexOf("use"));
     expect(all.indexOf("heard")).toBeLessThan(all.indexOf("statements"));
     expect(chapterOf(["products"], "age")).toBe(0);
@@ -263,5 +263,65 @@ describe("onboarding · días sin avisos", () => {
     expect(quietDaysLabel([0, 1, 3])).toBe("Lunes, miércoles y domingo");
     expect(quietDaysLabel([5])).toBe("Viernes");
     expect(quietDaysLabel(null)).toBeNull();
+  });
+});
+
+describe("onboarding · «¿Ya vendes, ya creas o empiezas de cero?»", () => {
+  it("es la primera pregunta tras el nombre, en la parte 1, con o sin perfil", () => {
+    for (const uc of [["products"], ["personal"]] as const) {
+      const all = stepsFor(uc, goalFor(modulesFor("online_shop")));
+      expect(all.indexOf("start")).toBe(all.indexOf("name") + 1);
+      expect(chapterOf(uc, "start")).toBe(0);
+    }
+    expect(START_IDS).toEqual(["sell", "create", "both", "zero"]);
+    expect(STARTS.map((s) => s.label)).toEqual(["Vendo", "Creo contenido", "Las dos", "Empiezo de cero"]);
+  });
+
+  it("preselecciona uso y etapa (y con ello el tipo)", () => {
+    expect(presetFor("sell")).toEqual({ useCases: ["products"], stage: "starting" });
+    expect(presetFor("create")).toEqual({ useCases: ["content"], stage: "starting" });
+    expect(presetFor("both")).toEqual({ useCases: ["products", "content"], stage: "starting" });
+    expect(presetFor("zero")).toEqual({ useCases: [], stage: "idea" });
+    expect(presetFor(null)).toEqual({ useCases: [], stage: null });
+    expect(suggestKind(presetFor("create").useCases)).toBe("creator");
+    expect(suggestKind(presetFor("sell").useCases)).toBe("online_shop");
+  });
+
+  it("cambiar de respuesta no pisa lo que la persona ya tocó", () => {
+    expect(applyStart({ useCases: [], stage: null }, null, "sell")).toEqual({ useCases: ["products"], stage: "starting" });
+    // Cambia de «Vendo» a «Creo»: lo preseleccionado se sustituye.
+    expect(applyStart({ useCases: ["products"], stage: "starting" }, "sell", "create")).toEqual({ useCases: ["content"], stage: "starting" });
+    // Ya lo había cambiado a mano: se respeta.
+    expect(applyStart({ useCases: ["services"], stage: "growing" }, "sell", "zero")).toEqual({ useCases: ["services"], stage: "growing" });
+    // Volvía de más adelante sin respuesta previa: tampoco se pisa.
+    expect(applyStart({ useCases: ["clients"], stage: "several" }, null, "create")).toEqual({ useCases: ["clients"], stage: "several" });
+  });
+
+  it("barra simple: mismo contenido, distinto orden; el dueño no cambia", () => {
+    const shop = { kind: "online_shop" as const, modules: modulesFor("online_shop") };
+    const sorted = (t: string[]) => [...t].sort();
+    expect(tabsFor(shop, { simple: true, start: "sell" })).toEqual(["inicio", "negocios", "crear", "tareas", "ruta"]);
+    expect(tabsFor(shop, { simple: true, start: "both" })).toEqual(["inicio", "negocios", "crear", "tareas", "ruta"]);
+    expect(tabsFor(shop, { simple: true, start: "create" })).toEqual(["inicio", "crear", "negocios", "tareas", "ruta"]);
+    expect(tabsFor(shop, { simple: true, start: "zero" })).toEqual(["inicio", "ruta", "negocios", "crear", "tareas"]);
+    expect(tabsFor(null, { simple: true, start: "zero" })).toEqual(["inicio", "ruta", "tareas", "calendario", "notas"]);
+    expect(tabsFor(null, { simple: true, start: "create" })).toEqual(["inicio", "tareas", "calendario", "notas", "ruta"]);
+    for (const st of START_IDS) {
+      expect(sorted(tabsFor(shop, { simple: true, start: st }))).toEqual(sorted(tabsFor(shop, { simple: true })));
+      expect(normalizeTabs(tabsFor(shop, { simple: true, start: st }))).toEqual(tabsFor(shop, { simple: true, start: st }));
+      expect(tabsFor(shop, { start: st })).toEqual(tabsFor(shop)); // barra del dueño: igual
+    }
+  });
+
+  it("Inicio: sube lo suyo bajo «Tu ruta» sin quitar nada", () => {
+    const shop = { kind: "online_shop" as const, modules: modulesFor("online_shop") };
+    const types = (st?: (typeof START_IDS)[number]) => homeLayoutFor(shop, { start: st }).map((w) => w.type);
+    expect(types("sell").slice(0, 3)).toEqual(["ruta", "orders", "pending-receivables"]);
+    expect(types("create").slice(0, 2)).toEqual(["ruta", "social-followers"]); // la tienda no lleva «Próximas publicaciones»: solo sube lo que hay
+    expect(types("zero")).toEqual(types());
+    for (const st of START_IDS) expect([...types(st)].sort()).toEqual([...types()].sort());
+    const prefs = uiPrefsFor(shop, { simple: true, start: "create" });
+    expect(prefs.mobile_tabs[1]).toBe("crear");
+    expect(normalizeLayout(prefs.home_widgets)).toEqual(prefs.home_widgets);
   });
 });

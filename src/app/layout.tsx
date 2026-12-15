@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "BiBuru", template: "%s · BiBuru" },
-  description: "Tu segundo cerebro para negocios y día a día.",
+  description: "Gana dinero en redes, aunque empieces hoy. Tus pedidos, tu contenido y tu dinero en un sitio. Y si empiezas de cero, te guiamos paso a paso.",
   applicationName: "BiBuru",
   appleWebApp: { capable: true, title: "BiBuru", statusBarStyle: "black-translucent" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },

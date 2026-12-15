@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getContext } from "@/lib/context";
 import { todayISO } from "@/lib/dates";
 import { isOwner } from "@/lib/owner-server";
-import { AGE_RANGE_IDS, HEARD_FROM_IDS, STATEMENT_IDS, STAGE_IDS, USE_CASE_IDS, type AgeRange, type HeardFrom, type StatementId, type UseCase } from "@/lib/onboarding/catalog";
+import { AGE_RANGE_IDS, HEARD_FROM_IDS, START_IDS, STATEMENT_IDS, STAGE_IDS, USE_CASE_IDS, type AgeRange, type HeardFrom, type StartPoint, type StatementId, type UseCase } from "@/lib/onboarding/catalog";
 import { normalizeQuietDays, STEPS, type Step } from "@/lib/onboarding/plan";
 import { Onboarding, type Initial } from "@/components/onboarding/onboarding";
 
@@ -25,6 +25,7 @@ export default async function WelcomePage() {
   const initial: Initial = {
     step: step === "build" || step === "done" ? "promise" : step,
     name: data?.display_name ?? "",
+    start: typeof saved.start === "string" && (START_IDS as string[]).includes(saved.start) ? (saved.start as StartPoint) : null,
     useCases: (data?.use_cases ?? []).filter((u): u is UseCase => (USE_CASE_IDS as string[]).includes(u)),
     stage: typeof saved.stage === "string" && (STAGE_IDS as string[]).includes(saved.stage) ? saved.stage : null,
     statements,

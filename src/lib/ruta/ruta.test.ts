@@ -53,6 +53,20 @@ describe("catálogo de rutas", () => {
     for (const k of KIND_IDS) for (const s of [...STAGE_IDS, null]) expect(ROUTE_BY_ID.has(routeFor(k, s, true))).toBe(true);
   });
 
+  it("el punto de partida de la bienvenida manda", () => {
+    expect(routeFor("online_shop", "starting", true, "zero")).toBe("primera-venta");
+    expect(routeFor("online_shop", "growing", true, "zero")).toBe("primera-venta");
+    expect(routeFor("services", "idea", true, "zero")).toBe("primer-cliente");
+    expect(routeFor("creator", "idea", true, "zero")).toBe("mil-seguidores");
+    expect(routeFor(null, "idea", true, "zero")).toBe("primera-venta");
+    expect(routeFor("online_shop", "starting", true, "sell")).toBe("numeros-claros");
+    expect(routeFor("services", "starting", true, "sell")).toBe("numeros-claros");
+    expect(routeFor("online_shop", "starting", true, "create")).toBe("mil-seguidores");
+    expect(routeFor("online_shop", "starting", true, "both")).toBe(routeFor("online_shop", "starting", true));
+    expect(routeFor(null, null, false, "zero")).toBe("organizate");
+    for (const k of KIND_IDS) for (const st of ["sell", "create", "both", "zero"] as const) expect(ROUTE_BY_ID.has(routeFor(k, null, true, st))).toBe(true);
+  });
+
   it("variantes: manda el tipo, luego la familia", () => {
     expect(resolveMission("priced", "resale")!.guide.steps[0]).toMatch(/Vinted/);
     expect(resolveMission("priced", "photo_video")!.guide.steps[0]).toMatch(/ganar al mes/); // familia servicios
