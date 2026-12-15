@@ -29,12 +29,12 @@ await page.getByRole("button", { name: "Nuevo gasto" }).click();
 await page.locator("#e-amount").fill("100");
 await page.locator("#e-concept").fill("Alquiler local");
 ok(await page.getByLabel("Repartir entre negocios").isChecked(), "en Gastos generales el reparto viene activado");
-ok((await page.getByLabel("Porcentaje de Akerra e2e").inputValue()) === "50" && (await page.getByLabel("Porcentaje de Oholtza e2e").inputValue()) === "50", "a partes iguales entre los otros negocios");
+ok((await page.getByLabel("Porcentaje de Akerra e2e", { exact: true }).inputValue()) === "50" && (await page.getByLabel("Porcentaje de Oholtza e2e", { exact: true }).inputValue()) === "50", "a partes iguales entre los otros negocios");
 // 2) 70 / 25 → no suma 100: avisa y no guarda.
-await page.getByLabel("Porcentaje de Akerra e2e").fill("70");
-await page.getByLabel("Porcentaje de Oholtza e2e").fill("25");
+await page.getByLabel("Porcentaje de Akerra e2e", { exact: true }).fill("70");
+await page.getByLabel("Porcentaje de Oholtza e2e", { exact: true }).fill("25");
 ok(await page.getByText("El reparto suma 95 %: tiene que sumar 100 %.").first().isVisible(), "avisa si no suma 100 %");
-await page.getByLabel("Porcentaje de Oholtza e2e").fill("30");
+await page.getByLabel("Porcentaje de Oholtza e2e", { exact: true }).fill("30");
 ok(await page.getByText("Total 100 %").isVisible(), "total 100 %");
 await page.screenshot({ path: process.env.SHOT ?? "/tmp/expense-split.png" });
 await page.getByRole("button", { name: "Guardar gasto" }).click();
@@ -48,9 +48,9 @@ ok(await totals(ak) === 7000 && await totals(oh) === 3000 && await totals(gen) =
 
 // 4) En la lista de Akerra sale su parte, y se puede abrir y editar desde ahí sin moverlo de negocio.
 await page.goto(`${base}/negocios/${ak}/gastos`, { waitUntil: "networkidle" });
-ok(await page.getByText(/−70,00\s€/).isVisible() && await page.getByText(/70 % de 100,00\s€.*de Gastos generales/).isVisible(), "Akerra ve su parte (70 € de 100 €)");
+ok(await page.getByText(/−70,00\s€/).last().isVisible() && await page.getByText(/70 % de 100,00\s€.*de Gastos generales/).isVisible(), "Akerra ve su parte (70 € de 100 €)");
 await page.getByText("Alquiler local").click();
-await page.getByLabel("Porcentaje de Akerra e2e").waitFor();
+await page.getByLabel("Porcentaje de Akerra e2e", { exact: true }).waitFor();
 await page.getByRole("button", { name: "A partes iguales" }).click();
 await page.getByRole("button", { name: "Guardar gasto" }).click();
 await page.waitForTimeout(1500);

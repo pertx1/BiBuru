@@ -261,7 +261,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
         <legend className="mb-1 text-sm font-medium">Líneas del pedido</legend>
         <datalist id="products-list">{products.map((p) => <option key={p.id} value={p.name} />)}</datalist>
         {lines.map((l, idx) => (
-          <div key={l.key} className="ped-rise grid grid-cols-6 gap-2 rounded-2xl border border-border bg-surface p-3">
+          <div key={l.key} className="grid grid-cols-6 gap-2 rounded-2xl border border-border bg-surface p-3">
             <p className="col-span-6 flex items-center gap-2 text-sm font-medium"><span className="flex size-8 items-center justify-center rounded-lg bg-fill" aria-hidden><Shirt className="size-4" /></span>Línea {idx + 1}
               {(() => { const t = (parseInt(l.quantity, 10) || 0) * (toCents(l.unit_price) ?? 0); return t > 0 ? <span className="num ml-auto font-semibold">{formatEUR(t)}</span> : null; })()}</p>
             {stock && stock.options.length > 0 && (
@@ -328,8 +328,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
 
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <div className="glass sticky bottom-0 -mx-4 flex items-center gap-2 rounded-t-3xl px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:rounded-2xl md:p-2 md:pl-4">
-        <span className="mr-auto flex flex-col leading-tight"><span className="text-xs text-muted">Total</span><span className="font-display text-2xl font-semibold tabular-nums tracking-[-0.03em]">{formatEUR(totals.totalCents)}</span></span>
-        <Button type="submit" disabled={pending} className="min-h-12 whitespace-nowrap px-6">{pending ? "Guardando…" : "Guardar pedido"}</Button>
+        <Button type="submit" disabled={pending} className="min-h-12 flex-1 whitespace-nowrap px-6">{pending ? "Guardando…" : "Guardar pedido"}</Button>
         {order && <Button type="button" variant="secondary" onClick={remove} disabled={pending} aria-label="Eliminar pedido" className="min-h-12 px-3.5 sm:px-4"><Trash2 className="size-4" aria-hidden /><span className="hidden sm:inline">Eliminar</span></Button>}
       </div>
     </form>

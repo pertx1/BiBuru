@@ -123,7 +123,7 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
     setTimeout(() => setMoving((m) => { const n = { ...m }; for (const id of ids) if (n[id] === kind) delete n[id]; return n; }), 1400);
   };
   // Menú del estado de pago (pedidos-v2/015): fijo en pantalla para que no lo recorte la lista.
-  const [menu, setMenu] = useState<{ order: Order; top: number; right: number } | null>(null);
+  const [menu, setMenu] = useState<{ order: Order; top: number | null; bottom: number | null; right: number } | null>(null);
   const [statusSheet, setStatusSheet] = useState(false);
   const chosenTotal = orders.filter((o) => selected.has(o.id)).reduce((t, o) => t + (o.status === "cancelado" ? 0 : o.total_cents), 0);
   const changeStatus = (o: Order, status: string, undo = false) => start(async () => {
@@ -193,7 +193,12 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
           {st !== "cancelled" && (
             <span className="relative inline-flex [perspective:300px]">
               <button type="button" disabled={busy} aria-haspopup="menu" aria-label={`Estado de pago: ${PAY_LABEL[st]}`} data-pay={st} aria-expanded={menu?.order.id === o.id}
-                onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu(menu?.order.id === o.id ? null : { order: o, top: r.bottom + 6, right: Math.max(window.innerWidth - r.right, 12) }); }}
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  // Sin sitio debajo (fila al pie de la pantalla): el menú se abre hacia arriba.
+                  const up = r.bottom + 170 > window.innerHeight;
+                  setMenu(menu?.order.id === o.id ? null : { order: o, top: up ? null : r.bottom + 6, bottom: up ? window.innerHeight - r.top + 6 : null, right: Math.max(window.innerWidth - r.right, 12) });
+                }}
                 key={st} className={cn("ped-flip inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-base font-semibold md:min-h-9 md:text-xs", PAY_CLASS[st])}>
                 {st === "paid" && <Check className="size-3.5" aria-hidden />}{PAY_LABEL[st]}<ChevronDown className="size-3.5 opacity-70" aria-hidden />
               </button>
@@ -298,7 +303,7 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
         return (
           <>
             <button type="button" className="fixed inset-0 z-40 cursor-default" aria-label="Cerrar menú" onClick={() => setMenu(null)} />
-            <div role="menu" aria-label="Estado de pago" className="ped-menu fixed z-50 flex w-60 flex-col rounded-2xl border border-border bg-[var(--color-sheet)] p-1.5 text-sm shadow-xl" style={{ top: menu.top, right: menu.right }}>
+            <div role="menu" aria-label="Estado de pago" className="ped-menu fixed z-50 flex w-60 flex-col rounded-2xl border border-border bg-[var(--color-sheet)] p-1.5 text-sm shadow-xl" style={{ top: menu.top ?? undefined, bottom: menu.bottom ?? undefined, right: menu.right }}>
               {st !== "paid" && <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); setPay(o, "paid"); }}><CircleCheck className="size-4 text-good" aria-hidden />Marcar como pagado</button>}
               {st !== "paid" && <button type="button" role="menuitem" className={item} onClick={() => { setMenu(null); setPaying(o); }}><Wallet className="size-4 text-muted" aria-hidden />Apuntar otro cobro</button>}
               {st !== "pending" && <button type="button" role="menuitem" className={cn(item, "text-bad")} onClick={() => { setMenu(null); setPay(o, "pending"); }}><X className="size-4" aria-hidden />Marcar no pagado</button>}

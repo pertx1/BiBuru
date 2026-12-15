@@ -743,7 +743,6 @@ svg.lucide { stroke-width: 1.75; }
   .ped-status-tile:has(input:checked) .ped-ico-enviado { animation: ped-drive 700ms cubic-bezier(.34,1.56,.64,1) both; }
   .ped-status-tile:has(input:checked) svg { animation: ped-pop 420ms cubic-bezier(.34,1.56,.64,1) both; }
   .ped-split-seg { animation: ped-grow 520ms cubic-bezier(.2,.8,.2,1) both; transform-origin: 0 50%; animation-delay: calc(var(--i, 0) * 90ms); }
-  .ped-share { animation: ped-share 560ms cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
 }
 @keyframes ped-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes ped-pop { 0% { transform: scale(.96); } 55% { transform: scale(1.02); } 100% { transform: none; } }
@@ -760,7 +759,6 @@ svg.lucide { stroke-width: 1.75; }
 @keyframes ped-grow { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes ped-menu { from { opacity: 0; transform: scale(.94) translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes ped-breathe { 0%, 100% { transform: none; } 50% { transform: translateY(-4px) scale(1.02); } }
-@keyframes ped-share { from { opacity: 0; transform: translateY(-14px) scale(.7); } to { opacity: 1; transform: none; } }
 /* ── stock, ahorro y ajustes (16/12, packs 22, 23 y 25) ── */
 /* Casillas de la matriz de tallas (072): agotada / bajo mínimo / hay. El estado también va en el texto (aria-label y leyenda). */
 :root {

@@ -12,7 +12,7 @@ import { MonthlyChartLazy, YearCompareChartLazy } from "./monthly-chart-lazy";
 
 function Card({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section className="ped-rise rounded-2xl border border-border bg-surface p-4">
+    <section className="rounded-2xl border border-border bg-surface p-4">
       <h3 className="mb-3 flex items-baseline justify-between gap-2 text-sm font-semibold">{title}{aside && <span className="text-xs font-normal text-muted">{aside}</span>}</h3>
       {children}
     </section>
@@ -50,15 +50,15 @@ function Channels({ rows }: { rows: ChannelStat[] }) {
     <section className="flex flex-col gap-2" aria-labelledby="canales-t">
       <h3 id="canales-t" className="font-display text-xl">¿Dónde ganas <span className="text-[var(--accent-text)]">más</span>?</h3>
       <ul className="grid gap-2 md:grid-cols-2">
-        {rows.slice(0, 8).map((r, i) => {
+        {rows.slice(0, 8).map((r) => {
           const Icon = channelIcon(r.channel);
           return (
-            <li key={r.channel} className="ped-row flex flex-col gap-2.5 rounded-2xl border border-border bg-surface p-4" style={{ ["--i" as string]: i }}>
+            <li key={r.channel} className="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface p-4">
               <p className="flex items-center gap-2 font-semibold"><Icon className="size-4 text-muted" aria-hidden /><span className="min-w-0 flex-1 truncate">{r.channel}</span>
                 <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold", marginClass(r.marginPct))}>{r.marginPct == null ? "Sin ventas" : `Margen ${r.marginPct.toLocaleString("es-ES")} %`}</span></p>
               <div className="flex flex-col gap-1.5" aria-hidden>
-                <span className="h-2.5 w-full overflow-hidden rounded-full bg-fill"><span className="ped-bar-seg block h-full rounded-full bg-[var(--chart-profit)]" style={{ width: `${(r.salesCents / max) * 100}%` }} /></span>
-                <span className="h-2.5 w-full overflow-hidden rounded-full bg-fill"><span className="ped-bar-seg block h-full rounded-full bg-[#ff6b81]" style={{ width: `${(Math.max(r.costCents, 0) / max) * 100}%` }} /></span>
+                <span className="h-2.5 w-full overflow-hidden rounded-full bg-fill"><span className="block h-full rounded-full bg-[var(--chart-profit)]" style={{ width: `${(r.salesCents / max) * 100}%` }} /></span>
+                <span className="h-2.5 w-full overflow-hidden rounded-full bg-fill"><span className="block h-full rounded-full bg-[#ff6b81]" style={{ width: `${(Math.max(r.costCents, 0) / max) * 100}%` }} /></span>
               </div>
               <p className="flex flex-wrap justify-between gap-x-3 text-sm text-muted">
                 <span>Ventas <span className="num text-foreground">{formatEUR(r.salesCents)}</span> · {plural(r.orders, "pedido", "pedidos")}</span>
@@ -114,11 +114,17 @@ export async function StatsPanel({ period, preset, businessId }: { period: Perio
           sub={prevMargin === null ? undefined : `antes ${prevMargin.toLocaleString("es-ES")} %`}
         />
       </div>
-      {yearRows.length > 0 && (
-        <Card title="Beneficio mes a mes" aside={`${labels[0]} frente a ${labels[1]}`}><YearCompareChartLazy data={yearRows} labels={labels} /></Card>
-      )}
-      {channels.length > 0 && <Channels rows={channels} />}
       <Card title="Ingresos, gastos y beneficio por mes"><MonthlyChartLazy data={monthly} /></Card>
+      {channels.length > 0 && <Channels rows={channels} />}
+      {/* 043 sin competir con el gráfico de arriba: el beneficio frente al año anterior se abre al pedirlo. */}
+      {yearRows.length > 0 && (
+        <details className="group rounded-2xl border border-border bg-surface">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold">
+            Beneficio frente al año anterior <span className="text-xs font-normal text-muted">{labels[0]} y {labels[1]}</span>
+          </summary>
+          <div className="px-4 pb-4"><YearCompareChartLazy data={yearRows} labels={labels} /></div>
+        </details>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Productos más vendidos (unidades)">
           <BarList rows={products.map((r) => ({ label: r.label, value: r.units, sub: formatEUR(r.revenue) }))} format={(v) => `${v} uds`} />

@@ -21,6 +21,9 @@ await page.locator("#si-min").fill("2");
 await page.getByRole("button", { name: "Guardar", exact: true }).click();
 await page.waitForTimeout(1500);
 ok(await page.getByText(`${name}`).first().isVisible(), "artículo creado");
+// «Pedir ya» enseña los 3 más urgentes; con más, «Ver los N» despliega el resto.
+const all = page.getByRole("button", { name: /^Ver los \d+$/ });
+if (await all.count()) await all.click();
 ok(await page.getByText("faltan 1").first().isVisible(), "bajo el mínimo → faltan 1");
 
 // Un pedido «Sin hacer» de 3 unidades lo reserva: faltan 2 − (1 − 3) = 4.
@@ -48,8 +51,11 @@ ok(!(await page.getByText(`Pedir ${name}`, { exact: true }).count()), "tachada y
 // Apuntar la entrada desde Stock: ya hay stock → la clave se suelta.
 await page.goto(`${base}/negocios/${biz}/stock`, { waitUntil: "networkidle" });
 await page.getByRole("button", { name }).first().click();
-await page.locator("#adj-n").fill("4");
-await page.getByRole("button", { name: "Entrada" }).click();
+// Ajuste rápido (pantallas-b/075): el contador queda en lo que tienes; «Llegada» apunta la diferencia como entrada.
+const before = Number(await page.locator("#qa-count").inputValue());
+await page.locator("#qa-count").fill(String(before + 4));
+await page.getByRole("button", { name: "Llegada" }).click();
+await page.getByRole("button", { name: `Guardar ${before + 4}` }).click();
 await page.waitForTimeout(1500);
 ok(await page.getByText("No falta nada").isVisible(), "con la entrada ya no falta nada");
 await page.goto(`${base}/negocios/${biz}/stock`, { waitUntil: "networkidle" });
