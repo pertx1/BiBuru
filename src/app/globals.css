@@ -666,3 +666,38 @@ html:not(.dark) .skeleton { background: rgb(255 255 255 / 0.45); box-shadow: ins
 svg.lucide { stroke-width: 1.75; }
 /* Colchón de contenido: día de descanso, rayado suave (se distingue de un hueco sin depender del color). */
 .buffer-rest { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-muted) 55%, transparent) 0 2px, transparent 2px 5px); }
+
+/* ── Pedidos y dinero (pedidos-v2, pantallas-a 036/041–043, animaciones-a 042/043/045) ── */
+/* Solo transform/opacity; con «reducir movimiento» no se anima nada (y la regla global ya lo corta). */
+@media (prefers-reduced-motion: no-preference) {
+  .ped-rise { animation: ped-rise 360ms cubic-bezier(.2,.8,.2,1) both; }
+  .ped-row { animation: ped-rise 320ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(min(var(--i, 0), 8) * 35ms); }
+  .ped-pop { animation: ped-pop 700ms cubic-bezier(.34,1.56,.64,1) both; }
+  .ped-flip { animation: ped-flip 420ms cubic-bezier(.34,1.56,.64,1) both; transform-origin: 50% 50%; backface-visibility: hidden; }
+  .ped-coin { animation: ped-coin 1.2s cubic-bezier(.2,.8,.2,1) both; }
+  .ped-van { animation: ped-van 1.3s cubic-bezier(.45,0,.55,1) both; }
+  .ped-ring { animation: ped-ring 600ms cubic-bezier(.2,.8,.2,1) both; transform-origin: 50% 50%; }
+  .ped-bar-seg { animation: ped-grow 600ms cubic-bezier(.2,.8,.2,1) both; transform-origin: 0 50%; }
+  .ped-menu { animation: ped-menu 180ms cubic-bezier(.2,.8,.2,1) both; transform-origin: 100% 0; }
+  .ped-buru { animation: ped-breathe 3.6s cubic-bezier(.45,0,.55,1) infinite; transform-origin: 50% 85%; }
+  .ped-status-tile:has(input:checked) .ped-ico-enviado { animation: ped-drive 700ms cubic-bezier(.34,1.56,.64,1) both; }
+  .ped-status-tile:has(input:checked) svg { animation: ped-pop 420ms cubic-bezier(.34,1.56,.64,1) both; }
+  .ped-split-seg { animation: ped-grow 520ms cubic-bezier(.2,.8,.2,1) both; transform-origin: 0 50%; animation-delay: calc(var(--i, 0) * 90ms); }
+  .ped-share { animation: ped-share 560ms cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
+}
+@keyframes ped-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ped-pop { 0% { transform: scale(.96); } 55% { transform: scale(1.02); } 100% { transform: none; } }
+@keyframes ped-flip { from { opacity: 0; transform: rotateX(-90deg); } to { opacity: 1; transform: none; } }
+@keyframes ped-coin {
+  0% { opacity: 0; transform: translate(-48px, 40px) rotateY(0) scale(.8); }
+  15% { opacity: 1; }
+  60% { opacity: 1; transform: translate(0, 0) rotateY(720deg) scale(1); }
+  100% { opacity: 0; transform: translate(0, -10px) rotateY(720deg) scale(.4); }
+}
+@keyframes ped-van { 0% { opacity: 0; transform: translateX(-8%); } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(100%); } }
+@keyframes ped-drive { 0% { transform: translateX(-6px); } 60% { transform: translateX(4px); } 100% { transform: none; } }
+@keyframes ped-ring { from { opacity: 0; transform: scale(.9) rotate(-30deg); } to { opacity: 1; transform: none; } }
+@keyframes ped-grow { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes ped-menu { from { opacity: 0; transform: scale(.94) translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes ped-breathe { 0%, 100% { transform: none; } 50% { transform: translateY(-4px) scale(1.02); } }
+@keyframes ped-share { from { opacity: 0; transform: translateY(-14px) scale(.7); } to { opacity: 1; transform: none; } }

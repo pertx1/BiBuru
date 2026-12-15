@@ -47,7 +47,9 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
   // Totales: con filtros (lo filtrado) o, si el negocio tiene comisiones por canal, también sin filtros (todos los pedidos).
   // Sin reglas y sin filtros no aparece nada nuevo.
   const hasFees = feeRules.length > 0;
-  const amounts = !debtsView && (hasFilters(filters) || hasFees) ? await safe(filteredOrderAmounts(id, filters), null) : null;
+  // El importe de la cabecera (pedidos-v2/002) sale de los mismos totales; el cuadro de cifras solo aparece como antes.
+  const amounts = !debtsView ? await safe(filteredOrderAmounts(id, filters), null) : null;
+  const showTotals = hasFilters(filters) || hasFees;
   // Recordar pago desde el detalle: si el pedido no tiene contacto, el más reciente de otros pedidos del mismo cliente.
   const openContact = openOrder ? await safe(customerContact(id, openOrder.customer), null) : null;
   const bizInfo = business ? { name: business.name, paymentNote: business.payment_note } : null;
@@ -64,33 +66,36 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
 
   return (
     <div className="flex flex-col gap-4 pb-20 md:pb-0">
-      <OwedSummary totalCents={owed.totalCents} count={owed.count} oldestDays={owed.oldestDays} href={debtsView ? `?${keep({ vista: undefined })}` : `?${keep({ vista: "deudas" })}`} active={debtsView} />
-      {unreviewed > 0 && <UnreviewedBanner businessId={id} count={unreviewed} />}
-
       {debtsView ? (
-        <DebtsView businessId={id} debtors={debtors(due, today)} aging={owed.aging} collections={collections} businessName={bizInfo?.name} paymentNote={bizInfo?.paymentNote} />
+        <>
+          <OwedSummary aging={owed.aging} totalCents={owed.totalCents} count={owed.count} oldestDays={owed.oldestDays} href={`?${keep({ vista: undefined })}`} active />
+          {unreviewed > 0 && <UnreviewedBanner businessId={id} count={unreviewed} />}
+          <DebtsView businessId={id} debtors={debtors(due, today)} aging={owed.aging} collections={collections} businessName={bizInfo?.name} paymentNote={bizInfo?.paymentNote} />
+        </>
       ) : (
         <>
-          <StatusChips counts={statusCounts} statuses={ORDER_STATUSES} current={filters.status} hrefFor={(st) => `?${keep({ estado: st ?? undefined, limite: undefined })}`} />
+          <StatusChips counts={statusCounts} statuses={ORDER_STATUSES} current={filters.status} amountCents={totals ? totals.totalCents : null} hrefFor={(st) => `?${keep({ estado: st ?? undefined, limite: undefined })}`} />
+          <OwedSummary aging={owed.aging} totalCents={owed.totalCents} count={owed.count} oldestDays={owed.oldestDays} href={`?${keep({ vista: "deudas" })}`} active={false} />
+          {unreviewed > 0 && <UnreviewedBanner businessId={id} count={unreviewed} />}
           <OrderFilters businessId={id} customers={facets.customers} channels={facets.channels} products={products.map((p) => p.name)} />
-          {totals && (
-            <dl className={`grid grid-cols-2 gap-2 rounded-xl border border-border bg-surface p-3 text-sm ${totals.feeCents > 0 || hasFees ? "md:grid-cols-6" : "md:grid-cols-5"}`}>
-              <div><dt className="text-xs text-muted">Pedidos</dt><dd className="font-semibold tabular-nums">{totals.count}</dd></div>
-              <div><dt className="text-xs text-muted">Importe</dt><dd className="font-semibold tabular-nums">{formatEUR(totals.totalCents)}</dd></div>
-              <div><dt className="text-xs text-muted">Cobrado</dt><dd className="font-semibold tabular-nums text-income">{formatEUR(totals.paidCents)}</dd></div>
-              <div><dt className="text-xs text-muted">Pendiente</dt><dd className="font-semibold tabular-nums text-bad">{formatEUR(totals.dueCents)}</dd></div>
-              {(totals.feeCents > 0 || hasFees) && <div><dt className="text-xs text-muted">Comisiones</dt><dd className="font-semibold tabular-nums">−{formatEUR(totals.feeCents)}</dd></div>}
+          {totals && showTotals && (
+            <dl className={`grid grid-cols-2 gap-x-2 gap-y-3 rounded-2xl border border-border bg-surface p-4 text-sm ${totals.feeCents > 0 || hasFees ? "md:grid-cols-6" : "md:grid-cols-5"}`}>
+              <div><dt className="text-xs text-muted">Pedidos</dt><dd className="num text-base font-semibold">{totals.count}</dd></div>
+              <div><dt className="text-xs text-muted">Importe</dt><dd className="num text-base font-semibold">{formatEUR(totals.totalCents)}</dd></div>
+              <div><dt className="text-xs text-muted">Cobrado</dt><dd className="num text-base font-semibold text-income">{formatEUR(totals.paidCents)}</dd></div>
+              <div><dt className="text-xs text-muted">Pendiente</dt><dd className="num text-base font-semibold text-bad">{formatEUR(totals.dueCents)}</dd></div>
+              {(totals.feeCents > 0 || hasFees) && <div><dt className="text-xs text-muted">Comisiones</dt><dd className="num text-base font-semibold">−{formatEUR(totals.feeCents)}</dd></div>}
               <div><dt className="text-xs text-muted">Beneficio</dt><dd className={`font-semibold tabular-nums ${totals.profitCents >= 0 ? "text-good" : "text-bad"}`}>{formatEUR(totals.profitCents)}</dd></div>
             </dl>
           )}
         </>
       )}
 
-      <OrdersView businessId={id} orders={debtsView ? [] : orders} products={products} today={today} openOrder={openOrder} openContact={openContact} showFees={hasFees} channels={suggestChannels(facets.channels, business?.kind)} highlightId={sp.nuevo && UUID.test(sp.nuevo) ? sp.nuevo : null} hideList={debtsView} stock={stock} feeRules={feeRules} business={bizInfo}
+      <OrdersView businessId={id} orders={debtsView ? [] : orders} products={products} today={today} openOrder={openOrder} openContact={openContact} showFees={hasFees} channels={suggestChannels(facets.channels, business?.kind)} highlightId={sp.nuevo && UUID.test(sp.nuevo) ? sp.nuevo : null} hideList={debtsView} filtered={hasFilters(filters)} stock={stock} feeRules={feeRules} business={bizInfo}
         prefill={sp.crear === "1" ? { customer: sp.para?.slice(0, 120), channel: sp.via?.slice(0, 60) } : null} />
       {!debtsView && (
         <div className="flex items-center justify-between text-sm">
-          {orders.length >= limit ? <Link href={`?${more}`} scroll={false} className="text-accent">Ver más pedidos</Link> : <span className="text-muted">{orders.length} pedidos</span>}
+          {orders.length >= limit ? <Link href={`?${more}`} scroll={false} className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-text)]">Ver más pedidos</Link> : <span className="text-muted">{orders.length} pedidos</span>}
           <a href={`/api/export/pedidos?negocio=${id}`} className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 text-muted hover:text-foreground"><Download className="size-4" aria-hidden /> Exportar CSV</a>
         </div>
       )}
