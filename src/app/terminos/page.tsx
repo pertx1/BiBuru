@@ -9,7 +9,7 @@ export default function TerminosPage() {
       <h1 className="mb-1 text-2xl font-semibold">Condiciones de uso de BiBuru</h1>
       <p className="mb-6 text-muted">Última actualización: 7 de octubre de 2026</p>
       <section className="flex flex-col gap-4">
-        <p>BiBuru es una herramienta personal y privada para organizar negocios y tareas. Al usarla aceptas estas condiciones.</p>
+        <p>BiBuru es una app para ganar dinero en redes: tus pedidos, tu contenido y tu dinero en un sitio, con una ruta paso a paso si empiezas de cero. Al usarla aceptas estas condiciones.</p>
         <ul className="list-disc pl-5">
           <li>Solo pueden usarla las personas con cuenta. Cada persona es responsable de lo que apunta y de lo que publica desde ella.</li>
           <li>Las publicaciones en Instagram y TikTok se hacen en tus propias cuentas y siguiendo las normas de esas plataformas.</li>

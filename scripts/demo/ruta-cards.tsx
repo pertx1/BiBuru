@@ -21,7 +21,7 @@ async function main() {
   const assets = await loadCardAssets();
   for (const s of samples) {
     const model = cardModel({
-      label: "noviembre 2026", name: "Akerra", hideAmounts: s.hideAmounts, showName: s.showName, streak: s.streak,
+      label: "noviembre 2026", name: "Armario Vintage", hideAmounts: s.hideAmounts, showName: s.showName, streak: s.streak,
       current: { income: 184_250, expense: 96_310, orders: 41 }, previous: { income: 152_900, expense: 88_000, orders: 33 },
     });
     const res = new ImageResponse(<CardImage model={model} format={s.format} buru={assets.buru} />, { ...CARD_SIZES[s.format], fonts: assets.fonts });

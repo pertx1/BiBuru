@@ -275,8 +275,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Tareas: `TaskSwipeRow` (014/016/018), «Día cerrado» (`DayDone`, 025: Buru + una frase con las cifras, sin insignia ni fila de cifras) y borrar con «Deshacer» diferido (`tasks/pending-delete.ts`, sin tocar acciones).
   Notas sin barra «Buscar en N notas» (buscar ya está en cabecera y barra lateral); un vacío no repite un botón que ya está a la vista.
   Captura a pantalla completa con dictado de Noche (`useVoiceRecorder`); búsqueda agrupada con `mark.hit`. CSS en el bloque «Tareas, notas…» al final de `globals.css`.
-- Portada `/conoce`: Narrative Workflow (4 pasos con capturas reales), ficha «Tarea nueva» calculada con `parseQuickTask` real (`revalidate` diario).
-  Capturas: `seed-demo.sql` (incluye stock) → `landing-shots.mjs` (escritorio sin barra lateral) → `to-webp.py`. Linter: `sloplint.mjs --render --url …/conoce` limpio.
+- Landings públicas: ver «Landings (enfoque redes)».
 
 ## Móvil
 - `npm run test:mobile` (con la app local levantada, ver `scripts/e2e/README.md`) falla si alguna pantalla tiene scroll horizontal; informa de zonas < 44 px y letra < 16 px.
@@ -350,7 +349,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Ningún componente `"use client"` importa (ni directa ni indirectamente) un módulo con `zod`: constantes en `lib/constants.ts`, `tasks/priority.ts`, `ai/kinds.ts`,
   `notes/url.ts`, `env-public.ts`; `home/layout.ts` sin Zod (esquema de servidor en `layout-schema.ts`). Ver `docs/DECISIONES.md` › «Optimizar y preparar».
 - Tope de IA de todas las cuentas: `AI_GLOBAL_MONTHLY_CENTS` (por defecto 10 €; `ai_spend_total` solo service_role), además del presupuesto de cada cuenta.
-- `/conoce` = portada pública (sin sesión, `/` redirige allí). Capturas: `scripts/demo/seed-demo.sql` + `landing-shots.mjs` + `to-webp.py`. Importes con separador de miles siempre.
+- `/conoce` = portada pública (sin sesión, `/` redirige allí). Importes con separador de miles siempre.
 
 
 ## Cuentas de otros (preparar para vender)
@@ -434,3 +433,14 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Tarjeta «Mis números» (`/api/ruta/tarjeta`, next/og): 1080×1920 o 1080×1350, mes actual (mismos días del anterior) o pasado, cifras de `stats_totals`, racha.
   Por defecto oculta el nombre del negocio; «Ocultar importes» deja solo % y racha. Fuentes TTF estáticas y Buru en PNG en `assets/ruta/` (Satori no lee woff2 variables).
   Botón «Compartir mis números» en `/ruta` y Estadísticas (Web Share con archivo; si no, descarga). Muestras: `npx tsx scripts/demo/ruta-cards.tsx <carpeta>`.
+
+## Landings (enfoque redes)
+- Mensaje único de TODAS las páginas públicas: «Gana dinero en redes, aunque empieces hoy» · «Tus pedidos, tu contenido y tu dinero en un sitio. Y si empiezas de cero, te guiamos paso a paso.»
+  Tres piezas: Empieza (Ruta, racha, Buru, tarjeta «Mis números»), Vende (pedidos, Quién me debe, recordar pago, stock «Pedir ya», comisiones), Crea (calendario, colchón, programar, estadísticas, descanso).
+  Nada del mensaje antiguo («segundo cerebro», autónomos), ni cifras, testimonios, logos o nº de usuarios inventados. Solo funciones que existen.
+- `/conoce` (portada), `/empieza`, `/vende`, `/crea` (una por tipo de vídeo, para el enlace de la bio) y `/test`; todas en `PUBLIC_PATHS` de `proxy.ts`. CTA siempre a `/login?modo=crear`.
+  Piezas comunes en `src/components/landing/` (`ui.tsx`, `chrome.tsx` = cabecera, tarjetas de piezas y cierre; `piece-page.tsx` = plantilla de pieza + `landingMetadata` con `es_ES`).
+- `/test` «¿Qué negocio de redes te va?»: 6 preguntas (sin edad), lógica pura en `src/lib/landing/quiz.ts` (sin Zod, la usa el cliente) y resultado en `result.ts`
+  (solo servidor: tipo del catálogo del onboarding + `routeFor(tipo, "idea", true)` + 3 primeras misiones sin «start»). El resultado va en la URL `?r=<tipo>` (compartible); no se guarda nada.
+- Capturas: `scripts/demo/seed-demo.sql` (reventa + redes + ruta, nombres inventados) → `landing-shots.mjs` con `OWNER_EMAILS=otro` (versión de cuenta nueva) → `to-webp.py`; la tarjeta con `ruta-cards.tsx`.
+  `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cinco.

@@ -5,7 +5,7 @@ import { getPublicEnv } from "@/lib/env-public";
 import { blockedRedirect, featuresFor } from "@/lib/features";
 import { isOwnerEmail } from "@/lib/owner";
 
-const PUBLIC_PATHS = ["/conoce", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/mcp", "/.well-known"];
+const PUBLIC_PATHS = ["/conoce", "/empieza", "/vende", "/crea", "/test", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/mcp", "/.well-known"];
 
 /**
  * Refresca la sesión de Supabase en cada petición y manda a /login a quien no

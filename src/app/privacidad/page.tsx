@@ -10,7 +10,7 @@ export default function PrivacidadPage() {
       <h1 className="mb-1 text-2xl font-semibold">Política de privacidad de BiBuru</h1>
       <p className="mb-6 text-muted">Última actualización: 7 de octubre de 2026</p>
       <section className="flex flex-col gap-4">
-        <p>BiBuru es un panel personal para llevar tus negocios y tu día a día. Solo lo usan las personas con cuenta. No se venden datos ni se usan para publicidad.</p>
+        <p>BiBuru es una app para ganar dinero en redes: tus pedidos, tu contenido y tu dinero en un sitio, con una ruta paso a paso si empiezas de cero. Solo lo usan las personas con cuenta. No se venden datos ni se usan para publicidad.</p>
         <h2 className="text-lg font-semibold">Qué datos se guardan</h2>
         <ul className="list-disc pl-5">
           <li>Lo que tú apuntas: tareas, notas, pedidos, cobros, gastos, stock, objetivos y vídeos guardados.</li>

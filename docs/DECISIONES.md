@@ -678,3 +678,14 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 - Pedidos: cabecera en plural («4 pedidos sin hacer por …»); los selectores de estado y pago no se parten («Sin llegar», «Pago parcial»); el aviso de deslizar va junto a «Seleccionar»; los controles de cada fila se ocultan al seleccionar; el total del día solo sale si hay más de un pedido. Un negocio sin pedidos ve solo el `EmptyState`, sin casillas, filtros ni pie.
 - Cobros: «Debe X» bajo la cifra, métodos en 3 + 2, un solo botón principal («Cobrar X» / «Añadir cobro»). Quién me debe: pedidos como pastillas finas, «Crear tarea» como icono junto a «Recordar pago». Recordar pago: canales en tres fichas.
 - Gastos: vacío con `EmptyState`; reparto sin la frase repetida («Total 100 %» en verde basta). Estadísticas: cifras de canales con la letra normal (no mono), sin «Producto y talla» si repite productos ni «Colores» vacío. Stock: sin columnas de talla vacías, «Pedir ya» en dos líneas, enlaces con `--accent-text`. Bolsa: botones juntos.
+
+## 16/12 · Landings del enfoque «Gana dinero en redes, aunque empieces hoy»
+- **Decisión**: la parte pública deja de presentar BiBuru como «tus negocios y tu día» para autónomos y pasa a hablar a gente de 15–30 años que vende o crea en redes,
+  o quiere empezar. Tres piezas: Empieza · Vende · Crea. Mismo mensaje en `/conoce`, `/empieza`, `/vende`, `/crea`, `/test` y en la frase descriptiva de `/privacidad` y `/terminos` (el texto legal no cambia).
+- **Una landing por tipo de vídeo** (`/empieza`, `/vende`, `/crea`): el enlace de la bio lleva a la que cuenta lo mismo que el vídeo; cada una con su dolor concreto y las otras dos piezas al final.
+  Comparten componentes (`src/components/landing/`) para no repetir código.
+- **Solo lo que existe**: cada frase sale del código (Ruta y racha, «Recordar pago», «Pedir ya», `FEE_SUGGESTIONS`, colchón, modo descanso, «¿Cuándo publicar?»). El ejemplo de comisiones de `/vende`
+  se calcula con `feeForOrder` y las sugerencias reales. Nada de cifras, testimonios, logos ni nº de usuarios. Se quita la ficha de `parseQuickTask` (era del mensaje antiguo).
+- **Test sin guardar nada**: el resultado va en `?r=<tipo>` para compartirlo (Web Share o copiar enlace). Puntúa tipos del catálogo del onboarding y la ruta sale de `routeFor` como alguien que empieza;
+  las 3 misiones omiten «Empieza tu ruta» (se marca sola al crear la cuenta). El cliente solo carga `quiz.ts` (sin Zod ni misiones); el resultado lo pinta el servidor.
+- **Capturas nuevas** con datos de ejemplo de reventa (nombres inventados, sin nada de los negocios reales) y la versión de una cuenta nueva (`OWNER_EMAILS` distinto), en `public/conoce/`.
