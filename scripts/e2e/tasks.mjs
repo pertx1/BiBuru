@@ -27,8 +27,8 @@ const toast = (t) => page.locator("[popover]").getByText(t).first().waitFor({ ti
 
 // Vacío
 await page.goto(`${base}/tareas`, { waitUntil: "networkidle" });
-ok(await page.getByText("Nada pendiente para hoy").isVisible(), "Hoy vacío: «Nada pendiente para hoy»");
-ok(await page.getByText("Disfruta del día o adelanta algo de la semana.").isVisible(), "con su texto");
+ok(await page.getByRole("heading", { name: "Hoy está despejado" }).isVisible(), "Hoy vacío: «Hoy está despejado» (025)");
+ok(await page.getByRole("link", { name: "Planear mañana" }).isVisible(), "con «Planear mañana»");
 
 // Alta rápida (se mantiene)
 await page.getByRole("textbox", { name: "Nueva tarea" }).fill("Llamar a la imprenta mañana a las 10 !!");
@@ -130,10 +130,11 @@ await toast("¡Hecho! ✓");
 await page.waitForTimeout(800);
 ok(await page.getByRole("button", { name: "Marcar pendiente" }).isVisible(), "Hecho → «Marcar pendiente»");
 await page.getByRole("button", { name: "Eliminar" }).click();
-ok(await page.getByRole("button", { name: "Toca otra vez para eliminar" }).isVisible(), "eliminar pide un segundo toque");
-await page.getByRole("button", { name: "Toca otra vez para eliminar" }).click();
+await toast("Tarea borrada");
 await page.waitForURL(/\/tareas$/);
-ok((await task("Llamar a la imprenta")).length === 0, "eliminada");
+ok(!(await page.getByText("Llamar a la imprenta").isVisible()), "borrada: ya no sale en la lista");
+await page.waitForTimeout(5800);
+ok((await task("Llamar a la imprenta")).length === 0, "eliminada al acabar el «Deshacer» (090)");
 
 // Editar con el mismo formulario
 await page.goto(`${base}/tareas/${rev.id}`, { waitUntil: "networkidle" });

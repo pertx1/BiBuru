@@ -21,7 +21,7 @@ import type { BizOption } from "./task-list";
 export type GoalOption = { id: string; title: string };
 
 const label = "mb-1.5 block text-sm font-medium";
-const seg = (on: boolean) => cn("min-h-11 flex-1 rounded-xl px-2 text-[15px] font-semibold transition-colors md:min-h-10", on ? "bg-accent text-accent-foreground" : "bg-surface-2 text-foreground hover:bg-border/60");
+const seg = (on: boolean) => cn("min-h-11 flex-1 rounded-full border px-2 text-[15px] font-semibold transition-colors md:min-h-10", on ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground");
 
 /**
  * Formulario de tarea (crear y editar), como el de Antola: título, notas, fecha (Hoy / Mañana / Sin fecha + calendario)
@@ -153,7 +153,7 @@ export function TaskForm({ taskId, initial, businesses, goals, categories = [], 
             {WEEKDAY_BUTTONS.map((d) => {
               const on = days.includes(d.day);
               return <button key={d.day} type="button" aria-pressed={on} aria-label={d.name} onClick={() => setDays(on ? days.filter((x) => x !== d.day) : [...days, d.day])}
-                className={cn("flex min-h-11 flex-1 items-center justify-center rounded-full text-sm font-semibold md:min-h-10", on ? "bg-accent text-accent-foreground" : "bg-surface-2")}>{d.short}</button>;
+                className={cn("flex min-h-11 flex-1 items-center justify-center rounded-full text-sm font-semibold md:min-h-10", on ? "border border-accent bg-accent text-accent-foreground" : "border border-border bg-surface")}>{d.short}</button>;
             })}
           </div>
         )}

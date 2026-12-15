@@ -2,13 +2,14 @@
 
 import { AlarmClock, CalendarClock, Check, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
-import { addSubtask, completeTask, deleteSubtask, deleteTask, moveToTomorrow, restoreDueDate, snoozeTask, uncompleteTask, updateSubtask } from "@/app/(app)/tareas/actions";
+import { useState, useTransition } from "react";
+import { addSubtask, completeTask, deleteSubtask, moveToTomorrow, restoreDueDate, snoozeTask, uncompleteTask, updateSubtask } from "@/app/(app)/tareas/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import type { Subtask } from "@/lib/tasks/data";
 import { cn } from "@/lib/utils";
+import { scheduleDelete, UNDO_MS } from "./pending-delete";
 
 const quick = "min-h-12 justify-center gap-1.5 whitespace-nowrap px-3 text-[15px] font-semibold";
 
@@ -105,24 +106,19 @@ export function SubtaskEditor({ taskId, subtasks }: { taskId: string; subtasks: 
   );
 }
 
-/** Eliminar con confirmación de dos toques (el segundo, en 4 s). */
-export function DeleteTaskButton({ id }: { id: string }) {
+/**
+ * Eliminar con «Deshacer» (animaciones-b/090): vuelve a Tareas, la tarea desaparece de las listas y el aviso deja 5 s para
+ * deshacerlo; el borrado de verdad se manda al acabar (ver `pending-delete.ts`).
+ */
+export function DeleteTaskButton({ id, back = "/tareas" }: { id: string; back?: string }) {
   const router = useRouter();
   const toast = useToast();
-  const [armed, setArmed] = useState(false);
-  const [pending, start] = useTransition();
-  useEffect(() => { if (!armed) return; const t = setTimeout(() => setArmed(false), 4000); return () => clearTimeout(t); }, [armed]);
   return (
-    <Button variant="secondary" disabled={pending} className={cn("w-full md:min-h-10", armed ? "border-danger bg-danger text-background hover:bg-danger" : "text-danger")}
+    <Button variant="secondary" className="w-full text-danger md:min-h-10"
       onClick={() => {
-        if (!armed) return setArmed(true);
-        start(async () => {
-          const r = await deleteTask(id);
-          if (!r.ok) return toast({ message: r.error });
-          toast({ message: "Tarea eliminada", durationMs: 2500 });
-          router.push("/tareas");
-          router.refresh();
-        });
-      }}><Trash2 className="size-4" aria-hidden /> {armed ? "Toca otra vez para eliminar" : "Eliminar"}</Button>
+        const undo = scheduleDelete(id, (ok, error) => { if (ok) router.refresh(); else toast({ message: error ?? "No se pudo eliminar" }); });
+        toast({ message: "Tarea borrada", actionLabel: "Deshacer", durationMs: UNDO_MS, onAction: undo });
+        router.push(back);
+      }}><Trash2 className="size-4" aria-hidden /> Eliminar</Button>
   );
 }

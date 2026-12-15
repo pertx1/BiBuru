@@ -1,12 +1,17 @@
 "use client";
 
-import { Send, WifiOff, X } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, CalendarDays, Flame, Hash, Loader2, Mic, Repeat, Square, WifiOff, X } from "lucide-react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { captureItem } from "@/app/(app)/bandeja/actions";
-import { VoiceButton } from "@/components/ai/voice-button";
+import { useVoiceRecorder } from "@/components/ai/voice-button";
 import { useToast } from "@/components/ui/toast";
 import { enqueue, flushQueue, queueSize, type QueuedCapture, type SendResult } from "@/lib/capture/queue";
+import { nowLocal } from "@/lib/dates";
+import { dueLabel } from "@/lib/tasks/format";
+import { parseQuickTask } from "@/lib/tasks/quick-parse";
+import { describeRecurrence } from "@/lib/tasks/recurrence";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 type Ctx = { open: () => void; pending: number };
 const subscribeOnline = (cb: () => void) => {
@@ -28,8 +33,13 @@ async function send(c: QueuedCapture): Promise<SendResult> {
   }
 }
 
+const chip = "inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-sm font-semibold text-accent";
+
 /**
- * Captura rápida: abre al instante, guarda con Enter. La captura se escribe primero en el
+ * Captura rápida (pantallas-b/083): abre al instante a pantalla completa en el móvil, texto grande, «BiBuru entiende» con
+ * lo que sacaría como tarea (fecha, repetición, prioridad, #negocio) y Guardar. Dictado (084): pantalla de Noche con la
+ * onda, el tiempo y el botón grande para parar. Sin red (097): aviso arriba y se guarda igual en el dispositivo.
+ * Guarda con Enter. La captura se escribe primero en el
  * dispositivo (cola local) y luego se envía; si no hay red o falla, no se pierde.
  */
 export function CaptureProvider({ children }: { children: React.ReactNode }) {
@@ -41,6 +51,17 @@ export function CaptureProvider({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const toast = useToast();
   const router = useRouter();
+  const voice = useVoiceRecorder({
+    onText: (t) => { setText((x) => (x ? `${x} ${t}` : t)); setVoiced(true); setTimeout(() => ref.current?.focus(), 0); },
+    onError: (m) => toast({ message: m }),
+  });
+  const cancelVoice = voice.cancel;
+  const parsed = useMemo(() => {
+    if (!open || !text.trim()) return null;
+    const now = nowLocal();
+    const q = parseQuickTask(text, now.date, now.time);
+    return q.date || q.recurrence || q.priority > 0 || q.businessHint ? { q, due: q.date ? dueLabel(q.date, q.time, now.date).text : null } : null;
+  }, [text, open]);
 
   const flush = useCallback(async () => {
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
@@ -66,11 +87,13 @@ export function CaptureProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") { cancelVoice(); setOpen(false); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [cancelVoice]);
+
+  function close() { voice.cancel(); setOpen(false); }
 
   async function save() {
     const value = text.trim();
@@ -89,33 +112,75 @@ export function CaptureProvider({ children }: { children: React.ReactNode }) {
     <CaptureContext.Provider value={{ open: () => setOpen(true), pending }}>
       {children}
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/40 md:items-center md:justify-center" onClick={(e) => e.target === e.currentTarget && setOpen(false)} role="presentation">
-          <div role="dialog" aria-modal="true" aria-label="Captura rápida" className="w-full rounded-t-2xl border border-border bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl md:max-w-lg md:rounded-2xl">
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-base font-semibold">Captura rápida</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar" className="flex size-11 items-center justify-center rounded-lg hover:bg-surface-2 md:size-9"><X className="size-5" aria-hidden /></button>
+        <div className="fixed inset-0 z-50 bg-black/30 md:flex md:items-start md:justify-center md:p-6 md:pt-[12vh]" onClick={(e) => e.target === e.currentTarget && close()} role="presentation">
+          <div role="dialog" aria-modal="true" aria-label="Captura rápida"
+            className={cn("relative flex h-dvh w-full flex-col overflow-y-auto px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] md:h-auto md:max-w-xl md:rounded-[24px] md:px-6 md:pt-5 md:pb-6 md:shadow-2xl",
+              voice.state === "recording" ? "capture-voice" : "capture-sheet")}>
+            <div className="flex items-center justify-between gap-3">
+              <button type="button" onClick={close} aria-label="Cerrar" className="flex size-12 shrink-0 items-center justify-center rounded-full border border-border bg-surface md:size-11"><X className="size-5" aria-hidden /></button>
+              {voice.state === "recording" ? (
+                <p className="flex items-center gap-2 font-mono text-sm text-[#ff9aac]" aria-live="polite"><span className="size-2 rounded-full bg-[#ff6b86]" aria-hidden />{fmtTime(voice.seconds)}</p>
+              ) : !online ? (
+                <p className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold"><WifiOff className="size-3.5" aria-hidden /> Sin conexión · lo guardo en el móvil</p>
+              ) : (
+                <p className="text-xs font-medium text-muted">{pending > 0 ? `${pending} esperando para enviarse` : "Se guarda aunque no haya red"}</p>
+              )}
             </div>
-            <textarea
-              ref={ref} value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={10000} autoFocus enterKeyHint="send"
-              placeholder="Apunta lo que sea: una idea, una tarea, un gasto, un enlace…"
-              aria-label="Texto de la captura"
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void save(); } }}
-              className="w-full resize-none rounded-xl border border-border bg-background p-3 text-base outline-none focus:border-accent md:text-sm"
-            />
-            <div className="mt-2 flex items-center justify-between gap-3">
-              <p className="flex items-center gap-1.5 text-xs text-muted">
-                {!online ? <><WifiOff className="size-3.5" aria-hidden /> Sin conexión: se guardará en el dispositivo</> : pending > 0 ? `${pending} esperando para enviarse` : "Enter guarda · Mayús+Enter salto de línea"}
-              </p>
-              <span className="flex items-center gap-2">
-                {online && <VoiceButton onText={(t) => { setText((x) => (x ? `${x} ${t}` : t)); setVoiced(true); setTimeout(() => ref.current?.focus(), 0); }} onError={(m) => toast({ message: m })} />}
-              <button type="button" onClick={() => void save()} disabled={!text.trim()} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-50 md:min-h-9">
-                <Send className="size-4" aria-hidden /> Guardar
-              </button>
-              </span>
-            </div>
+
+            {voice.state === "recording" ? (
+              <div className="flex flex-1 flex-col items-center justify-center gap-8 py-6 md:min-h-96">
+                <p className="capture-text max-w-[18ch] text-center text-[1.625rem] text-white">{text ? `«${text.slice(-120)}…»` : "Te escucho…"}</p>
+                <div className="flex h-16 items-center gap-1.5" aria-hidden>
+                  {Array.from({ length: 22 }, (_, i) => <i key={i} className="voice-bar" style={{ "--i": (i * 7) % 11 } as React.CSSProperties} />)}
+                </div>
+                <div className="relative">
+                  <span className="voice-halo" aria-hidden />
+                  <button type="button" onClick={voice.stop} aria-label="Parar y transcribir" className="key-primary relative flex size-24 items-center justify-center rounded-full">
+                    <Square className="size-8" fill="currentColor" aria-hidden />
+                  </button>
+                </div>
+                <p className="text-sm text-[#a9b8ea]">Toca para parar y transcribir · máx. {voice.maxSeconds} s</p>
+                <button type="button" onClick={voice.cancel} className="min-h-11 rounded-full px-4 text-sm font-semibold text-[#a9b8ea] underline underline-offset-4">Cancelar el dictado</button>
+              </div>
+            ) : (
+              <>
+                <textarea
+                  ref={ref} value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={10000} autoFocus enterKeyHint="send"
+                  placeholder="Apunta lo que sea: una idea, una tarea, un gasto, un enlace…"
+                  aria-label="Texto de la captura"
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void save(); } }}
+                  className="capture-text mt-5 w-full resize-none bg-transparent text-[1.75rem] text-foreground outline-none placeholder:text-muted/70 md:text-[1.625rem]"
+                />
+                {parsed && (
+                  <div className="mt-3" aria-live="polite">
+                    <p className="mb-2 text-sm text-muted">BiBuru entiende</p>
+                    <p className="flex flex-wrap gap-2">
+                      {parsed.due && <span className={chip}><CalendarDays className="size-4" aria-hidden />{parsed.due}</span>}
+                      {parsed.q.recurrence && <span className={chip}><Repeat className="size-4" aria-hidden />{describeRecurrence(parsed.q.recurrence)}</span>}
+                      {parsed.q.businessHint && <span className={chip}><Hash className="size-4" aria-hidden />{parsed.q.businessHint}</span>}
+                      {parsed.q.priority > 0 && <span className={chip}><Flame className="size-4" aria-hidden />{parsed.q.priority === 3 ? "Alta" : "Media"}</span>}
+                    </p>
+                  </div>
+                )}
+                <div className="mt-5 flex items-center gap-3">
+                  {online && (
+                    <button type="button" onClick={voice.start} disabled={voice.state === "working"} aria-label="Dictar por voz"
+                      className="flex size-12 shrink-0 items-center justify-center rounded-full border border-border bg-surface md:size-11">
+                      {voice.state === "working" ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Mic className="size-5" aria-hidden />}
+                    </button>
+                  )}
+                  <button type="button" onClick={() => void save()} disabled={!text.trim()} className="key-primary inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold disabled:opacity-50">
+                    Guardar <ArrowRight className="size-5" aria-hidden />
+                  </button>
+                </div>
+                <p className="mt-3 hidden text-xs text-muted md:block">Enter guarda · Mayús+Enter salto de línea</p>
+              </>
+            )}
           </div>
         </div>
       )}
     </CaptureContext.Provider>
   );
 }
+
+const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

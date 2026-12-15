@@ -250,6 +250,10 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Iconos Lucide de 1,75 px. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio azul.
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
   - En Noche se mide sobre el color COMPUESTO de la tarjeta más azul (fondo + desenfoque + `--glass-saturate` + cristal oscuro `--dk-glass-fill`), no sobre el token suelto.
+- Estados vacíos y avisos (pantallas-b/096–100): SIEMPRE `EmptyState` de `src/components/empty/empty-state.tsx` (Buru con ánimo, título con `highlight` en azul,
+  acción principal/secundaria; `EmptyLinks` = «Cómo arreglarlo», `EmptyChecks` = «Mientras tanto»). Nada de recuadros punteados nuevos.
+- Tareas: `TaskSwipeRow` (014/016/018), «Día cerrado» (`DayDone`, 025) y borrar con «Deshacer» diferido (`tasks/pending-delete.ts`, sin tocar acciones).
+  Captura a pantalla completa con dictado de Noche (`useVoiceRecorder`); búsqueda agrupada con `mark.hit`. CSS en el bloque «Tareas, notas…» al final de `globals.css`.
 - Portada `/conoce`: Narrative Workflow (4 pasos con capturas reales), ficha «Tarea nueva» calculada con `parseQuickTask` real (`revalidate` diario).
   Capturas: `seed-demo.sql` (incluye stock) → `landing-shots.mjs` (escritorio sin barra lateral) → `to-webp.py`. Linter: `sloplint.mjs --render --url …/conoce` limpio.
 

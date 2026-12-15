@@ -559,3 +559,18 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - El aviso de racha se calla en los «días sin avisos» (`quiet_days`): no es urgente, aunque ese día se pueda gastar el congelador.
 - Tarjeta con next/og en el servidor (no canvas): mismo aspecto en todos los móviles. Privacidad por defecto: sin nombre del negocio; opción de ocultar importes.
 - Guías al estilo PERTX: pasos concretos y números sinceros, sin promesas de dinero fácil.
+
+### 16/12 · Diseño de Tareas, Notas, Bandeja, Búsqueda y estados vacíos
+- Tareas (018/014/016): cada tarea es una tarjeta de cristal; deslizar descubre el verde «Hecha» o el azul «Mañana» y la tarjeta sale hacia su lado.
+  `TaskSwipeRow` vive en `components/tasks` (no se tocó `ui/swipe-row`, que es común). Los widgets de Inicio usan la variante unida (`compact`).
+- «Día cerrado» (025) con datos reales: hechas hoy (día de pared), tareas de mañana y racha de la Ruta (`getDayDoneStats`). Sin hechas = «Hoy está despejado».
+- 022 (calendario mes) adaptado a «Próximos 7 días» como tira de días con puntos y «Añadir» por día: el mes entero ya está en Calendario (de otra sección).
+- Borrar con «Deshacer» (090) SIN tocar las acciones: la tarea se oculta en todas las listas y `deleteTask` se manda al acabar el aviso (5 s) o al
+  pasar la app a segundo plano (`tasks/pending-delete.ts`). La cuenta atrás del aviso sería de `ui/toast` (otro ámbito): no se añadió.
+- Captura (083/084): a pantalla completa en el móvil; «BiBuru entiende» usa `parseQuickTask` (lo mismo que verá la bandeja). Dictado = el de siempre
+  (Gemini), ahora con `useVoiceRecorder` y pantalla de Noche; la onda es decorativa (CSS), no mide el micro. Sin cámara ni adjuntos (no existen).
+- Bandeja (085): propuesta con su % de seguridad; el dinero en ámbar y «Confirmar». No se añadió «Aceptar las seguras» (sería una función nueva).
+- Búsqueda (090/099): filtros por tipo y resultados agrupados con lo buscado resaltado (sin HTML: `<b>` del fragmento → `mark`). Sin resultados:
+  «O apúntalo ya» crea tarea (`createTaskQuick`) o nota. No hay «¿Querías decir…?» (haría falta búsqueda difusa).
+- Vacíos (096–100): `components/empty/empty-state.tsx` para todas las secciones. 097 es la página `/offline` (con la cola real de capturas);
+  100 es `BudgetBanner variant="rest"` (solo Bandeja; el resto de pantallas sigue con el aviso corto). 096 y 098 quedan para Contenido/Redes.

@@ -666,3 +666,44 @@ html:not(.dark) .skeleton { background: rgb(255 255 255 / 0.45); box-shadow: ins
 svg.lucide { stroke-width: 1.75; }
 /* Colchón de contenido: día de descanso, rayado suave (se distingue de un hueco sin depender del color). */
 .buffer-rest { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-muted) 55%, transparent) 0 2px, transparent 2px 5px); }
+
+/* ── Tareas, notas, captura y estados vacíos (pantallas-a/018·022·025, pantallas-b/083–100, animaciones-a/014·016, b/090) ── */
+/* Fondos que descubre la tarjeta al deslizar: verde «Hecha» (014), azul «Mañana» (016) y gris «Pendiente». */
+.task-bg-done { background: linear-gradient(90deg, #0b8a63, #18b383); }
+.task-bg-later { background: linear-gradient(270deg, #1951fc, #3d86ff); }
+.task-bg-undo { background: linear-gradient(90deg, #3d4d7a, #5b6b98); }
+.task-lane-bg { transition: opacity 160ms var(--ob-soft); }
+.task-ck { transition: transform 220ms var(--ob-spring); }
+/* La tarjeta sale del todo hacia su lado y el hueco se cierra (090: las de abajo suben). */
+@keyframes task-out-right { to { transform: translateX(105%); opacity: 0.4; } }
+@keyframes task-out-left { to { transform: translateX(-110%); opacity: 0; } }
+@keyframes task-lane-out { 0%, 55% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scaleY(0.6); } }
+.task-out-right { animation: task-out-right 300ms var(--ob-soft) both; }
+.task-out-left { animation: task-out-left 300ms var(--ob-soft) both; }
+.task-lane-out { animation: task-lane-out 340ms var(--ob-soft) both; transform-origin: 50% 0; }
+.task-lane-out .task-lane-bg { opacity: 1; }
+/* El círculo hecho crece con muelle. */
+@keyframes task-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.task-check.is-done { animation: task-pop 380ms var(--ob-spring) both; }
+
+/* Estado vacío (096–100): Buru sobre su sombra y entrada suave. */
+.empty-figure { position: relative; display: flex; flex-direction: column; align-items: center; }
+.empty-shadow { width: 46%; height: 14px; margin-top: -10px; border-radius: 50%; background: radial-gradient(closest-side, rgb(25 81 252 / 0.32), transparent); }
+@keyframes empty-in { from { opacity: 0; transform: translateY(10px); } }
+.empty-in { animation: empty-in 420ms var(--ob-soft) both; }
+.ruled-soft > * + * { box-shadow: inset 0 1px 0 var(--color-rule); }
+.dark .ruled-soft > * + * { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1); }
+
+/* Captura rápida (083) y dictado (084): texto grande, chips de lo que entiende, onda de voz. */
+.capture-text { font-family: var(--font-display-face); font-weight: 600; letter-spacing: -0.02em; line-height: 1.18; }
+.capture-sheet { background: var(--glass-sheen), rgb(214 230 255 / 0.94); -webkit-backdrop-filter: blur(36px) saturate(1.8); backdrop-filter: blur(36px) saturate(1.8); }
+.dark .capture-sheet { background: var(--glass-sheen), rgb(9 20 64 / 0.95); }
+.capture-voice { background: var(--ob-night); color: #e9f0ff; }
+@keyframes voice-bar { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+.voice-bar { display: block; width: 4px; height: 56px; border-radius: 99px; background: linear-gradient(180deg, #5cc8ff, #1951fc); transform-origin: 50% 50%; animation: voice-bar 900ms var(--ob-sine) infinite both; animation-delay: calc(var(--i) * -97ms); }
+@keyframes voice-halo { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.35); opacity: 0; } }
+.voice-halo { position: absolute; inset: 0; border-radius: 999px; background: rgb(61 134 255 / 0.45); animation: voice-halo 1.6s var(--ob-soft) infinite both; }
+
+/* Búsqueda (090): coincidencias resaltadas. */
+mark.hit { background: rgb(25 81 252 / 0.16); color: inherit; border-radius: 4px; padding: 0 2px; }
+.dark mark.hit { background: rgb(143 176 255 / 0.25); }

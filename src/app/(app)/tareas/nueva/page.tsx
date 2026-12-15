@@ -27,8 +27,10 @@ export default async function NuevaTareaPage({ searchParams }: { searchParams: P
     <div className="mx-auto w-full max-w-xl">
       <Link href={back} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground md:min-h-10"><ChevronLeft className="size-4" aria-hidden /> Tareas</Link>
       <PageHeader title="Nueva tarea" />
+      <div className="rounded-xl border border-border bg-surface p-4 md:p-5">
       <TaskForm initial={{ businessId, goalId, dueDate, categoryId }} categories={categories} businesses={businesses.map((b) => ({ id: b.id, name: b.name, color: b.color, icon: b.icon }))}
         goals={goals.map((g) => ({ id: g.id, title: g.title }))} today={now.date} returnTo={back} />
+      </div>
     </div>
   );
 }
