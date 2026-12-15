@@ -473,3 +473,25 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - Al terminar crea el negocio (Producción solo si `isOwner()`), el objetivo (euros con ingresos automáticos o número), 3–5 tareas
   «Primeros pasos» y la hora del resumen. Sin `revalidatePath`: re-renderizaría `/bienvenida`, cuyo redirect se saltaba las pantallas finales.
 - `scripts/e2e/up.sh` marca al usuario de prueba como hecho salvo con `ONBOARDING=1`.
+
+## Onboarding v2: diseño de las maquetas elegidas (15/12)
+- Se rehízo el diseño de `/bienvenida` con las maquetas elegidas en `docs/ideas/elegir/ELECCIONES.md`; cuando un paso tenía varias, se mezclan en una pantalla o en fases seguidas.
+  - Bienvenida: 4 diapositivas.
+  - «Ya te entiendo» y los índices de capítulo.
+  - Objetivo con medidor, teclado y «así de cerca está».
+  - Avisos en cuatro fases: hora, qué, silencio y permiso; si es iPhone sin instalar, las instrucciones de 065.
+  - Acuerdo con firma, racha y carta.
+  - «Encajando las piezas», confeti propio, tarjeta y camino de pasos.
+- Mismas acciones (`saveOnboardingProgress`, `finishOnboarding`) y sin migración: el esquema Zod añade campos opcionales.
+  - Avisos y horas de silencio van a las columnas de `profiles` que ya existían.
+  - La carta es una tarea a 3 meses.
+  - La firma se guarda solo como `pledged`.
+- El compromiso va antes de crear nada, para que `finishOnboarding` reciba ya la carta y el compromiso.
+- `.dark:not(html)` re-deriva las variables de la app: un bloque `.dark` dentro de la página en claro heredaba los valores de `:root` y el texto salía oscuro sobre noche.
+- Pendiente:
+  - Rachas de verdad.
+  - Días de silencio (068): solo se guardan las horas.
+  - Barra inferior según los módulos.
+  - Chips de periodo del teclado (055).
+  - El ticket medio de 30 € de las equivalencias es una suposición fija (`AVG_TICKET_EUR`).
+

@@ -228,6 +228,28 @@ html {
 html.dark {
   color-scheme: dark;
 }
+/* Un bloque .dark dentro de la página en claro (escenas de noche del onboarding, móvil de muestra): las variables derivadas
+   se calculan en :root, así que hay que volver a derivarlas aquí para que el texto y las tarjetas usen los valores de Noche. */
+.dark:not(html) {
+  color-scheme: dark;
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --surface: var(--glass-fill);
+  --surface-2: var(--color-paper-3);
+  --border: var(--color-rule);
+  --muted: var(--color-muted);
+  --accent: var(--color-accent);
+  --accent-text: var(--color-accent-text);
+  --accent-strong: var(--color-accent);
+  --accent-foreground: var(--color-accent-ink);
+  --danger: var(--color-error);
+  --ring: var(--color-focus);
+  --good: var(--color-green);
+  --bad: var(--color-error);
+  --glass: var(--glass-fill-strong);
+  --glass-edge: var(--glass-line);
+  color: var(--foreground);
+}
 html, body { overflow-x: clip; }
 
 body {
@@ -365,6 +387,11 @@ html:where(:not(.dark)) :is(.bg-surface-2, .bg-fill, .bg-fill-strong, .bg-backgr
   backdrop-filter: blur(18px) saturate(2);
 }
 html:not(.dark) .bg-fill-strong:where(:not(input, select, textarea)) { background-color: rgb(255 255 255 / 0.5); }
+/* Bloque de Noche dentro del claro: su cristal es el oscuro, no el blanco. */
+.dark:not(html) .bg-surface:where(:not(input, select, textarea, .key-primary)) { box-shadow: var(--card-shadow); }
+.dark:not(html) :is(.bg-surface-2, .bg-fill, .bg-fill-strong, .bg-background):where(:not(input, select, textarea)) {
+  background-color: var(--fill); box-shadow: inset 0 0 0 1px var(--glass-line);
+}
 /* Grupos segmentados y pistas (la bandeja que lleva dentro la opción activa): cristal hundido, sin sombra hacia fuera. */
 html:not(.dark) :is(div, nav).rounded-full.bg-fill,
 html:not(.dark) :is(div, nav, span).bg-fill:is(.h-1, .h-1\.5, .h-2, .h-2\.5, .h-3) {
@@ -410,28 +437,185 @@ html:not(.dark) .skeleton { background: rgb(255 255 255 / 0.45); box-shadow: ins
   html:not(.dark) :is(.bg-surface, .bg-surface-2, .bg-fill, .bg-fill-strong, .bg-background, dialog) { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--color-paper-2); }
 }
 
-/* Bienvenida (onboarding): entrada de cada pantalla, Buru flotando/saltando, barra de avance y deslizador. */
-@keyframes ob-in { from { opacity: 0; transform: translateY(14px); } }
-@keyframes ob-in-back { from { opacity: 0; transform: translateY(-10px); } }
-@keyframes ob-float { 50% { transform: translateY(-10px) rotate(-2deg); } }
-@keyframes ob-pop { 0% { opacity: 0; transform: scale(0.85); } 60% { transform: scale(1.04); } 100% { opacity: 1; transform: scale(1); } }
+/*
+ * Bienvenida (onboarding, rediseño 15/12 con las maquetas elegidas). Solo transform y opacity (y un blur puntual en la
+ * entrada en cascada y el aviso que cae); nunca transition: all. Con prefers-reduced-motion la regla global de abajo deja
+ * cada pieza en su estado final. Curvas: suave (--ob-soft), muelle (--ob-spring). Ver docs/ideas/animaciones-a y -b.
+ */
+:root {
+  --ob-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ob-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ob-sine: cubic-bezier(0.45, 0, 0.55, 1);
+  --ob-night: radial-gradient(60% 45% at 15% 10%, rgb(29 76 255 / 0.55), transparent 70%), radial-gradient(50% 40% at 90% 25%, rgb(10 116 217 / 0.45), transparent 70%), radial-gradient(70% 50% at 60% 95%, rgb(13 47 158 / 0.6), transparent 70%), #050c2e;
+  --ob-blue: radial-gradient(70% 50% at 10% 0%, rgb(92 200 255 / 0.55), transparent 70%), radial-gradient(60% 45% at 100% 60%, rgb(61 134 255 / 0.6), transparent 70%), linear-gradient(170deg, #2f6cff, #1951fc 55%, #1440d0);
+}
+/* Escenas a pantalla completa: Noche (aunque el sistema esté en claro) y azul total. */
+.ob-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.ob-scene-night { background: var(--ob-night); }
+.ob-scene-blue { background: var(--ob-blue); }
+.ob-stars { background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 78% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 64% 30%, rgb(255 255 255 / 0.8), transparent), radial-gradient(1px 1px at 30% 44%, #fff, transparent), radial-gradient(1px 1px at 88% 52%, rgb(255 255 255 / 0.7), transparent), radial-gradient(1.5px 1.5px at 20% 70%, rgb(255 255 255 / 0.6), transparent), radial-gradient(1px 1px at 50% 8%, #fff, transparent), radial-gradient(1px 1px at 92% 34%, #fff, transparent); }
+.ob-night { color: var(--foreground); }
+/* Cristal de las escenas de noche (mismas tarjetas, sobre azul profundo). */
+.ob-night-card { background: linear-gradient(135deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.03) 45%, rgb(255 255 255 / 0.07)), rgb(24 48 140 / 0.32); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.22), 0 20px 40px -20px rgb(0 0 0 / 0.7); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); }
+.ob-white-key { background: #fff; color: #1546e0; box-shadow: 0 12px 28px -12px rgb(3 14 80 / 0.6); }
+.ob-blue-ghost { color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55); background: rgb(255 255 255 / 0.12); }
+
+/* 051 / 075 · pasar de pregunta (adelante) y volver atrás (la anterior sale de la penumbra). */
+@keyframes ob-step-in { from { opacity: 0; transform: translateX(14%); } }
+@keyframes ob-step-back { from { opacity: 0; transform: translateX(-12%); } }
+.ob-step { animation: ob-step-in 420ms var(--ob-soft) backwards; }
+.ob-step-back { animation: ob-step-back 420ms var(--ob-soft) backwards; }
+/* 052 · fundido con escala (diapositivas de la bienvenida). */
+@keyframes ob-fade-scale { from { opacity: 0; transform: scale(1.06); } }
+.ob-fade-scale { animation: ob-fade-scale 480ms var(--ob-soft) backwards; }
+/* 053 · cortina de cristal al cambiar de capítulo. */
+@keyframes ob-curtain { 0% { transform: translateY(101%); } 45%, 55% { transform: translateY(0); } 100% { transform: translateY(-101%); } }
+.ob-curtain { position: fixed; inset: 0; z-index: 40; pointer-events: none; transform: translateY(-101%); animation: ob-curtain 960ms var(--ob-soft) both; background: var(--glass-sheen), rgb(188 213 255 / 0.55); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.9); }
+/* 054 · barra de avance con muelle y destello. */
+.ob-bar { background-image: linear-gradient(90deg, var(--color-accent-2), var(--color-accent)); transition: transform 560ms var(--ob-spring); }
+@keyframes ob-shine { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+.ob-shine { position: absolute; inset: 0 auto 0 0; width: 30%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85), transparent); animation: ob-shine 900ms var(--ob-soft) 120ms both; }
+/* 055 · el punto activo se estira como una gota. */
+@keyframes ob-worm { 0% { transform: scaleX(0.4); } 50% { transform: scaleX(1.5); } 100% { transform: scaleX(1); } }
+.ob-worm { animation: ob-worm 460ms var(--ob-soft) both; transform-origin: 0 50%; }
+/* 056 · la palabra clave se enciende y se subraya con luz. */
+@keyframes ob-kw { from { opacity: 0.35; } }
+@keyframes ob-underline { from { transform: scaleX(0); } }
+@keyframes ob-spark { 0% { opacity: 0; transform: scale(0.2) rotate(0deg); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3) rotate(90deg); } }
+.ob-kw { position: relative; display: inline-block; animation: ob-kw 520ms var(--ob-soft) 180ms both; }
+.ob-kw::after { content: ""; position: absolute; left: 0.04em; right: 0.04em; bottom: 0.02em; height: 0.09em; border-radius: 999px; background: linear-gradient(90deg, var(--color-accent-2), var(--color-accent)); opacity: 0.55; transform-origin: 0 50%; animation: ob-underline 620ms var(--ob-soft) 260ms both; }
+.ob-spark { position: absolute; right: -0.35em; top: -0.15em; width: 0.42em; height: 0.42em; pointer-events: none; animation: ob-spark 700ms var(--ob-soft) 520ms both; opacity: 0; }
+/* 057 · la opción que late al elegirla. */
+@keyframes ob-beat { 0% { transform: scale(0.97); } 35% { transform: scale(1.03); } 60% { transform: scale(1); } 80% { transform: scale(1.015); } 100% { transform: scale(1); } }
+@keyframes ob-ring { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(1.08); } }
+.ob-beat { animation: ob-beat 560ms var(--ob-soft) both; }
+.ob-ring { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px var(--color-accent-2); pointer-events: none; animation: ob-ring 640ms var(--ob-soft) both; opacity: 0; }
+@keyframes ob-check { from { opacity: 0; transform: rotate(-90deg) scale(0); } }
+.ob-check { animation: ob-check 420ms var(--ob-spring) both; }
+/* 058 · sí o no, volando; la de detrás avanza con muelle. */
+@keyframes ob-fly-yes { to { opacity: 0; transform: translateX(130%) rotate(16deg); } }
+@keyframes ob-fly-no { to { opacity: 0; transform: translateX(-130%) rotate(-16deg); } }
+@keyframes ob-card-up { from { transform: translateY(14px) scale(0.95); } }
+.ob-fly-yes { animation: ob-fly-yes 380ms var(--ob-soft) both; }
+.ob-fly-no { animation: ob-fly-no 380ms var(--ob-soft) both; }
+.ob-card-up { animation: ob-card-up 460ms var(--ob-spring) both; }
+/* 062 · preparando: el círculo se llena con muelle; 080 · las capas encajan una encima de otra. */
+@keyframes ob-fill { from { transform: scale(0); } }
+.ob-fill { animation: ob-fill 420ms var(--ob-spring) both; }
+@keyframes ob-layer { from { opacity: 0; transform: translateY(-46px) scale(0.92) rotateX(28deg); } 70% { opacity: 1; } }
+.ob-layer { animation: ob-layer 620ms var(--ob-spring) both; transform-origin: 50% 0; }
+/* 063 · trazo que deja un rastro de luz (firma). */
+@keyframes ob-glow { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+.ob-glow { animation: ob-glow 1200ms var(--ob-soft) both; }
+/* 064 · el aviso baja con muelle y desenfoque; el siguiente llega y lo empuja. */
+@keyframes ob-notif { from { opacity: 0; transform: translateY(-40px) scale(0.94); filter: blur(6px); } 60% { filter: blur(0); } }
+.ob-notif { animation: ob-notif 640ms var(--ob-spring) both; }
+@keyframes ob-push { from { transform: translateY(-78px); } }
+.ob-push { animation: ob-push 640ms var(--ob-spring) both; }
+/* 065 · las piezas se montan una tras otra (--i). */
+@keyframes ob-piece { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
+.ob-piece { animation: ob-piece 520ms var(--ob-soft) both; animation-delay: calc(var(--i, 0) * 70ms); }
+/* 066 · de claro a Noche: un círculo de noche crece desde abajo. */
+@keyframes ob-night-wave { from { transform: scale(0); } to { transform: scale(1); } }
+.ob-night-wave { position: fixed; left: 50%; bottom: -60vmax; width: 140vmax; height: 140vmax; margin-left: -70vmax; border-radius: 50%; background: var(--ob-night); z-index: 0; pointer-events: none; animation: ob-night-wave 700ms var(--ob-soft) both; transform-origin: 50% 50%; }
+/* 067 · Buru cae y rebota; el halo late. */
+@keyframes ob-drop { 0% { opacity: 0; transform: translateY(-90px); } 55% { opacity: 1; transform: translateY(0) scale(1.08, 0.9); } 75% { transform: translateY(-10px) scale(0.97, 1.04); } 100% { transform: none; } }
+.ob-drop { animation: ob-drop 900ms var(--ob-soft) both; }
+@keyframes ob-halo { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 0.85; transform: scale(1.06); } }
+.ob-halo { animation: ob-halo 3.2s var(--ob-sine) infinite; }
+/* 071 · cada letra del nombre aparece con un saltito. */
+@keyframes ob-letter { from { opacity: 0; transform: translateY(8px) scale(0.5); } }
+.ob-letter { display: inline-block; white-space: pre; animation: ob-letter 320ms var(--ob-spring) both; }
+@keyframes ob-wave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-12deg); } 60% { transform: rotate(10deg); } }
+.ob-wave { animation: ob-wave 900ms var(--ob-sine) both; transform-origin: 50% 85%; }
+/* 072 · al escribir, la pregunta sube con el teclado (misma curva). */
+.ob-lift { transition: transform 420ms var(--ob-soft); }
+/* 073 · el contador rueda. */
+@keyframes ob-roll { from { opacity: 0; transform: translateY(0.6em); } }
+.ob-roll { display: inline-block; animation: ob-roll 320ms var(--ob-spring) both; }
+/* 074 · «Continuar» se despierta: rebote, brillo y flecha. */
+@keyframes ob-wake { 0% { transform: scale(0.96); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.ob-wake { animation: ob-wake 460ms var(--ob-soft) both; }
+.ob-wake .ob-shine { animation-delay: 160ms; }
+/* 076 · la respuesta se guarda arriba. */
+@keyframes ob-saved { from { opacity: 0; transform: translateY(26px) scale(0.72); } }
+.ob-saved { display: inline-block; animation: ob-saved 520ms var(--ob-spring) both; }
+/* 077 · paso de paletas (Parte 2 de 3). */
+@keyframes ob-flip { from { transform: perspective(400px) rotateX(-90deg); opacity: 0; } 60% { opacity: 1; } }
+.ob-flip { display: inline-block; transform-origin: 50% 0; animation: ob-flip 620ms var(--ob-spring) 260ms both; }
+/* 078 · error con sacudida (cada vez menos) y filo rojo. */
+@keyframes ob-shake { 0%, 100% { transform: none; } 15% { transform: translateX(-10px); } 30% { transform: translateX(9px); } 45% { transform: translateX(-6px); } 60% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+.ob-shake { animation: ob-shake 420ms var(--ob-soft) both; }
+@keyframes ob-drop-msg { from { opacity: 0; transform: translateY(-6px); } }
+.ob-drop-msg { animation: ob-drop-msg 260ms var(--ob-soft) both; }
+/* 079 · todo encaja: cada fila llega desde donde estaba, girando (--x --y --r --i). */
+@keyframes ob-fit { from { opacity: 0; transform: translate(var(--x, 0), var(--y, 40px)) rotate(var(--r, -6deg)) scale(0.9); } }
+.ob-fit { animation: ob-fit 620ms var(--ob-spring) both; animation-delay: calc(120ms + var(--i, 0) * 90ms); }
+/* 081 · la campana suena con ondas. */
+@keyframes ob-bell { 0%, 100% { transform: none; } 10% { transform: rotate(16deg); } 22% { transform: rotate(-14deg); } 34% { transform: rotate(10deg); } 46% { transform: rotate(-6deg); } 58% { transform: rotate(3deg); } 70% { transform: none; } }
+.ob-bell { transform-origin: 50% 8%; animation: ob-bell 2.4s var(--ob-sine) infinite; }
+@keyframes ob-ripple { from { opacity: 0.5; transform: scale(0.6); } to { opacity: 0; transform: scale(1.9); } }
+.ob-ripple { animation: ob-ripple 2.4s var(--ob-soft) infinite; animation-delay: calc(var(--i, 0) * 0.8s); }
+/* 097 · bienvenida en cascada: cada palabra sube desde el desenfoque. */
+@keyframes ob-word { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } }
+.ob-word { display: inline-block; white-space: pre; animation: ob-word 620ms var(--ob-soft) both; animation-delay: calc(80ms + var(--i, 0) * 90ms); }
+.ob-rise { animation: ob-word 620ms var(--ob-soft) both; animation-delay: calc(80ms + var(--i, 0) * 90ms); }
+/* 098 · campo con foco: la etiqueta sube y encoge; el filo se enciende. */
+.ob-field-label { transform-origin: 0 50%; transition: transform 260ms var(--ob-soft), opacity 260ms var(--ob-soft); }
+.ob-field-halo { transition: opacity 260ms var(--ob-soft); }
+/* 100 · de «Entrar» a Inicio: un círculo azul crece desde el botón. */
+@keyframes ob-expand { from { transform: scale(0.05); } to { transform: scale(1); } }
+.ob-expand { position: fixed; left: 50%; bottom: 0; width: 260vmax; height: 260vmax; margin: 0 0 -130vmax -130vmax; border-radius: 50%; z-index: 60; background: var(--ob-blue); animation: ob-expand 620ms var(--ob-soft) both; }
+/* Confeti propio (sobrio): papelitos azules y blancos que caen girando (--x --r --d --i). */
+@keyframes ob-confetti { 0% { opacity: 0; transform: translate(0, -20px) rotate(0deg); } 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x, 0), 70vh) rotate(var(--r, 360deg)); } }
+.ob-confetti { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 2px; animation: ob-confetti var(--d, 2.6s) var(--ob-sine) both; animation-delay: calc(var(--i, 0) * 45ms); }
+/* La llama de la racha (083) y el sobre que se cierra (085). */
+@keyframes ob-flame { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.96, 1.05) translateY(-2px); } }
+.ob-flame { transform-origin: 50% 100%; animation: ob-flame 1.8s var(--ob-sine) infinite; }
+@keyframes ob-seal { 0% { transform: none; opacity: 1; } 60% { transform: translateY(70px) scale(0.6) rotate(-4deg); opacity: 1; } 100% { transform: translateY(90px) scale(0.5); opacity: 0; } }
+.ob-seal { animation: ob-seal 700ms var(--ob-soft) both; }
+/* Órbita (003): el anillo gira lento; las fichas flotan. */
+@keyframes ob-orbit { to { transform: rotate(360deg); } }
+.ob-orbit { animation: ob-orbit 60s linear infinite; }
+@keyframes ob-float { 50% { transform: translateY(-9px); } }
+.ob-float { animation: ob-float 4.5s var(--ob-sine) infinite; }
 @keyframes ob-spin { to { transform: rotate(360deg); } }
-.ob-enter { animation: ob-in var(--dur-short) var(--ease-out) both; }
-.ob-enter-back { animation: ob-in-back var(--dur-short) var(--ease-out) both; }
-.ob-float { animation: ob-float 4s ease-in-out infinite; }
-.ob-pop { animation: ob-pop 520ms var(--ease-out) both; }
 .ob-spin { animation: ob-spin 800ms linear infinite; }
-.ob-bar { background-image: linear-gradient(90deg, var(--color-accent-2), var(--color-accent)); transition: transform 420ms var(--ease-out); }
+/* Pie fijo con el botón principal. */
 .ob-footer {
   -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.25rem); mask-image: linear-gradient(to bottom, transparent, #000 1.25rem);
 }
-.ob-range { appearance: none; height: 2.75rem; background: transparent; }
-.ob-range::-webkit-slider-runnable-track { height: 0.5rem; border-radius: 999px; background: linear-gradient(90deg, var(--color-accent-2), var(--color-accent)); }
-.ob-range::-moz-range-track { height: 0.5rem; border-radius: 999px; background: linear-gradient(90deg, var(--color-accent-2), var(--color-accent)); }
-.ob-range::-webkit-slider-thumb { appearance: none; margin-top: -0.75rem; width: 2rem; height: 2rem; border-radius: 999px; background: #fff; box-shadow: 0 4px 14px rgb(25 81 252 / 0.45), inset 0 0 0 1px rgb(10 26 74 / 0.08); }
-.ob-range::-moz-range-thumb { width: 2rem; height: 2rem; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 4px 14px rgb(25 81 252 / 0.45); }
-.ob-range:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 999px; }
+.ob-bare .ob-footer { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Buru (animaciones-a): 001 respira, 002 parpadea, 007 mira, 008 se sorprende, 010 piensa, 006 duerme. */
+.ob-buru { position: relative; transform-origin: 50% 82%; }
+.ob-buru .ob-body { position: absolute; inset: 0; transform: translateX(11%); }
+.ob-buru img { width: 100%; height: 100%; display: block; }
+.ob-buru .ob-lid { position: absolute; top: 18.6%; width: 6.6%; height: 10.4%; border-radius: 30% 30% 55% 55% / 30% 30% 70% 70%; background: linear-gradient(180deg, #b9cdf0, #a7bfea 80%, #93aee3); box-shadow: inset 0 -1.5px 0 rgb(30 64 170 / 0.45); transform: scaleY(0); transform-origin: 50% 0; }
+.ob-buru .ob-lid.l { left: 25.4%; } .ob-buru .ob-lid.r { left: 45.6%; }
+.ob-buru .ob-cover { position: absolute; top: 17.8%; width: 8.4%; height: 12%; border-radius: 45%; background: #b2c8ee; filter: blur(1.6px); }
+.ob-buru .ob-cover.l { left: 24.6%; } .ob-buru .ob-cover.r { left: 44.7%; }
+.ob-buru .ob-eyes { position: absolute; inset: 0; transition: transform 260ms var(--ob-soft); }
+.ob-buru .ob-eye { position: absolute; top: 19.5%; width: 5.1%; height: 8.6%; border-radius: 999px; background: #fff; box-shadow: 0 0 6px 2px rgb(255 255 255 / 0.9), 0 0 14px rgb(150 205 255 / 0.9); }
+.ob-buru .ob-eye.l { left: 26.2%; } .ob-buru .ob-eye.r { left: 46.4%; }
+@keyframes ob-breathe { 0%, 100% { transform: scale(1, 1); } 45% { transform: translateY(-3px) scale(0.982, 1.034); } }
+.ob-breathe { animation: ob-breathe 3.2s var(--ob-sine) infinite both; }
+@keyframes ob-blink { 0%, 86% { transform: scaleY(0); } 89% { transform: scaleY(1); } 92% { transform: scaleY(0); } 95% { transform: scaleY(1); } 98%, 100% { transform: scaleY(0); } }
+.ob-blink .ob-lid { animation: ob-blink 4s var(--ob-sine) infinite both; }
+.ob-asleep .ob-lid { transform: scaleY(1); }
+@keyframes ob-breathe-slow { 0%, 100% { transform: none; } 50% { transform: translateY(2px) scale(1.025, 0.975); } }
+.ob-asleep { animation: ob-breathe-slow 4.8s var(--ob-sine) infinite both; }
+@keyframes ob-zeta { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(46px, -110px) scale(1.25) rotate(12deg); } }
+.ob-zeta { position: absolute; left: 62%; top: 6%; font: 600 26px var(--font-display-face); color: #bcd5ff; animation: ob-zeta 4.8s linear infinite both; animation-delay: calc(var(--i, 0) * 1.6s); }
+@keyframes ob-hop { 0%, 8% { transform: none; } 12% { transform: scale(1.08, 0.9); } 20% { transform: translateY(-30px) scale(0.96, 1.05); } 30% { transform: scale(1.05, 0.95); } 36%, 100% { transform: none; } }
+.ob-surprise { animation: ob-hop 1.6s var(--ob-soft) both; }
+@keyframes ob-eyes-big { 0%, 10% { transform: none; } 16%, 50% { transform: scale(1.35); } 60%, 100% { transform: none; } }
+.ob-surprise .ob-eye { animation: ob-eyes-big 1.6s var(--ob-spring) both; }
+@keyframes ob-tilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.ob-think { animation: ob-tilt 2.4s var(--ob-sine) infinite both; }
+@keyframes ob-drip { 0%, 60%, 100% { transform: none; opacity: 0.6; } 30% { transform: translateY(-12px); opacity: 1; } }
+.ob-drip { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8fb0ff 55%, #3d86ff); box-shadow: 0 0 12px rgb(92 200 255 / 0.7); animation: ob-drip 1.2s var(--ob-sine) infinite both; animation-delay: calc(var(--i, 0) * 0.15s); }
 
 /* Áreas seguras del iPhone (notch y barra de inicio). */
 .pt-safe { padding-top: env(safe-area-inset-top); }

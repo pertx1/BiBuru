@@ -338,3 +338,16 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   esquema Zod solo de servidor `schema.ts`. Columnas nuevas en `profiles` y `businesses` (migración `20261215000001`); las cuentas antiguas ya cuentan como hechas.
 - `finishOnboarding` reclama `onboarding_step = 'building'` con compare-and-set (sin `.or()` en UPDATE: PostgREST falla) y nunca llama a `revalidatePath`.
 - e2e: `ONBOARDING=1 bash scripts/e2e/up.sh` deja al usuario de prueba sin onboarding.
+- Diseño v2 (maquetas elegidas en `docs/ideas/elegir/ELECCIONES.md`):
+  - `onboarding.tsx` solo orquesta; cada paso vive en su archivo de `src/components/onboarding/` (`intro`, `about`, `statements`, `business`, `goal`, `notify`, `promise`, `build`, `done`).
+    Piezas comunes en `ui.tsx` y `buru.tsx` (Buru con ánimos `breathe|surprise|think|sleep`), iconos en `icons.ts`.
+  - Orden (`STEPS` en `plan.ts`): intro, name, use, stage, statements, understand, pause, business, kind, modules, goal, pause2, notify, promise, build, done.
+    El compromiso va ANTES de crear nada; `pause`/`pause2` son índices de capítulo (`chaptersFor`).
+  - Escenas: `pause`, `pause2`, `build` y dos diapositivas del inicio van en Noche aunque el sistema esté en claro (raíz con `dark ob-night`). `.dark:not(html)` en `globals.css`
+    vuelve a derivar `--foreground`, `--muted`, etc., porque se calculan en `:root`. Animaciones `ob-*` en `globals.css`: solo transform/opacity, y respetan reduced-motion.
+- Qué se guarda, sin migración nueva:
+  - Avisos → `daily_digest_enabled`, `task_reminders_enabled`, `overdue_alert_enabled`, `social_alerts_enabled`, `daily_digest_time` y `quiet_hours_start/end`.
+  - `onboarding` jsonb → `{stage, statements, goalNetwork, pledged}`. La firma solo cuenta como «firmado».
+  - La carta → tarea con la carta en `notes` para dentro de 3 meses (`letterDate`).
+  - Objetivo de seguidores con red (`goalNetwork`) en el título.
+  - La racha es solo motivación: la app aún no tiene rachas.

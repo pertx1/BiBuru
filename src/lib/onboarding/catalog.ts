@@ -12,20 +12,22 @@ export const USE_CASES = [
 ] as const;
 export type UseCase = (typeof USE_CASES)[number]["id"];
 
+/** `prep`: lo que Buru deja preparado en ese punto (se enseña en el carrusel del camino). */
 export const STAGES = [
-  { id: "idea", label: "Tengo una idea", hint: "Aún no he empezado" },
-  { id: "starting", label: "Estoy empezando", hint: "Primeras ventas o primeros vídeos" },
-  { id: "growing", label: "Ya funciona", hint: "Vendo o publico cada semana" },
-  { id: "several", label: "Llevo varias cosas a la vez", hint: "Más de un negocio, marca o canal" },
+  { id: "idea", label: "Tengo una idea", hint: "Aún no he empezado", prep: ["Primeros pasos para arrancar", "Notas para tus ideas", "Un objetivo pequeño y alcanzable"] },
+  { id: "starting", label: "Estoy empezando", hint: "Primeras ventas o primeros vídeos", prep: ["Pedidos sencillos, sin lío", "Gastos para ver lo que ganas", "Tareas con aviso a su hora"] },
+  { id: "growing", label: "Ya funciona", hint: "Vendo o publico cada semana", prep: ["Quién te debe y qué falta en stock", "Beneficio real cada mes", "Una revisión rápida cada semana"] },
+  { id: "several", label: "Llevo varias cosas a la vez", hint: "Más de un negocio, marca o canal", prep: ["Un perfil para cada negocio", "Gastos repartidos entre ellos", "Todo junto en un solo Inicio"] },
 ] as const;
 export type Stage = (typeof STAGES)[number]["id"];
 
 /** Frases de «¿Te identificas con esto?»: deciden los primeros pasos y qué destaca Inicio. */
+/** `said` y `fix`: la pausa «Ya te entiendo» devuelve cada «Sí» como solución. */
 export const STATEMENTS = [
-  { id: "scattered", text: "Apunto las cosas en mil sitios y luego no las encuentro." },
-  { id: "money", text: "No sé exactamente cuánto gano cada mes." },
-  { id: "debts", text: "Se me olvida quién me debe dinero." },
-  { id: "content", text: "Quiero publicar más, pero no sé qué ni cuándo." },
+  { id: "scattered", text: "Apunto las cosas en mil sitios y luego no las encuentro.", said: "Lo apunto en mil sitios", fix: "Todo a una bandeja" },
+  { id: "money", text: "No sé exactamente cuánto gano cada mes.", said: "No sé lo que gano", fix: "Beneficio real cada mes" },
+  { id: "debts", text: "Se me olvida quién me debe dinero.", said: "Se me olvida cobrar", fix: "Lista de quién te debe" },
+  { id: "content", text: "Quiero publicar más, pero no sé qué ni cuándo.", said: "No sé qué publicar", fix: "Calendario de contenido" },
 ] as const;
 export type StatementId = (typeof STATEMENTS)[number]["id"];
 
@@ -54,6 +56,25 @@ export const KINDS = [
   { id: "other", label: "Otra cosa", hint: "Lo ajustas tú a tu manera", icon: "briefcase", modules: ["sales", "expenses", "goals"] },
 ] as const;
 export type Kind = (typeof KINDS)[number]["id"];
+
+/** Qué avisar (paso de avisos): cada uno es un interruptor que ya existe en el perfil. `preview`: cómo llega. */
+export const ALERTS = [
+  { id: "digest", label: "Tu día", hint: "Resumen cada mañana", preview: "3 tareas para hoy, 2 pedidos sin hacer y 1 persona te debe 40,00 €." },
+  { id: "tasks", label: "Tareas a su hora", hint: "Cuando toca cada tarea con aviso", preview: "Recoger el pedido de Ane · ahora" },
+  { id: "overdue", label: "Lo que se queda atrás", hint: "Tareas atrasadas, una vez al día", preview: "Tienes 2 tareas atrasadas. ¿Las pasamos a hoy?" },
+  { id: "social", label: "Redes", hint: "Si una publicación falla o queda en borrador", preview: "Tu vídeo de TikTok está en la bandeja de borradores." },
+] as const;
+export type AlertId = (typeof ALERTS)[number]["id"];
+export const ALERT_IDS = ALERTS.map((a) => a.id) as AlertId[];
+
+/** Red del objetivo de seguidores (solo cambia el título del objetivo). */
+export const GOAL_NETWORKS = [
+  { id: "tiktok", label: "TikTok" },
+  { id: "instagram", label: "Instagram" },
+  { id: "youtube", label: "YouTube" },
+] as const;
+export type GoalNetwork = (typeof GOAL_NETWORKS)[number]["id"];
+export const GOAL_NETWORK_IDS = GOAL_NETWORKS.map((g) => g.id) as GoalNetwork[];
 
 export const KIND_IDS = KINDS.map((k) => k.id) as Kind[];
 export const MODULE_IDS = MODULES.map((m) => m.id) as ModuleId[];

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { clampGoal, firstName, firstSteps, goalFor, modulesFor, needsBusiness, progressOf, sliderToValue, stepsFor, suggestKind, valueToSlider } from "./plan";
+import {
+  chapterOf, chaptersFor, clampGoal, firstName, firstSteps, goalEquivalents, goalFor, inQuiet, letterDate, modulesFor, needsBusiness, progressOf,
+  quietLength, shiftTime, sliderToValue, stepsFor, suggestKind, typeDigit, understood, valueToSlider,
+} from "./plan";
 
 describe("onboarding · propuesta", () => {
   it("solo organizarse no crea perfil", () => {
@@ -55,5 +58,63 @@ describe("onboarding · propuesta", () => {
     expect(progressOf(all, "intro")).toBe(0);
     expect(progressOf(all, "done")).toBe(1);
     expect(firstName("  Oier González ")).toBe("Oier");
+  });
+
+  it("el compromiso va antes de crear todo y las pausas están en su sitio", () => {
+    const all = stepsFor(["products"], goalFor(modulesFor("online_shop")));
+    expect(all.indexOf("promise")).toBeLessThan(all.indexOf("build"));
+    expect(all.indexOf("understand")).toBe(all.indexOf("statements") + 1);
+    expect(all).toContain("pause2");
+    const solo = stepsFor(["personal"], null);
+    expect(solo).toContain("understand");
+    expect(solo).toContain("pause2");
+    expect(solo).not.toContain("pause");
+  });
+
+  it("capítulos: tres con perfil, dos sin él", () => {
+    expect(chaptersFor(["products"]).map((c) => c.id)).toEqual(["you", "business", "day"]);
+    expect(chaptersFor(["personal"]).map((c) => c.id)).toEqual(["you", "day"]);
+    expect(chapterOf(["products"], "pause")).toBe(1);
+    expect(chapterOf(["products"], "pause2")).toBe(2);
+    expect(chapterOf(["personal"], "pause2")).toBe(1);
+    expect(chapterOf(["products"], "name")).toBe(0);
+  });
+
+  it("«Ya te entiendo» devuelve los «Sí» como soluciones; sin ninguno, el uso", () => {
+    expect(understood({ debts: true, money: false }, ["products"])).toEqual([{ said: "Se me olvida cobrar", fix: "Lista de quién te debe" }]);
+    const fallback = understood({ money: false }, ["products", "content"]);
+    expect(fallback).toHaveLength(2);
+    expect(fallback[0].said).toBe("Vendo productos");
+  });
+
+  it("la meta en cifras de andar por casa", () => {
+    expect(goalEquivalents(2400)).toEqual({ day: 80, week: 560, year: 28800, ordersPerDay: 3 });
+    expect(goalEquivalents(100).ordersPerDay).toBe(1);
+  });
+
+  it("teclado de la meta", () => {
+    expect(typeDigit(0, "2", 20000)).toBe(2);
+    expect(typeDigit(24, "00", 20000)).toBe(2400);
+    expect(typeDigit(2400, "del", 20000)).toBe(240);
+    expect(typeDigit(20000, "5", 20000)).toBe(20000); // no pasa del máximo
+    expect(typeDigit(12, "x", 20000)).toBe(12);
+  });
+
+  it("seguidores con red en el título", () => {
+    const g = goalFor(["content", "goals"])!;
+    expect(g.title(10000, "tiktok")).toBe("Llegar a 10.000 seguidores en TikTok");
+    expect(g.title(10000)).toBe("Llegar a 10.000 seguidores");
+  });
+
+  it("horas de silencio y la carta", () => {
+    expect(quietLength("22:00", "08:00")).toBe(10);
+    expect(quietLength("23:30", "07:00")).toBe(7.5);
+    expect(quietLength("00:00", "00:00")).toBe(0);
+    expect(inQuiet("07:30", "22:00", "08:00")).toBe(true);
+    expect(inQuiet("08:00", "22:00", "08:00")).toBe(false);
+    expect(inQuiet("09:00", "09:00", "09:00")).toBe(false);
+    expect(shiftTime("23:45", 30)).toBe("00:15");
+    expect(shiftTime("00:00", -30)).toBe("23:30");
+    expect(letterDate("2026-11-30")).toBe("2027-02-28");
   });
 });

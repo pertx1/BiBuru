@@ -3,7 +3,8 @@
 import { getContext } from "@/lib/context";
 import { isOwner } from "@/lib/owner-server";
 import { KINDS } from "@/lib/onboarding/catalog";
-import { firstSteps, goalFor, needsBusiness } from "@/lib/onboarding/plan";
+import { formatDate, todayISO } from "@/lib/dates";
+import { firstSteps, goalFor, letterDate, needsBusiness } from "@/lib/onboarding/plan";
 import { answersSchema, progressSchema } from "@/lib/onboarding/schema";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -34,8 +35,15 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
   // Compare-and-set sobre el paso actual (sin `or` en un UPDATE: PostgREST lo resuelve mal).
   const { data: current } = await supabase.from("profiles").select("onboarding_step, onboarded_at").eq("user_id", userId).maybeSingle();
   if (!current || current.onboarded_at || current.onboarding_step === "building") return { ok: true, created: [] }; // ya hecho o en marcha en otra pestaña
+  // Avisos y silencio: solo columnas que ya existían en el perfil (las mismas que Ajustes › Avisos).
+  const alerts = a.alerts ? {
+    daily_digest_enabled: a.alerts.digest, task_reminders_enabled: a.alerts.tasks,
+    overdue_alert_enabled: a.alerts.overdue, social_alerts_enabled: a.alerts.social,
+  } : {};
+  const quiet = a.quiet ? { quiet_hours_start: a.quiet.start, quiet_hours_end: a.quiet.end } : {};
+  const saved = { stage: a.stage, statements: a.statements, goalNetwork: a.goalNetwork ?? null, pledged: a.pledged === true } as Json;
   let claim = supabase.from("profiles")
-    .update({ onboarding_step: "building", display_name: a.name, use_cases: a.useCases, daily_digest_time: a.digestTime, onboarding: { stage: a.stage, statements: a.statements } as Json })
+    .update({ onboarding_step: "building", display_name: a.name, use_cases: a.useCases, daily_digest_time: a.digestTime, onboarding: saved, ...alerts, ...quiet })
     .eq("user_id", userId).is("onboarded_at", null);
   claim = current.onboarding_step === null ? claim.is("onboarding_step", null) : claim.eq("onboarding_step", current.onboarding_step);
   const { data: claimed, error: claimErr } = await claim.select("id");
@@ -51,7 +59,7 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
       const modules = owner ? biz.modules : biz.modules.filter((m) => m !== "production");
       const kind = KINDS.find((k) => k.id === biz.kind);
       const spec = goalFor(modules);
-      const goalTitle = spec && a.goal ? spec.title(a.goal) : null;
+      const goalTitle = spec && a.goal ? spec.title(a.goal, spec.type === "followers" ? a.goalNetwork : null) : null;
       const { data, error } = await supabase.from("businesses").insert({
         workspace_id: workspaceId, user_id: userId, name: biz.name, color: biz.color, icon: kind?.icon ?? "briefcase",
         kind: biz.kind, modules, onboarded_at: new Date().toISOString(), goal_hint: goalTitle, production_enabled: modules.includes("production"),
@@ -76,13 +84,23 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
       const { error } = await supabase.from("tasks").insert(steps.map((title) => ({ workspace_id: workspaceId, user_id: userId, title, priority: 2, business_id: businessId })));
       if (error) console.error("[onboarding] primeros pasos:", error.message); else created.push(`${steps.length} primeros pasos en Tareas`);
     }
-    created.push(`Resumen diario a las ${a.digestTime}`);
+    // La carta al futuro: una tarea para dentro de 3 meses con la carta dentro (nunca se guarda la firma dibujada).
+    const letter = a.letter?.trim();
+    if (letter) {
+      const today = todayISO();
+      const { error } = await supabase.from("tasks").insert({
+        workspace_id: workspaceId, user_id: userId, business_id: businessId, priority: 2,
+        title: `Lee la carta que te escribiste el ${formatDate(today)}`, notes: letter, due_date: letterDate(today),
+      });
+      if (error) console.error("[onboarding] carta:", error.message); else created.push(`Tu carta, de vuelta el ${formatDate(letterDate(today))}`);
+    }
+    if (!a.alerts || a.alerts.digest) created.push(`Resumen diario a las ${a.digestTime}`);
 
     const { error: doneErr } = await supabase.from("profiles").update({ onboarding_step: "done", onboarded_at: new Date().toISOString() }).eq("user_id", userId);
     if (doneErr) throw new Error(`perfil: ${doneErr.message}`);
   } catch (e) {
     console.error("[onboarding] terminar:", e instanceof Error ? e.message : e);
-    await supabase.from("profiles").update({ onboarding_step: "notify" }).eq("user_id", userId).is("onboarded_at", null);
+    await supabase.from("profiles").update({ onboarding_step: "promise" }).eq("user_id", userId).is("onboarded_at", null);
     return { ok: false, error: "No se pudo preparar todo. Inténtalo otra vez." };
   }
   // Sin revalidatePath: re-renderizaría /bienvenida (ya hecha → a Inicio) y se saltaría la promesa. «Entrar» hace refresh.
