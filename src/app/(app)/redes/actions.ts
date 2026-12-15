@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { getContext } from "@/lib/context";
-import { zonedToUtc } from "@/lib/dates";
+import { isValidISO, zonedToUtc } from "@/lib/dates";
 import { SOCIAL_BUCKET, STORAGE_LIMIT_BYTES } from "@/lib/social/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ActionResult } from "@/lib/schemas";
@@ -18,10 +18,12 @@ const MIME = SOCIAL_MIME;
 const MAX_FILE = SOCIAL_MAX_FILE;
 
 /** Crea un borrador vacío (los archivos se suben a su carpeta). Opcionalmente a partir de un vídeo de Favoritos. */
-export async function createDraft(o: { videoId?: string; businessId?: string | null } = {}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
-  const { supabase, workspaceId, userId } = await getContext();
+export async function createDraft(o: { videoId?: string; businessId?: string | null; day?: string } = {}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const { supabase, workspaceId, userId, timezone } = await getContext();
   let seed: { title?: string; caption?: string; notes?: string; source_video_id?: string; business_id?: string | null } = {};
   if (o.businessId && uuid.safeParse(o.businessId).success) seed.business_id = o.businessId; // desde la pestaña Redes de un negocio
+  // Desde el colchón («Crear en el primer hueco»): borrador con fecha ese día a las 12:00 (hora de pared del perfil).
+  const day = o.day && isValidISO(o.day) ? o.day : null;
   if (o.videoId && uuid.safeParse(o.videoId).success) {
     const { data: v } = await supabase.from("saved_videos").select("id, title, url, summary, actions, notes, business_id").eq("id", o.videoId).eq("workspace_id", workspaceId).maybeSingle();
     if (v) {
@@ -32,7 +34,7 @@ export async function createDraft(o: { videoId?: string; businessId?: string | n
       };
     }
   }
-  const { data, error } = await supabase.from("social_posts").insert({ workspace_id: workspaceId, user_id: userId, ...seed }).select("id").single();
+  const { data, error } = await supabase.from("social_posts").insert({ workspace_id: workspaceId, user_id: userId, ...seed, ...(day ? { scheduled_at: zonedToUtc(day, "12:00", timezone).toISOString() } : {}) }).select("id").single();
   if (error) return { ok: false, error: "No se pudo crear el borrador" };
   refresh();
   return { ok: true, id: data.id };

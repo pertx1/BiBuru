@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { BufferPanel } from "@/components/content/buffer-panel";
 import { PostsView } from "@/components/social/posts-view";
 import { SocialAccounts } from "@/components/social/social-accounts";
 import { SocialStats } from "@/components/social/social-stats";
 import { RefreshAll } from "@/components/social/refresh-all";
+import { loadBuffer } from "@/lib/content/service";
 import { listBusinesses } from "@/lib/data";
 import { addDays, requestNowMs, todayISO } from "@/lib/dates";
 import { accountsExtras, accountStats, listPosts, listSocialAccounts, postMetrics, socialConfigured, storageUsed } from "@/lib/social/data";
@@ -51,6 +53,8 @@ export async function RedesView({ sp, businessId, basePath }: { sp: RedesSP; bus
   const single = accounts.find((a) => a.id === sp.cuenta);
   const statsIds = single ? [single.id] : accounts.map((a) => a.id);
   const posts = view === "contenido" ? (await listPosts()).filter((p) => !filterBiz || p.business_id === filterBiz) : [];
+  // Colchón de contenido (y modo descanso) de quien mira; si falla (p. ej. base sin la migración), no se muestra.
+  const buffer = view === "contenido" ? await loadBuffer(filterBiz ?? null).catch((e) => { console.error("[colchón]", e instanceof Error ? e.message : e); return null; }) : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -70,8 +74,12 @@ export async function RedesView({ sp, businessId, basePath }: { sp: RedesSP; bus
         nowMs={requestNowMs()} result={{ instagram: sp.instagram, tiktok: sp.tiktok }} />
       <nav className="flex gap-1 border-b border-border" aria-label="Secciones de Redes">{tab("contenido", "Contenido")}{tab("estadisticas", "Estadísticas")}</nav>
 
+      {view === "contenido" && buffer && (
+        <BufferPanel text={buffer.text} days={buffer.buffer.days} target={buffer.buffer.target} firstGap={buffer.buffer.firstGap} rests={buffer.rests} today={buffer.today}
+          businessId={filterBiz ?? null} basePath={!businessId && filterBiz ? `${basePath}?negocio=${filterBiz}` : basePath} />
+      )}
       {view === "contenido" && (
-        <PostsView posts={posts} metrics={await postMetrics(posts)} businessId={filterBiz ?? null} accounts={accounts.map((a) => ({ id: a.id, platform: a.platform, username: a.username, status: a.status, scopes: a.scopes }))}
+        <PostsView key={sp.abrir ?? ""} posts={posts} metrics={await postMetrics(posts)} businessId={filterBiz ?? null} accounts={accounts.map((a) => ({ id: a.id, platform: a.platform, username: a.username, status: a.status, scopes: a.scopes }))}
           businesses={businesses.map((b) => ({ id: b.id, name: b.name }))} today={today} openId={sp.abrir ?? null} used={await storageUsed()} limit={STORAGE_LIMIT_BYTES} />
       )}
       {view === "estadisticas" && (

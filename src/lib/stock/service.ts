@@ -4,6 +4,7 @@ import { nowLocal } from "@/lib/dates";
 import type { DtfVariant } from "@/lib/production/catalog";
 import { loadBase } from "@/lib/production/data";
 import { garmentLabel, resolveStockEffect } from "@/lib/production/stock";
+import { deadStock, type DeadSummary, type DeadWindow, type IdleItem } from "./dead";
 import { dtfKey, itemKey, resolveLineStock, stockOptions, tshirtKey, type StockLinkContext } from "./link";
 import { itemLabel, planTasks, reserveGeneric, shortages, withMissing, type GenericItem, type PendingLine, type StockEntry, type StockLine } from "./shortage";
 
@@ -219,4 +220,22 @@ export async function applyRecalc(businessId: string, mode: RecalcMode, from: st
     done++; moves += data?.length ?? 0;
   }
   return { orders: done, moves };
+}
+
+/**
+ * Stock parado de un negocio (o de todos, `businessId` null): `stock_idle` agrega en SQL la última salida de cada artículo
+ * y aquí se ponen las etiquetas y se aplica `deadStock`. RLS decide qué se ve.
+ */
+export async function loadDeadStock(businessId: string | null, days: DeadWindow): Promise<DeadSummary> {
+  const { supabase, workspaceId, timezone } = await getContext();
+  const { data, error } = await supabase.rpc("stock_idle", { ws: workspaceId, p_business: businessId ?? undefined });
+  if (error) throw new Error(`stock parado: ${error.message}`);
+  const items: IdleItem[] = (data ?? []).map((r) => ({
+    key: r.item_key, businessId: r.business_id, quantity: r.quantity, unitCostCents: r.unit_cost_cents, productCostCents: r.product_cost_cents,
+    enteredOn: r.entered_on, lastOutOn: r.last_out_on,
+    ...(r.kind === "tshirt" ? { group: "prendas" as const, label: `${garmentLabel(r.name)} ${r.variant}` }
+      : r.kind === "dtf" ? { group: "dtf" as const, label: `DTF ${r.name}${DTF_LABEL[r.variant as DtfVariant] ?? ""}` }
+      : { group: "articulos" as const, label: itemLabel({ name: r.name, variant: r.variant }) }),
+  }));
+  return deadStock(items, nowLocal(new Date(), timezone).date, days);
 }

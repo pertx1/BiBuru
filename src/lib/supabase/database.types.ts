@@ -177,13 +177,13 @@ isOneToOne: false
                   ]
                 },"dtf_stocks": {
                   Row: {
-                    "business_id": string,"created_at": string,"id": string,"min_quantity": number,"name": string,"quantity": number,"updated_at": string,"user_id": string,"variant": string,"workspace_id": string
+                    "business_id": string,"created_at": string,"id": string,"min_quantity": number,"name": string,"quantity": number,"unit_cost_cents": number | null,"updated_at": string,"user_id": string,"variant": string,"workspace_id": string
                   }
                   Insert: {
-                    "business_id": string,"created_at"?: string,"id"?: string,"min_quantity"?: number,"name": string,"quantity"?: number,"updated_at"?: string,"user_id"?: string,"variant": string,"workspace_id": string
+                    "business_id": string,"created_at"?: string,"id"?: string,"min_quantity"?: number,"name": string,"quantity"?: number,"unit_cost_cents"?: number | null,"updated_at"?: string,"user_id"?: string,"variant": string,"workspace_id": string
                   }
                   Update: {
-                    "business_id"?: string,"created_at"?: string,"id"?: string,"min_quantity"?: number,"name"?: string,"quantity"?: number,"updated_at"?: string,"user_id"?: string,"variant"?: string,"workspace_id"?: string
+                    "business_id"?: string,"created_at"?: string,"id"?: string,"min_quantity"?: number,"name"?: string,"quantity"?: number,"unit_cost_cents"?: number | null,"updated_at"?: string,"user_id"?: string,"variant"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -957,6 +957,25 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"rest_periods": {
+                  Row: {
+                    "created_at": string,"end_time": string | null,"ends_on": string,"id": string,"note": string | null,"start_time": string | null,"starts_on": string,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"end_time"?: string | null,"ends_on": string,"id"?: string,"note"?: string | null,"start_time"?: string | null,"starts_on": string,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"end_time"?: string | null,"ends_on"?: string,"id"?: string,"note"?: string | null,"start_time"?: string | null,"starts_on"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rest_periods_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"reviews": {
                   Row: {
                     "ai_summary": string | null,"created_at": string,"data": NonNullable<Json>,"id": string,"kind": string,"notified_at": string | null,"period_end": string,"period_start": string,"priorities": (string)[],"reviewed_at": string | null,"updated_at": string,"user_id": string,"workspace_id": string
@@ -1346,13 +1365,13 @@ isOneToOne: false
                   ]
                 },"stock_items": {
                   Row: {
-                    "business_id": string,"created_at": string,"id": string,"match_color": string | null,"match_size": string | null,"min_quantity": number,"name": string,"product_id": string | null,"quantity": number,"updated_at": string,"user_id": string,"variant": string,"workspace_id": string
+                    "business_id": string,"created_at": string,"id": string,"match_color": string | null,"match_size": string | null,"min_quantity": number,"name": string,"product_id": string | null,"quantity": number,"unit_cost_cents": number | null,"updated_at": string,"user_id": string,"variant": string,"workspace_id": string
                   }
                   Insert: {
-                    "business_id": string,"created_at"?: string,"id"?: string,"match_color"?: string | null,"match_size"?: string | null,"min_quantity"?: number,"name": string,"product_id"?: string | null,"quantity"?: number,"updated_at"?: string,"user_id"?: string,"variant"?: string,"workspace_id": string
+                    "business_id": string,"created_at"?: string,"id"?: string,"match_color"?: string | null,"match_size"?: string | null,"min_quantity"?: number,"name": string,"product_id"?: string | null,"quantity"?: number,"unit_cost_cents"?: number | null,"updated_at"?: string,"user_id"?: string,"variant"?: string,"workspace_id": string
                   }
                   Update: {
-                    "business_id"?: string,"created_at"?: string,"id"?: string,"match_color"?: string | null,"match_size"?: string | null,"min_quantity"?: number,"name"?: string,"product_id"?: string | null,"quantity"?: number,"updated_at"?: string,"user_id"?: string,"variant"?: string,"workspace_id"?: string
+                    "business_id"?: string,"created_at"?: string,"id"?: string,"match_color"?: string | null,"match_size"?: string | null,"min_quantity"?: number,"name"?: string,"product_id"?: string | null,"quantity"?: number,"unit_cost_cents"?: number | null,"updated_at"?: string,"user_id"?: string,"variant"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -1532,13 +1551,13 @@ isOneToOne: false
                   ]
                 },"tshirt_stocks": {
                   Row: {
-                    "business_id": string,"created_at": string,"id": string,"min_quantity": number,"model": string,"quantity": number,"size": string,"updated_at": string,"user_id": string,"workspace_id": string
+                    "business_id": string,"created_at": string,"id": string,"min_quantity": number,"model": string,"quantity": number,"size": string,"unit_cost_cents": number | null,"updated_at": string,"user_id": string,"workspace_id": string
                   }
                   Insert: {
-                    "business_id": string,"created_at"?: string,"id"?: string,"min_quantity"?: number,"model": string,"quantity"?: number,"size": string,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                    "business_id": string,"created_at"?: string,"id"?: string,"min_quantity"?: number,"model": string,"quantity"?: number,"size": string,"unit_cost_cents"?: number | null,"updated_at"?: string,"user_id"?: string,"workspace_id": string
                   }
                   Update: {
-                    "business_id"?: string,"created_at"?: string,"id"?: string,"min_quantity"?: number,"model"?: string,"quantity"?: number,"size"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                    "business_id"?: string,"created_at"?: string,"id"?: string,"min_quantity"?: number,"model"?: string,"quantity"?: number,"size"?: string,"unit_cost_cents"?: number | null,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -1557,13 +1576,13 @@ isOneToOne: false
                   ]
                 },"user_ui_prefs": {
                   Row: {
-                    "business_widgets": NonNullable<Json>,"created_at": string,"home_widgets": Json | null,"mobile_tabs": (string)[] | null,"seeded_widgets": (string)[],"show_capture_button": boolean,"updated_at": string,"user_id": string,"workspace_id": string
+                    "business_widgets": NonNullable<Json>,"content_buffer_days": number,"created_at": string,"home_widgets": Json | null,"mobile_tabs": (string)[] | null,"seeded_widgets": (string)[],"show_capture_button": boolean,"updated_at": string,"user_id": string,"workspace_id": string
                   }
                   Insert: {
-                    "business_widgets"?: NonNullable<Json>,"created_at"?: string,"home_widgets"?: Json | null,"mobile_tabs"?: (string)[] | null,"seeded_widgets"?: (string)[],"show_capture_button"?: boolean,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                    "business_widgets"?: NonNullable<Json>,"content_buffer_days"?: number,"created_at"?: string,"home_widgets"?: Json | null,"mobile_tabs"?: (string)[] | null,"seeded_widgets"?: (string)[],"show_capture_button"?: boolean,"updated_at"?: string,"user_id"?: string,"workspace_id": string
                   }
                   Update: {
-                    "business_widgets"?: NonNullable<Json>,"created_at"?: string,"home_widgets"?: Json | null,"mobile_tabs"?: (string)[] | null,"seeded_widgets"?: (string)[],"show_capture_button"?: boolean,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                    "business_widgets"?: NonNullable<Json>,"content_buffer_days"?: number,"created_at"?: string,"home_widgets"?: Json | null,"mobile_tabs"?: (string)[] | null,"seeded_widgets"?: (string)[],"show_capture_button"?: boolean,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -1797,6 +1816,11 @@ isOneToOne: false
 "stats_totals":
 { Args: { "p_business"?: string,"p_from": string,"p_to": string,"ws": string }; Returns: {
               "business_id": string,"expense_cents": number,"income_cents": number,"orders_count": number
+            }[]
+                           },
+"stock_idle":
+{ Args: { "p_business"?: string,"ws": string }; Returns: {
+              "business_id": string,"entered_on": string,"item_key": string,"kind": string,"last_out_on": string,"name": string,"product_cost_cents": number,"quantity": number,"unit_cost_cents": number,"variant": string
             }[]
                            },
 "sync_web_payment":

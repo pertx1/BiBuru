@@ -93,6 +93,8 @@ export const WIDGETS: WidgetMeta[] = [
     [business(), { key: "show", label: "Mostrar", kind: "choice", options: [{ value: "pending", label: "Pendientes" }, { value: "latest", label: "Últimos" }] }], { show: "pending" }),
   w("pending-receivables", "negocios", "Pendiente de cobro", "Cuánto te deben, en cuántos pedidos y quién (de un negocio o de todos).", "number", ["m", "s", "l"], [business()]),
   w("stock-missing", "negocios", "Stock que falta", "Lo que hay que reponer: pedidos pendientes sin cubrir o por debajo del mínimo.", "list", ["m", "s", "l"], [business()]),
+  w("stock-dead", "negocios", "Stock parado", "Dinero inmovilizado en lo que no sale desde hace 30, 60 o 90 días, con los 3 peores.", "list", ["m", "s"],
+    [business(), { key: "days", label: "Sin salir desde hace", kind: "choice", options: [{ value: "30", label: "30 días" }, { value: "60", label: "60 días" }, { value: "90", label: "90 días" }] }], { days: "60" }),
   w("sales-monthly", "negocios", "Ventas por mes", "Ingresos, gastos y beneficio mes a mes.", "bars", ["l", "m"],
     [business(), { key: "months", label: "Meses", kind: "choice", options: [{ value: "6", label: "Desde el principio (mín. 6 meses)" }, { value: "12", label: "12 meses" }] }], { months: "6" }),
   w("orders-status", "negocios", "Pedidos por estado", "Cuántos pedidos hay en cada estado; un toque abre la lista filtrada.", "number", ["m", "l", "s"], [business()]),
@@ -128,6 +130,7 @@ export const WIDGETS: WidgetMeta[] = [
   w("social-followers", "redes", "Seguidores", "Seguidores de tus cuentas de Instagram y TikTok y su cambio en 7 días (de todas o de un negocio).", "list", ["m", "s", "l"], [business()]),
   w("social-best", "redes", "Mejor publicación de la semana", "La publicación con más interacciones de los últimos 7 días.", "text", ["m", "l"]),
   w("social-upcoming", "redes", "Próximas publicaciones", "Lo que tienes programado en Instagram y TikTok.", "list", ["m", "l", "s"]),
+  w("content-buffer", "redes", "Colchón de contenido", "Cuántos de los próximos días tienes contenido listo, los huecos y crear en el primero. Respeta tus días de descanso.", "number", ["m", "s"], [business()]),
   w("ai-ask", "ia", "Preguntar al asistente", "Escribe una pregunta y se abre el chat con la respuesta.", "input", ["m", "l"]),
   w("ai-brief", "ia", "Resumen del día", "La IA resume tu día una vez por la mañana (se guarda para no gastar de más).", "text", ["m", "l"]),
   w("ai-usage", "ia", "Consumo de IA", "Gasto de IA del mes frente a tu presupuesto.", "ring", ["s", "m"]),
@@ -239,7 +242,7 @@ export function newInstance(type: string, id: string): WidgetInstance | null {
 /** Widgets que se pueden poner en el Resumen de un negocio (allí el negocio va fijo: no se elige en los ajustes). */
 export const BUSINESS_WIDGETS: ReadonlySet<string> = new Set([
   "finance-summary", "profit", "sales", "sales-monthly", "expenses-category", "orders", "orders-status", "pending-receivables", "top-products",
-  "stock-missing", "stock-summary", "print-bag", "invoices-latest", "antola-rules", "social-followers", "tasks-business", "goals-active",
+  "stock-missing", "stock-summary", "stock-dead", "print-bag", "invoices-latest", "antola-rules", "social-followers", "tasks-business", "goals-active",
 ]);
 
 /** Disposición por defecto del Resumen de un negocio (Bolsa imprenta y Reglas Antola solo con el módulo de producción). */

@@ -130,6 +130,16 @@ export function ReviewView({ data: d, id, reviewedAt, aiSummary, aiConfigured, h
         </Card>
       )}
 
+      {!daily && d.content && (
+        <Card title="Contenido" action={<More href="/redes?vista=contenido" />}>
+          <p className="text-sm">
+            Publicaste {d.content.published} de {d.content.days - d.content.rest} {d.content.days - d.content.rest === 1 ? "día" : "días"}
+            {d.content.gaps > 0 ? <span className="text-muted"> · {d.content.gaps} sin publicar</span> : <span className="text-good"> · sin huecos</span>}
+          </p>
+          {d.content.rest > 0 && <p className="mt-1 text-xs text-muted">{d.content.rest} {d.content.rest === 1 ? "día" : "días"} de descanso: no cuentan como hueco.</p>}
+        </Card>
+      )}
+
       {!daily && d.goals && d.goals.length > 0 && (
         <Card title="Objetivos" action={<More href="/objetivos" />}>
           <ul className="flex flex-col gap-2.5">

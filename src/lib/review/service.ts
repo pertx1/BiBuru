@@ -30,7 +30,7 @@ export async function currentReview(kind: ReviewKind, business: string | null): 
   const { supabase, workspaceId, userId, timezone } = await getContext();
   const today = nowLocal(new Date(), timezone).date;
   const period = reviewPeriod(kind, today);
-  const data = await buildReviewData({ supabase, workspaceId, userId }, period, today, business, { goals: () => goalsFor(business) });
+  const data = await buildReviewData({ supabase, workspaceId, userId }, period, today, business, { goals: () => goalsFor(business), timeZone: timezone });
   const { data: existing } = await supabase.from("reviews").select(COLS).eq("workspace_id", workspaceId).eq("user_id", userId).eq("kind", kind).eq("period_start", period.start).maybeSingle();
   if (business) return { row: existing, data: { ...data, priorities: existing?.priorities ?? [] } };
   if (!existing) {
@@ -88,6 +88,7 @@ export async function summarizeReview(id: string): Promise<{ ok: true; text: str
     `Tareas: ${d.tasks.today.length} hoy, ${d.tasks.overdue.length} atrasadas, ${d.tasks.noDateTotal} sin fecha, ${d.tasks.done} hechas, ${d.tasks.open} pendientes.`,
     `Stock por pedir: ${d.stock.length}.`,
     d.social ? `Redes: ${d.social.gained >= 0 ? "+" : ""}${d.social.gained} seguidores.` : "",
+    d.content ? `Contenido: publicaste ${d.content.published} de ${d.content.days - d.content.rest} días (${d.content.rest} de descanso no cuentan).` : "",
     d.goals?.length ? `Objetivos: ${d.goals.map((g) => `${g.title} ${g.pct} %`).join("; ")}.` : "",
   ].filter(Boolean).join("\n");
   try {
@@ -125,7 +126,7 @@ export async function runReviewCron(admin: AdminClient, send: Sender | null, now
         const { data: existing } = await admin.from("reviews").select("id, data, notified_at").eq("workspace_id", p.default_workspace_id).eq("user_id", p.user_id).eq("kind", kind).eq("period_start", period.start).maybeSingle();
         let row = existing;
         if (!row) {
-          const data = await buildReviewData({ supabase: admin, workspaceId: p.default_workspace_id, userId: p.user_id }, period, local.date, null);
+          const data = await buildReviewData({ supabase: admin, workspaceId: p.default_workspace_id, userId: p.user_id }, period, local.date, null, { timeZone: p.timezone });
           const { data: inserted, error: e } = await admin.from("reviews").upsert({ workspace_id: p.default_workspace_id, user_id: p.user_id, kind, period_start: period.start, period_end: period.end, data: data as unknown as { [key: string]: Json } },
             { onConflict: "workspace_id,user_id,kind,period_start", ignoreDuplicates: true }).select("id, data, notified_at");
           if (e) { console.error("[review] cron crear", e.message); continue; }

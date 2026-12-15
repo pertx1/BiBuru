@@ -46,6 +46,23 @@ export async function setStockMin(input: { businessId: string; key: string; min:
   return { ok: true };
 }
 
+/** Coste por unidad de un artículo (céntimos; null = «sin coste»). Sirve para el valor inmovilizado de «Sin moverse». */
+export async function setStockCost(input: { businessId: string; key: string; costCents: number | null }): Promise<ActionResult> {
+  const p = z.object({ businessId: z.uuid(), key, costCents: z.number().int().min(0).max(10000000).nullable() }).safeParse(input);
+  if (!p.success) return { ok: false, error: "Coste no válido" };
+  const { supabase, workspaceId } = await getContext();
+  const [type, a, b] = p.data.key.split("|");
+  const base = { workspace_id: workspaceId, business_id: p.data.businessId };
+  const patch = { unit_cost_cents: p.data.costCents };
+  const q = type === "tshirt" ? supabase.from("tshirt_stocks").update(patch).match({ ...base, model: a, size: b })
+    : type === "dtf" ? supabase.from("dtf_stocks").update(patch).match({ ...base, name: a, variant: b })
+    : supabase.from("stock_items").update(patch).match({ ...base, id: a });
+  const { error } = await q;
+  if (error) return { ok: false, error: "No se pudo guardar el coste" };
+  refresh();
+  return { ok: true };
+}
+
 const itemSchema = z.object({
   id: z.uuid().optional(), businessId: z.uuid(), name: z.string().trim().min(1, "Pon un nombre").max(80), variant: z.string().trim().max(60).default(""),
   productId: z.uuid().nullable().optional(), matchColor: z.string().trim().max(40).optional(), matchSize: z.string().trim().max(20).optional(),

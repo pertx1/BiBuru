@@ -1,5 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { contentForReview } from "@/lib/content/rest";
+import { addDays } from "@/lib/dates";
 import { eventOccurrences } from "@/lib/notifications/planning";
 import type { Database } from "@/lib/supabase/database.types";
 import type { ReviewKind, ReviewPeriod } from "./period";
@@ -26,6 +28,8 @@ export type ReviewData = {
   stock: { title: string; businessId: string | null; taskId: string }[];
   social: { gained: number; accounts: { username: string; platform: string; now: number | null; gained: number | null }[]; best: { caption: string; permalink: string | null; interactions: number } | null } | null;
   goals: GoalRef[] | null;
+  /** Contenido de redes (semanal y mensual): días con publicación, huecos y descanso. Los días de descanso nunca son hueco. Opcional: revisiones antiguas no lo tienen. */
+  content?: { published: number; gaps: number; rest: number; days: number } | null;
   priorities: string[];
 };
 
@@ -40,7 +44,7 @@ async function totals(db: Db, from: string, to: string, business: string | null)
 
 const orderLabel = (o: { customer: string | null; order_number: string | null }) => o.customer ?? (o.order_number ? `Pedido ${o.order_number}` : "Sin cliente");
 
-export async function buildReviewData(db: Db, p: ReviewPeriod, today: string, business: string | null, extras: { goals?: () => Promise<GoalRef[]> } = {}): Promise<ReviewData> {
+export async function buildReviewData(db: Db, p: ReviewPeriod, today: string, business: string | null, extras: { goals?: () => Promise<GoalRef[]>; timeZone?: string } = {}): Promise<ReviewData> {
   const { supabase, workspaceId } = db;
   const k = p.kind;
   const biz = <Q extends { eq: (c: string, v: string) => Q }>(q: Q, col = "business_id") => (business ? q.eq(col, business) : q);
@@ -115,6 +119,12 @@ export async function buildReviewData(db: Db, p: ReviewPeriod, today: string, bu
 
   const goals = k !== "diaria" && extras.goals ? await extras.goals().catch(() => null) : null;
 
+  // --------------------------------------------------------------- contenido (semanal y mensual): hasta ayer como mucho
+  const contentTo = p.end < today ? p.end : addDays(today, -1);
+  const content = k !== "diaria" && contentTo >= p.start
+    ? await contentForReview(supabase, { workspaceId, userId: db.userId, from: p.start, to: contentTo, business, timeZone: extras.timeZone ?? "Europe/Madrid" }).catch(() => null)
+    : null;
+
   return {
     v: 1, kind: k, start: p.start, end: p.end, business, generatedAt: new Date().toISOString(),
     money, monthToDate: mtd,
@@ -134,7 +144,7 @@ export async function buildReviewData(db: Db, p: ReviewPeriod, today: string, bu
     },
     events,
     stock: (stockTasks ?? []).map((t) => ({ title: t.title, businessId: t.business_id, taskId: t.id })),
-    social, goals, priorities: [],
+    social, goals, content, priorities: [],
   };
 }
 

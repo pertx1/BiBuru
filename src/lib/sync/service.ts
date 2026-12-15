@@ -9,6 +9,7 @@ import { isStale, socialAlerts } from "@/lib/social/stats";
 import { ttProfile, ttVideos, TtError } from "@/lib/social/tiktok";
 import "@/lib/social/tiktok-service"; // registra el token de TikTok en el servicio común
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
+import { restingNow } from "@/lib/content/rest";
 
 /**
  * Actualización automática, todo de una: por cada cuenta, seguidores y datos de sus publicaciones. La lanza el cron cada hora (dentro del de Redes), «Actualizar todo» y abrir Redes si los datos
@@ -58,6 +59,7 @@ async function alertsFor(admin: AdminClient, acc: Row, followers: number | null,
   const { data: p } = await admin.from("profiles").select("social_alerts_enabled, timezone, quiet_hours_start, quiet_hours_end").eq("user_id", acc.user_id).maybeSingle();
   if (!p?.social_alerts_enabled) return;
   if (inQuietHours(nowLocal(now, p.timezone).time, String(p.quiet_hours_start).slice(0, 5), String(p.quiet_hours_end).slice(0, 5))) return;
+  if ((await restingNow(admin, acc.user_id, now)).resting) return; // modo descanso: sin avisos de redes
   const yesterday = addDays(nowLocal(now, p.timezone).date, -1);
   const [{ data: day }, { data: media }] = await Promise.all([
     admin.from("social_daily").select("followers").eq("account_id", acc.id).lte("day", yesterday).not("followers", "is", null).order("day", { ascending: false }).limit(1).maybeSingle(),

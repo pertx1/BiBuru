@@ -5,6 +5,7 @@ import type { AdminClient } from "@/lib/supabase/admin";
 import { captionFor, nextRetry } from "./stats";
 import { registerSocialHooks, SOCIAL_BUCKET, type FileRow, type PostRow, type SocialAccount, type TargetRow } from "./service";
 import { TtError, ttCreatorInfo, ttInitUpload, ttPrivacy, ttProfile, ttPublishStatus, ttRefresh, ttUpload, ttVideos } from "./tiktok";
+import { restingNow } from "@/lib/content/rest";
 
 const audited = () => process.env.TIKTOK_DIRECT_POST_AUDITED === "1";
 
@@ -76,6 +77,9 @@ async function sendPush(admin: AdminClient, userId: string, t: TargetRow, msg: {
 export async function tiktokTarget(admin: AdminClient, t: TargetRow, acc: SocialAccount, post: PostRow, files: FileRow[], now = new Date()) {
   const save = (patch: Record<string, unknown>) => admin.from("social_post_targets").update(patch as never).eq("id", t.id);
   if (t.mode === "assisted") {
+    // Modo descanso: la asistida es la única que te pide publicar a ti. Se aplaza al final del descanso (sin gastar intento).
+    const rest = await restingNow(admin, post.user_id, now);
+    if (rest.resting) { await save({ next_try_at: (rest.until ?? new Date(now.getTime() + 3600_000)).toISOString(), error: null }); return; }
     const ok = await sendAssistedPush(admin, post.user_id, t, post);
     await save(ok ? { status: "avisada", published_at: now.toISOString(), error: null } : { attempts: t.attempts + 1, next_try_at: nextRetry(t.attempts, now)?.toISOString() ?? null, status: nextRetry(t.attempts, now) ? "pendiente" : "error", error: "No se pudo enviar el aviso al móvil" });
     return;
@@ -99,7 +103,8 @@ export async function tiktokTarget(admin: AdminClient, t: TargetRow, acc: Social
     const st = await ttPublishStatus(token, t.container_id);
     if (st.status === "SEND_TO_USER_INBOX") {
       await save({ status: "enviada", published_at: now.toISOString(), error: null, next_try_at: null });
-      await sendPush(admin, post.user_id, t, { title: "Vídeo en tu bandeja de TikTok", body: `Ábrelo en TikTok y publícalo: ${post.title || post.caption.slice(0, 60) || "tu vídeo"}`, url: "/redes" }).catch(() => false);
+      // En descanso no se avisa (sigue en Redes como «Publícalo en TikTok»).
+      if (!(await restingNow(admin, post.user_id, now)).resting) await sendPush(admin, post.user_id, t, { title: "Vídeo en tu bandeja de TikTok", body: `Ábrelo en TikTok y publícalo: ${post.title || post.caption.slice(0, 60) || "tu vídeo"}`, url: "/redes" }).catch(() => false);
     }
     else if (st.status === "PUBLISH_COMPLETE") await save({ status: t.mode === "draft" ? "enviada" : "publicada", external_id: st.postId, published_at: now.toISOString(), error: null, next_try_at: null });
     else if (st.status === "FAILED") throw new TtError(`TikTok no pudo procesar el vídeo${st.reason ? ` (${st.reason})` : ""}`, undefined, false, false);
