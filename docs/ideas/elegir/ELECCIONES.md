@@ -33,4 +33,9 @@ Varias en un mismo pack = mezclar lo mejor de cada una.
 | 25 Ajustes | 1, 2, 3, 4 | pantallas-b/091 selector negocio · 092 perfil · 093 bloques (Noche) · 094 avisos y silencio |
 | 26 Pantallas vacías | todas | pantallas-b/096–100 |
 | 3 Para qué | pendiente: 1 o 4 | |
-| 27–32 Animaciones | pendiente | |
+| 27 Anim. Buru | todas menos 3, 4, 5, 11, 13, 14, 15, 16 | entran animaciones-a/001 respira · 002 parpadea · 006 duerme · 007 mira al dedo · 008 se sorprende · 009 sin conexión · 010 piensa · 012 en el botón Guardar |
+| 28 Anim. Tareas | 2, 4, 6 | animaciones-a/014 deslizar para completar · 016 posponer · animaciones-b/090 borrar con Deshacer |
+| 29 Anim. Cifras | todas | animaciones-a/018–024 · animaciones-b/070, 092, 093, 099 |
+| 30 Anim. Botones y barra | todas menos 26 | animaciones-a/025–040 · animaciones-b/068, 069, 082–088, 094 (fuera: b/089 tirar para actualizar) |
+| 31 Anim. Pedidos y dinero | todas | animaciones-a/041–050 · animaciones-b/095 |
+| 32 Anim. Onboarding | todas menos 24 | animaciones-b/051–058, 062–067, 071–079, 081, 097, 098, 100 (fuera: b/080 confeti) |
