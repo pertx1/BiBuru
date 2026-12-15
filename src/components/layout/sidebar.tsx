@@ -6,10 +6,11 @@ import { Plus, Search } from "lucide-react";
 import { useCapture } from "@/components/capture/capture-provider";
 import { OPEN_SEARCH_EVENT } from "@/components/search/search-palette";
 import { cn } from "@/lib/utils";
-import { isActive, sidebarItems } from "./nav-items";
+import { isActive, rutaSidebarItem, sidebarItems } from "./nav-items";
 
-export function Sidebar({ inboxCount }: { inboxCount: number }) {
+export function Sidebar({ inboxCount, showRuta = false }: { inboxCount: number; showRuta?: boolean }) {
   const pathname = usePathname();
+  const items = showRuta ? [sidebarItems[0], rutaSidebarItem, ...sidebarItems.slice(1)] : sidebarItems;
   const capture = useCapture();
   return (
     <aside className="glass sticky top-3 m-3 hidden h-[calc(100dvh-1.5rem)] w-60 shrink-0 flex-col gap-3 overflow-y-auto rounded-[24px] p-3 text-nav-foreground md:flex">
@@ -31,7 +32,7 @@ export function Sidebar({ inboxCount }: { inboxCount: number }) {
         <kbd className="rounded-md border border-border px-1.5 font-mono text-xs">Ctrl K</kbd>
       </button>
       <nav className="flex flex-col gap-0.5" aria-label="Secciones">
-        {sidebarItems.map(({ href, label, icon: Icon }) => (
+        {items.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}

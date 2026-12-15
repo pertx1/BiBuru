@@ -33,6 +33,8 @@ export const answersSchema = z.object({
   quiet: z.object({ start: hhmm, end: hhmm }).nullable().optional(),
   letter: z.string().trim().max(1000).nullable().optional(),
   pledged: z.boolean().optional(),
+  // Racha (16/12): «Sin rachas, gracias» = false → aviso de racha apagado.
+  streak: z.boolean().optional(),
   // Preguntas del 16/12 (se pueden saltar): edad y por dónde nos conoció.
   ageRange: ageRange.optional(),
   heardFrom: heardFrom.optional(),

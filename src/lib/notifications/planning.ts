@@ -29,7 +29,7 @@ export type Prefs = {
 export type Push = {
   key: string;
   tag?: string; // etiqueta de la notificación si no es la clave (una tarea reemplaza su aviso anterior)
-  kind: "task" | "event" | "digest" | "overdue" | "weekly" | "news" | "savings";
+  kind: "task" | "event" | "digest" | "overdue" | "weekly" | "news" | "savings" | "streak";
   refId?: string;
   title: string;
   body: string;
@@ -208,5 +208,23 @@ export function planSavingsPush(now: Local, s: { enabled: boolean; hasJars: bool
     title: "Aparta la mitad del beneficio del mes a tus huchas",
     body: s.suggested > 0 ? `Te sugiero apartar ${s.text}. Toca para apartarlo.` : "Este mes no hay beneficio que repartir, pero puedes apartar lo que quieras.",
     url: s.suggested > 0 ? `/ahorro?apartar=${s.suggested}` : "/ahorro",
+  };
+}
+
+/**
+ * Racha en peligro: a la hora elegida por la tarde (y hasta 2 h 30 después, sin pasar de medianoche), una vez al día, solo si hay
+ * racha viva y hoy aún no se ha apuntado nada. Clave `streak:<día>`. Las horas de silencio las aplica el cron antes.
+ */
+export function planStreakPush(now: Local, s: { enabled: boolean; time: string; current: number; activeToday: boolean; freezeLeft: boolean }): Push | null {
+  if (!s.enabled || s.current <= 0 || s.activeToday) return null;
+  if (!withinWindow(now, { date: now.date, time: hm(s.time) }, 150)) return null;
+  const days = s.current === 1 ? "1 día" : `${s.current} días`;
+  return {
+    key: `streak:${now.date}`, kind: "streak",
+    title: `Tu racha de ${days} está en peligro`,
+    body: s.freezeLeft
+      ? "Apunta algo hoy: un gasto, una nota o una tarea hecha. Si no, gastas el congelador de la semana."
+      : "Ya gastaste el congelador de esta semana. Apunta algo antes de medianoche, aunque sea una línea.",
+    url: "/ruta",
   };
 }

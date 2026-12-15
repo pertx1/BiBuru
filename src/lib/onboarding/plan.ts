@@ -127,18 +127,19 @@ const hasAny = (m: readonly ModuleId[], ...xs: ModuleId[]) => xs.some((x) => m.i
 
 /**
  * Barra inferior para la cuenta nueva (como mucho 5; «Más» va aparte). Solo secciones que encajan con lo encendido:
+ * Siempre «Ruta» tras Inicio (cuentas nuevas; al dueño no se le toca la barra). Después:
  * tienda → Negocios primero; contenido → Redes y Calendario primero; servicios → Negocios y Calendario. Sin perfil: lo personal.
  */
 export function tabsFor(biz: Biz): SectionKey[] {
-  if (!biz) return ["inicio", "tareas", "calendario", "notas", "ahorro"];
+  if (!biz) return ["inicio", "ruta", "tareas", "calendario", "notas"];
   const m = biz.modules;
   const money = hasAny(m, "sales", "stock", "expenses", "production");
   const pick = (xs: (SectionKey | false)[]) => Array.from(new Set(xs.filter((x): x is SectionKey => x !== false))).slice(0, 5);
   const tail: (SectionKey | false)[] = [m.includes("goals") && "objetivos", "notas"];
   switch (familyOf(biz.kind)) {
-    case "shop": return pick(["inicio", money && "negocios", "tareas", m.includes("social") && "redes", m.includes("content") && "calendario", ...tail]);
-    case "content": return pick(["inicio", m.includes("social") && "redes", m.includes("content") && "calendario", "tareas", money && "negocios", ...tail]);
-    default: return pick(["inicio", money && "negocios", "tareas", "calendario", m.includes("social") && "redes", ...tail]);
+    case "shop": return pick(["inicio", "ruta", money && "negocios", "tareas", m.includes("social") && "redes", m.includes("content") && "calendario", ...tail]);
+    case "content": return pick(["inicio", "ruta", m.includes("social") && "redes", m.includes("content") && "calendario", "tareas", money && "negocios", ...tail]);
+    default: return pick(["inicio", "ruta", money && "negocios", "tareas", "calendario", m.includes("social") && "redes", ...tail]);
   }
 }
 
@@ -152,12 +153,12 @@ const WIDGET_NEEDS: Record<string, (m: readonly ModuleId[]) => boolean> = {
   "goals-active": (m) => m.includes("goals"),
 };
 
-/** Orden de Inicio por familia: lo que más mira cada uno, arriba. */
+/** Orden de Inicio por familia: «Tu ruta» arriba del todo (cuentas nuevas) y luego lo que más mira cada uno. */
 const HOME_BY_FAMILY: Record<KindFamily | "none", string[]> = {
-  shop: ["finance-summary", "orders", "stock-missing", "pending-receivables", "tasks-today", "quick-capture", "profit", "top-products", "social-followers", "goals-active", "tasks-nodate", "agenda-today"],
-  content: ["social-followers", "social-upcoming", "week-glance", "tasks-today", "quick-capture", "notes-recent", "pending-receivables", "social-best", "goals-active", "finance-summary", "tasks-nodate"],
-  services: ["pending-receivables", "tasks-today", "agenda-today", "week-glance", "orders", "finance-summary", "profit", "quick-capture", "goals-active", "tasks-nodate"],
-  none: ["tasks-today", "agenda-today", "quick-capture", "tasks-nodate", "week-glance", "notes-recent", "savings"],
+  shop: ["ruta", "finance-summary", "orders", "stock-missing", "pending-receivables", "tasks-today", "quick-capture", "profit", "top-products", "social-followers", "goals-active", "tasks-nodate", "agenda-today"],
+  content: ["ruta", "social-followers", "social-upcoming", "week-glance", "tasks-today", "quick-capture", "notes-recent", "pending-receivables", "social-best", "goals-active", "finance-summary", "tasks-nodate"],
+  services: ["ruta", "pending-receivables", "tasks-today", "agenda-today", "week-glance", "orders", "finance-summary", "profit", "quick-capture", "goals-active", "tasks-nodate"],
+  none: ["ruta", "tasks-today", "agenda-today", "quick-capture", "tasks-nodate", "week-glance", "notes-recent", "savings"],
 };
 
 /** Disposición de Inicio para la cuenta nueva (todos los widgets existen en el catálogo; ids `onb-N`). */

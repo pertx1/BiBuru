@@ -503,3 +503,11 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
 - Recordar pago no envía nada: abre WhatsApp, Instagram o correo con el texto y apunta la fecha.
 - Descansos por persona (no por espacio): descansa quien descansa. La publicación asistida se aplaza, no se salta.
 - Contador DAC7 descartado por ahora (a petición).
+
+### 16/12 · Ruta, racha real y tarjeta «Mis números»
+- La ruta se elige por el tipo y la etapa del negocio principal, y se puede cambiar. Las misiones van por id: lo hecho en una ruta cuenta en otra.
+- Misiones automáticas por recuentos (`ruta_facts`) que se guardan con su día: no se desmarcan si luego baja el recuento (borrar un gasto no te quita la misión).
+- Racha: un congelador por semana natural, no acumulable. Hoy sin actividad = «en peligro», no rota. Las tareas completadas cuentan para quien las creó (no hay `completed_by`).
+- El dueño no recibe nada automático (ni widget ni pestaña). El aviso de racha nace apagado en cuentas antiguas y encendido en las nuevas.
+- Tarjeta con next/og en el servidor (no canvas): mismo aspecto en todos los móviles. Privacidad por defecto: sin nombre del negocio; opción de ocultar importes.
+- Guías al estilo PERTX: pasos concretos y números sinceros, sin promesas de dinero fácil.

@@ -15,6 +15,7 @@ import { AntolaRulesWidget, InvoicesLatestWidget, OrdersStatusWidget, PrintBagWi
 import { ReviewTodayWidget } from "./widgets/review";
 import { SavingsWidget } from "./widgets/savings";
 import { ContentBufferWidget } from "./widgets/content-buffer";
+import { RutaWidget } from "./widgets/ruta";
 import { SocialBestPostWidget, SocialFollowersWidget, SocialUpcomingWidget } from "./widgets/social";
 import type { WidgetProps } from "./types";
 
@@ -65,6 +66,7 @@ export const WIDGET_COMPONENTS: Record<string, ComponentType<WidgetProps>> = {
   "social-best": SocialBestPostWidget,
   "social-upcoming": SocialUpcomingWidget,
   "content-buffer": ContentBufferWidget,
+  ruta: RutaWidget,
   "sales-monthly": SalesMonthlyWidget,
   "orders-status": OrdersStatusWidget,
   "top-products": TopProductsWidget,

@@ -915,13 +915,13 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "age_range": string | null,"ai_alert_month": string | null,"ai_auto_apply": boolean,"ai_monthly_budget_cents": number,"created_at": string,"daily_digest_enabled": boolean,"daily_digest_time": string,"default_workspace_id": string | null,"display_name": string | null,"event_lead_minutes": number,"heard_from": string | null,"heard_from_other": string | null,"id": string,"inbox_ai_suggest": boolean,"inbox_push_enabled": boolean,"mail_ai_allowed": boolean,"news_enabled": boolean,"news_time": string,"news_weekends": boolean,"onboarded_at": string | null,"onboarding": Json | null,"onboarding_step": string | null,"overdue_alert_enabled": boolean,"overdue_alert_time": string,"quiet_hours_end": string,"quiet_hours_start": string,"review_daily_enabled": boolean,"review_daily_time": string,"review_monthly_enabled": boolean,"review_monthly_time": string,"review_weekly_dow": number,"review_weekly_enabled": boolean,"review_weekly_time": string,"social_alerts_enabled": boolean,"task_lead_minutes": number,"task_reminders_enabled": boolean,"timezone": string,"updated_at": string,"use_cases": (string)[],"user_id": string,"video_long_minutes": number,"weekly_review_dow": number,"weekly_review_enabled": boolean,"weekly_review_time": string
+                    "age_range": string | null,"ai_alert_month": string | null,"ai_auto_apply": boolean,"ai_monthly_budget_cents": number,"created_at": string,"daily_digest_enabled": boolean,"daily_digest_time": string,"default_workspace_id": string | null,"display_name": string | null,"event_lead_minutes": number,"heard_from": string | null,"heard_from_other": string | null,"id": string,"inbox_ai_suggest": boolean,"inbox_push_enabled": boolean,"mail_ai_allowed": boolean,"news_enabled": boolean,"news_time": string,"news_weekends": boolean,"onboarded_at": string | null,"onboarding": Json | null,"onboarding_step": string | null,"overdue_alert_enabled": boolean,"overdue_alert_time": string,"quiet_hours_end": string,"quiet_hours_start": string,"review_daily_enabled": boolean,"review_daily_time": string,"review_monthly_enabled": boolean,"review_monthly_time": string,"review_weekly_dow": number,"review_weekly_enabled": boolean,"review_weekly_time": string,"social_alerts_enabled": boolean,"streak_alert_enabled": boolean,"streak_alert_time": string,"task_lead_minutes": number,"task_reminders_enabled": boolean,"timezone": string,"updated_at": string,"use_cases": (string)[],"user_id": string,"video_long_minutes": number,"weekly_review_dow": number,"weekly_review_enabled": boolean,"weekly_review_time": string
                   }
                   Insert: {
-                    "age_range"?: string | null,"ai_alert_month"?: string | null,"ai_auto_apply"?: boolean,"ai_monthly_budget_cents"?: number,"created_at"?: string,"daily_digest_enabled"?: boolean,"daily_digest_time"?: string,"default_workspace_id"?: string | null,"display_name"?: string | null,"event_lead_minutes"?: number,"heard_from"?: string | null,"heard_from_other"?: string | null,"id"?: string,"inbox_ai_suggest"?: boolean,"inbox_push_enabled"?: boolean,"mail_ai_allowed"?: boolean,"news_enabled"?: boolean,"news_time"?: string,"news_weekends"?: boolean,"onboarded_at"?: string | null,"onboarding"?: Json | null,"onboarding_step"?: string | null,"overdue_alert_enabled"?: boolean,"overdue_alert_time"?: string,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"review_daily_enabled"?: boolean,"review_daily_time"?: string,"review_monthly_enabled"?: boolean,"review_monthly_time"?: string,"review_weekly_dow"?: number,"review_weekly_enabled"?: boolean,"review_weekly_time"?: string,"social_alerts_enabled"?: boolean,"task_lead_minutes"?: number,"task_reminders_enabled"?: boolean,"timezone"?: string,"updated_at"?: string,"use_cases"?: (string)[],"user_id": string,"video_long_minutes"?: number,"weekly_review_dow"?: number,"weekly_review_enabled"?: boolean,"weekly_review_time"?: string
+                    "age_range"?: string | null,"ai_alert_month"?: string | null,"ai_auto_apply"?: boolean,"ai_monthly_budget_cents"?: number,"created_at"?: string,"daily_digest_enabled"?: boolean,"daily_digest_time"?: string,"default_workspace_id"?: string | null,"display_name"?: string | null,"event_lead_minutes"?: number,"heard_from"?: string | null,"heard_from_other"?: string | null,"id"?: string,"inbox_ai_suggest"?: boolean,"inbox_push_enabled"?: boolean,"mail_ai_allowed"?: boolean,"news_enabled"?: boolean,"news_time"?: string,"news_weekends"?: boolean,"onboarded_at"?: string | null,"onboarding"?: Json | null,"onboarding_step"?: string | null,"overdue_alert_enabled"?: boolean,"overdue_alert_time"?: string,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"review_daily_enabled"?: boolean,"review_daily_time"?: string,"review_monthly_enabled"?: boolean,"review_monthly_time"?: string,"review_weekly_dow"?: number,"review_weekly_enabled"?: boolean,"review_weekly_time"?: string,"social_alerts_enabled"?: boolean,"streak_alert_enabled"?: boolean,"streak_alert_time"?: string,"task_lead_minutes"?: number,"task_reminders_enabled"?: boolean,"timezone"?: string,"updated_at"?: string,"use_cases"?: (string)[],"user_id": string,"video_long_minutes"?: number,"weekly_review_dow"?: number,"weekly_review_enabled"?: boolean,"weekly_review_time"?: string
                   }
                   Update: {
-                    "age_range"?: string | null,"ai_alert_month"?: string | null,"ai_auto_apply"?: boolean,"ai_monthly_budget_cents"?: number,"created_at"?: string,"daily_digest_enabled"?: boolean,"daily_digest_time"?: string,"default_workspace_id"?: string | null,"display_name"?: string | null,"event_lead_minutes"?: number,"heard_from"?: string | null,"heard_from_other"?: string | null,"id"?: string,"inbox_ai_suggest"?: boolean,"inbox_push_enabled"?: boolean,"mail_ai_allowed"?: boolean,"news_enabled"?: boolean,"news_time"?: string,"news_weekends"?: boolean,"onboarded_at"?: string | null,"onboarding"?: Json | null,"onboarding_step"?: string | null,"overdue_alert_enabled"?: boolean,"overdue_alert_time"?: string,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"review_daily_enabled"?: boolean,"review_daily_time"?: string,"review_monthly_enabled"?: boolean,"review_monthly_time"?: string,"review_weekly_dow"?: number,"review_weekly_enabled"?: boolean,"review_weekly_time"?: string,"social_alerts_enabled"?: boolean,"task_lead_minutes"?: number,"task_reminders_enabled"?: boolean,"timezone"?: string,"updated_at"?: string,"use_cases"?: (string)[],"user_id"?: string,"video_long_minutes"?: number,"weekly_review_dow"?: number,"weekly_review_enabled"?: boolean,"weekly_review_time"?: string
+                    "age_range"?: string | null,"ai_alert_month"?: string | null,"ai_auto_apply"?: boolean,"ai_monthly_budget_cents"?: number,"created_at"?: string,"daily_digest_enabled"?: boolean,"daily_digest_time"?: string,"default_workspace_id"?: string | null,"display_name"?: string | null,"event_lead_minutes"?: number,"heard_from"?: string | null,"heard_from_other"?: string | null,"id"?: string,"inbox_ai_suggest"?: boolean,"inbox_push_enabled"?: boolean,"mail_ai_allowed"?: boolean,"news_enabled"?: boolean,"news_time"?: string,"news_weekends"?: boolean,"onboarded_at"?: string | null,"onboarding"?: Json | null,"onboarding_step"?: string | null,"overdue_alert_enabled"?: boolean,"overdue_alert_time"?: string,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"review_daily_enabled"?: boolean,"review_daily_time"?: string,"review_monthly_enabled"?: boolean,"review_monthly_time"?: string,"review_weekly_dow"?: number,"review_weekly_enabled"?: boolean,"review_weekly_time"?: string,"social_alerts_enabled"?: boolean,"streak_alert_enabled"?: boolean,"streak_alert_time"?: string,"task_lead_minutes"?: number,"task_reminders_enabled"?: boolean,"timezone"?: string,"updated_at"?: string,"use_cases"?: (string)[],"user_id"?: string,"video_long_minutes"?: number,"weekly_review_dow"?: number,"weekly_review_enabled"?: boolean,"weekly_review_time"?: string
                   }
                   Relationships: [
                     {
@@ -1014,6 +1014,25 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "reviews_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ruta_progress": {
+                  Row: {
+                    "best_streak": number,"created_at": string,"id": string,"missions": NonNullable<Json>,"route_id": string,"started_on": string,"steps": NonNullable<Json>,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "best_streak"?: number,"created_at"?: string,"id"?: string,"missions"?: NonNullable<Json>,"route_id": string,"started_on"?: string,"steps"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "best_streak"?: number,"created_at"?: string,"id"?: string,"missions"?: NonNullable<Json>,"route_id"?: string,"started_on"?: string,"steps"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ruta_progress_workspace_id_fkey"
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"
@@ -1810,6 +1829,14 @@ isOneToOne: false
                            },
 "prefix_tsquery":
 { Args: { "q": string }; Returns: unknown
+                           },
+"ruta_activity_days":
+{ Args: { "p_since": string,"p_tz"?: string,"p_user": string,"ws": string }; Returns: {
+              "day": string
+            }[]
+                           },
+"ruta_facts":
+{ Args: { "ws": string }; Returns: Json
                            },
 "search_all":
 { Args: { "max_rows"?: number,"q": string,"ws": string }; Returns: {

@@ -1,11 +1,14 @@
 import {
-  AtSign, Bookmark, Briefcase, Calendar, CircleCheck, ClipboardList, Ellipsis, FileText, Folder, House, Inbox, MessageSquare, Rss, Settings2, Target, Wallet,
+  AtSign, Bookmark, Briefcase, Calendar, CircleCheck, ClipboardList, Ellipsis, FileText, Folder, House, Inbox, MessageSquare, Route, Rss, Settings2, Target, Wallet,
   type LucideIcon,
 } from "lucide-react";
 
 import { SECTION_BY_KEY, type SectionKey } from "@/lib/home/nav";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
+
+/** «Tu ruta» en la barra lateral: solo cuentas que no son del dueño (al dueño no le cambia nada; la tiene en «Más»). */
+export const rutaSidebarItem: NavItem = { href: "/ruta", label: "Tu ruta", icon: Route };
 
 /** Barra lateral de escritorio. Revisión y Objetivos no van aquí (a petición): siguen en «Más», en la barra inferior si se eligen y en sus widgets. */
 export const sidebarItems: NavItem[] = [
@@ -27,7 +30,7 @@ export const sidebarItems: NavItem[] = [
 /** Iconos geométricos y sobrios (sin dibujos como hucha, megáfono o chispas), a petición. Icono de cada sección (la barra inferior se elige en Ajustes → Navegación, ver `src/lib/home/nav.ts`). */
 export const SECTION_ICONS: Record<SectionKey, LucideIcon> = {
   inicio: House, revision: ClipboardList, tareas: CircleCheck, negocios: Briefcase, proyectos: Folder, calendario: Calendar, objetivos: Target, noticias: Rss, redes: AtSign,
-  notas: FileText, favoritos: Bookmark, bandeja: Inbox, chat: MessageSquare, ajustes: Settings2, ahorro: Wallet,
+  notas: FileText, favoritos: Bookmark, bandeja: Inbox, chat: MessageSquare, ajustes: Settings2, ahorro: Wallet, ruta: Route,
 };
 
 /** Pestañas de la barra inferior: las elegidas + «Más» siempre al final. */

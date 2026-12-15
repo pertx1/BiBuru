@@ -71,6 +71,7 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
   });
   const [letter, setLetter] = useState("");
   const [pledged, setPledged] = useState(false);
+  const [streakOn, setStreakOn] = useState(true);
   const [created, setCreated] = useState<string[]>([]);
 
   const goalSpec = useMemo(() => goalFor(modules), [modules]);
@@ -210,7 +211,7 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
 
         {step === "promise" && (
           <PromiseStep nick={nick} bizName={biz} hasSales={modules.includes("sales")} goalText={goalTitle} today={initial.today}
-            letter={letter} setLetter={setLetter} onSigned={() => setPledged(true)} onDone={next} />
+            letter={letter} setLetter={setLetter} onSigned={() => setPledged(true)} onStreak={setStreakOn} onDone={next} />
         )}
 
         {step === "build" && (
@@ -219,7 +220,7 @@ export function Onboarding({ initial, allowProduction, vapidPublicKey }: { initi
               name: name.trim(), useCases, stage, statements, digestTime: notify.digestTime,
               business: withBiz ? { name: biz ?? "Mi negocio", kind, color, modules, apparelMode: kind === "custom_apparel" ? apparelMode : null } : null,
               goal: goalSpec ? goal : null, goalNetwork: goalSpec?.type === "followers" ? network : null,
-              alerts: notify.alerts as Record<AlertId, boolean>, quiet: notify.quiet, letter: letter.trim() || null, pledged,
+              alerts: notify.alerts as Record<AlertId, boolean>, quiet: notify.quiet, letter: letter.trim() || null, pledged, streak: streakOn,
               ageRange, heardFrom, heardFromOther: heardFrom === "other" ? heardOther.trim() || null : null,
             })}
             onDone={(items) => { setCreated(items); go("done"); }} />

@@ -9,13 +9,13 @@ import { cn } from "@/lib/utils";
 import { Ghost, Hl, Primary, Screen, Title } from "./ui";
 
 /** Compromiso: el acuerdo firmado (082, firma con luz 063), la racha de la primera semana (083) y la carta al futuro (085). */
-export function PromiseStep({ nick, bizName, hasSales, goalText, today, letter, setLetter, onSigned, onDone }: {
+export function PromiseStep({ nick, bizName, hasSales, goalText, today, letter, setLetter, onSigned, onStreak, onDone }: {
   nick: string; bizName: string | null; hasSales: boolean; goalText: string | null; today: string;
-  letter: string; setLetter: (v: string) => void; onSigned: () => void; onDone: () => void;
+  letter: string; setLetter: (v: string) => void; onSigned: () => void; onStreak: (on: boolean) => void; onDone: () => void;
 }) {
   const [phase, setPhase] = useState<"sign" | "streak" | "letter">("sign");
   if (phase === "sign") return <Contract nick={nick} bizName={bizName} hasSales={hasSales} today={today} onDone={() => { onSigned(); setPhase("streak"); }} />;
-  if (phase === "streak") return <Streak today={today} onDone={() => setPhase("letter")} />;
+  if (phase === "streak") return <Streak today={today} onDone={(on) => { onStreak(on); setPhase("letter"); }} />;
   return <Letter nick={nick} bizName={bizName} goalText={goalText} today={today} letter={letter} setLetter={setLetter} onDone={onDone} />;
 }
 
@@ -98,10 +98,14 @@ function Contract({ nick, bizName, hasSales, today, onDone }: { nick: string; bi
 
 const DAYS = ["L", "M", "X", "J", "V", "S", "D"];
 
-function Streak({ today, onDone }: { today: string; onDone: () => void }) {
+/**
+ * La racha es REAL (src/lib/ruta/streak.ts): terminar la bienvenida hace la primera misión de la Ruta y hoy cuenta como día 1.
+ * «Sin rachas, gracias» apaga el aviso de racha en peligro (la racha se sigue contando en /ruta).
+ */
+function Streak({ today, onDone }: { today: string; onDone: (on: boolean) => void }) {
   const dow = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7;
   return (
-    <Screen footer={<><Primary onClick={onDone}>Me comprometo a no romperla</Primary><Ghost onClick={onDone}>Sin rachas, gracias</Ghost></>}>
+    <Screen footer={<><Primary onClick={() => onDone(true)}>Me comprometo a no romperla</Primary><Ghost onClick={() => onDone(false)}>Sin rachas, gracias</Ghost></>}>
       <div className="relative mx-auto mt-4 h-40 w-32" aria-hidden>
         <svg viewBox="0 0 120 150" className="ob-flame absolute inset-0 size-full drop-shadow-[0_18px_30px_rgb(25_81_252/0.55)]">
           <defs>
@@ -112,7 +116,7 @@ function Streak({ today, onDone }: { today: string; onDone: () => void }) {
         </svg>
         <span className="absolute inset-x-0 bottom-6 text-center font-display text-[3.2rem] leading-none text-white">1</span>
       </div>
-      <div className="mt-4"><Title sub="Tu primera semana: apunta algo cada día, aunque sea una línea. Hoy ya cuenta.">Empieza tu <Hl>racha</Hl></Title></div>
+      <div className="mt-4"><Title sub="Cuenta cada día que apuntes algo (un pedido, un gasto, una nota) o hagas una misión de tu ruta. Hoy ya cuenta. Un día perdido por semana no la rompe.">Empieza tu <Hl>racha</Hl></Title></div>
       <div className="mt-6 flex justify-between rounded-[22px] border border-border bg-surface px-3 py-3">
         {DAYS.map((d, i) => (
           <span key={d} className="flex flex-col items-center gap-1.5 text-xs text-muted">

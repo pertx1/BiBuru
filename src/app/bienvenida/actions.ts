@@ -6,6 +6,8 @@ import { KINDS } from "@/lib/onboarding/catalog";
 import { formatDate, todayISO } from "@/lib/dates";
 import { expenseCategoriesFor, firstSteps, goalFor, letterDate, needsBusiness, uiPrefsFor } from "@/lib/onboarding/plan";
 import { answersSchema, progressSchema } from "@/lib/onboarding/schema";
+import type { Stage } from "@/lib/onboarding/catalog";
+import { routeFor } from "@/lib/ruta/catalog";
 import type { Json } from "@/lib/supabase/database.types";
 
 type Result = { ok: true; created: string[] } | { ok: false; error: string };
@@ -50,7 +52,7 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
   };
   const saved = { stage: a.stage, statements: a.statements, goalNetwork: a.goalNetwork ?? null, pledged: a.pledged === true } as Json;
   let claim = supabase.from("profiles")
-    .update({ onboarding_step: "building", display_name: a.name, use_cases: a.useCases, daily_digest_time: a.digestTime, onboarding: saved, ...about, ...alerts, ...quiet })
+    .update({ onboarding_step: "building", display_name: a.name, use_cases: a.useCases, daily_digest_time: a.digestTime, onboarding: saved, streak_alert_enabled: a.streak !== false, ...about, ...alerts, ...quiet })
     .eq("user_id", userId).is("onboarded_at", null);
   claim = current.onboarding_step === null ? claim.is("onboarding_step", null) : claim.eq("onboarding_step", current.onboarding_step);
   const { data: claimed, error: claimErr } = await claim.select("id");
@@ -121,6 +123,13 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
       });
       if (error) console.error("[onboarding] carta:", error.message); else created.push(`Tu carta, de vuelta el ${formatDate(letterDate(today))}`);
     }
+    // La Ruta: la que encaja con el tipo y la etapa; terminar la bienvenida es su primera misión (hoy cuenta para la racha).
+    const route = routeFor(biz?.kind ?? null, (a.stage ?? null) as Stage | null, !!biz);
+    const { error: rErr } = await supabase.from("ruta_progress").upsert(
+      { workspace_id: workspaceId, user_id: userId, route_id: route, missions: { start: todayISO() }, started_on: todayISO() },
+      { onConflict: "user_id,workspace_id", ignoreDuplicates: true },
+    );
+    if (rErr) console.error("[onboarding] ruta:", rErr.message); else created.push("Tu ruta con la primera misión hecha");
     if (!a.alerts || a.alerts.digest) created.push(`Resumen diario a las ${a.digestTime}`);
 
     const { error: doneErr } = await supabase.from("profiles").update({ onboarding_step: "done", onboarded_at: new Date().toISOString() }).eq("user_id", userId);

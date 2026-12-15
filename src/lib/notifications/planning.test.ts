@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addMinutes, eventOccurrences, inQuietHours, planDailyDigest, planEventReminders, planOverdueAlert, planTaskPushes, planWeeklyReview, type Local, type Prefs,
+  addMinutes, eventOccurrences, inQuietHours, planDailyDigest, planEventReminders, planOverdueAlert, planStreakPush, planTaskPushes, planWeeklyReview, type Local, type Prefs,
 } from "./planning";
 
 const prefs: Prefs = {
@@ -98,5 +98,27 @@ describe("resumen diario, atrasadas y revisión semanal", () => {
     expect(planWeeklyReview(prefs, L("2026-10-06", "10:00"), 2)).toBeNull();                      // martes
     expect(planWeeklyReview(prefs, L("2026-10-05", "10:00"), 0)).toBeNull();
     expect(planWeeklyReview({ ...prefs, weekly_review_dow: 4 }, L("2026-10-09", "10:30"), 1)!.body).toContain("1 objetivo activo");
+  });
+});
+
+describe("racha en peligro", () => {
+  const base = { enabled: true, time: "20:30", current: 5, activeToday: false, freezeLeft: true };
+  it("solo con racha viva, sin nada hoy y en su ventana de la tarde", () => {
+    const n = planStreakPush(L("2026-12-15", "20:40"), base)!;
+    expect(n.key).toBe("streak:2026-12-15");
+    expect(n.title).toBe("Tu racha de 5 días está en peligro");
+    expect(n.body).toContain("congelador");
+    expect(n.url).toBe("/ruta");
+    expect(planStreakPush(L("2026-12-15", "20:29"), base)).toBeNull();
+    expect(planStreakPush(L("2026-12-15", "23:01"), base)).toBeNull(); // pasada la ventana
+    expect(planStreakPush(L("2026-12-16", "00:10"), base)).toBeNull(); // nunca después de medianoche
+    expect(planStreakPush(L("2026-12-15", "21:00"), { ...base, activeToday: true })).toBeNull();
+    expect(planStreakPush(L("2026-12-15", "21:00"), { ...base, current: 0 })).toBeNull();
+    expect(planStreakPush(L("2026-12-15", "21:00"), { ...base, enabled: false })).toBeNull();
+  });
+  it("sin congelador, el texto lo dice; 1 día en singular", () => {
+    const n = planStreakPush(L("2026-12-15", "21:00"), { ...base, current: 1, freezeLeft: false })!;
+    expect(n.title).toBe("Tu racha de 1 día está en peligro");
+    expect(n.body).toContain("Ya gastaste el congelador");
   });
 });

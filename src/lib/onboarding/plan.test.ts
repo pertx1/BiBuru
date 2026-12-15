@@ -175,15 +175,15 @@ describe("onboarding · preguntas y tipos nuevos (16/12)", () => {
     for (const k of KIND_IDS) {
       const t = tabsFor({ kind: k, modules: modulesFor(k) });
       expect(normalizeTabs(t)).toEqual(t);
-      expect(t[0]).toBe("inicio");
+      expect(t.slice(0, 2)).toEqual(["inicio", "ruta"]);
       expect(t).toContain("tareas");
     }
-    expect(tabsFor({ kind: "resale", modules: modulesFor("resale") }).slice(0, 2)).toEqual(["inicio", "negocios"]);
-    expect(tabsFor({ kind: "creator", modules: modulesFor("creator") }).slice(0, 3)).toEqual(["inicio", "redes", "calendario"]);
+    expect(tabsFor({ kind: "resale", modules: modulesFor("resale") }).slice(0, 3)).toEqual(["inicio", "ruta", "negocios"]);
+    expect(tabsFor({ kind: "creator", modules: modulesFor("creator") }).slice(0, 4)).toEqual(["inicio", "ruta", "redes", "calendario"]);
     expect(tabsFor({ kind: "photo_video", modules: modulesFor("photo_video") })).toContain("calendario");
     expect(tabsFor({ kind: "personal_brand", modules: modulesFor("personal_brand") })).not.toContain("negocios");
     expect(tabsFor({ kind: "resale", modules: ["sales", "goals"] })).not.toContain("redes");
-    expect(tabsFor(null)).toEqual(["inicio", "tareas", "calendario", "notas", "ahorro"]);
+    expect(tabsFor(null)).toEqual(["inicio", "ruta", "tareas", "calendario", "notas"]);
   });
 
   it("Inicio: widgets del catálogo, sin repetir y según el tipo", () => {
@@ -195,9 +195,11 @@ describe("onboarding · preguntas y tipos nuevos (16/12)", () => {
       expect(new Set(l.map((w) => w.type)).size).toBe(l.length);
       for (const w of l) expect(WIDGET_BY_TYPE.has(w.type)).toBe(true);
     }
-    expect(types("resale").slice(0, 3)).toEqual(["finance-summary", "orders", "stock-missing"]);
-    expect(types("creator").slice(0, 2)).toEqual(["social-followers", "social-upcoming"]);
-    expect(types("photo_video").slice(0, 2)).toEqual(["pending-receivables", "tasks-today"]);
+    // «Tu ruta» siempre arriba del todo en las cuentas nuevas.
+    for (const k of [...KIND_IDS, null]) expect(types(k)[0]).toBe("ruta");
+    expect(types("resale").slice(1, 4)).toEqual(["finance-summary", "orders", "stock-missing"]);
+    expect(types("creator").slice(1, 3)).toEqual(["social-followers", "social-upcoming"]);
+    expect(types("photo_video").slice(1, 3)).toEqual(["pending-receivables", "tasks-today"]);
     expect(types("photo_video")).toContain("agenda-today");
     // Sin el módulo, no sale su widget.
     expect(types("digital")).not.toContain("stock-missing");

@@ -20,15 +20,15 @@ export function NotificationSettingsForm({ initial }: { initial: NotificationSet
   const [pending, start] = useTransition();
   const set = <K extends keyof NotificationSettings>(k: K, v: NotificationSettings[K]) => { setS((x) => ({ ...x, [k]: v })); setMsg(null); };
   const lead = (v: number) => LEADS.some(([m]) => m === v) ? LEADS : ([...LEADS, [v, `${v} minutos antes`]] as const);
-  const time = (k: "daily_digest_time" | "overdue_alert_time" | "weekly_review_time" | "quiet_hours_start" | "quiet_hours_end") => (
+  const time = (k: "daily_digest_time" | "overdue_alert_time" | "weekly_review_time" | "streak_alert_time" | "quiet_hours_start" | "quiet_hours_end") => (
     <Input type="time" aria-label={k} className="w-32" value={s[k].slice(0, 5)} onChange={(e) => set(k, e.target.value)} required />
   );
-  const check = (k: "daily_digest_enabled" | "overdue_alert_enabled" | "weekly_review_enabled", label: string) => (
+  const check = (k: "daily_digest_enabled" | "overdue_alert_enabled" | "weekly_review_enabled" | "streak_alert_enabled", label: string) => (
     <input type="checkbox" className="size-5" aria-label={label} checked={s[k]} onChange={(e) => set(k, e.target.checked)} />
   );
 
   return (
-    <form className="flex flex-col gap-1" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await saveNotificationSettings({ ...s, daily_digest_time: s.daily_digest_time.slice(0, 5), overdue_alert_time: s.overdue_alert_time.slice(0, 5), weekly_review_time: s.weekly_review_time.slice(0, 5), quiet_hours_start: s.quiet_hours_start.slice(0, 5), quiet_hours_end: s.quiet_hours_end.slice(0, 5) }); setMsg(r.ok ? "Guardado" : r.error); }); }}>
+    <form className="flex flex-col gap-1" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await saveNotificationSettings({ ...s, daily_digest_time: s.daily_digest_time.slice(0, 5), overdue_alert_time: s.overdue_alert_time.slice(0, 5), weekly_review_time: s.weekly_review_time.slice(0, 5), streak_alert_time: s.streak_alert_time.slice(0, 5), quiet_hours_start: s.quiet_hours_start.slice(0, 5), quiet_hours_end: s.quiet_hours_end.slice(0, 5) }); setMsg(r.ok ? "Guardado" : r.error); }); }}>
       <Row label="Avisos de tareas (cada tarea elige cuándo, en su «Recordatorio»)">
         <input type="checkbox" className="size-5" aria-label="Avisos de tareas" checked={s.task_reminders_enabled} onChange={(e) => set("task_reminders_enabled", e.target.checked)} />
       </Row>
@@ -40,6 +40,7 @@ export function NotificationSettingsForm({ initial }: { initial: NotificationSet
       <Row label="Revisión semanal de objetivos (solo si apagas la Revisión semanal, que ya los incluye)">{check("weekly_review_enabled", "Revisión semanal")}
         <Select aria-label="Día de la revisión" value={s.weekly_review_dow} onChange={(e) => set("weekly_review_dow", Number(e.target.value))} className="w-40 sm:w-32">{DAYS.map((n, i) => <option key={n} value={i}>{n}</option>)}</Select>{time("weekly_review_time")}
       </Row>
+      <Row label="Racha en peligro (si hoy aún no has apuntado nada)">{check("streak_alert_enabled", "Aviso de racha")}{time("streak_alert_time")}</Row>
       <Row label="Horas de silencio">{time("quiet_hours_start")}<span className="text-muted">a</span>{time("quiet_hours_end")}</Row>
       <p className="text-xs text-muted">En horas de silencio no se envía nada; lo que caiga en ese tramo llega al terminar si sigue siendo útil.</p>
       <div className="mt-2 flex items-center gap-3"><Button type="submit" disabled={pending}>{pending ? "Guardando…" : "Guardar"}</Button>{msg && <span role="status" className="text-sm text-muted">{msg}</span>}</div>

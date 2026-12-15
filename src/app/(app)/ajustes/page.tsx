@@ -136,6 +136,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
                 task_reminders_enabled: p.task_reminders_enabled, event_lead_minutes: p.event_lead_minutes, quiet_hours_start: p.quiet_hours_start, quiet_hours_end: p.quiet_hours_end,
                 daily_digest_enabled: p.daily_digest_enabled, daily_digest_time: p.daily_digest_time, overdue_alert_enabled: p.overdue_alert_enabled, overdue_alert_time: p.overdue_alert_time,
                 weekly_review_enabled: p.weekly_review_enabled, weekly_review_dow: p.weekly_review_dow, weekly_review_time: p.weekly_review_time,
+                streak_alert_enabled: p.streak_alert_enabled, streak_alert_time: p.streak_alert_time,
               }} />
             </Section>
           )}

@@ -3,7 +3,7 @@
  * El botón + de captura en el centro es opcional (`show_capture_button`, apagado por defecto); con él caben 4 secciones.
  * Se guarda en `user_ui_prefs.mobile_tabs` (null = por defecto).
  */
-export type SectionKey = "inicio" | "revision" | "tareas" | "negocios" | "proyectos" | "calendario" | "objetivos" | "noticias" | "redes" | "notas" | "favoritos" | "bandeja" | "chat" | "ajustes" | "ahorro";
+export type SectionKey = "inicio" | "revision" | "tareas" | "negocios" | "proyectos" | "calendario" | "objetivos" | "noticias" | "redes" | "notas" | "favoritos" | "bandeja" | "chat" | "ajustes" | "ahorro" | "ruta";
 
 export const SECTIONS: { key: SectionKey; href: string; label: string; long: string }[] = [
   { key: "inicio", href: "/", label: "Inicio", long: "Inicio" },
@@ -16,6 +16,7 @@ export const SECTIONS: { key: SectionKey; href: string; label: string; long: str
   { key: "noticias", href: "/noticias", label: "Noticias", long: "Noticias" },
   { key: "redes", href: "/redes", label: "Redes", long: "Redes (Instagram y TikTok)" },
   { key: "ahorro", href: "/ahorro", label: "Ahorro", long: "Ahorro (caja personal y huchas)" },
+  { key: "ruta", href: "/ruta", label: "Ruta", long: "Tu ruta (misiones y racha)" },
   { key: "notas", href: "/notas", label: "Notas", long: "Notas" },
   { key: "favoritos", href: "/favoritos", label: "Favoritos", long: "Favoritos" },
   { key: "bandeja", href: "/bandeja", label: "Bandeja", long: "Bandeja de entrada" },

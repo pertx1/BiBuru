@@ -379,3 +379,20 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - `src/lib/content/buffer.ts` (puro, días de pared): cuentan programada/publicando/publicada y borradores con fecha; objetivo en `user_ui_prefs.content_buffer_days` (7).
   Bloque en RedesView y widget `content-buffer`; «Crear para el …» = `createDraft({ day })` (borrador a las 12:00).
 - `rest_periods` por persona (RLS `user_id`). En descanso: no hay huecos, sin alertas de redes (`restingNow`), la asistida de TikTok se aplaza a `restEnd` y la Revisión cuenta el descanso aparte. Lo programado sale igual.
+
+## Ruta y racha (16/12)
+- `/ruta`: camino por etapas según el negocio principal (primer negocio no archivado ni general). Datos puros en `src/lib/ruta/` (sin zod):
+  `catalog.ts` (5 rutas: primera-venta, primer-cliente, mil-seguidores, numeros-claros, organizate; `routeFor(kind, stage, hasBusiness)`),
+  `missions.ts` (cada misión: por qué, pantalla `href` con `{biz}`, comprobación automática opcional y guía de 3–6 pasos + 2–3 consejos Truco/Error típico/Números reales; `variants` por tipo o familia),
+  `progress.ts` (vista y `syncAuto`). Detalle con pasos marcables en `/ruta/[mision]`.
+- `ruta_progress` (por persona + espacio, RLS `user_id`): ruta elegida, `missions` (id → día hecho) y `steps` (id → pasos marcados), `best_streak`. El progreso va por misión, así que se comparte entre rutas.
+- Comprobación automática con `ruta_facts(ws)` (recuentos, security invoker). Una misión detectada se guarda con su día y ya no se desmarca sola.
+- Racha real (`streak.ts`, pura, días de pared): cuenta un día si la persona apunta algo (pedido, gasto, nota, captura, publicación, tarea completada; `ruta_activity_days`) o completa una misión.
+  Un congelador por semana (lunes–domingo) tapa el primer día perdido; un segundo fallo la rompe. Hoy sin actividad no la rompe todavía.
+- Aviso «Racha en peligro» (`planStreakPush`, clave `streak:<día>`, `/api/cron/reminders`): a `profiles.streak_alert_time` (20:30), ventana de 2,5 h sin pasar de medianoche, respeta horas de silencio.
+  Solo a quien tiene `ruta_progress`. `streak_alert_enabled`: false en cuentas antiguas, true en las nuevas (el onboarding guarda «Sin rachas» = false). Ajustes → Avisos.
+- Dueño: nada automático. Widget `ruta` fuera de `DEFAULT_LAYOUT`/`SEED_WIDGETS`; en la barra lateral solo para cuentas que no son del dueño; siempre en «Más».
+  Cuentas nuevas: `tabsFor` pone Ruta segunda y `homeLayoutFor` la pone arriba; `finishOnboarding` crea la ruta con «start» hecha.
+- Tarjeta «Mis números» (`/api/ruta/tarjeta`, next/og): 1080×1920 o 1080×1350, mes actual (mismos días del anterior) o pasado, cifras de `stats_totals`, racha.
+  Por defecto oculta el nombre del negocio; «Ocultar importes» deja solo % y racha. Fuentes TTF estáticas y Buru en PNG en `assets/ruta/` (Satori no lee woff2 variables).
+  Botón «Compartir mis números» en `/ruta` y Estadísticas (Web Share con archivo; si no, descarga). Muestras: `npx tsx scripts/demo/ruta-cards.tsx <carpeta>`.

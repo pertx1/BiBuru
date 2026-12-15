@@ -65,6 +65,7 @@ const settingsSchema = z.object({
   daily_digest_enabled: z.boolean(), daily_digest_time: hhmm,
   overdue_alert_enabled: z.boolean(), overdue_alert_time: hhmm,
   weekly_review_enabled: z.boolean(), weekly_review_dow: z.number().int().min(0).max(6), weekly_review_time: hhmm,
+  streak_alert_enabled: z.boolean(), streak_alert_time: hhmm,
 });
 export type NotificationSettings = z.infer<typeof settingsSchema>;
 

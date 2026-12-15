@@ -3,15 +3,17 @@ import { addDays, nowLocal } from "@/lib/dates";
 import { rollAllRecurring } from "@/lib/tasks/service";
 import type { AdminClient } from "@/lib/supabase/admin";
 import {
-  eventOccurrences, inQuietHours, planDailyDigest, planNewsPush, planEventReminders, planOverdueAlert, planSavingsPush, planTaskPushes, planWeeklyReview, type Prefs, type Push,
+  eventOccurrences, inQuietHours, planDailyDigest, planNewsPush, planEventReminders, planOverdueAlert, planSavingsPush, planStreakPush, planTaskPushes, planWeeklyReview, type Prefs, type Push,
 } from "./planning";
 import type { PushPayload, PushSub, Sender } from "./push";
 import { monthSuggestion } from "@/lib/savings/service";
+import { normalizeDone } from "@/lib/ruta/progress";
+import { loadStreak } from "@/lib/ruta/service";
 import { notificationText, type DigestContent, type DigestStatus } from "@/lib/news/digest";
 
 export type CronSummary = { users: number; sent: number; failed: number; quiet: number; removedSubscriptions: number };
 
-type Profile = Prefs & { user_id: string; default_workspace_id: string | null; timezone: string };
+type Profile = Prefs & { user_id: string; default_workspace_id: string | null; timezone: string; streak_alert_enabled?: boolean; streak_alert_time?: string };
 
 /**
  * Se ejecuta cada minuto (Supabase Cron → /api/cron/reminders). Idempotente: cada aviso se «reclama» en
@@ -106,6 +108,17 @@ export async function runReminders(admin: AdminClient, send: Sender, now: Date =
       if (pf.data?.monthly_reminder !== false && (jars.count ?? 0) > 0) {
         const m = await monthSuggestion({ db: admin, workspaceId: ws, today: local.date }).catch(() => ({ suggested: 0, text: "" }));
         const n = planSavingsPush(local, { enabled: true, hasJars: true, suggested: m.suggested, text: m.text });
+        if (n) pushes.push(n);
+      }
+    }
+
+    // Racha en peligro: solo en su ventana de la tarde y a quien tiene una ruta empezada (las cuentas de antes lo tienen apagado).
+    const streakProbe = planStreakPush(local, { enabled: p.streak_alert_enabled === true, time: p.streak_alert_time ?? "20:30", current: 1, activeToday: false, freezeLeft: true });
+    if (streakProbe) {
+      const { data: rp } = await admin.from("ruta_progress").select("missions").eq("user_id", p.user_id).eq("workspace_id", ws).maybeSingle();
+      if (rp) {
+        const st = await loadStreak({ db: admin, workspaceId: ws, userId: p.user_id, timezone: p.timezone }, local.date, normalizeDone(rp.missions)).catch(() => null);
+        const n = st && planStreakPush(local, { enabled: true, time: p.streak_alert_time ?? "20:30", current: st.current, activeToday: st.activeToday, freezeLeft: st.freezeLeft });
         if (n) pushes.push(n);
       }
     }
