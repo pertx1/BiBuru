@@ -13,8 +13,6 @@ import type { Payment } from "@/lib/orders/data";
 import type { Contact } from "@/lib/orders/reminder";
 import { cn } from "@/lib/utils";
 import { RemindPaymentButton } from "./remind-payment";
-import { Ring } from "./ring";
-import { splitEuros } from "./tone";
 
 type OrderLite = {
   id: string; status: string; payment_reviewed: boolean; total_cents: number; paid_cents: number; order_payments?: Payment[];
@@ -100,26 +98,17 @@ export function OrderPayments({ order, today, business = null, contact = null }:
   const st = payStatus(order);
   const left = Math.max(order.total_cents - order.paid_cents, 0);
   const due = st === "cancelled" || st === "unreviewed" ? 0 : left;
-  const [eur, cents] = splitEuros(formatEUR(st === "cancelled" ? 0 : left));
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4" aria-label="Cobros">
-      <div className="flex items-center gap-4">
-        <Ring size={112} stroke={11} empty={st === "paid" ? "var(--good)" : undefined} label={`Cobrado ${formatEUR(order.paid_cents)}, falta ${formatEUR(due)}`}
-          segments={st === "paid" ? [] : [{ value: order.paid_cents, color: "#5ac8fa" }, { value: due, color: "#ff6b81" }]}>
-          {st === "paid" ? <CircleCheck className="size-8 text-good" aria-hidden />
-            : <><span className="font-display text-xl font-semibold leading-none tabular-nums tracking-[-0.03em]">{eur}<span className="text-sm">{cents}</span></span><span className="text-[11px] text-muted">{st === "unreviewed" ? "sin revisar" : "falta"}</span></>}
-        </Ring>
-        <div className="min-w-0 flex-1">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">Cobros</h3>
-            <span key={st} className={cn("ped-flip rounded-full px-2.5 py-0.5 text-xs font-semibold", PAY_CLASS[st])}>{PAY_LABEL[st]}</span>
-          </div>
-          <dl className="flex flex-col gap-1 text-sm">
-            <div className="flex items-center justify-between gap-2"><dt className="flex items-center gap-1.5 text-muted"><span className="size-2 rounded-full bg-[#5ac8fa]" aria-hidden />Cobrado</dt><dd className="num font-semibold">{formatEUR(order.paid_cents)}</dd></div>
-            <div className="flex items-center justify-between gap-2"><dt className="flex items-center gap-1.5 text-muted"><span className="size-2 rounded-full bg-[#ff6b81]" aria-hidden />Pendiente</dt><dd className={cn("num font-semibold", left > 0 && st !== "unreviewed" && "text-bad")}>{formatEUR(st === "cancelled" ? 0 : left)}</dd></div>
-          </dl>
-        </div>
+      {/* Como el ticket de pedidos-v2/007: estado de pago y las dos cifras en una fila; el botón de abajo dice cuánto falta. */}
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">Cobros</h3>
+        <span key={st} className={cn("ped-flip rounded-full px-2.5 py-0.5 text-xs font-semibold", PAY_CLASS[st])}>{PAY_LABEL[st]}</span>
       </div>
+      <dl className="grid grid-cols-2 gap-2 text-sm">
+        <div><dt className="text-xs text-muted">Cobrado</dt><dd className="num text-base font-semibold text-good">{formatEUR(order.paid_cents)}</dd></div>
+        <div><dt className="text-xs text-muted">{st === "unreviewed" ? "Sin revisar" : "Pendiente"}</dt><dd className={cn("num text-base font-semibold", due > 0 && "text-bad")}>{formatEUR(st === "cancelled" ? 0 : left)}</dd></div>
+      </dl>
       {(st === "pending" || st === "partial") && left > 0 && order.order_date && (
         <RemindPaymentButton customer={order.customer ?? null} businessName={business?.name} paymentNote={business?.paymentNote}
           orders={[{ id: order.id, order_number: order.order_number ?? null, order_date: order.order_date, due_cents: left,

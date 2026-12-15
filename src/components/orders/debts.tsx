@@ -22,21 +22,19 @@ const days = (n: number) => (n === 0 ? "hoy" : n === 1 ? "hace 1 día" : `hace $
 
 export const AGING_TONE: Record<AgingBucket, string> = { "0-7": "#5c9bff", "8-30": "#f5b335", "30+": "#ff6b81" };
 
-/** Bloque «Me deben» (pedidos-v2/016 en pequeño): total pendiente con su anillo por antigüedad, nº de pedidos y la deuda más vieja. */
-export function OwedSummary({ totalCents, count, oldestDays, href, active, aging }: { totalCents: number; count: number; oldestDays: number; href: string; active: boolean; aging?: Record<AgingBucket, number> }) {
-  const [eur, cents] = splitEuros(formatEUR(totalCents));
+/**
+ * Fila «Me deben» sobre la lista: el total pendiente, nº de pedidos y la deuda más vieja; lleva a «Quién me debe»
+ * (donde está el anillo por antigüedad, pedidos-v2/016). Una sola línea para no competir con la cabecera de pedidos.
+ */
+export function OwedSummary({ totalCents, count, oldestDays, href }: { totalCents: number; count: number; oldestDays: number; href: string }) {
   return (
-    <Link href={href} scroll={false} className="ped-rise flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition-transform hover:bg-surface-2 active:scale-[0.99]" aria-current={active ? "page" : undefined}>
-      <Ring size={56} stroke={7} empty={totalCents === 0 ? "var(--good)" : undefined}
-        segments={aging ? (Object.keys(AGING_TONE) as AgingBucket[]).map((b) => ({ value: aging[b], color: AGING_TONE[b] })) : [{ value: totalCents, color: AGING_TONE["30+"] }]}>
-        {totalCents === 0 ? <Check className="size-5 text-good" aria-hidden /> : <Wallet className="size-5 text-muted" aria-hidden />}
-      </Ring>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-muted">Me deben</p>
-        <p className={`font-display text-3xl font-semibold leading-tight tabular-nums tracking-[-0.035em] ${totalCents > 0 ? "text-bad" : ""}`}>{eur}<span className="text-xl">{cents}</span></p>
-        <p className="text-xs text-muted">{count === 0 ? "Nada pendiente de cobro" : `${count} ${count === 1 ? "pedido" : "pedidos"} · la más antigua de ${days(oldestDays)}`}</p>
-      </div>
-      <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--accent-text)]">{active ? "Ver pedidos" : <>Quién <span className="hidden sm:inline">me debe</span></>}<ChevronRight className="size-4" aria-hidden /></span>
+    <Link href={href} scroll={false} className="flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-2 transition-colors hover:bg-surface-2">
+      {totalCents === 0 ? <Check className="size-5 shrink-0 text-good" aria-hidden /> : <Wallet className="size-5 shrink-0 text-muted" aria-hidden />}
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium">Me deben <span className={`num font-semibold ${totalCents > 0 ? "text-bad" : "text-good"}`}>{formatEUR(totalCents)}</span></span>
+        <span className="block truncate text-xs text-muted">{count === 0 ? "Nada pendiente de cobro" : `${count} ${count === 1 ? "pedido" : "pedidos"} · la más antigua de ${days(oldestDays)}`}</span>
+      </span>
+      <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--accent-text)]">Quién <span className="hidden sm:inline">me debe</span><ChevronRight className="size-4" aria-hidden /></span>
     </Link>
   );
 }
@@ -139,8 +137,8 @@ export function DebtsView({ businessId, debtors, aging, collections, businessNam
       <section aria-labelledby="debe-lista">
         <h2 id="debe-lista" className="mb-2 text-sm font-semibold">Por persona <span className="font-normal text-muted">· de quien más debe a quien menos</span></h2>
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-          {debtors.map((d, i) => (
-            <li key={d.key} className="ped-row flex flex-col gap-2 p-4 md:flex-row md:items-center" style={{ ["--i" as string]: i }}>
+          {debtors.map((d) => (
+            <li key={d.key} className="flex flex-col gap-2 p-4 md:flex-row md:items-center">
               <div className="flex min-w-0 flex-1 items-start gap-3">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-fill text-sm font-semibold" aria-hidden>{initials(d.customer)}</span>
                 <div className="min-w-0 flex-1">

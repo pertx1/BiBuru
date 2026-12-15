@@ -135,7 +135,7 @@ export function ExpenseForm({
                         <Select aria-label={`Negocio ${i + 1} del reparto`} value={r.business_id} onChange={(e) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, business_id: e.target.value } : x)))} className="min-w-0 flex-1">
                           {businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                         </Select>
-                        <span key={share?.amount_cents ?? "x"} className="ped-share num shrink-0 text-right text-base font-semibold" style={{ ["--i" as string]: i }}>{share ? formatEUR(share.amount_cents) : "—"}</span>
+                        <span className="num shrink-0 text-right text-base font-semibold">{share ? formatEUR(share.amount_cents) : "—"}</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <input type="range" min={0} max={100} step={1} value={Math.round(bp / 100)} onChange={(e) => setPct(e.target.value)} aria-label={`Deslizador del porcentaje de ${businesses.find((b) => b.id === r.business_id)?.name ?? "negocio"}`}

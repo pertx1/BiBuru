@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { ChevronLeft, Download } from "lucide-react";
 import { DebtsView, OwedSummary, UnreviewedBanner } from "@/components/orders/debts";
 import { OrderFilters } from "@/components/orders/order-filters";
 import { OrdersView } from "@/components/orders/orders-view";
@@ -47,7 +47,7 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
   // Totales: con filtros (lo filtrado) o, si el negocio tiene comisiones por canal, también sin filtros (todos los pedidos).
   // Sin reglas y sin filtros no aparece nada nuevo.
   const hasFees = feeRules.length > 0;
-  // El importe de la cabecera (pedidos-v2/002) sale de los mismos totales; el cuadro de cifras solo aparece como antes.
+  // El nº de pedidos y el importe van en la cabecera (pedidos-v2/002); el cuadro de cifras (con filtros o comisiones) lleva solo el resto.
   const amounts = !debtsView ? await safe(filteredOrderAmounts(id, filters), null) : null;
   const showTotals = hasFilters(filters) || hasFees;
   // Recordar pago desde el detalle: si el pedido no tiene contacto, el más reciente de otros pedidos del mismo cliente.
@@ -68,20 +68,18 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
     <div className="flex flex-col gap-4 pb-20 md:pb-0">
       {debtsView ? (
         <>
-          <OwedSummary aging={owed.aging} totalCents={owed.totalCents} count={owed.count} oldestDays={owed.oldestDays} href={`?${keep({ vista: undefined })}`} active />
+          <Link href={`?${keep({ vista: undefined })}`} scroll={false} className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-[var(--accent-text)]"><ChevronLeft className="size-4" aria-hidden /> Ver pedidos</Link>
           {unreviewed > 0 && <UnreviewedBanner businessId={id} count={unreviewed} />}
           <DebtsView businessId={id} debtors={debtors(due, today)} aging={owed.aging} collections={collections} businessName={bizInfo?.name} paymentNote={bizInfo?.paymentNote} />
         </>
       ) : (
         <>
           <StatusChips counts={statusCounts} statuses={ORDER_STATUSES} current={filters.status} amountCents={totals ? totals.totalCents : null} hrefFor={(st) => `?${keep({ estado: st ?? undefined, limite: undefined })}`} />
-          <OwedSummary aging={owed.aging} totalCents={owed.totalCents} count={owed.count} oldestDays={owed.oldestDays} href={`?${keep({ vista: "deudas" })}`} active={false} />
+          <OwedSummary totalCents={owed.totalCents} count={owed.count} oldestDays={owed.oldestDays} href={`?${keep({ vista: "deudas" })}`} />
           {unreviewed > 0 && <UnreviewedBanner businessId={id} count={unreviewed} />}
           <OrderFilters businessId={id} customers={facets.customers} channels={facets.channels} products={products.map((p) => p.name)} />
           {totals && showTotals && (
-            <dl className={`grid grid-cols-2 gap-x-2 gap-y-3 rounded-2xl border border-border bg-surface p-4 text-sm ${totals.feeCents > 0 || hasFees ? "md:grid-cols-6" : "md:grid-cols-5"}`}>
-              <div><dt className="text-xs text-muted">Pedidos</dt><dd className="num text-base font-semibold">{totals.count}</dd></div>
-              <div><dt className="text-xs text-muted">Importe</dt><dd className="num text-base font-semibold">{formatEUR(totals.totalCents)}</dd></div>
+            <dl className={`grid grid-cols-2 gap-x-2 gap-y-3 rounded-2xl border border-border bg-surface p-4 text-sm ${totals.feeCents > 0 || hasFees ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
               <div><dt className="text-xs text-muted">Cobrado</dt><dd className="num text-base font-semibold text-income">{formatEUR(totals.paidCents)}</dd></div>
               <div><dt className="text-xs text-muted">Pendiente</dt><dd className="num text-base font-semibold text-bad">{formatEUR(totals.dueCents)}</dd></div>
               {(totals.feeCents > 0 || hasFees) && <div><dt className="text-xs text-muted">Comisiones</dt><dd className="num text-base font-semibold">−{formatEUR(totals.feeCents)}</dd></div>}

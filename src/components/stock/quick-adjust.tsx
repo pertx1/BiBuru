@@ -69,11 +69,12 @@ export function QuickAdjust({ businessId, line, busy, error, taskId, onAdjust, o
         <span className="text-muted" aria-hidden>=</span>
         <div><p className={cn("num text-[1.9rem] font-semibold leading-tight", state === "out" ? "text-bad" : state === "low" && "text-warn")}>{line.available}</p><p className="text-xs text-muted">libres</p></div>
       </div>
-      <p className="-mt-2 text-sm text-muted">
-        {line.min > 0 ? `Mínimo ${line.min}. ` : "Sin mínimo. "}
-        {line.missing > 0 ? <>Para cubrirlo pide <strong className="text-foreground">{line.missing}</strong>.</> : "No hace falta pedir."}
-        {line.reserved > 0 && " Las reservadas son de pedidos anteriores sin vincular."}
-      </p>
+      {(line.reserved > 0 || (line.missing > 0 && !taskId)) && (
+        <p className="-mt-2 text-sm text-muted">
+          {line.missing > 0 && !taskId && <>Para cubrir el mínimo pide <strong className="text-foreground">{line.missing}</strong>. </>}
+          {line.reserved > 0 && "Las reservadas son de pedidos anteriores sin vincular."}
+        </p>
+      )}
 
       {/* Contador (075). */}
       <section aria-label="Ajustar cantidad" className="flex flex-col gap-3">
@@ -112,26 +113,32 @@ export function QuickAdjust({ businessId, line, busy, error, taskId, onAdjust, o
         <Button className="min-h-12" disabled={busy || (reason !== "Recuento" && delta === 0)} onClick={save}>Guardar {count}</Button>
       </div>
 
-      <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); onMin(Math.max(0, parseInt(min, 10) || 0)); }}>
-        <Field label="Stock mínimo (0 = sin mínimo)" htmlFor="adj-min" className="flex-1"><Input id="adj-min" inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} /></Field>
-        <Button type="submit" variant="secondary" disabled={busy}>Guardar mínimo</Button>
-      </form>
+      {/* Mínimo e historial, plegados: lo de arriba es el ajuste; esto se consulta de vez en cuando. */}
+      <details className="rounded-2xl border border-border bg-surface">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold">Mínimo y movimientos <span className="text-xs font-normal text-muted">{line.min > 0 ? `mín. ${line.min}` : "sin mínimo"}</span></summary>
+        <div className="flex flex-col gap-4 px-4 pb-4">
+          <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); onMin(Math.max(0, parseInt(min, 10) || 0)); }}>
+            <Field label="Stock mínimo (0 = sin mínimo)" htmlFor="adj-min" className="flex-1"><Input id="adj-min" inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} /></Field>
+            <Button type="submit" variant="secondary" disabled={busy}>Guardar mínimo</Button>
+          </form>
 
-      <section>
-        <h3 className="mb-1 font-display text-lg">Movimientos</h3>
-        {history === null ? <p className="text-sm text-muted">Cargando…</p> : history.length === 0 ? <p className="text-sm text-muted">Sin movimientos todavía.</p> : (
-          <ul className="divide-y divide-border text-sm">
-            {history.map((m) => (
-              <li key={m.id} className="flex min-h-12 items-center gap-3 py-1.5">
-                <span className={cn("num w-12 shrink-0 font-semibold", m.delta > 0 ? "text-good" : "text-bad")}>{m.delta > 0 ? `+${m.delta}` : m.delta}</span>
-                <span className="min-w-0 flex-1 truncate">{m.reason ?? (m.kind === "entrada" ? "Entrada" : m.kind === "salida" ? "Salida" : "Ajuste")}{m.order_label ? <span className="text-muted"> · {m.order_label}</span> : null}</span>
-                {m.order_id && <Link href={`/negocios/${businessId}/pedidos?abrir=${m.order_id}`} className="inline-flex min-h-11 shrink-0 items-center text-xs font-medium text-accent md:min-h-9">Ver pedido</Link>}
-                <span className="num shrink-0 text-xs text-muted">{formatDate(m.moved_on)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          <section>
+            <h3 className="mb-1 text-sm font-semibold">Movimientos</h3>
+            {history === null ? <p className="text-sm text-muted">Cargando…</p> : history.length === 0 ? <p className="text-sm text-muted">Sin movimientos todavía.</p> : (
+              <ul className="divide-y divide-border text-sm">
+                {history.map((m) => (
+                  <li key={m.id} className="flex min-h-12 items-center gap-3 py-1.5">
+                    <span className={cn("num w-12 shrink-0 font-semibold", m.delta > 0 ? "text-good" : "text-bad")}>{m.delta > 0 ? `+${m.delta}` : m.delta}</span>
+                    <span className="min-w-0 flex-1 truncate">{m.reason ?? (m.kind === "entrada" ? "Entrada" : m.kind === "salida" ? "Salida" : "Ajuste")}{m.order_label ? <span className="text-muted"> · {m.order_label}</span> : null}</span>
+                    {m.order_id && <Link href={`/negocios/${businessId}/pedidos?abrir=${m.order_id}`} className="inline-flex min-h-11 shrink-0 items-center text-xs font-medium text-accent md:min-h-9">Ver pedido</Link>}
+                    <span className="num shrink-0 text-xs text-muted">{formatDate(m.moved_on)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </details>
     </div>
   );
 }

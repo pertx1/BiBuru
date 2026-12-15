@@ -607,3 +607,15 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
   «O apúntalo ya» crea tarea (`createTaskQuick`) o nota. No hay «¿Querías decir…?» (haría falta búsqueda difusa).
 - Vacíos (096–100): `components/empty/empty-state.tsx` para todas las secciones. 097 es la página `/offline` (con la cola real de capturas);
   100 es `BudgetBanner variant="rest"` (solo Bandeja; el resto de pantallas sigue con el aviso corto). 096 y 098 quedan para Contenido/Redes.
+
+### 16/12 · Menos saturado: pedidos-stock
+- **17b Pedidos** (mezcla): lista = 002 (cifra grande y casillas) + 001 (días y deslizar). Fuera la barra de colores (repetía las casillas) y el nº de «Todos» (era la cifra grande);
+  «Me deben» pasa a una fila con enlace; en el cuadro de totales con filtros ya no se repiten nº de pedidos e importe. «Quién me debe» = 016 con «Ver pedidos» en vez de repetir el total.
+  Detalle = 007 (cabecera tipo ticket, estados en losetas) sin el anillo de 008: el pendiente salía tres veces (anillo, fila y botón «Cobrar X»). La barra de guardar ya no repite el total. Cobro (013) y selección (019/020) sin cambios.
+- **18 Gastos y Estadísticas** (mezcla): Gastos (036/041) se queda igual; Estadísticas = cifras + gráfico mensual + «¿Dónde ganas más?» (042). 043 (año anterior) va plegado: eran dos gráficos de beneficio seguidos.
+- **31 Animaciones**: una entrada por pantalla. Se quitan la subida de cabeceras secundarias, el escalonado de gastos, deudas y canales, las barras que crecían en canales y el «salto» de cada parte del reparto al teclear. Quedan furgoneta, moneda, giro del estado de pago, menú y Buru.
+- **22 Stock** (mezcla 072 + 075, 073 en la hoja): fuera el título «Tallas de un vistazo»; «Pedir ya» enseña 3; Catálogo / Añadir artículo / Recalcular bajan antes de «Últimos movimientos».
+  En el ajuste rápido, mínimo e historial van en «Mínimo y movimientos» (plegado) y el texto bajo la cuenta solo sale si aporta (reservadas o pedir sin tarea). «Sin moverse» igual.
+
+- De paso: el menú de pago se abre hacia arriba si la fila está al pie de la pantalla (antes quedaba fuera). e2e puestos al día con el diseño de hoy:
+  `orders-bulk` (barra + hoja «Estado…»), `stock` (ajuste rápido con «Llegada») y `expense-split` (etiquetas exactas: el deslizador también dice «porcentaje»).

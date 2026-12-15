@@ -46,8 +46,8 @@ export function ExpensesView({ businessId, workspaceId, expenses, categories, to
                 <span className="num text-xs text-muted">−{formatEUR(d.total)}</span>
               </h3>
               <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-                {d.items.map((e, i) => { const share = shareFor(e, businessId); const split = !!e.expense_splits?.length; const from = e.business_id !== businessId ? businesses.find((b) => b.id === e.business_id)?.name : null; const Icon = split ? Split : e.recurrence || e.recurring_parent_id ? Repeat : Receipt; return (
-                  <li key={e.id} className="ped-row" style={{ ["--i" as string]: i }}>
+                {d.items.map((e) => { const share = shareFor(e, businessId); const split = !!e.expense_splits?.length; const from = e.business_id !== businessId ? businesses.find((b) => b.id === e.business_id)?.name : null; const Icon = split ? Split : e.recurrence || e.recurring_parent_id ? Repeat : Receipt; return (
+                  <li key={e.id}>
                     <button type="button" onClick={() => setEditing(e)} className="flex min-h-16 w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-surface-2">
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-fill text-[var(--accent-text)]" aria-hidden><Icon className="size-5" /></span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

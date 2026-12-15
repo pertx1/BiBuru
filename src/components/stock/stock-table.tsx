@@ -27,7 +27,7 @@ const lack = (l: StockLine) => (l.missing > 0 ? `faltan ${l.missing}` : "a 0");
 const VARIANT_LABEL: Record<string, string> = { UNICO: "Único", BLANCO: "Blanco", NEGRO: "Negro" };
 const STATE_CLASS = { out: "stk-out", low: "stk-low", ok: "" } as const;
 /** «Pedir ya» enseña los más urgentes y el resto al pulsar, para que la matriz quede a la vista. */
-const PREVIEW = 4;
+const PREVIEW = 3;
 
 /** Leyenda de colores de la matriz (072); el estado también va en el nombre accesible de cada casilla. */
 function Legend() {
@@ -104,7 +104,7 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
       ) : (
         <section className="rounded-2xl border border-border bg-surface p-4">
           <h2 className="flex items-center gap-2 font-display text-lg text-bad"><AlertTriangle className="size-4" aria-hidden /> Pedir ya <span className="num ml-auto text-sm font-semibold">{missing.length}</span></h2>
-          <p className="mb-2 text-xs text-muted">Cada artículo tiene su tarea «Pedir …» en Tareas, para hoy (se actualiza y se completa sola cuando hay stock).</p>
+          <p className="mb-2 text-xs text-muted">Cada uno tiene su tarea «Pedir …» para hoy; se completa sola cuando hay stock.</p>
           <ul className="divide-y divide-border">
             {(showAll ? missing : missing.slice(0, PREVIEW)).map((l) => (
               <li key={l.key} className="flex min-h-12 items-center gap-2 py-1.5 text-sm">
@@ -124,15 +124,8 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
         </section>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {production && <Button variant="secondary" onClick={() => setCatalogOpen(true)}>Catálogo</Button>}
-        <Button variant="secondary" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden /> Añadir artículo</Button>
-        <Button variant="secondary" onClick={() => setRecalcOpen(true)}><Calculator className="size-4" aria-hidden /> Recalcular desde pedidos</Button>
-      </div>
-
       {production && (
-        <section className="flex flex-col gap-3">
-          <h2 className="font-display text-2xl leading-tight">Tallas de un <span className="text-accent">vistazo</span></h2>
+        <section className="flex flex-col gap-2" aria-label="Prendas por talla">
           <div className="rounded-2xl border border-border bg-surface p-3 sm:p-4">
             <p className="mb-1 flex items-baseline justify-between gap-2 px-1 text-sm font-semibold">Prendas <span className="num text-xs font-normal text-muted">{shirts.reduce((s, l) => s + l.available, 0)} libres</span></p>
             {models.length === 0 ? <p className="px-1 text-sm text-muted">Aún no hay modelos. Pulsa «Catálogo» para añadir «Blanca», «Negra»…</p>
@@ -173,6 +166,12 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
           </ul>
         )}
       </section>
+
+      <div className="flex flex-wrap gap-2">
+        {production && <Button variant="secondary" onClick={() => setCatalogOpen(true)}>Catálogo</Button>}
+        <Button variant="secondary" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden /> Añadir artículo</Button>
+        <Button variant="secondary" onClick={() => setRecalcOpen(true)}><Calculator className="size-4" aria-hidden /> Recalcular desde pedidos</Button>
+      </div>
 
       <section className="rounded-2xl border border-border bg-surface p-4">
         <h2 className="mb-2 font-display text-lg">Últimos movimientos</h2>

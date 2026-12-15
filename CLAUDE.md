@@ -251,6 +251,9 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Pedidos y dinero (16/12, pedidos-v2 + pantallas-a 036/041–043): colores de estado SOLO de Pedidos en `src/components/orders/tone.ts` (`ORDER_TONE`, nunca texto: `toneText`), anillo común `orders/ring.tsx`,
   lista por días con raya de estado, menú de pago fijo (`data-pay`), deslizar = Cobrar / Enviado (`SwipeRow`). «¿Dónde ganas más?» = `getChannelStats` (`channelBreakdown`: ventas − coste − comisión, sin gastos generales).
   Animaciones `ped-*` al final de `globals.css` (furgoneta al enviar, moneda al cobrar, reparto que se divide; solo transform/opacity).
+  Menos saturado (16/12): arriba solo «N pedidos por X €» + casillas de estado (sin barra ni nº repetido en «Todos») y «Me deben» en UNA fila (el anillo solo en «Quién me debe»);
+  el detalle sin anillo (Cobrado/Pendiente en una fila) ni total repetido en la barra de guardar; Estadísticas = cifras + un gráfico + canales, el año anterior plegado;
+  Stock = «Pedir ya» (3) + matrices, botones de catálogo/artículo/recalcular abajo, mínimo e historial del ajuste plegados. Una sola entrada animada por pantalla (lista de pedidos: filas).
 - Letra Funnel Display (títulos, cifras grandes) y Funnel Sans (cuerpo), autoalojadas; `.num` en Red Hat Mono. Marca en minúscula «biburu» con Buru (`public/brand/buru*.webp`, iconos en `public/icons`).
 - Iconos Lucide de 1,75 px. Gráficos: ingresos tinta + área suave, gastos `--color-contour` discontinua, beneficio azul.
 - Claro/oscuro según el sistema (`defaultTheme="system"`). Un color nuevo para texto debe pasar 4,5:1 en claro y en oscuro.
