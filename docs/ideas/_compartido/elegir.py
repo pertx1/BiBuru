@@ -57,7 +57,7 @@ for slug,title,cur,items in G:
     n=len(tiles); cols=min(n,6 if n>10 else 5); rows=(n+cols-1)//cols
     W=GAP+cols*(TW+GAP); H=HEAD+rows*(TH+LAB+GAP)+GAP
     im=Image.new("RGB",(W,H),(8,16,52)); dr=ImageDraw.Draw(im)
-    dr.text((GAP,24),title,fill=(230,238,255),font=F_title)
+    dr.text((GAP,24),f"{int(slug[:2])}  ·  {title}",fill=(255,196,61),font=F_title)
     for i,(lab,path,code) in enumerate(tiles):
         x=GAP+(i%cols)*(TW+GAP); y=HEAD+(i//cols)*(TH+LAB+GAP)
         t=Image.open(path).convert("RGB"); t=t.resize((TW,int(t.height*TW/t.width))).crop((0,0,TW,TH))
