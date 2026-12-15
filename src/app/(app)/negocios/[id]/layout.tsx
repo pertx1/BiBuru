@@ -5,12 +5,16 @@ import { BusinessIcon } from "@/components/businesses/business-icon";
 import { BusinessTabs } from "@/components/businesses/business-tabs";
 import { isOwner } from "@/lib/owner-server";
 import { getBusiness } from "@/lib/data";
+import { listFeeRules } from "@/lib/orders/data";
 import { z } from "zod";
 
 export default async function BusinessLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [business, owner] = await Promise.all([getBusiness(id), isOwner()]);
+  const [business, owner, feeRules] = await Promise.all([
+    getBusiness(id), isOwner(),
+    listFeeRules(id).catch((e) => { console.error("[negocio] comisiones:", e instanceof Error ? e.message : e); return null; }),
+  ]);
   if (!business) notFound();
   return (
     <>
@@ -21,7 +25,7 @@ export default async function BusinessLayout({ children, params }: { children: R
           <h1 className="truncate font-display text-[2rem] leading-tight">{business.name}{business.archived && <span className="ml-2 text-sm font-normal text-muted">archivado</span>}</h1>
           {business.description && <p className="truncate text-sm text-muted">{business.description}</p>}
         </div>
-        <BusinessFormButton business={business} canProduction={owner} />
+        <BusinessFormButton business={business} canProduction={owner} feeRules={feeRules} />
       </header>
       <BusinessTabs id={id} production={business.production_enabled} />
       <div className="mt-5">{children}</div>

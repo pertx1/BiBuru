@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/toast";
 import { formatDate } from "@/lib/dates";
 import { formatEUR } from "@/lib/money";
 import { AGING_LABEL, type AgingBucket, type Debtor } from "@/lib/orders/payments";
+import { RemindPaymentButton } from "./remind-payment";
 
 const CollectionsChart = dynamic(() => import("./collections-chart"), { ssr: false, loading: () => <div className="skeleton h-60 w-full" aria-hidden /> });
 
@@ -67,9 +68,10 @@ export function UnreviewedBanner({ businessId, count }: { businessId: string; co
   );
 }
 
-/** Vista «Quién me debe»: por cliente, de mayor a menor, con gráficos y «Crear tarea para reclamar». */
-export function DebtsView({ businessId, debtors, aging, collections }: {
+/** Vista «Quién me debe»: por cliente, de mayor a menor, con gráficos, «Recordar pago» y «Crear tarea para reclamar». */
+export function DebtsView({ businessId, debtors, aging, collections, businessName, paymentNote }: {
   businessId: string; debtors: Debtor[]; aging: Record<AgingBucket, number>; collections: { month: string; collected: number; pending: number }[];
+  businessName?: string | null; paymentNote?: string | null;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -116,9 +118,12 @@ export function DebtsView({ businessId, debtors, aging, collections }: {
                     {d.orders.length > 6 && <span className="text-muted">y {d.orders.length - 6} más</span>}
                   </p>
                 </div>
-                {done[d.key]
-                  ? <Link href={done[d.key]} className="inline-flex min-h-11 items-center text-sm font-medium text-good">Tarea creada · ver</Link>
-                  : <Button type="button" variant="secondary" disabled={busy} onClick={() => reclaim(d)} className="shrink-0"><BellRing className="size-4" aria-hidden /> Crear tarea para reclamar</Button>}
+                <div className="flex shrink-0 flex-wrap items-start gap-2">
+                  <RemindPaymentButton customer={d.customer === "Sin cliente" ? null : d.customer} orders={d.orders} businessName={businessName} paymentNote={paymentNote} />
+                  {done[d.key]
+                    ? <Link href={done[d.key]} className="inline-flex min-h-11 items-center text-sm font-medium text-good">Tarea creada · ver</Link>
+                    : <Button type="button" variant="secondary" disabled={busy} onClick={() => reclaim(d)} className="shrink-0"><BellRing className="size-4" aria-hidden /> Crear tarea para reclamar</Button>}
+                </div>
               </li>
             ))}
           </ul>

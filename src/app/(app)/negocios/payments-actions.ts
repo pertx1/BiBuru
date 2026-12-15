@@ -132,3 +132,15 @@ export async function createDebtTask(input: { businessId: string; customer: stri
     return { ok: true, id: c.id, href: c.href };
   } catch (e) { return { ok: false, error: e instanceof Error ? e.message : "No se pudo crear la tarea" }; }
 }
+
+/** «Recordar pago»: apunta la fecha del recordatorio en los pedidos pendientes (para «Recordado hace 3 días»). */
+export async function markReminded(orderIds: string[]): Promise<ActionResult & { at?: string }> {
+  const p = z.array(z.uuid()).min(1).max(500).safeParse(orderIds);
+  if (!p.success) return { ok: false, error: "Datos no válidos" };
+  const { supabase, workspaceId } = await getContext();
+  const at = new Date().toISOString();
+  const { error } = await supabase.from("orders").update({ last_reminder_at: at }).eq("workspace_id", workspaceId).in("id", p.data);
+  if (error) return { ok: false, error: "No se pudo apuntar el recordatorio" };
+  refresh();
+  return { ok: true, at };
+}

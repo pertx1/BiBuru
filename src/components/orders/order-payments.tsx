@@ -11,8 +11,13 @@ import { formatDecimal, formatEUR } from "@/lib/money";
 import { METHOD_LABEL, PAY_CLASS, PAY_LABEL, PAYMENT_METHODS, payStatus, type PaymentMethod } from "@/lib/orders/payments";
 import type { Payment } from "@/lib/orders/data";
 import { cn } from "@/lib/utils";
+import { RemindPaymentButton } from "./remind-payment";
 
-type OrderLite = { id: string; status: string; payment_reviewed: boolean; total_cents: number; paid_cents: number; order_payments?: Payment[] };
+type OrderLite = {
+  id: string; status: string; payment_reviewed: boolean; total_cents: number; paid_cents: number; order_payments?: Payment[];
+  customer?: string | null; order_number?: string | null; order_date?: string;
+  customer_phone?: string | null; customer_instagram?: string | null; customer_email?: string | null; last_reminder_at?: string | null;
+};
 
 /** Formulario corto de cobro (en el detalle del pedido y en «Añadir cobro» de la lista). */
 export function PaymentForm({ order, today, onDone }: { order: OrderLite; today: string; onDone: () => void }) {
@@ -39,8 +44,8 @@ export function PaymentForm({ order, today, onDone }: { order: OrderLite; today:
   );
 }
 
-/** Cobros de un pedido: estado, lista, pendiente y alta. */
-export function OrderPayments({ order, today }: { order: OrderLite; today: string }) {
+/** Cobros de un pedido: estado, lista, pendiente, «Recordar pago» y alta. */
+export function OrderPayments({ order, today, business = null }: { order: OrderLite; today: string; business?: { name: string; paymentNote: string | null } | null }) {
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [pending, start] = useTransition();
@@ -56,6 +61,11 @@ export function OrderPayments({ order, today }: { order: OrderLite; today: strin
         <div><dt className="text-xs text-muted">Cobrado</dt><dd className="font-semibold tabular-nums">{formatEUR(order.paid_cents)}</dd></div>
         <div><dt className="text-xs text-muted">Pendiente</dt><dd className={cn("font-semibold tabular-nums", left > 0 && st !== "unreviewed" && "text-bad")}>{formatEUR(st === "cancelled" ? 0 : left)}</dd></div>
       </dl>
+      {(st === "pending" || st === "partial") && left > 0 && order.order_date && (
+        <RemindPaymentButton customer={order.customer ?? null} businessName={business?.name} paymentNote={business?.paymentNote}
+          orders={[{ id: order.id, order_number: order.order_number ?? null, order_date: order.order_date, due_cents: left, customer_phone: order.customer_phone,
+            customer_instagram: order.customer_instagram, customer_email: order.customer_email, last_reminder_at: order.last_reminder_at }]} />
+      )}
       {st === "unreviewed" && <p className="text-xs text-muted">Pedido anterior a los cobros: no cuenta como deuda hasta que lo revises (añade un cobro o márcalo en la lista).</p>}
       {(order.order_payments ?? []).length > 0 && (
         <ul className="divide-y divide-border text-sm">

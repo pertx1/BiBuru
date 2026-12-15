@@ -27,7 +27,11 @@ export type AgingBucket = "0-7" | "8-30" | "30+";
 export const AGING_LABEL: Record<AgingBucket, string> = { "0-7": "0–7 días", "8-30": "8–30 días", "30+": "Más de 30 días" };
 export const agingBucket = (days: number): AgingBucket => (days <= 7 ? "0-7" : days <= 30 ? "8-30" : "30+");
 
-export type DueOrder = { id: string; customer: string | null; order_number: string | null; order_date: string; due_cents: number; business_id: string };
+export type DueOrder = {
+  id: string; customer: string | null; order_number: string | null; order_date: string; due_cents: number; business_id: string;
+  /** Contacto del cliente y último «Recordar pago» (opcionales: lo usa la hoja de recordatorio). */
+  customer_phone?: string | null; customer_instagram?: string | null; customer_email?: string | null; last_reminder_at?: string | null;
+};
 export type Debtor = { key: string; customer: string; dueCents: number; orders: DueOrder[]; oldestDays: number };
 
 const normalizeName = (s: string | null) => (s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -90,14 +94,15 @@ export function parseOrderFilters(sp: Record<string, string | undefined>, today:
 
 export const hasFilters = (f: OrderFilters) => Object.keys(f).length > 0;
 
-/** Totales de lo filtrado: nº, importe, cobrado, pendiente y beneficio (cancelados fuera). */
-export function filteredTotals(rows: (PayFields & { cost_cents: number; due_cents: number })[]) {
+/** Totales de lo filtrado: nº, importe, cobrado, pendiente y beneficio (cancelados fuera; descuenta coste y comisión). */
+export function filteredTotals(rows: (PayFields & { cost_cents: number; due_cents: number; fee_cents?: number | null })[]) {
   const live = rows.filter((r) => r.status !== "cancelado");
   return {
     count: rows.length,
     totalCents: live.reduce((s, r) => s + r.total_cents, 0),
     paidCents: live.reduce((s, r) => s + r.paid_cents, 0),
     dueCents: live.reduce((s, r) => s + r.due_cents, 0),
-    profitCents: live.reduce((s, r) => s + r.total_cents - r.cost_cents, 0),
+    feeCents: live.reduce((s, r) => s + (r.fee_cents ?? 0), 0),
+    profitCents: live.reduce((s, r) => s + r.total_cents - r.cost_cents - (r.fee_cents ?? 0), 0),
   };
 }
