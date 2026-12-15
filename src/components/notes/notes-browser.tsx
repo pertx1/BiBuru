@@ -1,13 +1,12 @@
 "use client";
 
-import { ChevronRight, FileText, Folder as FolderIcon, FolderOpen, FolderPlus, Inbox, Pencil, Pin, Plus, Search, Trash2 } from "lucide-react";
+import { ChevronRight, FileText, Folder as FolderIcon, FolderOpen, FolderPlus, Inbox, Pencil, Pin, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createNote, deleteFolder, moveFolder, moveNote, saveFolder } from "@/app/(app)/notas/actions";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty/empty-state";
-import { OPEN_SEARCH_EVENT } from "@/components/search/search-palette";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import type { Folder, NoteListItem } from "@/lib/notes/data";
@@ -99,8 +98,8 @@ export function NotesBrowser({ folders, notes, tags, noteTags, active, counts }:
           ) : (
             <Link href={href(f.id)} aria-current={active.folder === f.id ? "page" : undefined} className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 text-[15px] font-medium md:min-h-10 md:text-sm">{isOpen && children.length > 0 ? <FolderOpen className="size-[18px] shrink-0 text-accent" aria-hidden /> : <FolderIcon className="size-[18px] shrink-0 text-muted" aria-hidden />}<span className="truncate">{f.name}</span><span className="ml-auto pr-2 text-[15px] font-normal text-muted tabular-nums md:text-xs">{counts[f.id] ?? 0}</span></Link>
           )}
-          {/* En el móvil, las acciones solo en la carpeta abierta (088: el árbol limpio); en escritorio, al pasar o con el teclado. */}
-          <span className={cn("flex shrink-0 md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100", active.folder !== f.id && "max-md:hidden")}>
+          {/* Acciones solo en la carpeta abierta (088: el árbol limpio y sin nombres cortados); en escritorio también al pasar. */}
+          <span className={cn("flex shrink-0", active.folder !== f.id && "hidden md:group-hover:flex")}>
             <button type="button" aria-label={`Subcarpeta en ${f.name}`} onClick={() => { setAdding({ parent: f.id }); setOpen((o) => new Set(o).add(f.id)); }} className="flex size-11 items-center justify-center text-muted hover:text-foreground md:size-9"><FolderPlus className="size-3.5" aria-hidden /></button>
             <button type="button" aria-label={`Renombrar ${f.name}`} onClick={() => setRenaming(f.id)} className="flex size-11 items-center justify-center text-muted hover:text-foreground md:size-9"><Pencil className="size-3.5" aria-hidden /></button>
             <button type="button" aria-label={`Eliminar ${f.name}`} onClick={() => remove(f)} className="flex size-11 items-center justify-center text-muted hover:text-danger md:size-9"><Trash2 className="size-3.5" aria-hidden /></button>
@@ -127,11 +126,7 @@ export function NotesBrowser({ folders, notes, tags, noteTags, active, counts }:
   return (
     <div className="grid gap-5 md:grid-cols-[16rem_1fr]">
       <aside aria-label="Carpetas" className="flex min-w-0 flex-col gap-3">
-        {/* 088: buscar arriba, árbol en una tarjeta de cristal con recuentos. */}
-        <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
-          className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-surface px-4 text-left text-[15px] text-muted md:min-h-10 md:text-sm">
-          <Search className="size-4" aria-hidden /> Buscar en {counts.all ?? 0} {counts.all === 1 ? "nota" : "notas"}
-        </button>
+        {/* 088: árbol en una tarjeta de cristal con recuentos (buscar ya está en la cabecera y en la barra lateral). */}
         <div className="rounded-xl border border-border bg-surface p-1.5">
           <ul className="flex flex-col gap-0.5">
             <li><Link href={href("")} {...dropProps(null, "all")} aria-current={!active.folder ? "page" : undefined} className={cn(rootRow, !active.folder && "bg-fill-strong", over === "all" && "ring-1 ring-accent")}><Inbox className="size-[18px] text-muted" aria-hidden /> Todas<span className="ml-auto text-[15px] font-normal text-muted tabular-nums md:text-xs">{counts.all ?? 0}</span></Link></li>
@@ -142,7 +137,7 @@ export function NotesBrowser({ folders, notes, tags, noteTags, active, counts }:
             <button type="button" onClick={() => setAdding({ parent: null })} className="mt-0.5 flex min-h-12 w-full items-center gap-2.5 rounded-2xl px-3 text-left text-[15px] font-medium text-accent hover:bg-fill md:min-h-10 md:text-sm"><FolderPlus className="size-[18px]" aria-hidden /> Nueva carpeta</button>
           )}
         </div>
-        <p className="px-1 text-xs text-muted"><span className="md:hidden">Toca una carpeta para abrirla y ver sus opciones.</span><span className="hidden md:inline">Arrastra notas encima de una carpeta para archivarlas, o una carpeta sobre otra para moverla.</span></p>
+        <p className="hidden px-1 text-xs text-muted md:block">Arrastra notas encima de una carpeta para archivarlas, o una carpeta sobre otra para moverla.</p>
         {tags.length > 0 && (
           <div><p className="mb-1 px-3 text-xs font-medium text-muted">Etiquetas</p>
             <div className="flex flex-wrap gap-1.5 px-1">{tags.map((t) => (
@@ -160,8 +155,7 @@ export function NotesBrowser({ folders, notes, tags, noteTags, active, counts }:
         {error && <p role="alert" className="mb-2 text-sm text-danger">{error}</p>}
         {notes.length === 0 ? (
           <EmptyState size="inline" buru="breathe" title={active.tag ? "Nada con esta" : "Aquí no hay"} highlight={active.tag ? "etiqueta" : "notas"}
-            text="Escribe una nueva o arrastra una desde otra carpeta."
-            primary={{ label: "Nueva nota", onClick: newNote, icon: <Plus className="size-4" aria-hidden /> }} />
+            text="Pulsa «Nueva nota», arriba, o arrastra aquí una desde otra carpeta." />
         ) : (
           <ul className="ruled-soft overflow-hidden rounded-xl border border-border bg-surface">
             {notes.map((n) => (

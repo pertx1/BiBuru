@@ -607,3 +607,20 @@ Sustituye a «Diseño musgo y lima» a petición («este mejor»: guía tipo sha
   «O apúntalo ya» crea tarea (`createTaskQuick`) o nota. No hay «¿Querías decir…?» (haría falta búsqueda difusa).
 - Vacíos (096–100): `components/empty/empty-state.tsx` para todas las secciones. 097 es la página `/offline` (con la cola real de capturas);
   100 es `BudgetBanner variant="rest"` (solo Bandeja; el resto de pantallas sigue con el aviso corto). 096 y 098 quedan para Contenido/Redes.
+### 16/12 · Menos saturado: tareas-ajustes
+Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y cada cifra una sola vez. No se quitó ninguna función.
+- **16 Tareas** (018, 022, 025) → mezcla. Hoy y «Próximos 7 días» ya se leían bien (tira de días + lista). En «Día cerrado» la misma cifra salía tres
+  veces (insignia «8 de 8», frase y fila «8 hechas hoy · 1 para mañana»): queda Buru + una frase (hechas, racha si hay, mañana) + las dos acciones.
+- **28 Animaciones de tareas** (014, 016, 090): sin cambios; son gestos, no añaden bloques.
+- **24 Notas y captura** (083, 084, 085, 088, 090) → mezcla. Fuera la barra «Buscar en N notas» (la lupa de la cabecera y «Buscar…» de la barra lateral hacen
+  lo mismo) y la ayuda «Toca una carpeta…» del móvil. Las acciones de carpeta salen en la abierta (y al pasar en escritorio): antes cortaban «Clie…».
+  En una carpeta vacía el vacío ya no repite «Nueva nota» (está justo encima). Captura, dictado, bandeja y búsqueda se quedan como estaban; el resaltado
+  de la búsqueda ya no parte la palabra.
+- **26 Pantallas vacías** → mezcla. «La IA descansa» (100) en la Bandeja queda en Buru + frase + «Subir el tope»: el gasto por función ya está en Ajustes
+  y «Mientras tanto» repetía la frase; así las capturas por clasificar se ven antes.
+- **23 Ahorro** (077, 079, 081, 082) → mezcla. 077 es el protagonista; 079 y 081 viven en la hoja de cada hucha. En el cierre de mes (082) fuera el vaso que se
+  llenaba y la tarjeta «Propuesta: 50 % X €»: la cifra a apartar sale una vez, en el botón, con 25/50/75 %/Otra encima.
+- **25 Ajustes** (091, 092, 093, 094) → mezcla mínima. Arriba: perfil en una fila (092, inicial + nombre + correo), los cinco bloques con su resumen (093, el índice;
+  la IA del mes, Claude, widgets y cuentas sin negocio pasan a su resumen) y tus negocios con su tipo (091). Fuera las tres cifras (negocios, racha, tareas y notas),
+  las filas de accesos, los atajos «#…» (las anclas siguen) y «pedidos por enviar» (no es un ajuste y repetía Pedidos). «Tu cuenta» deja solo la zona horaria
+  (el correo ya está arriba y el presupuesto, editable, en Funciones). 094 (franja de silencio) sin cambios.

@@ -297,7 +297,10 @@ function JarAchieved({ jar, pending, onBought, onKeep }: { jar: JarView; pending
 
 const PCTS = [25, 50, 75] as const;
 
-/** Cierre de mes (082): el beneficio de cada negocio en cascada y una propuesta ajustable (25/50/75 % u otra cifra). */
+/**
+ * Cierre de mes (082): el beneficio de cada negocio en cascada y cuánto apartar (25/50/75 % u otra cifra). La cifra a apartar
+ * sale una sola vez, en el botón (16/12: sin el vaso que se llenaba ni la tarjeta «Propuesta», que la repetían).
+ */
 function MonthClose({ month, available, canSave, onSave }: { month: Month; available: number; canSave: boolean; onSave: (cents: number) => void }) {
   const [pct, setPct] = useState<number>(50);
   const amount = month.profit > 0 ? Math.round((month.profit * pct) / 100) : 0;
@@ -318,23 +321,15 @@ function MonthClose({ month, available, canSave, onSave }: { month: Month; avail
         </div>
       </dl>
       {month.profit > 0 && canSave ? (
-        <>
-          <div className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4">
-            <span className="relative size-16 shrink-0 overflow-hidden rounded-full border-2 border-accent/60" aria-hidden>
-              <span className="absolute inset-0 origin-bottom bg-accent transition-transform duration-500" style={{ transform: `scaleY(${pct / 100})` }} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-muted">Propuesta: <span className="num">{pct} %</span></p>
-              <p className="num text-[1.7rem] font-semibold leading-tight">{euros(amount)}</p>
-              <p className="text-xs text-muted">{amount > available ? `Ahora puedes apartar ${euros(Math.max(0, available))}` : "al ahorro general"}</p>
-            </div>
-          </div>
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
+          <p className="text-sm font-medium">¿Cuánto apartas del mes? <span className="font-normal text-muted">Te propongo la mitad.</span></p>
           <div className="grid grid-cols-4 gap-2" role="group" aria-label="Porcentaje a apartar">
             {PCTS.map((p) => <button key={p} type="button" aria-pressed={pct === p} onClick={() => setPct(p)} className={cn("num min-h-11 rounded-full border text-sm font-semibold md:min-h-10", pct === p ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface")}>{p} %</button>)}
             <button type="button" onClick={() => onSave(0)} className="min-h-11 rounded-full border border-border bg-surface text-sm font-semibold md:min-h-10">Otra</button>
           </div>
           <Button className="min-h-12" disabled={available <= 0} onClick={() => onSave(amount)}>Apartar {euros(Math.min(amount, Math.max(0, available)))}</Button>
-        </>
+          {amount > available && <p className="text-xs text-muted">Ahora puedes apartar como mucho {euros(Math.max(0, available))}.</p>}
+        </div>
       ) : month.profit <= 0 ? <p className="text-sm text-muted">Este mes aún no hay beneficio que apartar.</p> : null}
     </section>
   );

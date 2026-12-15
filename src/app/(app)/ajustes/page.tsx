@@ -34,11 +34,8 @@ import { AboutYouForm } from "@/components/account/about-you";
 import { AGE_RANGE_IDS, HEARD_FROM_IDS, type AgeRange, type HeardFrom } from "@/lib/onboarding/catalog";
 import { defaultTabsFor, sectionsFor } from "@/lib/features";
 import { getFeatures } from "@/lib/features-server";
-import { BlockIndex, BusinessList, ProfileCard, type ProfileRow } from "@/components/settings/overview";
+import { BlockIndex, BusinessList, ProfileCard } from "@/components/settings/overview";
 import { KINDS } from "@/lib/onboarding/catalog";
-import { nowLocal } from "@/lib/dates";
-import { loadStreak } from "@/lib/ruta/service";
-import { normalizeDone } from "@/lib/ruta/progress";
 
 export const metadata = { title: "Ajustes" };
 
@@ -109,77 +106,43 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
   const { data: saved } = await supabase.from("ai_prices").select("model, input_eur_per_mtok, output_eur_per_mtok");
   const price = (model: string, d: { input: number; output: number }) => { const r = saved?.find((x) => x.model === model); return { model, input: r ? Number(r.input_eur_per_mtok) : d.input, output: r ? Number(r.output_eur_per_mtok) : d.output }; };
   const prices = [price(models.fast, DEFAULT_PRICES.fast), ...(models.video !== models.fast ? [price(models.video, DEFAULT_PRICES.video)] : [])];
-  // Cabecera (091/092/093): perfil, cifras de constancia, negocios con su estado y el resumen de cada bloque. Solo lecturas.
-  const today = nowLocal(new Date(), ctx.timezone).date;
-  const rutaCtx = { db: supabase, workspaceId: ctx.workspaceId, userId: ctx.userId, timezone: ctx.timezone };
-  const [uiPrefs, mcp, widget, bizFull, openOrders, members, tasksCount, notesCount, missions] = await Promise.all([
+  // Cabecera (091/092/093): perfil en una fila, los bloques con su resumen y tus negocios. Cada dato sale una sola vez.
+  const [uiPrefs, mcp, widget, bizFull] = await Promise.all([
     getUiPrefs(),
     f.claude ? mcpStatus() : Promise.resolve(null),
     f.iphoneWidgets ? widgetStatus() : Promise.resolve(null),
     supabase.from("businesses").select("id, name, color, kind, is_general").eq("workspace_id", ctx.workspaceId).eq("archived", false).order("sort_order").order("created_at"),
-    supabase.from("orders").select("business_id").eq("workspace_id", ctx.workspaceId).in("status", ["sin_hacer", "en_casa", "en_paquete"]).limit(5000),
-    supabase.from("workspace_members").select("user_id").eq("workspace_id", ctx.workspaceId),
-    supabase.from("tasks").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspaceId).eq("user_id", ctx.userId),
-    supabase.from("notes").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspaceId).eq("user_id", ctx.userId),
-    f.ruta ? supabase.from("ruta_progress").select("missions").eq("workspace_id", ctx.workspaceId).eq("user_id", ctx.userId).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  const streak = await loadStreak(rutaCtx, today, missions.data ? normalizeDone(missions.data.missions) : {}).catch(() => null);
-  const open = new Map<string, number>();
-  for (const o of openOrders.data ?? []) open.set(o.business_id, (open.get(o.business_id) ?? 0) + 1);
   const kindLabel = new Map<string, string>(KINDS.map((k) => [k.id, k.label]));
-  const bizList = (bizFull.data ?? []).map((b) => {
-    const n = open.get(b.id) ?? 0;
-    const state = b.is_general ? "Reparto entre negocios" : n === 0 ? "Nada por enviar" : `${n} ${n === 1 ? "pedido" : "pedidos"} por enviar`;
-    return { id: b.id, name: b.name, color: b.color, general: b.is_general, line: [b.is_general ? null : kindLabel.get(b.kind ?? ""), state].filter(Boolean).join(" · ") };
-  }).sort((a, b) => Number(a.general) - Number(b.general));
-  const realBiz = bizList.filter((b) => !b.general).length;
+  const bizList = (bizFull.data ?? []).map((b) => ({
+    id: b.id, name: b.name, color: b.color, general: b.is_general,
+    line: b.is_general ? "Reparto entre negocios" : (kindLabel.get(b.kind ?? "") ?? ""),
+  })).sort((a, b) => Number(a.general) - Number(b.general));
   const name = p?.display_name?.trim() || (auth.user?.email ?? "Tú").split("@")[0];
-  const memberCount = members.data?.length ?? 1;
-  const fmtCount = (n: number) => n.toLocaleString("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions);
   const eur = (micros: number) => (micros / 1_000_000).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
   const hh = (t?: string | null) => (t ?? "").slice(0, 5);
   const quiet = p && hh(p.quiet_hours_start) !== hh(p.quiet_hours_end) ? `Silencio de ${hh(p.quiet_hours_start)} a ${hh(p.quiet_hours_end)}` : "Sin horas de silencio";
+  const nDevices = (devices ?? []).length;
   const blocks = [
-    { id: "cuenta" as const, label: "Cuenta", summary: `${auth.user?.email ?? ""} · ${profile?.timezone ?? "Europe/Madrid"}` },
-    { id: "avisos" as const, label: "Avisos", summary: `${quiet} · ${(devices ?? []).length === 1 ? "1 dispositivo" : `${(devices ?? []).length} dispositivos`}` },
+    { id: "cuenta" as const, label: "Cuenta", summary: "Zona horaria, tus datos, instalar la app" },
+    { id: "avisos" as const, label: "Avisos", summary: `${quiet} · ${nDevices === 1 ? "1 dispositivo" : `${nDevices} dispositivos`}` },
     { id: "apariencia" as const, label: "Apariencia y menú", summary: `Claro u oscuro · ${uiPrefs.tabs.length} ${uiPrefs.tabs.length === 1 ? "pestaña" : "pestañas"}` },
-    { id: "funciones" as const, label: "Funciones", summary: ["IA", f.news && "noticias", "redes", f.favorites && "YouTube"].filter(Boolean).join(", ") },
-    ...(advanced ? [{ id: "avanzado" as const, label: "Avanzado", summary: [f.claude && "Claude", f.iphoneWidgets && "widgets", f.ownerTools && "asistente, PROFITY"].filter(Boolean).join(", ") }] : []),
-  ];
-  const shortcuts = [
-    { href: "#revisiones", label: "revisiones" },
-    { href: "#redes", label: "redes" },
-    ...(unassigned.length > 0 ? [{ href: "#sin-negocio", label: "sin-negocio" }] : []),
-    ...(f.claude ? [{ href: "#claude", label: "claude" }] : []),
-    ...(f.iphoneWidgets ? [{ href: "#widgets", label: "widgets" }] : []),
-  ];
-  const profileRows: ProfileRow[] = [
-    { icon: "users", label: "Espacio", value: memberCount <= 1 ? "Solo tú" : `${memberCount} personas` },
-    { icon: "ai", href: "#funciones", label: "IA este mes", value: `${eur(budget.spentMicros)} de ${(budgetCents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })}` },
-    ...(f.claude ? [{ icon: "claude" as const, href: "#claude", label: "Conectar Claude", value: mcp ? "Activo" : "Sin conectar" }] : []),
-    ...(f.iphoneWidgets ? [{ icon: "widgets" as const, href: "#widgets", label: "Widgets de iPhone", value: widget?.status ? "Activos" : "Sin configurar" }] : []),
+    { id: "funciones" as const, label: "Funciones", summary: [`IA ${eur(budget.spentMicros)} de ${(budgetCents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })}`, f.news && "noticias", "redes", unassigned.length > 0 && `${unassigned.length} ${unassigned.length === 1 ? "cuenta" : "cuentas"} sin negocio`, f.favorites && "YouTube"].filter(Boolean).join(" · ") },
+    ...(advanced ? [{ id: "avanzado" as const, label: "Avanzado", summary: [f.claude && (mcp ? "Claude conectado" : "Claude sin conectar"), f.iphoneWidgets && (widget?.status ? "widgets activos" : "widgets sin configurar"), f.ownerTools && "asistente, PROFITY"].filter(Boolean).join(" · ") }] : []),
   ];
   return (
     <>
       <PageHeader title="Ajustes" />
       <div className="flex max-w-xl flex-col gap-4">
-        <ProfileCard name={name} subtitle={`${f.owner ? "Dueño" : "Tu cuenta"} · ${profile?.timezone ?? "Europe/Madrid"}`} rows={profileRows}
-          stats={[
-            { value: fmtCount(realBiz), label: realBiz === 1 ? "negocio" : "negocios" },
-            { value: streak ? fmtCount(streak.current) : "—", label: "días seguidos" },
-            { value: fmtCount((tasksCount.count ?? 0) + (notesCount.count ?? 0)), label: "tareas y notas" },
-          ]} />
+        <ProfileCard name={name} subtitle={auth.user?.email ?? (f.owner ? "Dueño" : "Tu cuenta")} />
+        <BlockIndex blocks={blocks} />
         <BusinessList businesses={bizList} />
-        <BlockIndex blocks={blocks} shortcuts={shortcuts} />
         <Group id="cuenta" title="Cuenta">
           <Section title="Tu cuenta">
+            {/* El correo está en el perfil de arriba y el presupuesto de IA, editable, en Funciones. */}
             <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
-              <dt className="text-muted">Correo</dt>
-              <dd>{auth.user?.email}</dd>
               <dt className="text-muted">Zona horaria</dt>
               <dd>{profile?.timezone ?? "Europe/Madrid"}</dd>
-              <dt className="text-muted">Presupuesto IA</dt>
-              <dd>{((profile?.ai_monthly_budget_cents ?? 1000) / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })} / mes</dd>
             </dl>
           </Section>
           {p && (

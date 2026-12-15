@@ -261,11 +261,13 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   `<Odometer value="1.486 €" />` (cifra de rodillo, vale en servidor), `<ProgressRing pct label>`, `<SaveButton>` (Buru salta mientras guarda; `useFormStatus` o `pending`), `<Switch>`;
   clases `.press` (pulsar hunde; ya en `Button`), `.anim-rise` (cascada con `--i`), `.anim-grow-x/.anim-grow-y` (barras), `.anim-sprout`, `.anim-pop` (insignias), `.anim-ring`. Ver bloque «Animaciones comunes» en `globals.css`.
 - Stock/Ahorro/Ajustes (16/12): matriz de tallas con `.stk-cell` (`stk-out`/`stk-low`, colores en el bloque «stock, ahorro y ajustes» al final de `globals.css`) y ajuste rápido `QuickAdjust`;
-  Ahorro con cifra grande, detalle con anillo (`.sav-ring-*`), «conseguida» con Buru y confeti (`.sav-confetti`) y cierre de mes por negocio (`monthSuggestion().byBusiness`);
-  Ajustes con perfil, negocios y bloques (`src/components/settings/overview.tsx`) y franja de silencio `QuietRange` + `Toggle` (`settings/quiet-range.tsx`).
+  Ahorro con cifra grande, detalle con anillo (`.sav-ring-*`), «conseguida» con Buru y confeti (`.sav-confetti`) y cierre de mes por negocio (`monthSuggestion().byBusiness`;
+  la cifra a apartar solo en el botón); Ajustes arriba = perfil en una fila + los cinco bloques con su resumen (el índice) + tus negocios (`settings/overview.tsx`;
+  sin cifras de constancia, accesos ni atajos `#…`: cada dato sale una vez) y franja de silencio `QuietRange` + `Toggle` (`settings/quiet-range.tsx`).
 - Estados vacíos y avisos (pantallas-b/096–100): SIEMPRE `EmptyState` de `src/components/empty/empty-state.tsx` (Buru con ánimo, título con `highlight` en azul,
   acción principal/secundaria; `EmptyLinks` = «Cómo arreglarlo», `EmptyChecks` = «Mientras tanto»). Nada de recuadros punteados nuevos.
-- Tareas: `TaskSwipeRow` (014/016/018), «Día cerrado» (`DayDone`, 025) y borrar con «Deshacer» diferido (`tasks/pending-delete.ts`, sin tocar acciones).
+- Tareas: `TaskSwipeRow` (014/016/018), «Día cerrado» (`DayDone`, 025: Buru + una frase con las cifras, sin insignia ni fila de cifras) y borrar con «Deshacer» diferido (`tasks/pending-delete.ts`, sin tocar acciones).
+  Notas sin barra «Buscar en N notas» (buscar ya está en cabecera y barra lateral); un vacío no repite un botón que ya está a la vista.
   Captura a pantalla completa con dictado de Noche (`useVoiceRecorder`); búsqueda agrupada con `mark.hit`. CSS en el bloque «Tareas, notas…» al final de `globals.css`.
 - Portada `/conoce`: Narrative Workflow (4 pasos con capturas reales), ficha «Tarea nueva» calculada con `parseQuickTask` real (`revalidate` diario).
   Capturas: `seed-demo.sql` (incluye stock) → `landing-shots.mjs` (escritorio sin barra lateral) → `to-webp.py`. Linter: `sloplint.mjs --render --url …/conoce` limpio.

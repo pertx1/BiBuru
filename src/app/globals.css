@@ -867,3 +867,6 @@ svg.lucide { stroke-width: 1.75; }
 /* Búsqueda (090): coincidencias resaltadas. */
 mark.hit { background: rgb(25 81 252 / 0.16); color: inherit; border-radius: 4px; padding: 0 2px; }
 .dark mark.hit { background: rgb(143 176 255 / 0.25); }
+
+/* 16/12 · Menos saturado (tareas-ajustes): el resaltado de la búsqueda no parte la palabra («sudad|eras»). */
+mark.hit { padding: 0; }
