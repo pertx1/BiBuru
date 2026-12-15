@@ -23,7 +23,7 @@ Varias en un mismo pack = mezclar lo mejor de cada una.
 | 16 Tareas | 3, 7, 10 | pantallas-a/018 deslizar · 022 calendario mes · 025 día hecho |
 | 17 Pedidos | ninguna: nueva tanda | `pedidos-v2/` (todas las funciones, versiones distintas) |
 | 18 Gastos | 1, 6, 7, 8 | pantallas-a/036 lista · 041 reparto · 042 canales (Noche) · 043 comparar años |
-| 17b Pedidos (nueva) | pendiente | `pedidos-v2/` |
+| 17b Pedidos (nueva) | todas | `pedidos-v2/` 001–030 |
 | 19 Barra de abajo | 4, 5, 7 | pantallas-a/047 «Más» en rejilla · 048 solo iconos (Noche) · 050 personalizar (Noche) |
 | 20 Contenido | 2, 3, 5, 7, 8, 9, 11, 12 | pantallas-b/052 calendario mes (Noche) · 053 estudio IA · 055 tablero aprobación · 057 mapa mejores horas · 058 reloj (Noche) · 059 ideas con Buru · 061 resumen semanal · 062 cola |
 | 21 Redes | 1, 3, 6, 7, 8 | pantallas-b/063 cifra seguidores · 065 detalle publicación · 068 top (Noche) · 069 cuentas · 070 día a día |
