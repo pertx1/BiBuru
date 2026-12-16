@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { AtSign, BadgeEuro, BarChart3, Calendar, Handshake, Lightbulb, Link2 } from "lucide-react";
+import { Aperture, AtSign, BadgeEuro, BarChart3, Calendar, Handshake, Lightbulb, Link2 } from "lucide-react";
 import { getFeatures } from "@/lib/features-server";
 import { cn } from "@/lib/utils";
 
-export type CreateTab = "contenido" | "ideas" | "colaboraciones" | "estadisticas" | "calendario" | "bio" | "ofertas";
+export type CreateTab = "contenido" | "ideas" | "colaboraciones" | "estadisticas" | "calendario" | "bio" | "ofertas" | "estudio";
 
 /**
  * «Crear» (barra simple, cuentas que no son del dueño): Contenido · Ideas · Colaboraciones · Estadísticas (las vistas de
- * /redes) , Calendario, Link in bio y Marcas, arriba y a un toque (la fila se desliza en horizontal). El dueño no lo ve: él tiene las mismas pestañas dentro de /redes.
+ * /redes) , Calendario, Estudio IA, Link in bio y Marcas, arriba y a un toque (la fila se desliza en horizontal). El dueño no lo ve: él tiene las mismas pestañas dentro de /redes.
  */
 export async function CreateTabs({ active }: { active: CreateTab }) {
   if (!(await getFeatures()).simpleNav) return null;
@@ -17,6 +17,7 @@ export async function CreateTabs({ active }: { active: CreateTab }) {
     { key: "colaboraciones", href: "/redes?vista=colaboraciones", label: "Colaboraciones", Icon: Handshake },
     { key: "estadisticas", href: "/redes?vista=estadisticas", label: "Estadísticas", Icon: BarChart3 },
     { key: "calendario", href: "/calendario", label: "Calendario", Icon: Calendar },
+    { key: "estudio", href: "/estudio", label: "Estudio IA", Icon: Aperture },
     { key: "bio", href: "/bio", label: "Link in bio", Icon: Link2 },
     { key: "ofertas", href: "/ofertas", label: "Marcas", Icon: BadgeEuro },
   ] as const;

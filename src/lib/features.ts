@@ -27,13 +27,18 @@ export type Features = {
   ruta: boolean;
   /** Aprender (lecciones al estilo Duolingo). Como Ruta: el dueño no la ve. Las lecciones de pago se miran aparte (plan, `learn`). */
   learn: boolean;
+  /**
+   * Estudio IA (imágenes y vídeos con IA, con créditos de recarga). Lo tienen todas las cuentas; cambia DÓNDE sale:
+   * las normales lo ven dentro de Crear y en «Más»; el dueño, solo en «Más» (su barra y sus pantallas no cambian).
+   */
+  studio: boolean;
   /** Barra simple: Inicio · Vender · Crear · Tareas · Ruta · Más. */
   simpleNav: boolean;
 };
 export type FeatureFlag = Exclude<keyof Features, "owner" | "simpleNav">;
 
 export function featuresFor({ owner }: { owner: boolean }): Features {
-  return { owner, news: owner, favorites: owner, iphoneWidgets: owner, claude: owner, projects: owner, production: owner, ownerTools: owner, ruta: !owner, learn: !owner, simpleNav: !owner };
+  return { owner, news: owner, favorites: owner, iphoneWidgets: owner, claude: owner, projects: owner, production: owner, ownerTools: owner, ruta: !owner, learn: !owner, studio: true, simpleNav: !owner };
 }
 
 // ------------------------------------------------------------------ navegación
@@ -45,7 +50,7 @@ export type SectionView = {
   icon?: "store";
 };
 
-const SECTION_NEEDS: Partial<Record<SectionKey, FeatureFlag>> = { noticias: "news", favoritos: "favorites", proyectos: "projects", ruta: "ruta", aprender: "learn", embudo: "ownerTools", lanzamiento: "ownerTools" };
+const SECTION_NEEDS: Partial<Record<SectionKey, FeatureFlag>> = { noticias: "news", favoritos: "favorites", proyectos: "projects", ruta: "ruta", aprender: "learn", estudio: "studio", embudo: "ownerTools", lanzamiento: "ownerTools" };
 const SIMPLE_LABELS: Partial<Record<SectionKey, { label: string; long: string; icon?: "store" }>> = {
   negocios: { label: "Vender", long: "Vender (pedidos, stock, gastos y cobros)", icon: "store" },
 };
@@ -92,7 +97,7 @@ export function moreFor(tabs: SectionKey[], f: Features): SectionView[] {
 
 /** Barra lateral de escritorio (sin Revisión ni Objetivos, a petición). El dueño: la de siempre, en el mismo orden. */
 const OWNER_SIDEBAR: SectionKey[] = ["inicio", "chat", "bandeja", "tareas", "calendario", "negocios", "proyectos", "noticias", "redes", "ahorro", "notas", "favoritos", "ajustes"];
-const SIMPLE_SIDEBAR_MORE: SectionKey[] = ["aprender", "bandeja", "notas", "ahorro", "chat", "ajustes"];
+const SIMPLE_SIDEBAR_MORE: SectionKey[] = ["aprender", "estudio", "bandeja", "notas", "ahorro", "chat", "ajustes"];
 
 export function sidebarFor(f: Features): { primary: SectionView[]; secondary: SectionView[] } {
   const byKey = new Map(sectionsFor(f).map((s) => [s.key, s]));
@@ -108,6 +113,8 @@ const BLOCKED: { prefix: string; need: FeatureFlag; to: string }[] = [
   { prefix: "/api/google", need: "favorites", to: "/ajustes" },
   { prefix: "/embudo", need: "ownerTools", to: "/" },
   { prefix: "/lanzamiento", need: "ownerTools", to: "/" },
+  { prefix: "/estudio/admin", need: "ownerTools", to: "/estudio" },
+  { prefix: "/estudio", need: "studio", to: "/" },
 ];
 
 /** Adónde mandar una ruta que esta cuenta no tiene (null = se puede abrir). */

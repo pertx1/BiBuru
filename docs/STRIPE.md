@@ -48,7 +48,7 @@ Desarrolladores › Webhooks › «Añadir destino»:
 - Eventos: `checkout.session.completed`, `checkout.session.expired`, `customer.subscription.created`,
   `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`,
   `customer.subscription.resumed`, `customer.subscription.trial_will_end`, `invoice.paid`, `charge.refunded`,
-  `checkout.session.async_payment_succeeded` (comisión del tablón pagada con un método que tarda).
+  `checkout.session.async_payment_succeeded` (comisión del tablón o recarga del Estudio IA pagadas con un método que tarda).
 - Copia el «secreto de firma» (`whsec_…`) en `STRIPE_WEBHOOK_SECRET`.
 
 La ruta comprueba la firma (HMAC, 5 min de margen), apunta cada evento en `stripe_events` (idempotente: un evento repetido no
@@ -129,3 +129,16 @@ Volver atrás: elige «Prelanzamiento» (deja de vender, las suscripciones ya he
   `AFFILIATE_COMMISSION_MONTHS` primeros meses desde el primer pago de cada referido. Reembolso total = anulada.
 - Los pagos a afiliados se hacen **a mano** (Bizum o transferencia) desde /afiliados › Gestión › «Marcar pagado», hasta que
   haya Stripe Connect.
+
+## Recargas del Estudio IA (créditos)
+- Pago único por Checkout (`mode = payment`, `price_data`): **no hace falta crear producto ni precio en Stripe**. Metadatos
+  `kind = studio_topup`, `user_id`, `credits`, `pack_cents`. Los mismos eventos de arriba: `checkout.session.completed` (y
+  `checkout.session.async_payment_succeeded` si el método tarda). No hay que añadir ningún evento nuevo.
+- El webhook llama a `handleStudioTopup` (`src/lib/ai-studio/topup.ts`) → `studio_topup` (security definer): suma una vez por id de
+  sesión (único en `studio_ledger.stripe_session_id`); solo con `payment_status = paid` e importe ≥ el del pack.
+- Packs (por defecto 4,99 / 9,99 / 19,99 €, IVA incluido) y sus créditos los calcula `packQuote` (`src/lib/ai-studio/pricing.ts`) para dejar
+  1–2 € netos tras IVA, la comisión de Stripe (1,5 % + 0,25 €, editable) y un colchón del 5 % sobre el precio del proveedor. Se editan en /estudio/admin.
+- Solo con `canCharge()` (lanzado). En prelanzamiento el botón de recarga es la lista de espera; en «Todo incluido» no hay recargas.
+- Variables: `FAL_KEY` (clave de fal.ai, solo servidor; sin ella el Estudio sale como «Muy pronto»), `AI_STUDIO_GLOBAL_MONTHLY_CENTS`
+  (tope de gasto en fal.ai de todas las cuentas al mes, por defecto 5000 = 50 €). `AI_STUDIO_TEST_BASE` solo pruebas locales (ignorada en Vercel).
+- Devoluciones de dinero: a mano desde Stripe (los créditos de una generación fallida vuelven solos; el dinero no).

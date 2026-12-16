@@ -89,7 +89,7 @@ describe("cuentas que no son del dueño", () => {
   it("barra lateral simplificada: Inicio · Vender · Crear · Tareas · Ruta y el resto aparte", () => {
     const side = sidebarFor(other);
     expect(side.primary.map((s) => s.label)).toEqual(["Inicio", "Vender", "Crear", "Tareas", "Ruta"]);
-    expect(side.secondary.map((s) => s.key)).toEqual(["aprender", "bandeja", "notas", "ahorro", "chat", "ajustes"]);
+    expect(side.secondary.map((s) => s.key)).toEqual(["aprender", "estudio", "bandeja", "notas", "ahorro", "chat", "ajustes"]);
   });
   it("sus URLs van a Inicio (o a Ajustes la conexión de Google)", () => {
     expect(blockedRedirect("/noticias", other)).toBe("/");
@@ -113,5 +113,28 @@ describe("cuentas que no son del dueño", () => {
     expect(types).toContain("finance-summary");
     expect(searchKindAllowed("video", other)).toBe(false);
     expect(searchKindAllowed("note", other)).toBe(true);
+  });
+});
+
+describe("Estudio IA", () => {
+  const owner = featuresFor({ owner: true });
+  const other = featuresFor({ owner: false });
+  it("lo tienen todas las cuentas (bandera `studio`)", () => {
+    expect(owner.studio).toBe(true);
+    expect(other.studio).toBe(true);
+    expect(blockedRedirect("/estudio", owner)).toBeNull();
+    expect(blockedRedirect("/estudio", other)).toBeNull();
+  });
+  it("el dueño: solo en «Más»; su barra y su barra lateral no cambian", () => {
+    expect(defaultTabsFor(owner)).toEqual(DEFAULT_TABS);
+    expect(sidebarFor(owner).primary.map((s) => s.key)).not.toContain("estudio");
+    expect(moreFor(visibleTabs(null, owner, 5), owner).map((s) => s.key)).toContain("estudio");
+    expect(blockedRedirect("/estudio/admin", owner)).toBeNull();
+  });
+  it("las demás cuentas: en «Más» y en la barra lateral (además de la pestaña de Crear); sin la administración", () => {
+    expect(visibleTabs(null, other, 5)).toEqual(SIMPLE_TABS);
+    expect(moreFor(visibleTabs(null, other, 5), other).map((s) => s.key)).toContain("estudio");
+    expect(sidebarFor(other).secondary.map((s) => s.key)).toContain("estudio");
+    expect(blockedRedirect("/estudio/admin", other)).toBe("/estudio");
   });
 });

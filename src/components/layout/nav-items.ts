@@ -1,5 +1,5 @@
 import {
-  AtSign, BadgeEuro, Bookmark, ChartNoAxesColumn, Briefcase, Calendar, CircleCheck, ClipboardList, Ellipsis, FileText, Folder, GraduationCap, House, Inbox, Link2, MessageSquare, Rocket, Route, Rss, Settings2, SquarePen, Store, Target, Wallet,
+  Aperture, AtSign, BadgeEuro, Bookmark, ChartNoAxesColumn, Briefcase, Calendar, CircleCheck, ClipboardList, Ellipsis, FileText, Folder, GraduationCap, House, Inbox, Link2, MessageSquare, Rocket, Route, Rss, Settings2, SquarePen, Store, Target, Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -12,7 +12,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; match?: s
 /** Iconos geométricos y sobrios (sin dibujos como hucha, megáfono o chispas), a petición. Icono de cada sección (la barra inferior se elige en Ajustes → Navegación, ver `src/lib/home/nav.ts`). */
 export const SECTION_ICONS: Record<SectionKey, LucideIcon> = {
   inicio: House, revision: ClipboardList, tareas: CircleCheck, negocios: Briefcase, proyectos: Folder, calendario: Calendar, objetivos: Target, noticias: Rss, redes: AtSign,
-  notas: FileText, favoritos: Bookmark, bandeja: Inbox, chat: MessageSquare, ajustes: Settings2, ahorro: Wallet, crear: SquarePen, ruta: Route, embudo: ChartNoAxesColumn, lanzamiento: Rocket, aprender: GraduationCap, bio: Link2, ofertas: BadgeEuro,
+  notas: FileText, favoritos: Bookmark, bandeja: Inbox, chat: MessageSquare, ajustes: Settings2, ahorro: Wallet, crear: SquarePen, ruta: Route, embudo: ChartNoAxesColumn, lanzamiento: Rocket, aprender: GraduationCap, bio: Link2, ofertas: BadgeEuro, estudio: Aperture,
 };
 export const ICON_OVERRIDES = { store: Store } as const;
 
