@@ -2,18 +2,22 @@
 // Uso: USER_ID=<uuid> OUT=<carpeta> npx tsx scripts/e2e/aprender.mts
 // Recorre: tutorial (3 pasos y Esc), camino, una lección entera (un fallo a propósito que vuelve al final), pantalla final,
 // muro de pago, repaso y «Más». Guarda capturas de móvil (390×844, x2) y comprueba la base de datos.
+// Vidas: con LIVE=1 la app debe estar levantada con STRIPE_SECRET_KEY (facturación encendida → plan Gratis → 5 vidas): fallo = −1,
+// sin vidas, cuenta atrás, repaso que devuelve una. Sin LIVE (facturación apagada): vidas ilimitadas (∞) y un fallo no resta.
 import { chromium, type Page } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import pg from "pg";
 import { sessionCookie } from "./session.mjs";
-import { LESSON_INDEX } from "../../src/lib/learn/content/index";
+import { EXERCISE_BY_ID, LESSON_INDEX } from "../../src/lib/learn/content/index";
 import type { Exercise } from "../../src/lib/learn/types";
 
 const USER = process.env.USER_ID!;
 const OUT = process.env.OUT ?? "/tmp/aprender";
+const LIVE = process.env.LIVE === "1";
+const DB = process.env.DB_URL ?? "postgres://postgres:postgres@localhost:5432/biburu_test";
 const BASE = "http://localhost:3100";
 mkdirSync(OUT, { recursive: true });
-const db = new pg.Client({ connectionString: "postgres://postgres:postgres@localhost:5432/biburu_test" });
+const db = new pg.Client({ connectionString: DB });
 await db.connect();
 const ok = (cond: unknown, msg: string) => { if (!cond) { console.error("✗", msg); process.exitCode = 1; } else console.log("✓", msg); };
 
@@ -67,10 +71,12 @@ await shot("01-camino");
 await noHScroll("el camino");
 const first = page.locator('[data-tour="learn-first"]');
 ok(await first.getAttribute("href") === "/aprender/tienda-1", "curso recomendado por el tipo (reventa → Vender) y su primera lección abierta");
-ok(await page.getByRole("link", { name: /con el plan Básico/ }).count() > 0, "el resto con candado de pago (plan gratis)");
+if (LIVE) ok(await page.getByRole("link", { name: /con el plan Básico/ }).count() > 0, "el resto con candado de pago (plan gratis)");
+else ok(await page.getByRole("link", { name: /con el plan Básico/ }).count() === 0, "facturación apagada: sin candados de pago");
 
 // ---------------------------------------------------------------- lección
 const lesson = LESSON_INDEX.get("tienda-1")!.lesson;
+const ALL = [...EXERCISE_BY_ID.values()].map((x) => x.exercise);
 await first.click();
 await page.getByRole("progressbar", { name: "Progreso de la lección" }).waitFor();
 await page.waitForTimeout(300);
@@ -87,7 +93,8 @@ function keyText(e: Exercise): string {
 }
 async function current(p: Page): Promise<Exercise> {
   const text = await p.locator("[role=dialog]").innerText();
-  const hit = lesson.exercises.find((e) => text.includes(keyText(e)));
+  const hit = lesson.exercises.find((e) => text.includes(keyText(e)))
+    ?? ALL.filter((e) => text.includes(keyText(e))).sort((a, b) => keyText(b).length - keyText(a).length)[0];
   if (!hit) throw new Error("No encuentro el ejercicio en pantalla");
   return hit;
 }
@@ -131,21 +138,89 @@ ok(await page.getByText("+10").count() === 1, "XP de la lección (10, con un fal
 ok(await page.getByText(/1 ejercicio irá a tu repaso/).count() === 1, "el fallo va al repaso");
 const row = (await db.query("select xp, lessons, days, review from learn_progress where user_id=$1", [USER])).rows[0];
 ok(row?.xp === 10 && row.lessons["tienda-1"] && Object.keys(row.review).length === 1 && Object.values(row.days).includes(10), "progreso guardado (XP, lección, día y repaso)");
+const heartsRow = async () => (await db.query("select hearts, hearts_at from learn_progress where user_id=$1", [USER])).rows[0];
+if (LIVE) ok((await heartsRow()).hearts === 4 && (await heartsRow()).hearts_at, "plan Gratis: el fallo ha restado una vida (5 → 4) y empieza la recarga");
+else ok((await heartsRow()).hearts === 5, "facturación apagada: vidas ilimitadas, el fallo no resta");
 await page.getByRole("button", { name: "Continuar" }).click();
 await page.waitForURL("**/aprender", { timeout: 10000 });
 await page.waitForTimeout(600);
 await shot("06-camino-despues");
 ok((await page.locator(".ln-node.is-done").count()) === 1, "la lección sale hecha en el camino");
+ok(await page.getByText(LIVE ? "4 vidas de 5" : "Vidas ilimitadas").count() === 1, LIVE ? "indicador de vidas en el camino (4)" : "indicador ∞ en el camino");
 // La lección cuenta para la racha de la Ruta.
 ok(await page.getByText("1 día", { exact: false }).first().count() > 0, "racha de 1 día tras la lección");
 
 // ---------------------------------------------------------------- muro de pago y repaso
 await page.goto(BASE + "/aprender/tienda-2", { waitUntil: "domcontentloaded" });
-await page.getByRole("link", { name: /Ver plan Básico/ }).waitFor({ timeout: 20000 }).catch(() => {});
-await page.waitForTimeout(800);
-await shot("07-muro-de-pago");
-ok(await page.getByRole("link", { name: /Ver plan Básico/ }).count() === 1, "muro de pago en una lección de pago");
-await db.query("update learn_progress set review = (select jsonb_object_agg(k, jsonb_build_object('b',1,'d',current_date::text)) from jsonb_object_keys(review) k) where user_id=$1", [USER]);
+await page.waitForTimeout(2500);
+if (LIVE) {
+  await shot("07-muro-de-pago");
+  ok(await page.getByRole("link", { name: /Ver planes/ }).count() === 1, "muro de pago en una lección de pago");
+} else ok(await page.getByRole("progressbar", { name: "Progreso de la lección" }).count() === 1, "facturación apagada: la lección 2 se abre sin muro");
+
+// ---------------------------------------------------------------- vidas (solo con la facturación encendida)
+if (LIVE) {
+  await db.query("update learn_progress set hearts = 1, hearts_at = now() - interval '1 hour' where user_id=$1", [USER]);
+  await page.goto(BASE + "/aprender/tienda-1", { waitUntil: "domcontentloaded" });
+  await page.getByRole("progressbar", { name: "Progreso de la lección" }).waitFor({ timeout: 20000 });
+  ok(await page.getByText("1 vida de 5").count() === 1, "la lección enseña las vidas (1)");
+  let lostShot = false;
+  for (let k = 0; k < 12 && !lostShot; k++) {
+    const e = await current(page);
+    const wrong = e.kind === "choice" || e.kind === "truefalse";
+    await answer(e, wrong);
+    if (wrong) {
+      await page.getByText("−1 vida").waitFor();
+      await page.waitForTimeout(250);
+      await shot("13-vida-perdida");
+      lostShot = true;
+      await page.getByRole("button", { name: "Entendido" }).click();
+    } else { await page.getByRole("button", { name: "Continuar" }).click(); await page.waitForTimeout(150); }
+  }
+  await page.getByRole("heading", { name: /Te has quedado sin vidas/ }).waitFor({ timeout: 10000 });
+  await page.waitForTimeout(500);
+  await shot("14-sin-vidas-en-la-leccion");
+  await page.waitForTimeout(800);
+  ok((await heartsRow()).hearts === 0, "el servidor ha restado la última vida (0)");
+  // Abrir una lección sin vidas: la pantalla de «sin vidas», con la cuenta atrás de la hora del servidor (~4 h).
+  await page.goto(BASE + "/aprender/tienda-1", { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: /Te has quedado sin vidas/ }).waitFor({ timeout: 20000 });
+  await page.waitForTimeout(600);
+  await shot("15-sin-vidas");
+  await noHScroll("sin vidas");
+  ok(await page.getByText(/La próxima llega en 3 h 5\d min|La próxima llega en 4 h/).count() === 1, "cuenta atrás hasta la siguiente vida (≈4 h)");
+  ok(await page.getByRole("link", { name: "Repasar para ganar una vida" }).count() === 1, "botón «Repasar para ganar una vida»");
+  ok(await page.getByRole("link", { name: /Vidas ilimitadas/ }).count() === 1, "muro «Vidas ilimitadas»");
+  // Terminar una lección sin vidas tampoco vale (comprobación del servidor): ver camino.
+  await page.goto(BASE + "/aprender", { waitUntil: "domcontentloaded" });
+  await page.locator(".ln-node").first().waitFor({ timeout: 20000 });
+  ok(await page.getByText(/otra en/).count() === 1, "el camino dice cuándo llega la siguiente vida");
+  await page.waitForTimeout(400);
+  await shot("16-camino-sin-vidas");
+  // Repaso sin fallos → +1 vida.
+  await db.query("update learn_progress set review = (select coalesce(jsonb_object_agg(k, jsonb_build_object('b',1,'d',current_date::text)), '{}'::jsonb) from jsonb_object_keys(review) k) where user_id=$1", [USER]);
+  await page.goto(BASE + "/aprender/repaso", { waitUntil: "domcontentloaded" });
+  await page.getByRole("progressbar", { name: "Progreso de la lección" }).waitFor({ timeout: 20000 });
+  for (let k = 0; k < 15; k++) {
+    if (await page.getByText("¡Repaso hecho!").count()) break;
+    if (await page.getByText("Guardando…").count()) { await page.waitForTimeout(300); continue; }
+    await answer(await current(page));
+    await page.getByRole("button", { name: "Continuar" }).click();
+    await page.waitForTimeout(150);
+  }
+  await page.getByText("¡Repaso hecho!").waitFor({ timeout: 15000 });
+  await page.waitForTimeout(1200);
+  await shot("17-vida-ganada");
+  ok(await page.getByText(/\+1 vida · tienes 1 de 5/).count() === 1, "el repaso sin fallos devuelve una vida");
+  ok((await heartsRow()).hearts === 1, "vida guardada en la base de datos (1)");
+  // Sin nada que repasar y con vidas por debajo de 5: práctica con lo ya visto.
+  await page.goto(BASE + "/aprender/repaso", { waitUntil: "domcontentloaded" });
+  await page.getByRole("progressbar", { name: "Progreso de la lección" }).waitFor({ timeout: 20000 });
+  ok(await page.getByRole("dialog", { name: "Practicar para ganar una vida" }).count() === 1, "práctica para ganar una vida cuando no toca repasar");
+  await page.waitForTimeout(300);
+  await shot("18-practicar");
+}
+await db.query("update learn_progress set hearts = 5, hearts_at = null, review = (select jsonb_object_agg(k, jsonb_build_object('b',1,'d',current_date::text)) from jsonb_object_keys(review) k) where user_id=$1", [USER]);
 await page.goto(BASE + "/aprender", { waitUntil: "domcontentloaded" });
 await page.locator(".ln-node").first().waitFor({ timeout: 20000 });
 ok(await page.getByRole("link", { name: /Repasar fallos \(1\)/ }).count() === 1, "botón de repaso con lo que toca hoy");

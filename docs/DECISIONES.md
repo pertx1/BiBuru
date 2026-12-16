@@ -778,7 +778,7 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
   clientes, organización y dinero personal) y un curso por familia del onboarding (Vender productos, Servicios y encargos, Crear contenido; 2 × 4 cada uno). 44 lecciones, 352 ejercicios.
   Números de ejemplo marcados como tal; nada legal, fiscal, de Hacienda ni DAC7. El curso recomendado sale del tipo del negocio principal (`recommendedCourse`).
   Ids de ejercicio = `<lección>-<n>`: no se reordenan (los guarda el repaso); se añade al final. Un test valida la estructura (ids, una respuesta correcta, 8–12 ejercicios, 7 tipos por curso…).
-- **Sin corazones** (la consigna lo permitía): en un negocio que empieza, bloquear por fallar va contra aprender y exigía relojes de recarga. En su lugar, lo fallado vuelve
+- **Sin corazones** (la consigna lo permitía; **cambiado el 17/12 a petición: con vidas**, ver «Aprender con vidas»): en un negocio que empieza, bloquear por fallar va contra aprender y exigía relojes de recarga. En su lugar, lo fallado vuelve
   al final de la lección hasta acertarlo (como Duolingo) y entra en el repaso espaciado (cajas 1, 3, 7, 14 y 30 días; «Repasar fallos»).
 - **XP**: 10 por lección nueva, +5 sin fallos, 5 por repetirla, 1 por acierto en el repaso. **Liga semanal solo contra tu semana anterior** (no hay datos de otras personas y no se inventan).
 - **Racha**: la de la Ruta. Los días con XP de Aprender (`learn_progress.days`) se suman en `loadStreak` (TS) en vez de tocar `ruta_activity_days`: menos SQL y sin chocar con otras ramas.
@@ -850,6 +850,38 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
   ve las variables de entorno, así que `billing_settings` guarda si se cobra y quién es el dueño (lo copian el despliegue y el servidor). Sin Stripe, sin límites
   también ahí. La migración va con el prefijo `20261217001100` porque tiene que correr después de la del tablón (`…000300`).
 - `/afiliados`, `/anuncios` y `/r` se reservan como nombres de usuario de link in bio (misma lista en TS y SQL).
+
+
+## 17/12 · Aprender con vidas, contenido revisado en PDF y calculadoras revisadas
+
+**Vidas, como Duolingo (a petición; sustituye a «sin corazones»).**
+- 5 vidas. Cada fallo en una lección resta una (también los fallos repetidos al final). Con 0 no se empieza una lección y tampoco se guarda una terminada
+  (`completeLesson` lo comprueba). El repaso no cuesta vidas; un repaso sin ningún fallo devuelve una («practicar para recuperar»). Si no toca repasar nada y faltan
+  vidas, el repaso se convierte en práctica: 5 ejercicios de lecciones ya hechas (o de la primera de cada curso si aún no hay ninguna).
+- Recarga: 1 cada 5 h desde `hearts_at`, conservando el tiempo sobrante. **Siempre con la hora del servidor**: la cuenta atrás se pinta desde los milisegundos que manda
+  el servidor (no se mira el reloj del móvil) y al llegar a 0 la página vuelve a preguntar.
+- Seguridad: la app no puede escribir `hearts` ni `hearts_at` (se quitó el `insert/update` de tabla y se dio por columnas). Solo `learn_hearts_step(ws, delta)` (security
+  definer, ±1 o 0, `now()` de Postgres) las cambia. +1 desde el cliente equivale a hacer una práctica (que es gratis e ilimitada), así que no abre ninguna trampa nueva.
+  Las respuestas viajan al navegador (ya era así), así que la corrección del servidor sirve para que la vida que se resta sea la correcta, no como antitrampas.
+- Ilimitadas: planes de pago (`unlimitedHearts`, nueva función con mínimo Básico), la prueba de Max, el dueño (no ve Aprender) y **con la facturación apagada todo el mundo**
+  (hoy en producción nadie ve vidas limitadas hasta que se ponga `STRIPE_SECRET_KEY`).
+
+**Contenido de las lecciones.** `npx tsx scripts/demo/learn-pdf.mts <salida.pdf>` genera un PDF (y HTML y TXT) con todos los cursos, cada ejercicio, la respuesta marcada y la
+explicación, para que el usuario lo revise. Revisado a mano: cuentas comprobadas con un script (cada cálculo sale en su explicación), sin Akerra ni euskera.
+Cambios: una opción con «el IVA de tu móvil» (nada fiscal) → «tus seguidores»; «calcula tu precio por hora mínimo» sumaba los gastos después de dividir (al revés: se suman antes
+y se divide entre las horas que se cobran); «la mayoría elige el del medio» → «mucha gente»; «casi todo el mundo decide en 1–3 s» → «mucha gente decide en los primeros
+segundos»; «las plataformas enseñan» → «suelen enseñar» (no prometer).
+
+**Calculadoras.**
+- Colaboración: la red no cambiaba nada del cálculo y la interacción se medía contra un 3 % para todas. Socialinsider (benchmarks 2025–2026, interacción por seguidores,
+  https://www.socialinsider.io/social-media-benchmarks) da en TikTok varias veces la de Instagram (≈3,7 % frente a ≈0,5 % en marcas), así que un TikTok normal salía ×1,3 y un
+  Instagram normal ×0,5. Ahora la referencia es por red (nuestra, para cuentas de creadores: Instagram 2 %, TikTok 4 %, YouTube 2 %) y la página lo dice.
+- Los rangos por tamaño y red siguen siendo los de Hootsuite (https://blog.hootsuite.com/influencer-pricing/, 16/03/2026; comprobados: coinciden) y ahora se pintan en
+  dólares, no con «€». El ×2 de vídeo de YouTube cuadra con Hootsuite (YouTube cobra 2–3 veces Instagram a igual tamaño).
+- Formatos por red: historias solo en Instagram, vídeo largo solo en YouTube (antes se podía pedir «historia» de YouTube).
+- El extremo bajo del rango ya no baja del mínimo de 20 € (salía 15–25 € con un «mínimo» de 20 €). Seguidores negativos o no numéricos cuentan como 0; tope de 1.000 millones.
+- «Supuestos: …» en una línea junto al resultado. Importes con separador de miles siempre (es-ES no agrupa 4 cifras por defecto).
+- Precio de venta: sin costes ni beneficio pedido salía 0,01 €; ahora pide al menos uno. Beneficio por venta: sin cambios (fórmula y redondeo de la comisión correctos).
 
 ## Prueba con tarjeta, link in bio gratis y comisión del tablón (17/12)
 Decisiones del dueño:

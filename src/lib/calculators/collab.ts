@@ -9,7 +9,11 @@
  * - Derechos de uso: porcentajes sobre la tarifa base de los «2026 usage rights benchmarks» de Gigapay, citados por Billo
  *   (30 días y compra total); el de 12 meses lo da Billo en la misma tabla sin citar fuente.
  * Las referencias están en dólares; se usan como euros (1 $ ≈ 1 €) para no dar falsa precisión.
- * Lo que es NUESTRO (y la página lo dice): el 3 % de interacción de referencia, los multiplicadores por formato y el ±25 %.
+ * - Interacción: Socialinsider (benchmarks 2025–2026, interacción por seguidores) mide en TikTok varias veces la de Instagram
+ *   (≈3,7 % frente a ≈0,5 % en cuentas de marca). Por eso la referencia es POR RED (antes era un 3 % para todas, que
+ *   pagaba de más en TikTok y de menos en Instagram). Las cifras de referencia son NUESTRAS (cuentas de creadores, no de marcas).
+ * Lo que es NUESTRO (y la página lo dice): la interacción de referencia por red, los multiplicadores por formato y el ±25 %.
+ * Formatos por red: historias solo en Instagram; «Vídeo de YouTube» solo en YouTube; UGC en todas.
  */
 
 export type Network = "instagram" | "tiktok" | "youtube";
@@ -20,13 +24,18 @@ export type UgcLevel = "starter" | "standard" | "pro";
 export const NETWORKS: { id: Network; label: string }[] = [
   { id: "instagram", label: "Instagram" }, { id: "tiktok", label: "TikTok" }, { id: "youtube", label: "YouTube" },
 ];
-export const FORMATS: { id: CollabFormat; label: string; factor: number; hint: string }[] = [
-  { id: "story", label: "Historia", factor: 0.5, hint: "Dura 24 h: la mitad de una publicación" },
-  { id: "post", label: "Foto o carrusel", factor: 1, hint: "La referencia" },
-  { id: "reel", label: "Reel o vídeo corto", factor: 1.3, hint: "Más trabajo de grabar y editar" },
-  { id: "youtube", label: "Vídeo de YouTube", factor: 2, hint: "Vídeo largo o mención dentro de uno" },
-  { id: "ugc", label: "UGC (vídeo para la marca)", factor: 1, hint: "No se publica en tu cuenta: no cuentan los seguidores" },
+export const FORMATS: { id: CollabFormat; label: string; factor: number; hint: string; networks: Network[] }[] = [
+  { id: "story", label: "Historia", factor: 0.5, hint: "Dura 24 h: la mitad de una publicación", networks: ["instagram"] },
+  { id: "post", label: "Foto o carrusel", factor: 1, hint: "La referencia", networks: ["instagram", "tiktok"] },
+  { id: "reel", label: "Reel o vídeo corto", factor: 1.3, hint: "Más trabajo de grabar y editar (Reel, TikTok o Short)", networks: ["instagram", "tiktok", "youtube"] },
+  // ×2: en los rangos de Hootsuite, YouTube cobra entre 2 y 3 veces lo de Instagram con el mismo tamaño de cuenta.
+  { id: "youtube", label: "Vídeo de YouTube", factor: 2, hint: "Vídeo largo o mención dentro de uno", networks: ["youtube"] },
+  { id: "ugc", label: "UGC (vídeo para la marca)", factor: 1, hint: "No se publica en tu cuenta: no cuentan los seguidores", networks: ["instagram", "tiktok", "youtube"] },
 ];
+/** Formatos que tienen sentido en una red (UGC siempre). */
+export const formatsFor = (n: Network) => FORMATS.filter((f) => f.networks.includes(n));
+/** Si el formato no existe en esa red, el más parecido que sí (vídeo corto). */
+export const formatFor = (n: Network, f: CollabFormat): CollabFormat => (formatsFor(n).some((x) => x.id === f) ? f : "reel");
 /** Derechos de uso: % extra sobre la tarifa base (rango bajo–alto). */
 export const USAGE: { id: UsageRights; label: string; lowBp: number; highBp: number }[] = [
   { id: "none", label: "Sin derechos de uso (solo orgánico)", lowBp: 0, highBp: 0 },
@@ -51,8 +60,8 @@ export const TIERS: { id: string; label: string; min: number; max: number | null
 
 /** 100 € por cada 10.000 seguidores = 1 céntimo por seguidor. */
 export const CENTS_PER_FOLLOWER = 1;
-/** Interacción «normal» de referencia (3 %). Nuestra: más interacción sube la tarifa, menos la baja. */
-export const REFERENCE_ER_BP = 300;
+/** Interacción «normal» de referencia por red (nuestra, ver arriba): más interacción sube la tarifa, menos la baja. */
+export const REFERENCE_ER_BP: Record<Network, number> = { instagram: 200, tiktok: 400, youtube: 200 };
 export const ER_MIN_FACTOR = 0.5;
 export const ER_MAX_FACTOR = 2;
 /** ± alrededor del centro para dar un rango (nuestro). */
@@ -72,13 +81,14 @@ export type CollabResult = {
 };
 
 const round100 = (c: number) => Math.max(0, Math.round(c / 100) * 100); // al euro
-const eur = (c: number) => `${(c / 100).toLocaleString("es-ES", { maximumFractionDigits: 0, useGrouping: true })} €`;
+const eur = (c: number) => `${(c / 100).toLocaleString("es-ES", { maximumFractionDigits: 0, useGrouping: "always" })} €`;
 const fx = (n: number) => `×${n.toLocaleString("es-ES", { maximumFractionDigits: 2 })}`;
 
 export function tierFor(followers: number) {
   return TIERS.find((t) => followers >= t.min && (t.max === null || followers < t.max)) ?? null;
 }
-export const engagementFactor = (bp: number) => (bp <= 0 ? 1 : Math.min(ER_MAX_FACTOR, Math.max(ER_MIN_FACTOR, bp / REFERENCE_ER_BP)));
+export const engagementFactor = (bp: number, network: Network = "instagram") =>
+  (!(bp > 0) ? 1 : Math.min(ER_MAX_FACTOR, Math.max(ER_MIN_FACTOR, bp / REFERENCE_ER_BP[network])));
 
 export function collabRange(i: CollabInput): CollabResult {
   const usage = USAGE.find((u) => u.id === i.usage) ?? USAGE[0];
@@ -90,17 +100,20 @@ export function collabRange(i: CollabInput): CollabResult {
     low = lvl.low; high = lvl.high;
     steps.push({ label: `Vídeo UGC · ${lvl.label.toLowerCase()}`, value: `${eur(low)} – ${eur(high)}` });
   } else {
-    const fmt = FORMATS.find((f) => f.id === i.format) ?? FORMATS[1];
-    const base = i.followers * CENTS_PER_FOLLOWER;
-    const ef = engagementFactor(i.engagementBp);
+    const fmt = FORMATS.find((f) => f.id === formatFor(i.network, i.format))!;
+    const followers = Number.isFinite(i.followers) ? Math.min(1_000_000_000, Math.max(0, Math.floor(i.followers))) : 0;
+    const base = followers * CENTS_PER_FOLLOWER;
+    const ef = engagementFactor(i.engagementBp, i.network);
     const center = Math.max(FLOOR_CENTS, base * ef * fmt.factor);
-    steps.push({ label: `Base: ${i.followers.toLocaleString("es-ES")} seguidores × 100 € / 10.000`, value: eur(base) });
-    steps.push({ label: i.engagementBp > 0 ? `Interacción ${(i.engagementBp / 100).toLocaleString("es-ES")} % frente al 3 % de referencia` : "Interacción sin indicar: no se ajusta", value: fx(ef) });
+    const ref = REFERENCE_ER_BP[i.network];
+    steps.push({ label: `Base: ${followers.toLocaleString("es-ES")} seguidores × 100 € / 10.000`, value: eur(base) });
+    steps.push({ label: i.engagementBp > 0 ? `Interacción ${(i.engagementBp / 100).toLocaleString("es-ES")} % frente al ${(ref / 100).toLocaleString("es-ES")} % de referencia en ${NETWORKS.find((n) => n.id === i.network)!.label}` : "Interacción sin indicar: no se ajusta", value: fx(ef) });
     steps.push({ label: `Formato: ${fmt.label.toLowerCase()}`, value: fx(fmt.factor) });
     if (base * ef * fmt.factor < FLOOR_CENTS) steps.push({ label: "Mínimo por publicación", value: eur(FLOOR_CENTS) });
-    low = center * (1 - SPREAD); high = center * (1 + SPREAD);
-    steps.push({ label: "Rango (±25 %)", value: `${eur(low)} – ${eur(high)}` });
-    if (i.followers < 1000) notes.push("Con menos de 1.000 seguidores muchas marcas pagan en producto: el UGC suele encajar mejor.");
+    // El mínimo vale también para el extremo bajo del rango (antes salía 15 € con un «mínimo» de 20 €).
+    low = Math.max(FLOOR_CENTS, center * (1 - SPREAD)); high = Math.max(low, center * (1 + SPREAD));
+    steps.push({ label: `Rango (±${SPREAD * 100} %)`, value: `${eur(low)} – ${eur(high)}` });
+    if (followers < 1000) notes.push("Con menos de 1.000 seguidores muchas marcas pagan en producto: el UGC suele encajar mejor.");
     if (i.engagementBp > 2000) notes.push("Una interacción por encima del 20 % es rara: revisa que la calculas bien (interacciones ÷ seguidores × 100).");
   }
   if (usage.highBp > 0) {
@@ -109,4 +122,13 @@ export function collabRange(i: CollabInput): CollabResult {
   }
   const lowCents = round100(low), highCents = Math.max(round100(high), round100(low));
   return { lowCents, highCents, steps, tier: i.format === "ugc" ? null : tierFor(i.followers), notes };
+}
+
+/** «20 $», «1.500 $» (los rangos de Hootsuite están en dólares: no se pintan como euros). */
+export const usd = (c: number) => `${(c / 100).toLocaleString("es-ES", { maximumFractionDigits: 0, useGrouping: "always" })} $`;
+
+/** Supuestos en una línea, para enseñarlos junto al resultado. */
+export function collabAssumptions(network: Network, format: CollabFormat): string {
+  if (format === "ugc") return "Supuestos: tarifas de UGC por experiencia (en dólares, 1 $ ≈ 1 €); los derechos de uso se suman como % de la tarifa.";
+  return `Supuestos: 100 € por cada 10.000 seguidores; interacción normal en ${NETWORKS.find((n) => n.id === network)!.label} = ${(REFERENCE_ER_BP[network] / 100).toLocaleString("es-ES")} %; formato ×${FORMATS.find((f) => f.id === formatFor(network, format))!.factor.toLocaleString("es-ES")}; mínimo ${eur(FLOOR_CENTS)}; ±${SPREAD * 100} %; 1 $ ≈ 1 €.`;
 }

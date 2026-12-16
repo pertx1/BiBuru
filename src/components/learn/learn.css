@@ -44,3 +44,14 @@
 /* Pantalla final: las cifras suben una detrás de otra. */
 @keyframes ln-rise { from { opacity: 0; transform: translateY(16px); } }
 .ln-rise { animation: ln-rise 480ms var(--ob-soft) both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+/* Vidas: al fallar, el corazón late y tiembla y sale «−1» hacia arriba; al ganar una, salta. Sin movimiento: solo cambia el número. */
+.ln-heart-minus { opacity: 0; transform: translateX(-50%); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ln-heart-lose { 0% { transform: scale(1); } 25% { transform: scale(1.4); } 45% { transform: scale(0.85) translateX(-3px); } 65% { transform: scale(0.95) translateX(3px); } 100% { transform: scale(1); } }
+  .ln-heart-lose { animation: ln-heart-lose 620ms var(--ob-soft) both; }
+  @keyframes ln-heart-minus { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -18px); } }
+  .ln-heart-minus { animation: ln-heart-minus 900ms var(--ob-soft) both; }
+  @keyframes ln-heart-gain { 0% { transform: scale(0.4); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  .ln-heart-gain { animation: ln-heart-gain 520ms var(--ob-spring) both; animation-delay: 500ms; }
+}

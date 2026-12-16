@@ -49,8 +49,8 @@ export const SERVICES_COURSE: Course = {
           "Un paquete («10 fotos editadas por 60 €») se entiende y se decide rápido."),
         fill("Subir tus precios poco a poco es normal cuando tienes más", ".", ["experiencia y demanda", "seguidores falsos", "dudas"], 0,
           "Si tienes más trabajo del que puedes hacer, es una señal de que puedes cobrar más."),
-        ord("Ordena cómo calcular tu precio por hora mínimo.", ["Decide cuánto quieres ganar al mes", "Calcula cuántas horas puedes trabajar al mes", "Divide lo primero entre lo segundo", "Súmale tus gastos del trabajo"],
-          "Así sabes por debajo de qué precio no te compensa trabajar."),
+        ord("Ordena cómo calcular tu precio por hora mínimo.", ["Decide cuánto quieres ganar al mes", "Súmale lo que te cuesta trabajar al mes (material, programas, transporte)", "Calcula cuántas horas puedes cobrar al mes", "Divide lo primero entre lo segundo"],
+          "Lo que quieres ganar más tus gastos, entre las horas que de verdad cobras (no todas las que trabajas). Así sabes por debajo de qué precio no te compensa."),
       ]),
       lesson("servicio-3", "Presupuestos claros", [
         ch("¿Qué debe incluir un presupuesto?", ["Qué se hace, precio, plazo y forma de pago", "Solo el precio", "Tu foto"], 0,
@@ -94,7 +94,7 @@ export const SERVICES_COURSE: Course = {
 
     unit("encargos", "Clientes que repiten", "Portfolio, plazos y recomendaciones.", [
       lesson("encargos-1", "Paquetes de foto y vídeo", [
-        ch("¿Por qué ofrecer 3 paquetes (básico, medio, completo)?", ["Porque la mayoría elige el del medio y ves qué valora cada cliente", "Para confundir", "Para cobrar menos"], 0,
+        ch("¿Por qué ofrecer 3 paquetes (básico, medio, completo)?", ["Porque mucha gente elige el del medio y ves qué valora cada cliente", "Para confundir", "Para cobrar menos"], 0,
           "Tres opciones ayudan a decidir. El del medio suele ser el más elegido, así que ponle lo que más quieras vender."),
         mt("Une cada paquete con lo que podría incluir (ejemplo).", [["Básico", "10 fotos editadas"], ["Medio", "25 fotos y 1 vídeo corto"], ["Completo", "50 fotos, 3 vídeos y entrega exprés"]],
           "Cada paquete añade algo que se nota. Los números son un ejemplo: ajústalos a tu trabajo."),

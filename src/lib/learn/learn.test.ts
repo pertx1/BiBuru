@@ -4,7 +4,9 @@ import { COURSES, EXERCISE_BY_ID, LESSON_INDEX, courseLessons, recommendedCourse
 import {
   accuracy, addDayXp, applyLesson, applyReview, calcOk, canOpen, correctText, dueReview, isCorrect, lessonXp, normalizeProgress, parseNumberEs,
   pathNodes, seededShuffle, shuffleNotSame, weekLeague, type Progress,
+  canPlay, formatWait, gainHeart, gradeAnswer, HEART_REFILL_MS, heartsInfo, heartsNow, spendHeart,
 } from "./engine";
+import { can } from "@/lib/billing/plans";
 import type { CalcEx, Exercise } from "./types";
 
 const all = COURSES.flatMap((c) => c.units.flatMap((u) => u.lessons.flatMap((l) => l.exercises.map((e) => ({ c, u, l, e })))));
@@ -137,7 +139,7 @@ describe("motor de Aprender", () => {
 
   it("normalizeProgress no se fía del jsonb", () => {
     const p: Progress = normalizeProgress({ course_id: "tienda", xp: -3, lessons: { a: { d: "2026-12-01", n: 2, b: 140 }, b: "x", c: { d: "mal" } }, days: { "2026-12-01": 5, mal: 3, "2026-12-02": "x" }, review: [] });
-    expect(p).toEqual({ courseId: "tienda", xp: 0, lessons: { a: { d: "2026-12-01", n: 2, b: 100 } }, days: { "2026-12-01": 5 }, review: {} });
+    expect(p).toEqual({ courseId: "tienda", xp: 0, lessons: { a: { d: "2026-12-01", n: 2, b: 100 } }, days: { "2026-12-01": 5 }, review: {}, hearts: 5, heartsAt: null });
   });
 
   it("números a la española", () => {
@@ -170,5 +172,70 @@ describe("motor de Aprender", () => {
     expect(seededShuffle(a, "x")).toEqual(seededShuffle(a, "x"));
     for (const s of ["a", "b", "c", "d", "e", "f", "g"]) expect(shuffleNotSame(a, s)).not.toEqual(a);
     expect([...shuffleNotSame(a, "a")].sort()).toEqual(a);
+  });
+});
+
+describe("vidas", () => {
+  const T0 = new Date("2026-12-16T10:00:00Z");
+  const at = (h: number) => new Date(T0.getTime() + h * 3600_000);
+  it("llenas por defecto y en filas sin datos", () => {
+    expect(normalizeProgress(null)).toMatchObject({ hearts: 5, heartsAt: null });
+    expect(normalizeProgress({ hearts: 9, hearts_at: "basura" })).toMatchObject({ hearts: 5, heartsAt: null });
+    expect(heartsNow({ hearts: 5, at: T0.toISOString() }, T0)).toEqual({ hearts: 5, at: null });
+  });
+  it("un fallo resta una y la recarga empieza ahora; nunca baja de 0", () => {
+    const one = spendHeart({ hearts: 5, at: null }, T0);
+    expect(one).toEqual({ hearts: 4, at: T0.toISOString() });
+    let s = one;
+    for (let i = 0; i < 10; i++) s = spendHeart(s, T0);
+    expect(s.hearts).toBe(0);
+    expect(s.at).toBe(T0.toISOString());
+  });
+  it("se recarga 1 cada 5 h enteras, conserva el tiempo sobrante y tope 5", () => {
+    const s = { hearts: 0, at: T0.toISOString() };
+    expect(heartsNow(s, at(4.99)).hearts).toBe(0);
+    expect(heartsNow(s, at(5))).toEqual({ hearts: 1, at: at(5).toISOString() });
+    expect(heartsNow(s, at(12))).toEqual({ hearts: 2, at: at(10).toISOString() });
+    expect(heartsNow(s, at(1000))).toEqual({ hearts: 5, at: null });
+    // Fallar a mitad de una recarga no la reinicia.
+    expect(spendHeart({ hearts: 3, at: T0.toISOString() }, at(2))).toEqual({ hearts: 2, at: T0.toISOString() });
+  });
+  it("una fecha en el futuro (reloj adelantado) cuenta desde ahora", () => {
+    expect(heartsNow({ hearts: 2, at: at(30).toISOString() }, T0)).toEqual({ hearts: 2, at: T0.toISOString() });
+  });
+  it("ganar una (repaso sin fallos): tope 5 y al llenarse se para la recarga", () => {
+    expect(gainHeart({ hearts: 0, at: T0.toISOString() }, at(1))).toEqual({ hearts: 1, at: T0.toISOString() });
+    expect(gainHeart({ hearts: 4, at: T0.toISOString() }, at(1))).toEqual({ hearts: 5, at: null });
+    expect(gainHeart({ hearts: 5, at: null }, at(1))).toEqual({ hearts: 5, at: null });
+  });
+  it("vista: cuenta atrás con la hora del servidor; ilimitadas sin cuenta atrás y siempre se puede jugar", () => {
+    const v = heartsInfo({ hearts: 0, at: T0.toISOString() }, at(3.5), false);
+    expect(v).toEqual({ unlimited: false, hearts: 0, max: 5, msToNext: 1.5 * 3600_000 });
+    expect(canPlay(v)).toBe(false);
+    const u = heartsInfo({ hearts: 0, at: T0.toISOString() }, at(3.5), true);
+    expect(u).toEqual({ unlimited: true, hearts: 5, max: 5, msToNext: null });
+    expect(canPlay(u)).toBe(true);
+    expect(heartsInfo({ hearts: 5, at: null }, T0, false).msToNext).toBeNull();
+  });
+  it("cuenta atrás legible", () => {
+    expect(formatWait(0)).toBe("ya");
+    expect(formatWait(30_000)).toBe("1 min");
+    expect(formatWait(3600_000)).toBe("1 h");
+    expect(formatWait((3 * 60 + 12) * 60_000)).toBe("3 h 12 min");
+    expect(formatWait(HEART_REFILL_MS)).toBe("5 h");
+  });
+  it("corrección del servidor (incluido emparejar por pares intentados)", () => {
+    const m = { id: "x-1", kind: "match" as const, prompt: "", explain: "", pairs: [["a", "1"], ["b", "2"]] as [string, string][] };
+    expect(gradeAnswer(m, [])).toBe(true);
+    expect(gradeAnswer(m, [["a", "1"]])).toBe(true);
+    expect(gradeAnswer(m, [["a", "2"]])).toBe(false);
+    const c = { id: "x-2", kind: "choice" as const, prompt: "", explain: "", options: ["a", "b"], answer: 1 };
+    expect(gradeAnswer(c, 1)).toBe(true);
+    expect(gradeAnswer(c, 0)).toBe(false);
+  });
+  it("ilimitadas con un plan de pago (Básico o más), no en Gratis", () => {
+    expect(can("free", "unlimitedHearts")).toBe(false);
+    expect(can("basico", "unlimitedHearts")).toBe(true);
+    expect(can("max", "unlimitedHearts")).toBe(true);
   });
 });

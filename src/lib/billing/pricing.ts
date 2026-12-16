@@ -18,6 +18,7 @@ export const FEATURE_LABELS: Record<PaidFeature, string> = {
   mediaKit: "Kit de medios",
   marketplace: "Marketplace de marcas",
   learn: "Aprende (cursos y guías)",
+  unlimitedHearts: "Vidas ilimitadas en Aprender",
   attribution: "De dónde vienen tus ventas",
   aiConnector: "Conector de Claude",
   aiPasteOrder: "Pegar un chat y crear el pedido con IA",
@@ -46,6 +47,7 @@ export const FEATURE_PITCH: Partial<Record<PaidFeature, string>> = {
   linkInBio: "Tu página de enlaces es gratis, con una marca pequeña «Hecho con biburu».",
   bioPro: "Quita la marca «Hecho con biburu» y mira cuántos clics tiene cada botón.",
   mediaKit: "La versión para enviar a marcas o guardar en PDF va con un plan de pago.",
+  unlimitedHearts: "Equivócate todo lo que quieras: con un plan de pago no esperas a que se recarguen las vidas.",
   learn: "La primera lección de cada curso es gratis. Con Básico desbloqueas todos los cursos, el repaso y la liga semanal.",
 };
 

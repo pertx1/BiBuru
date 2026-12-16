@@ -58,7 +58,46 @@ d("aprender", () => {
     await expect(as(ids.carol, (c) => c.query("insert into learn_progress (workspace_id, course_id) values ($1,'')", [ids.ws]))).rejects.toThrow(/check/);
   });
 
+  it("vidas: la app no puede escribirlas; learn_hearts_step resta, recarga con la hora del servidor y suma con tope", async () => {
+    // Directo desde el cliente: prohibido (ni al crear ni al cambiar).
+    await expect(as(ids.alice, (c) => c.query("update learn_progress set hearts = 5"))).rejects.toThrow(/permission denied/);
+    await expect(as(ids.alice, (c) => c.query("update learn_progress set hearts_at = now()"))).rejects.toThrow(/permission denied/);
+    await expect(as(ids.bob, (c) => c.query("insert into learn_progress (workspace_id, hearts) values ($1, 5)", [ids.bWs]))).rejects.toThrow(/permission denied/);
+    // Lo de siempre sigue funcionando.
+    expect((await as(ids.alice, (c) => c.query("update learn_progress set xp = 20 returning hearts"))).rows).toEqual([{ hearts: 5 }]);
+
+    const step = (uid: string, ws: string, d: number) => as(uid, (c) => c.query("select hearts, hearts_at from learn_hearts_step($1, $2)", [ws, d])).then((r) => r.rows[0]);
+    // Un fallo con las vidas llenas: 4 y la recarga empieza ahora.
+    const one = await step(ids.alice, ids.ws, -1);
+    expect(one.hearts).toBe(4);
+    expect(one.hearts_at).toBeInstanceOf(Date);
+    await q("update learn_progress set hearts = 4, hearts_at = now() where user_id = $1", [ids.alice]);
+    // Nunca baja de 0.
+    await q("update learn_progress set hearts = 0, hearts_at = now() where user_id = $1", [ids.alice]);
+    expect((await step(ids.alice, ids.ws, -1)).hearts).toBe(0);
+    // Recarga: 12 h → +2 y conserva las 2 h sobrantes (hearts_at = antes + 10 h).
+    const base: Date = (await q("update learn_progress set hearts = 0, hearts_at = now() - interval '12 hours' where user_id = $1 returning hearts_at", [ids.alice])).rows[0].hearts_at;
+    const r = await step(ids.alice, ids.ws, 0);
+    expect(r.hearts).toBe(2);
+    expect(r.hearts_at.getTime() - base.getTime()).toBe(10 * 3600_000);
+    // Muchas horas: tope 5 y se para la recarga.
+    await q("update learn_progress set hearts = 1, hearts_at = now() - interval '100 hours' where user_id = $1", [ids.alice]);
+    expect(await step(ids.alice, ids.ws, 0)).toEqual({ hearts: 5, hearts_at: null });
+    // Ganar una (repaso sin fallos): tope 5.
+    await q("update learn_progress set hearts = 4, hearts_at = now() where user_id = $1", [ids.alice]);
+    expect(await step(ids.alice, ids.ws, 1)).toEqual({ hearts: 5, hearts_at: null });
+    expect((await step(ids.alice, ids.ws, 1)).hearts).toBe(5);
+    // Solo ±1 por llamada, y solo en un espacio propio. Crea la fila si aún no existe.
+    await expect(step(ids.alice, ids.ws, 5)).rejects.toThrow(/p_delta/);
+    await expect(step(ids.bob, ids.ws, -1)).rejects.toThrow(/sin acceso/);
+    expect((await step(ids.bob, ids.bWs, -1)).hearts).toBe(4);
+    // Sin sesión no hace nada; fuera de rango ni con permisos de servidor.
+    await expect(q("select learn_hearts_step($1, -1)", [ids.ws])).rejects.toThrow(/sin sesión/);
+    await expect(q("update learn_progress set hearts = 6 where user_id = $1", [ids.alice])).rejects.toThrow(/check/);
+  });
+
   it("anon no puede leer ni escribir", async () => {
+    await expect(q("set role anon; select learn_hearts_step(gen_random_uuid(), -1)").finally(() => q("reset role"))).rejects.toThrow();
     await expect(q("set role anon; select * from learn_progress").finally(() => q("reset role"))).rejects.toThrow();
   });
 });

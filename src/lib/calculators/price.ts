@@ -39,7 +39,8 @@ export function priceFor(i: PriceInput): PriceResult {
   const m = i.mode === "margin" ? i.marginBp : 0;
   const denom = 10000 - i.feePercentBp - m;
   if (denom <= 0) return { ok: false, error: "Con esa comisión y ese margen no hay precio posible: bájalo un poco." };
-  if (costs + target === 0 && m === 0) return { ok: false, error: "Pon al menos el coste o el beneficio que quieres." };
+  // Sin costes ni beneficio que pedir, cualquier precio cumple un margen (salía 0,01 €): hace falta al menos uno.
+  if (costs + target + i.feeFixedCents === 0) return { ok: false, error: "Pon al menos el coste o el beneficio que quieres." };
   // Despeje directo y, por el redondeo de la comisión al céntimo, se sube céntimo a céntimo hasta cumplir.
   let price = Math.max(1, Math.floor(((costs + i.feeFixedCents + target) * 10000) / denom));
   while (price > 1 && meets(price - 1, i)) price--;
