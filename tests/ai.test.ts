@@ -66,6 +66,14 @@ d("IA: consumo, precios y chat", () => {
     await expect(q("insert into ai_prices (workspace_id,user_id,model,input_eur_per_mtok,output_eur_per_mtok) values ($1,$2,'m',-1,1)", [ids.aWs, ids.alice])).rejects.toThrow(/check/);
   });
 
+  it("los usos nuevos (pedido desde un chat, guiones) cuentan en el consumo", async () => {
+    await as(ids.alice, async (c) => {
+      await c.query("insert into ai_usage (workspace_id,user_id,feature,model) values ($1,$2,'paste_order','m'),($1,$2,'script','m')", [ids.aWs, ids.alice]);
+      const r = await c.query("select feature from ai_spend($1, now() - interval '1 day', now() + interval '1 day') where feature in ('paste_order','script') order by feature", [ids.aWs]);
+      expect(r.rows.map((x) => x.feature)).toEqual(["paste_order", "script"]);
+    });
+  });
+
   it("un usuario no puede falsear el consumo de otro workspace", async () => {
     await expect(as(ids.alice, (c) => c.query("insert into ai_usage (workspace_id,user_id,feature,model) values ($1,$2,'chat','m')", [ids.bWs, ids.alice]))).rejects.toThrow(/row-level/);
   });

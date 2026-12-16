@@ -2,7 +2,7 @@ import "server-only";
 import { getContext } from "@/lib/context";
 import { nowLocal } from "@/lib/dates";
 import type { DtfVariant } from "@/lib/production/catalog";
-import { loadBase } from "@/lib/production/data";
+import { loadBase, type DataScope } from "@/lib/production/data";
 import { garmentLabel, resolveStockEffect } from "@/lib/production/stock";
 import { deadStock, type DeadSummary, type DeadWindow, type IdleItem } from "./dead";
 import { dtfKey, itemKey, resolveLineStock, stockOptions, tshirtKey, type StockLinkContext } from "./link";
@@ -157,15 +157,15 @@ export async function syncAllStockTasks() {
 }
 
 /** Catálogo, reglas y artículos del negocio para saber qué descuenta cada línea de pedido (`resolveLineStock`). */
-export async function loadStockLinkContext(businessId: string): Promise<StockLinkContext> {
-  const { supabase, workspaceId } = await getContext();
+export async function loadStockLinkContext(businessId: string, scope?: DataScope): Promise<StockLinkContext> {
+  const { supabase, workspaceId } = scope ?? await getContext();
   const [{ data: biz }, { data: items }] = await Promise.all([
     supabase.from("businesses").select("production_enabled").eq("id", businessId).eq("workspace_id", workspaceId).maybeSingle(),
     supabase.from("stock_items").select("id, name, variant, product_id, match_color, match_size").eq("workspace_id", workspaceId).eq("business_id", businessId).order("name").order("variant"),
   ]);
   const generic = (items ?? []) as GenericItem[];
   if (!biz?.production_enabled) return { production: null, items: generic, options: stockOptions(null, generic) };
-  const base = await loadBase(businessId);
+  const base = await loadBase(businessId, scope);
   return { production: { catalog: base.catalog, rules: base.rules }, items: generic, options: stockOptions(base, generic) };
 }
 

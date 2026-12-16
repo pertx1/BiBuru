@@ -714,6 +714,62 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
   dice eso y se recomienda hablarlo en casa (las plataformas tienen sus propias normas). Sin cifras, testimonios ni urgencia inventados; las demos dicen «Datos de ejemplo».
 - **Imágenes para compartir**: `opengraph-image.jpg` por ruta (titular + capturas), generadas con `scripts/demo/og-images.mjs` sin levantar la app.
 
+## 17/12 · Captación: /tiendas, calculadoras, importar pedidos, /centros y embudo
+- **/tiendas** (tienda online / Shopify): solo funciones que existen hoy (importar el CSV de Shopify o cualquier CSV, beneficio real con comisiones por canal, stock, programar contenido).
+  «Un enlace para tu bio» y «Conecta tu asistente de IA» dependen de otras ramas (link in bio, conector IA para todos): hasta que se unan, revisar esas dos tarjetas. No se dice que haya conexión automática con Shopify.
+- **Calculadoras públicas** (`/calculadoras/*`): lógica pura sin Zod en `src/lib/calculators/` (con tests), estado en la URL (compartible, `history.replaceState`), OG propia.
+  Colaboraciones: fórmula a la vista y orientativa. Base = 100 $ por cada 10.000 seguidores (Hootsuite, «Influencer rates», 2026) ajustada por interacción frente a un 3 % de referencia
+  (factor 0,5–2), formato (historia 0,5 · post 1 · reel 1,3 · YouTube 2), ±25 % y mínimo 20 €; UGC por niveles y derechos de uso según Billo/Gigapay. Se toma $≈€ 1:1 (se dice en la página).
+- **Importar pedidos**: el archivo se lee en el navegador; al servidor solo van pedidos ya interpretados (Zod, máx. 200 por llamada y 2.000 por archivo). Se reutiliza `orders.external_id`
+  (índice único por espacio que ya existía, lo usaba PROFITY) con `imp:<negocio>:<nº normalizado>` en vez de añadir una columna: los duplicados los para la BD.
+  Lo importado NO descuenta stock (es historial; sin `stock_effects`) y entra revisado de pago (`payment_reviewed`), con un cobro por lo que falte tras el trigger de «web».
+  **Planes**: los importados no cuentan para `ordersPerMonth` (v1): contar solo `orders.external_id is null`.
+- **/centros**: formulario «Pide información» → tabla `leads` (sin acceso desde la app: RLS sin políticas y solo `service_role` ejecuta `submit_lead`). Sin correo: se leen en Supabase.
+  Antispam: campo trampa + mínimo 3 s + 3 por correo/día + 30 por hora en total. Sin precios: «el precio por alumno depende del centro». Sin CTA fijo (taparía el formulario).
+- **Embudo propio** (sin cookies de terceros ni herramientas externas): id anónimo en `localStorage`, primer origen (UTM o referer), `navigator.sendBeacon` a `/api/funnel`;
+  `funnel_track` (solo `service_role`) atribuye a la primera fuente de cada id, los eventos únicos (test, registro, primera acción) no se repiten, máx. 60/h por id y 3.000/min global.
+  «Registro» lo apunta la acción de crear cuenta (no el endpoint); «primera acción» exige sesión y actividad real (`ruta_activity_days`). Panel `/embudo` solo para el dueño, en «Más».
+  Todos los CTA de las landings llevan `utm_source=biburu&utm_medium=landing&utm_campaign=<página>&utm_content=<sitio>` (`signupHref`). Privacidad actualizada.
+## 17/12 · Crear: colaboraciones, ideas y guiones, y de qué publicación vino cada venta
+- **Colaboraciones con marcas** (`brand_deals` + entregables + cobros parciales). Lo **cobrado cuenta como ingreso** del negocio elegido: cada cobro crea/actualiza una fila de
+  `incomes` (`external_id = 'collab:<id del cobro>'`, origen «Colaboración») desde un trigger. Así Estadísticas, Inicio, Revisión, Ahorro y el conector lo ven sin tocar
+  ninguna `stats_*`, y sin colaboraciones las cifras son idénticas (test en `tests/creator-tools.test.ts`). Sin negocio elegido no suma (se avisa en el formulario).
+  Lo pactado pero no cobrado nunca es ingreso; «Me deben las marcas» = pactado − cobrado de las entregadas y facturadas. Pasar a «Cobrada» apunta el cobro de lo que falte (con «Deshacer»).
+- Cada entregable crea un **borrador** en `social_posts` (12:00 del día de entrega): llena el calendario y el colchón. Quitar el entregable borra el borrador solo si sigue
+  en borrador y sin archivos.
+- **Ideas y guiones** (`content_ideas`): gancho, desarrollo y llamada a la acción; «Pasar a borrador» crea la publicación con el guion como texto. 19 plantillas por familia
+  de negocio (tienda, servicios, contenido + comunes), sin cifras inventadas. La captura global NO crea ideas: el tipo «idea» de la IA ya crea notas y cambiarlo tocaría el
+  flujo del dueño; la captura rápida vive en Crear › Ideas.
+- **Planes** (sin tocar `plans.ts`): `collabs` y `ideas` (Básico) y `attribution` (Pro) con `getEntitlements()` en el servidor. Gratis: 1 colaboración activa
+  (`limits.activeCollabs`), 10 ideas visibles (las demás se guardan, no se borran) y plantillas bloqueadas. `src/components/billing/paywall.tsx` es un muro mínimo con la API
+  acordada (`<Paywall feature=… />`) que enlaza a `/planes`; si la rama de pagos trae el suyo, gana el suyo.
+- **Atribución**: campo «¿De qué publicación vino?» en el pedido (`orders.source_post_id`) y enlaces `/v/<código>` (públicos, sin sesión): `track_link_click` (security definer,
+  única función nueva para `anon`) suma el clic y devuelve el destino; WhatsApp lleva el texto con «ref. CÓDIGO» para reconocerlo al apuntar el pedido. Solo se cuentan clics
+  (ni IP ni navegador). «Esta publicación trajo N pedidos y X €» y «Lo que más vendió» salen de `post_attribution` (security invoker; pedidos no cancelados).
+- **Racha**: `ruta_activity_days` cuenta también crear ideas, avanzarlas, programar/publicar y apuntar colaboraciones.
+- **Navegación**: cuentas que no son del dueño ven Contenido · Ideas · Colaboraciones · Estadísticas · Calendario arriba en Crear; el dueño las ve solo dentro de `/redes` (su barra no cambia).
+
+## 17/12 · Rama IA: conector para todas las cuentas de pago, «Pegar conversación» y textos con IA
+- **Quién usa el conector**: el dueño (como siempre) y cualquier cuenta con `can("aiConnector")` (Max). Crear la clave lo comprueba `getEntitlements()`; en cada petición al
+  conector, `connectorAccess` (`src/lib/mcp/access.ts`, caché de 60 s) mira dueño o plan. Sin plan, la clave sigue existiendo pero TODAS las herramientas responden
+  «Tu plan no incluye el conector de IA… /planes» (`lockTools`), así la IA lo explica en vez de «desconectarse». Si falla la lectura del plan, se deja pasar sin cachear (no castigar por un fallo nuestro).
+  `planForUser` es provisional (siempre «free»): la rama de facturación lo sustituye por la suscripción real (sin sesión, por `user_id`).
+- **ChatGPT**: el modo desarrollador acepta cualquier herramienta MCP por «Streamable HTTP» sin autenticación (la clave va en la URL). Para la búsqueda y la investigación de
+  ChatGPT (solo lectura) se añaden `search` y `fetch` con el formato que pide OpenAI (`{results:[{id,title,url}]}` y `{id,title,text,url,metadata}`), ids `tipo:uuid`, siempre del espacio de la clave.
+- **Ajustes › «Conectar tu IA»** (pestañas Claude / ChatGPT / Otras, copiar, regenerar, probar, desconectar) sustituye a «Conectar Claude» solo para quien no es el dueño;
+  el dueño conserva su pantalla. Sin plan: muro de pago. También en «Más».
+- **Herramientas nuevas** (ninguna borra; «cancelar» = volver a borrador):
+  - Ventas: `crear_pedido` (confirmar ANTES; precios del catálogo, stock con `apply_order_stock`, cobro si ya pagó), `marcar_cobrado`, `cambiar_estado_pedido`, `recordar_pago` (mensaje + enlace de WhatsApp), `ajustar_stock` (compare-and-set + movimiento).
+  - Contenido: `programar_publicacion` (siempre BORRADOR con fecha: el vídeo se sube en la app), `mover_publicacion`, `cancelar_publicacion`, `ver_publicaciones`, `apuntar_idea`/`ver_ideas`.
+  - Tareas: `posponer_tarea`. Ruta: `ver_ruta`, `marcar_paso_ruta`. Colaboraciones: `apuntar_colaboracion`/`ver_colaboraciones`.
+  - Ideas y colaboraciones usan las tablas de CREAR-1 (`content_ideas`, `brand_deals`, `brand_deal_deliverables`, `brand_deal_payments`) en `src/lib/mcp/adapters.ts`: cada entregable crea su borrador en Contenido (como en la app) y `marcar_colaboracion_cobrada` apunta un cobro por lo que falte; los triggers lo suman, pasan a «cobrada» y crean el ingreso. El conector no aplica los límites de ideas ni de colaboraciones activas: solo lo usan el dueño y Max, que no tienen límite.
+  - Las funciones de stock que usaban la sesión (`loadBase`, `loadStockLinkContext`) aceptan un `scope` opcional `{ supabase, workspaceId }` para que el conector (clave de servicio) use el mismo código.
+  - `instructions`: regla fija de confirmar antes de crear pedidos, gastos o publicaciones. El límite de publicaciones programadas al mes del plan NO se aplica desde el conector (solo crea borradores).
+- **«Pegar conversación»** en Nuevo pedido (`aiPasteOrder`): `runAi` con `feature = 'paste_order'` (modelo rápido, salida JSON con esquema), recorta el chat a 8.000 caracteres,
+  empareja productos con el catálogo y diseños (`matchProduct`) y RELLENA el formulario sin guardar (banner «Revísalo y guarda»; si dice que ya pagó, solo lo avisa).
+- **«Escribir con IA»** en una publicación (`aiScripts`): texto (al campo) o guion (a «Notas e ideas»), `feature = 'script'`. Nunca publica ni guarda solo.
+- Migración `20261217000500_ai_paste_order.sql`: amplía el `check` de `ai_usage.feature` con `paste_order` y `script`. Si otra rama también lo amplía, la última migración debe incluir todos.
+
 ## 17/12 · Tablón de marcas (publicidad y UGC) y link in bio
 - **Excepción deliberada a «por espacio»**: el tablón une cuentas que no comparten espacio. `brand_profiles`, `brand_offers`, `creator_profiles` y
   `brand_offer_applications` son por persona (`user_id`) con lectura cruzada mínima: una oferta abierta, sin caducar y de marca aprobada la ve cualquier sesión;
@@ -726,8 +782,8 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 - **Plan**: ver el tablón es gratis; solicitar es `marketplace` (Pro) y se comprueba en el servidor (`applyToOffer`). Publicar ofertas es gratis en v1: `brand_offers.listing_fee_cents`
   queda preparado y sin permiso para las usuarias. Aviso: como el plan aún no está en la BD, una cuenta gratis podría insertar una solicitud llamando a la API directamente; cuando
   exista la tabla de suscripciones, añadir la comprobación a la política de inserción (o mover el alta a una función).
-- **Colaboraciones**: al aceptar, si la rama de Colaboraciones ha registrado `registerDealCreator` (`src/lib/marketplace/deals-bridge.ts`) se crea el `brand_deal` en el espacio
-  de la creadora y se guarda su id en `deal_ref`. Sin registrar, no pasa nada (la solicitud queda aceptada). Igual con «Trabaja conmigo».
+- **Colaboraciones**: al aceptar se crea un `brand_deal` «aceptada» en el espacio de la creadora y «Trabaja conmigo» crea uno «propuesta» (`insertBrandDeal` en
+  `src/lib/marketplace/deals-bridge.ts`, con la clave de servicio; sin negocio para no sumar en las cifras hasta que ella lo elija). Su id queda en `deal_ref` (no se duplica).
 - **Avisos**: push a la creadora al aceptar o descartar (`market:<solicitud>:<estado>` en `notification_log`) y a la dueña de una página al recibir una propuesta.
 - **Link in bio**: `/@usuario` se reescribe en `proxy.ts` a `/u/usuario` (una carpeta `@x` en el App Router es un slot de rutas paralelas). `bio_pages` (una por persona, nombre
   validado y reservado frente a las rutas de la app: lista idéntica en SQL `bio_slug_reserved` y TS `RESERVED_SLUGS`, con test que recorre `src/app`), `bio_links`,

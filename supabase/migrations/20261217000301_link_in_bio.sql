@@ -18,7 +18,7 @@ as $$
     'calendario','chat','colabs','colaboraciones','conoce','contacto','correo','crea','crear','cuenta','dueno','empieza','equipo','favoritos',
     'help','inicio','legal','login','logout','marca','marcas','mas','media','mediakit','negocios','notas','noticias','objetivos','offline',
     'ofertas','oficial','planes','precios','privacidad','proyectos','redes','registro','revision','root','ruta','soporte','static','support',
-    'tareas','terminos','test','tienda','u','vende','vender','www'
+    'tareas','terminos','test','tienda','u','vende','vender','www','calculadoras','centros','embudo','tiendas','v'
   ]);
 $$;
 grant execute on function public.bio_slug_reserved(text) to anon, authenticated;

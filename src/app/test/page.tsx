@@ -5,7 +5,8 @@ import { PieceCards, SiteFooter, SiteHeader } from "@/components/landing/chrome"
 import { landingMetadata } from "@/components/landing/piece-page";
 import { Quiz } from "@/components/landing/quiz";
 import { ShareResult } from "@/components/landing/share-result";
-import { Container, ctaPrimary, Kicker, SIGNUP_HREF } from "@/components/landing/ui";
+import { FunnelTracker } from "@/components/landing/funnel";
+import { Container, ctaPrimary, Kicker, signupHref } from "@/components/landing/ui";
 import { parseResult, resultHref } from "@/lib/landing/quiz";
 import { quizResult, type QuizResult } from "@/lib/landing/result";
 
@@ -33,7 +34,7 @@ export default async function TestPage({ searchParams }: { searchParams: SP }) {
         <Container>{kind ? <Result r={quizResult(kind)} /> : <Quiz />}</Container>
         {kind && <Container className="py-16"><h2 className="font-display text-[2rem] leading-[1.05] md:text-[2.75rem]">Lo que hace BiBuru.</h2><div className="mt-8"><PieceCards /></div></Container>}
       </main>
-      {kind && <SiteFooter line="Tus pedidos, tu contenido y tu dinero en un sitio." />}
+      {kind ? <SiteFooter line="Tus pedidos, tu contenido y tu dinero en un sitio." campaign="test" /> : <FunnelTracker />}
     </div>
   );
 }
@@ -63,7 +64,7 @@ function Result({ r }: { r: QuizResult }) {
           ))}
         </ol>
         <div className="mt-6 flex flex-col gap-3">
-          <Link href={SIGNUP_HREF} className={ctaPrimary}>Empieza esta ruta gratis</Link>
+          <Link href={signupHref("test", "resultado")} className={ctaPrimary}>Empieza esta ruta gratis</Link>
           <ShareResult path={resultHref(r.kind)} title={`Me va: ${r.name}`} text={`Según el test de BiBuru, el negocio de redes que me va es «${r.name}». ¿Y a ti?`} className="w-full" />
           <Link href="/test" className="inline-flex min-h-11 items-center justify-center font-medium text-accent">Repetir el test</Link>
         </div>

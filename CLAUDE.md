@@ -458,12 +458,33 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   instalar, menores: las condiciones NO fijan edad, no prometer nada más), enlaces cruzados (`PieceCards withTest`) y cierre en tarjeta con Buru.
   `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cuatro.
 
+## Captación (17/12)
+- `/tiendas`, `/centros`, `/calculadoras{,/beneficio,/precio,/precio-colaboracion}` públicas (en `PUBLIC_PATHS`), con OG propia (`src/lib/landing/og-image.tsx`). Calculadoras: lógica pura en `src/lib/calculators/` (sin Zod), estado en la URL.
+- Importar pedidos (Vender › Pedidos › «Importar»): CSV de Shopify o genérico con columnas (`src/lib/orders/import/`, se lee en el navegador; acciones en `negocios/import-actions.ts`). Clave `orders.external_id = imp:<negocio>:<nº>` (duplicados por índice único).
+  No descuenta stock. **Los importados no cuentan para `ordersPerMonth`: contar solo `external_id is null`.**
+- `leads` y `funnel_events`: excepción deliberada, sin acceso desde la app (solo `service_role` vía `submit_lead` / `funnel_track` / `funnel_daily`). Eventos en `src/lib/funnel/` (`browser.ts` cliente, `server.ts` servidor), endpoint `/api/funnel`, panel `/embudo` (solo dueño, en «Más»).
+- Todo CTA de landing usa `signupHref(campaña, sitio)` (UTM). `SiteFooter sticky={false}` quita el CTA fijo.
+## Crear: colaboraciones, ideas y atribución (17/12)
+- Migración `20261217000200_creator_tools.sql`: `brand_deals` (+ `brand_deal_deliverables`, `brand_deal_payments`), `content_ideas`, `tracking_links`, `orders.source_post_id`.
+  Lógica pura sin zod: `src/lib/collabs/status.ts`, `src/lib/ideas/{status,templates}.ts`, `src/lib/attribution/links.ts`; lecturas en `src/lib/creator/data.ts`; acciones en `redes/{collab,idea,link}-actions.ts`.
+- Cobros de colaboraciones = `incomes` con `external_id 'collab:<cobro>'` (trigger); `paid_cents` y el paso a «cobrada» los mantiene la BD. Nunca sumar colaboraciones a mano en las `stats_*`.
+- Entregable = borrador en `social_posts`; idea → «Pasar a borrador». Pantallas en `RedesView` (`?vista=ideas|colaboraciones`), widget `collabs-due`.
+- `/v/<código>` público (en `PUBLIC_PATHS`), `track_link_click` es la única función nueva para `anon`. Planes: `collabs`/`ideas`/`attribution` con `getEntitlements()`.
+- e2e: `scripts/e2e/creator.mjs` (MODE=cuenta|dueno).
+
+## Conectar tu IA, pegar chats y textos con IA (rama IA, 17/12)
+- Conector abierto a Max (`can("aiConnector")`) además del dueño: `connectorAccess` (`src/lib/mcp/access.ts`, caché 60 s; `planForUser` provisional hasta facturación). Sin plan = herramientas bloqueadas con «Tu plan no incluye el conector… /planes» (`lockTools`), nunca 401.
+- ChatGPT: `search`/`fetch` (`chatgpt-tools.ts`, ids `tipo:uuid`). Herramientas nuevas en `sales-tools.ts`, `content-tools.ts`, `more-tools.ts` (todas en `ALL_TOOLS` de `http.ts`); ideas (`content_ideas`) y colaboraciones (`brand_deals` + entregables con su borrador + cobros; `marcar_colaboracion_cobrada`) en `adapters.ts`, con las mismas tablas que Redes. Ninguna borra.
+- Ajustes › «Conectar tu IA» (`components/account/ai-connector.tsx`, `#ia`) para quien no es dueño; el dueño mantiene «Conectar Claude». `loadBase`/`loadStockLinkContext` aceptan `scope` para usarse sin sesión.
+- «Pegar conversación» (`aiPasteOrder`, `feature='paste_order'`, `src/lib/orders/paste.ts` + `ai/paste-order.ts`) rellena Nuevo pedido sin guardar. «Escribir con IA» en publicaciones (`aiScripts`, `feature='script'`). Muro mínimo `components/billing/paywall.tsx`.
+- e2e: `scripts/e2e/ia.mjs` (`MODE=owner|free`).
+
 ## Tablón de marcas y link in bio
 - **Excepción a «por espacio»** (cruza cuentas): `brand_profiles` (pending/approved/rejected, la modera el dueño en `/ofertas/moderar`), `brand_offers`, `creator_profiles`,
   `brand_offer_applications`. RLS por `user_id`; una oferta abierta de marca aprobada la lee cualquier sesión; una solicitud, solo su creadora y la dueña de la oferta.
   Cambios de estado solo con funciones `security definer`: `marketplace_decide`, `marketplace_withdraw`, `marketplace_offer_counts`, `marketplace_moderate_brand` (service_role).
 - Lógica pura en `src/lib/marketplace/` (`catalog`, `requirements` = «Cumples»/«Te falta…», `format`); servidor `service.ts`, acciones en `ofertas/actions.ts`. Solicitar = `marketplace` (Pro),
-  publicar gratis (`listing_fee_cents` preparado). Al aceptar, `createDealFrom` (`deals-bridge.ts`): no hace nada hasta que Colaboraciones llame a `registerDealCreator`.
+  publicar gratis (`listing_fee_cents` preparado). Al aceptar (y con «Trabaja conmigo»), `createDealFrom` (`deals-bridge.ts`) crea la fila en `brand_deals` del espacio de la creadora («aceptada» / «propuesta», sin negocio) y guarda `deal_ref`.
 - Link in bio: `/@slug` → `/u/slug` (reescritura en `proxy.ts`; `@` es un slot paralelo). Tablas `bio_pages`, `bio_links`, `bio_clicks`, `bio_inquiries`; lectura pública solo
   con `bio_public(slug)`. Nombres reservados en `RESERVED_SLUGS` = `bio_slug_reserved` (test: una carpeta nueva en `src/app` obliga a reservarla). Activa con `linkInBio`
   (`planForUserId`, provisional: dueño = max); kit con `mediaKit`. `/api/bio/clic` (sin redirección abierta) y `/api/bio/contacto` (honeypot + límites) son públicos. Editor en `/bio`.

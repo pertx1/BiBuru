@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Buru, Thinking } from "@/components/brand/buru";
+import { track } from "@/lib/funnel/browser";
 import { pickResult, QUESTIONS, resultHref, type Answers } from "@/lib/landing/quiz";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,8 @@ export function Quiz() {
 
   function choose(optionId: string) {
     const next = { ...answers, [q.id]: optionId };
+    if (step === 0) track("test_start");
+    if (step === total - 1) track("test_done");
     setAnswers(next);
     if (step < total - 1) { setStep(step + 1); window.scrollTo({ top: 0 }); return; }
     start(() => router.push(resultHref(pickResult(next))));

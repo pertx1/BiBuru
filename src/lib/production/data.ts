@@ -1,5 +1,6 @@
 import "server-only";
 import { getContext } from "@/lib/context";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Catalog, DesignKind, DtfVariant, Rules } from "./catalog";
 import { buildPrintBag, type BagLine, type BagOrder } from "./print-bag";
@@ -14,8 +15,11 @@ function fail(what: string, e: { message: string } | null): never {
   throw new Error(`No se pudo cargar: ${what}`);
 }
 
-export async function loadBase(businessId: string) {
-  const { supabase, workspaceId } = await getContext();
+/** `scope`: cliente y espacio explícitos (p. ej. la clave de servicio del conector de IA); sin él, la sesión. */
+export type DataScope = { supabase: SupabaseClient<Database>; workspaceId: string };
+
+export async function loadBase(businessId: string, scope?: DataScope) {
+  const { supabase, workspaceId } = scope ?? await getContext();
   const [tshirts, designs, dtfs, shirtRules, designRules] = await Promise.all([
     supabase.from("tshirt_stocks").select("*").eq("workspace_id", workspaceId).eq("business_id", businessId),
     supabase.from("dtf_designs").select("*").eq("workspace_id", workspaceId).eq("business_id", businessId),

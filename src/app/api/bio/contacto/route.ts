@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     console.error("[bio] contacto:", error?.message);
     return json({ ok: false, error: "No se pudo enviar. Prueba en un rato." }, 500);
   }
-  // Colaboración en estado «propuesta» (si la rama de Colaboraciones registró su puente) y aviso. Nada de esto bloquea la respuesta.
+  // Colaboración en estado «propuesta» (en Crear › Colaboraciones) y aviso. Nada de esto bloquea la respuesta.
   try {
     const ref = await createDealFrom(admin, {
       source: "bio", workspaceId: page.workspace_id, userId: page.user_id, stage: "proposal", brandName: d.company || d.name, title: `Propuesta de ${d.company || d.name}`,

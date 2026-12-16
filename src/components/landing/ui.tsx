@@ -2,12 +2,14 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { signupHref } from "@/lib/funnel/events";
 import { cn } from "@/lib/utils";
 import "./landing.css";
 
 /** Piezas comunes de las landings públicas (/conoce, /empieza, /vende, /crea, /test). Solo servidor salvo lo que diga. */
 
 export const SIGNUP_HREF = "/login?modo=crear";
+export { signupHref };
 /** Lo que quita fricción bajo el botón. Verdad hoy: gratis mientras está en pruebas, sin datos de pago, correo + contraseña. */
 export const MICROLINE = "Gratis mientras está en pruebas · sin\u00a0tarjeta · en\u00a01\u00a0minuto";
 export const ctaPrimary = cn(buttonVariants({ variant: "primary" }), "min-h-12 px-6 text-base md:min-h-12 md:text-base");
@@ -158,11 +160,15 @@ export function FaqSection({ items }: { items: readonly { q: string; a: string }
 }
 
 /** Acción principal + secundaria y, debajo, la microlínea que quita fricción. */
-export function CtaRow({ secondary, micro = true, className }: { secondary?: { href: string; label: string }; micro?: boolean; className?: string }) {
+export function CtaRow({ secondary, micro = true, className, campaign = "conoce", place = "hero", label = "Crear cuenta gratis" }: {
+  secondary?: { href: string; label: string }; micro?: boolean; className?: string;
+  /** UTM: de qué landing (utm_campaign) y de qué botón (utm_content). */
+  campaign?: string; place?: string; label?: string;
+}) {
   return (
     <div className={cn("mt-8", className)}>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Link href={SIGNUP_HREF} className={cn(ctaPrimary, "group")}>Crear cuenta gratis <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></Link>
+        <Link href={signupHref(campaign, place)} className={cn(ctaPrimary, "group")}>{label} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></Link>
         {secondary && <Link href={secondary.href} className={ctaSecondary}>{secondary.label}</Link>}
       </div>
       {micro && <p className="mt-3 text-base text-muted">{MICROLINE}</p>}

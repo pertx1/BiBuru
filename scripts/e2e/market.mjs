@@ -67,6 +67,7 @@ await shot(mk, "marca-solicitudes", `/ofertas/marca/${o1}`);
 await mk.getByRole("button", { name: "Aceptar" }).first().click();
 await mk.waitForTimeout(1500);
 ok(sql(`select status from brand_offer_applications where offer_id='${o1}'`) === "accepted", "la marca acepta la solicitud");
+ok(sql(`select count(*) from brand_deals d join brand_offer_applications a on a.deal_ref = 'brand_deals:' || d.id where a.offer_id='${o1}' and d.status='aceptada'`) === "1", "aceptar crea la colaboración en el espacio de la creadora");
 await shot(mk, "marca-aceptada", null);
 await shot(mk, "nueva-oferta", "/ofertas/marca/nueva");
 
@@ -95,6 +96,7 @@ await pub.fill('textarea[name="message"]', "Queremos proponerte una colaboració
 await pub.getByRole("button", { name: "Enviar propuesta" }).click();
 await pub.getByText("Enviado").waitFor({ timeout: 8000 }).catch(() => {});
 ok(Number(sql("select count(*) from bio_inquiries")) === 1, "«Trabaja conmigo» guarda la propuesta");
+ok(sql("select status from brand_deals where brand = 'Laura de Lumen'") === "propuesta", "«Trabaja conmigo» crea una colaboración en «propuesta»");
 await shot(pub, "bio-enviado", null, { full: false });
 const hp = await fetch(base + "/api/bio/contacto", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: "tiendaclara", t: Date.now() - 10000, name: "Bot", email: "b@b.es", message: "spam spam spam", web: "http://x" }) });
 ok(hp.ok && Number(sql("select count(*) from bio_inquiries")) === 1, "el honeypot se descarta en silencio");

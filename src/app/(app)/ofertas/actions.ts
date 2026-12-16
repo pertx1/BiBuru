@@ -117,7 +117,7 @@ const DECIDE_ERRORS: Record<string, string> = {
   forbidden: "Esta oferta no es tuya",
 };
 
-/** La marca acepta o rechaza. Al aceptar, colaboración en el espacio del creador (si existe brand_deals) y aviso push. */
+/** La marca acepta o rechaza. Al aceptar, colaboración en el espacio del creador (brand_deals) y aviso push. */
 export async function decideApplication(input: unknown): Promise<ActionResult> {
   const p = decideSchema.safeParse(input);
   if (!p.success) return { ok: false, error: "Solicitud no válida" };

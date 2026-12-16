@@ -6,7 +6,7 @@ import { blockedRedirect, featuresFor } from "@/lib/features";
 import { isOwnerEmail } from "@/lib/owner";
 import { parseAtPath } from "@/lib/bio/slug";
 
-const PUBLIC_PATHS = ["/conoce", "/empieza", "/vende", "/crea", "/test", "/marcas", "/u", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/bio", "/api/mcp", "/.well-known"];
+const PUBLIC_PATHS = ["/conoce", "/v", "/empieza", "/vende", "/crea", "/test", "/tiendas", "/centros", "/calculadoras", "/marcas", "/u", "/api/funnel", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/bio", "/api/mcp", "/.well-known"];
 
 /**
  * Refresca la sesión de Supabase en cada petición y manda a /login a quien no
