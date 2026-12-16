@@ -121,6 +121,38 @@ export function chargeRefundFacts(ch: any): { charge: string; invoice: string | 
   if (!ch || ch.object !== "charge" || typeof ch.id !== "string") return null;
   return { charge: ch.id, invoice: str(ch.invoice), paymentIntent: str(ch.payment_intent), refunded: Number.isFinite(ch.amount_refunded) ? Math.max(0, Math.trunc(ch.amount_refunded)) : 0 };
 }
+/** Huella de la tarjeta de un cargo (antifraude de afiliados) y su cliente. */
+export function chargeFingerprintFacts(ch: any): { customer: string; fingerprint: string } | null {
+  if (!ch || ch.object !== "charge") return null;
+  const customer = str(ch.customer);
+  const fp = ch.payment_method_details?.card?.fingerprint ?? ch.payment_method_details?.sepa_debit?.fingerprint ?? null;
+  if (!customer || typeof fp !== "string" || fp.length < 4 || fp.length > 64) return null;
+  return { customer, fingerprint: fp };
+}
+
+/** Contracargo abierto: anula la comisión de ese cargo. */
+export function disputeFacts(d: any): { charge: string | null; paymentIntent: string | null } | null {
+  if (!d || d.object !== "dispute") return null;
+  const charge = str(d.charge), paymentIntent = str(d.payment_intent);
+  return charge || paymentIntent ? { charge, paymentIntent } : null;
+}
+
+/** Factura que no se pudo cobrar (aviso por correo). */
+export function failedInvoiceFacts(inv: any): { id: string; customer: string | null; subscription: string | null; amountDue: number } | null {
+  if (!inv || inv.object !== "invoice" || typeof inv.id !== "string") return null;
+  return {
+    id: inv.id, customer: str(inv.customer),
+    subscription: str(inv.subscription) ?? str(inv.parent?.subscription_details?.subscription) ?? str(inv.lines?.data?.[0]?.subscription),
+    amountDue: Number.isFinite(inv.amount_due) ? Math.max(0, Math.trunc(inv.amount_due)) : 0,
+  };
+}
+
+/** Cuenta de Connect actualizada: ¿ya puede recibir transferencias? */
+export function connectAccountFacts(a: any): { id: string; ready: boolean } | null {
+  if (!a || a.object !== "account" || typeof a.id !== "string") return null;
+  return { id: a.id, ready: a.capabilities?.transfers === "active" };
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Pago de la comisión del tablón de marcas (sesión de Checkout en modo `payment` con `metadata.kind = market_fee`). */

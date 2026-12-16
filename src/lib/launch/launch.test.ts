@@ -118,10 +118,13 @@ describe("panel /lanzamiento", () => {
     const env = {
       STRIPE_SECRET_KEY: "sk_x", STRIPE_WEBHOOK_SECRET: "whsec_x", SUPABASE_SERVICE_ROLE_KEY: "k", GEMINI_API_KEY: "g",
       STRIPE_PRICE_BASICO_MONTH: "p", STRIPE_PRICE_BASICO_YEAR: "p", STRIPE_PRICE_PRO_MONTH: "p", STRIPE_PRICE_PRO_YEAR: "p", STRIPE_PRICE_MAX_MONTH: "p", STRIPE_PRICE_MAX_YEAR: "p",
+      RESEND_API_KEY: "re_x", EMAIL_FROM: "biburu <hola@x.es>",
     };
     const all = launchChecklist(env);
     expect(all.filter((c) => !c.optional).every((c) => c.ok)).toBe(true);
     expect(JSON.stringify(all)).not.toContain("sk_x");
+    expect(JSON.stringify(all)).not.toContain("re_x");
+    expect(launchChecklist({ ...env, RESEND_API_KEY: "" }).find((c) => c.id === "email")!.ok).toBe(false);
     expect(launchChecklist({ ...env, STRIPE_PRICE_MAX_YEAR: " " }).find((c) => c.id === "prices")!.ok).toBe(false);
   });
 });

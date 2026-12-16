@@ -1,5 +1,9 @@
 import { redirect } from "next/navigation";
-import { CheckCircle2, CircleDashed, Download, KeyRound } from "lucide-react";
+import { CheckCircle2, CircleDashed, Download, KeyRound, Mail } from "lucide-react";
+import { EmailTestButton } from "@/components/launch/email-test";
+import { campaignDays, emailLimits } from "@/lib/email/budget";
+import { emailProviderInfo } from "@/lib/email/providers";
+import { emailPanelStats } from "@/lib/email/send";
 import { EmptyState } from "@/components/empty/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { LaunchCountdown } from "@/components/launch/countdown";
@@ -13,6 +17,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Lanzamiento" };
+
+/** Cifras con separador de miles siempre (es-ES no lo pone en 4 cifras: «3000» → «3.000»). */
+const GROUP = { useGrouping: "always" } as Intl.NumberFormatOptions;
 
 const PHASE_TEXT = {
   off: "Todo incluido: nadie tiene límites ni muros.",
@@ -52,6 +59,9 @@ export default async function LanzamientoPage() {
     failed = true;
   }
   const sum = waitlistSummary(daily);
+  const mail = emailProviderInfo(process.env);
+  const limits = emailLimits(process.env);
+  const mailStats = await emailPanelStats(db).catch(() => null);
   const checks = launchChecklist(process.env);
   const local = settings.launchAt ? new Date(settings.launchAt) : null;
   const date = local ? todayISO(local, "Europe/Madrid") : "";
@@ -94,8 +104,8 @@ export default async function LanzamientoPage() {
         ) : (
           <>
             <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
-              <div className="rounded-2xl border border-border p-4"><dt className="text-sm text-muted">Apuntadas</dt><dd className="mt-1 font-display text-3xl tabular-nums">{total.toLocaleString("es-ES")}</dd></div>
-              <div className="rounded-2xl border border-border p-4"><dt className="text-sm text-muted">Últimos 30 días</dt><dd className="mt-1 font-display text-3xl tabular-nums">{sum.total.toLocaleString("es-ES")}</dd></div>
+              <div className="rounded-2xl border border-border p-4"><dt className="text-sm text-muted">Apuntadas</dt><dd className="mt-1 font-display text-3xl tabular-nums">{total.toLocaleString("es-ES", GROUP)}</dd></div>
+              <div className="rounded-2xl border border-border p-4"><dt className="text-sm text-muted">Últimos 30 días</dt><dd className="mt-1 font-display text-3xl tabular-nums">{sum.total.toLocaleString("es-ES", GROUP)}</dd></div>
             </dl>
             <div className="grid gap-4 md:grid-cols-2">
               <div>
@@ -126,6 +136,28 @@ export default async function LanzamientoPage() {
             </div>
           </>
         )}
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-[22px] border border-border bg-surface p-5" id="correo" aria-label="Correo">
+        <h2 className="font-display text-xl">Correo automático</h2>
+        <p className="flex items-center gap-2 text-[15px]">
+          <Mail className={cn("size-4", mail.configured ? "text-good" : "text-muted")} strokeWidth={1.75} aria-hidden />
+          <span>Proveedor: <span className="font-semibold">{mail.configured ? `${mail.name}, configurado` : "sin configurar"}</span>{mail.test && <span className="text-muted"> (de pruebas)</span>}</span>
+        </p>
+        {mail.configured && mail.from && <p className="text-sm text-muted">Remitente: <span className="break-all">{mail.from}</span></p>}
+        {!mail.configured && <p className="text-sm text-muted">Sin RESEND_API_KEY y EMAIL_FROM no sale ningún correo (la app funciona igual). Pasos en docs/STRIPE.md › Correo.</p>}
+        {mailStats ? (
+          <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="rounded-2xl border border-border p-4"><dt className="text-sm text-muted">Enviados hoy</dt><dd className="mt-1 font-display text-3xl tabular-nums">{mailStats.sentToday.toLocaleString("es-ES", GROUP)}<span className="text-base text-muted"> / {limits.daily.toLocaleString("es-ES", GROUP)}</span></dd></div>
+            <div className="rounded-2xl border border-border p-4"><dt className="text-sm text-muted">Este mes</dt><dd className="mt-1 font-display text-3xl tabular-nums">{mailStats.sentMonth.toLocaleString("es-ES", GROUP)}<span className="text-base text-muted"> / {limits.monthly.toLocaleString("es-ES", GROUP)}</span></dd></div>
+            <div className="rounded-2xl border border-border p-4"><dt className="text-sm text-muted">En cola</dt><dd className="mt-1 font-display text-3xl tabular-nums">{mailStats.queued.toLocaleString("es-ES", GROUP)}</dd></div>
+            <div className="rounded-2xl border border-border p-4"><dt className="text-sm text-muted">Fallidos (7 días)</dt><dd className="mt-1 font-display text-3xl tabular-nums">{mailStats.failed7d.toLocaleString("es-ES", GROUP)}</dd></div>
+          </dl>
+        ) : <p className="text-sm text-muted">No se pudieron leer las cifras del correo.</p>}
+        <p className="text-sm text-muted">
+          Tope diario {limits.daily.toLocaleString("es-ES", GROUP)} (se guardan {limits.reserve.toLocaleString("es-ES", GROUP)} para avisos de cobro y afiliados). Con {total.toLocaleString("es-ES", GROUP)} en la lista, la cuenta atrás tarda {campaignDays(total, limits)} {campaignDays(total, limits) === 1 ? "día" : "días"} en salir y empieza antes si hace falta.
+        </p>
+        <EmailTestButton disabled={!mail.configured} />
       </section>
 
       <section className="rounded-[22px] border border-border bg-surface p-5" aria-label="Antes de lanzar">

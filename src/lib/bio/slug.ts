@@ -8,7 +8,7 @@ export const RESERVED_SLUGS: readonly string[] = [
   "help", "inicio", "legal", "login", "logout", "marca", "marcas", "mas", "media", "mediakit", "negocios", "notas", "noticias", "objetivos", "offline",
   "ofertas", "oficial", "planes", "precios", "privacidad", "proyectos", "redes", "registro", "revision", "root", "ruta", "soporte", "static", "support",
   "tareas", "terminos", "test", "tienda", "u", "vende", "vender", "www", "calculadoras", "centros", "embudo", "tiendas", "v", "aprender", "afiliados", "anuncios", "r",
-  "lista", "lanzamiento", "estudio",
+  "lista", "lanzamiento", "baja", "estudio",
 ];
 
 import { formatEUR } from "@/lib/money";

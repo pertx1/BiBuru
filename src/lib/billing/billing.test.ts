@@ -100,7 +100,7 @@ describe("comisiones", () => {
     expect(commissionWindowOpen(first, "2028-02-01T00:00:00Z", AFFILIATE_COMMISSION_MONTHS)).toBe(false);
   });
   it("totales y %", () => {
-    expect(commissionTotals([{ status: "pending", commission_cents: 100 }, { status: "paid", commission_cents: 50 }, { status: "void", commission_cents: 0 }])).toEqual({ pending: 100, paid: 50 });
+    expect(commissionTotals([{ status: "pending", commission_cents: 100 }, { status: "paid", commission_cents: 50 }, { status: "void", commission_cents: 0 }])).toEqual({ pending: 100, available: 0, applied: 0, transferred: 50, paid: 50 });
     expect(formatBp(3000)).toBe("30 %");
     expect(formatBp(1250)).toBe("12,5 %");
   });

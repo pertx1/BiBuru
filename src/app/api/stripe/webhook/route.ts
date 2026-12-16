@@ -1,7 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyStripeSignature } from "@/lib/billing/stripe-core";
 import { handleStripeEvent } from "@/lib/billing/webhook";
+import { deliverQueued } from "@/lib/email/send";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,8 @@ export async function POST(request: NextRequest) {
   if (!claimed?.length) return NextResponse.json({ received: true, duplicate: true });
   try {
     const r = await handleStripeEvent(admin, event as Parameters<typeof handleStripeEvent>[1]);
+    // Correos que haya encolado el evento (cobro fallido, comisión ganada…): salen tras responder a Stripe.
+    if (r === "handled") after(() => deliverQueued(admin, { batch: 3 }).then(() => undefined));
     return NextResponse.json({ received: true, [r]: true });
   } catch (e) {
     console.error("[stripe]", event.type, e instanceof Error ? e.message : e);

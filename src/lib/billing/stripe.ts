@@ -30,16 +30,16 @@ export class StripeError extends Error {
 }
 
 type Params = Parameters<typeof formEncode>[0];
-async function call<T>(path: string, params: Params, idempotencyKey?: string): Promise<T> {
+async function call<T>(path: string, params: Params, idempotencyKey?: string, method: "POST" | "GET" = "POST"): Promise<T> {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new StripeError("Stripe no está configurado", 503);
   const res = await fetch(`${base()}${path}`, {
-    method: "POST",
+    method,
     headers: {
       Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": STRIPE_API_VERSION,
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
-    body: formEncode(params),
+    body: method === "POST" ? formEncode(params) : undefined,
     signal: AbortSignal.timeout(15_000),
   });
   const json = (await res.json().catch(() => ({}))) as { error?: { message?: string } } & T;
@@ -139,4 +139,50 @@ export async function createTopupCheckout(i: TopupCheckoutInput): Promise<string
   });
   if (!s.url) throw new StripeError("Stripe no devolvió la página de pago", 502);
   return s.url;
+}
+
+// ------------------------------------------------------------------ afiliados (abonos automáticos)
+/**
+ * Saldo a favor en el cliente de Stripe del afiliado (customer balance): importe NEGATIVO = crédito que Stripe descuenta solo
+ * de sus próximas facturas. `idempotencyKey` = id del abono: un reintento nunca abona dos veces.
+ */
+export async function createBalanceCredit(customerId: string, amountCents: number, idempotencyKey: string, payoutId: string): Promise<string> {
+  const t = await call<{ id: string }>(`/v1/customers/${encodeURIComponent(customerId)}/balance_transactions`, {
+    amount: -Math.abs(Math.trunc(amountCents)), currency: "eur",
+    description: "Comisiones de afiliado de biburu", metadata: { kind: "affiliate_credit", payout_id: payoutId },
+  }, idempotencyKey);
+  return t.id;
+}
+
+/** Transferencia de Stripe Connect a la cuenta Express del afiliado (opcional, `STRIPE_CONNECT=1`). */
+export async function createTransfer(accountId: string, amountCents: number, idempotencyKey: string, payoutId: string): Promise<string> {
+  const t = await call<{ id: string }>("/v1/transfers", {
+    amount: Math.abs(Math.trunc(amountCents)), currency: "eur", destination: accountId,
+    description: "Comisiones de afiliado de biburu", transfer_group: `affiliate_${payoutId}`, metadata: { kind: "affiliate_payout", payout_id: payoutId },
+  }, idempotencyKey);
+  return t.id;
+}
+
+/** Cuenta Express nueva para cobrar comisiones en dinero (España, solo transferencias). */
+export async function createConnectAccount(userId: string, email: string | null): Promise<string> {
+  const a = await call<{ id: string }>("/v1/accounts", {
+    type: "express", country: "ES", email: email ?? undefined, business_type: "individual",
+    capabilities: { transfers: { requested: true } }, metadata: { user_id: userId, kind: "affiliate" },
+  }, `acct-${userId}`);
+  return a.id;
+}
+
+/** Enlace de alta (o de completar datos) de la cuenta Express. Caduca a los pocos minutos: se pide al pulsar. */
+export async function createAccountLink(accountId: string, origin: string): Promise<string> {
+  const l = await call<{ url: string }>("/v1/account_links", {
+    account: accountId, type: "account_onboarding",
+    refresh_url: `${origin}/afiliados?connect=reintentar`, return_url: `${origin}/afiliados?connect=vuelta`,
+  });
+  return l.url;
+}
+
+/** ¿La cuenta Express ya puede recibir transferencias? */
+export async function connectAccountReady(accountId: string): Promise<boolean> {
+  const a = await call<{ capabilities?: { transfers?: string }; payouts_enabled?: boolean }>(`/v1/accounts/${encodeURIComponent(accountId)}`, {}, undefined, "GET");
+  return a.capabilities?.transfers === "active";
 }

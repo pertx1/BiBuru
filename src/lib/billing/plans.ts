@@ -59,6 +59,14 @@ export const MARKETPLACE_FEE_MIN_CENTS = 500;
 export const AFFILIATE_COMMISSION_BP = 3000;
 /** Meses de cada cliente referido durante los que el afiliado cobra comisión (después, nada). */
 export const AFFILIATE_COMMISSION_MONTHS = 12;
+/**
+ * Afiliados automáticos (17/12): cada comisión queda «pendiente» estos días de garantía (por si hay devolución o
+ * contracargo) y después pasa sola a «disponible». Disponible = se aplica sola como saldo a favor en la suscripción del
+ * afiliado (customer balance de Stripe). Con Stripe Connect (`STRIPE_CONNECT=1`, opcional) se transfiere en dinero una vez al
+ * mes, desde este mínimo.
+ */
+export const AFFILIATE_HOLD_DAYS = 30;
+export const AFFILIATE_CONNECT_MIN_CENTS = 2000;
 
 /** Funciones de pago. Cada una con el plan mínimo que la incluye. */
 export type PaidFeature =

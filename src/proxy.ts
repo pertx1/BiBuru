@@ -7,7 +7,7 @@ import { isOwnerEmail } from "@/lib/owner";
 import { normalizeCode, REF_COOKIE } from "@/lib/billing/affiliate-code";
 import { parseAtPath } from "@/lib/bio/slug";
 
-const PUBLIC_PATHS = ["/conoce", "/v", "/empieza", "/vende", "/crea", "/test", "/tiendas", "/centros", "/calculadoras", "/marcas", "/u", "/api/funnel", "/precios", "/lista", "/r", "/api/stripe/webhook", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/bio", "/api/mcp", "/.well-known"];
+const PUBLIC_PATHS = ["/conoce", "/v", "/empieza", "/vende", "/crea", "/test", "/tiendas", "/centros", "/calculadoras", "/marcas", "/u", "/api/funnel", "/precios", "/lista", "/baja", "/api/email/baja", "/r", "/api/stripe/webhook", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/bio", "/api/mcp", "/.well-known"];
 
 /**
  * Refresca la sesión de Supabase en cada petición y manda a /login a quien no

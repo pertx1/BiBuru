@@ -21,7 +21,7 @@ export function suggestCode(name: string): string {
   return base.length >= 3 ? base : `${base || "amiga"}-bibu`.slice(0, 20);
 }
 
-/** Enlace público del afiliado (el dominio sale de la petición; en producción bi-buru.vercel.app). */
+/** Enlace público del afiliado (el dominio sale de la petición; en producción www.biburu.app). */
 export function referralLink(origin: string, code: string): string {
   return `${origin.replace(/\/+$/, "")}/r/${code}`;
 }

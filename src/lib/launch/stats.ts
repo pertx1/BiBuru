@@ -57,6 +57,8 @@ export function launchChecklist(env: Record<string, string | undefined>): CheckI
     { id: "founder", label: "Cupón Fundador (−40 %)", ok: has("STRIPE_COUPON_FOUNDER"), optional: true, hint: "STRIPE_COUPON_FOUNDER. Sin él no hay precio fundador." },
     { id: "service", label: "Clave de servicio de Supabase", ok: has("SUPABASE_SERVICE_ROLE_KEY"), hint: "SUPABASE_SERVICE_ROLE_KEY: webhook, lista de espera y avisos." },
     { id: "gemini", label: "Clave de Gemini (IA)", ok: has("GEMINI_API_KEY"), hint: "GEMINI_API_KEY: las funciones con IA del plan Max." },
+    { id: "email", label: "Correo automático (Resend)", ok: has("RESEND_API_KEY") || (env.EMAIL_PROVIDER?.trim().toLowerCase() === "brevo" && has("BREVO_API_KEY")), hint: "RESEND_API_KEY (o EMAIL_PROVIDER=brevo + BREVO_API_KEY). Sin ella no sale ningún correo: bienvenida, cuenta atrás, lanzamiento, cobros y afiliados." },
+    { id: "email-from", label: "Remitente del correo", ok: has("EMAIL_FROM"), hint: "EMAIL_FROM, p. ej. «biburu <hola@tudominio.es>», con el dominio verificado en Resend." },
     { id: "push", label: "Avisos push (aviso del lanzamiento)", ok: has("NEXT_PUBLIC_VAPID_PUBLIC_KEY") && has("VAPID_PRIVATE_KEY") && has("CRON_SECRET"), optional: true, hint: "VAPID_* y CRON_SECRET: el aviso a quien está en la lista con cuenta." },
   ];
 }

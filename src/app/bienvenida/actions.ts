@@ -1,6 +1,9 @@
 "use server";
 
+import { after } from "next/server";
 import { getContext } from "@/lib/context";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { sendEmailNow } from "@/lib/email/send";
 import { isOwner } from "@/lib/owner-server";
 import { KINDS } from "@/lib/onboarding/catalog";
 import { formatDate, todayISO } from "@/lib/dates";
@@ -144,6 +147,15 @@ export async function finishOnboarding(input: unknown): Promise<Result> {
     console.error("[onboarding] terminar:", e instanceof Error ? e.message : e);
     await supabase.from("profiles").update({ onboarding_step: "promise" }).eq("user_id", userId).is("onboarded_at", null);
     return { ok: false, error: "No se pudo preparar todo. Inténtalo otra vez." };
+  }
+  // Correo de bienvenida (tras responder; una vez por cuenta). El dueño no lo recibe: para él nada cambia.
+  const { email } = await getContext();
+  if (email && !(await isOwner())) {
+    after(async () => {
+      try {
+        await sendEmailNow(createAdminClient(), { key: `welcome:${userId}`, to: email, userId, kind: "account", template: "account-welcome", params: { name: a.name } });
+      } catch (e) { console.error("[onboarding] correo:", e instanceof Error ? e.message : e); }
+    });
   }
   // Sin revalidatePath: re-renderizaría /bienvenida (ya hecha → a Inicio) y se saltaría la promesa. «Entrar» hace refresh.
   return { ok: true, created };

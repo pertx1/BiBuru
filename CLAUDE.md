@@ -219,7 +219,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   y el formulario conserva el negocio de origen. `saveExpense(payload, splits)`: undefined = no tocar, null/[] = quitar, si no debe sumar 100 %.
 - Los recurrentes generados copian el reparto (trigger `copy_expense_splits`). Un gasto nuevo en «Gastos generales» sale repartido a partes iguales.
 
-## Correo (quitado)
+## Correo de Outlook (quitado)
 - El correo de Outlook se quitó entero (a petición): sin página, ajustes, widgets, avisos, pestaña «Mensajes» del negocio ni tarea programada
   (`configure_cron` ya no la crea y la migración `…000007` la quita). `/correo` y `/negocios/[id]/mensajes` redirigen. Las tablas `mail_*` siguen
   en la BD (migraciones solo aditivas) sin uso.
@@ -313,6 +313,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Con Scriptable (iOS no permite widgets de una PWA): `src/lib/widget/` (código generado, datos, simulador para tests), `GET /api/widget` con clave en `widget_tokens` (solo hash). Ajustes → «Widgets de iPhone».
 
 ## Páginas públicas
+- Dominio: `www.biburu.app` (principal; `biburu.app` → 308 a www; `bi-buru.vercel.app` sigue vivo). Respaldo de origen en código = `https://www.biburu.app`.
 - `/privacidad` y `/terminos` (las piden Meta y TikTok); están en `PUBLIC_PATHS` del proxy.
 
 ## Conector de Claude (MCP)
@@ -535,6 +536,24 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   Aviso 2 días antes: `planTrialEndPush` (clave `trial-end:<sub>:<día>`) en `/api/cron/reminders` + `TrialEndBanner` en el layout. Landings: `microline(phase)`/`faqBase(phase)` cambian solos con la fase.
 - Toda vía que programa publicaciones (acciones de Redes, reintentar, mover, herramientas MCP) pasa `scheduledPostsPerMonth`: `limitDenied` con sesión o `scheduledPostsDeniedFor` (clave de servicio).
 - e2e: `scripts/e2e/billing-trial.mjs` (MODE=live con `fake-stripe.mjs` en :9800 o MODE=off) + `market-seed.sql`.
+- **Afiliados automáticos** (migración `20261217001501`): alta al instante (`affiliate_apply` deja `approved`; el dueño solo PAUSA o cambia el % en `#gestion`).
+  Comisión por `invoice.paid` → `pending` `AFFILIATE_HOLD_DAYS` (30, `available_at`) → `available` (cron de avisos, `matureCommissions`) → `applied` (saldo negativo en el cliente
+  de Stripe del afiliado, `createBalanceCredit`) o `paid` (Connect Express con `STRIPE_CONNECT=1`, una transferencia al mes ≥ `AFFILIATE_CONNECT_MIN_CENTS`). `void` con
+  `void_reason` (refund/dispute/self_referral/manual) por `charge.refunded` / `charge.dispute.created`; nunca se toca una ya abonada (`payout_id`).
+  Pagos en `affiliate_payouts` (uno pendiente por afiliado; `affiliate_payout_claim` / `affiliate_payout_finish`, Idempotency-Key = id del pago). Solo se abona con `canCharge()`.
+  Antifraude puro en `src/lib/affiliates/rules.ts` (`selfReferral`: misma cuenta, `normalize_email`, mismo cliente o huella de tarjeta en `billing_fingerprints`); servidor en `service.ts` (`runAffiliateCron`).
+  Sin pagos a mano (`markCommissionsPaid` ya no existe). e2e: `scripts/e2e/email-affiliates.mjs`.
+
+## Correo automático (Resend)
+- `src/lib/email/`: `providers.ts` (Resend por REST sin SDK, Brevo con `EMAIL_PROVIDER=brevo`; `EMAIL_TEST_BASE` → `scripts/e2e/fake-email.mjs`, ignorado en Vercel),
+  `templates.ts` (puro: HTML con tablas y estilos en línea + texto; marketing/transaccional en `TEMPLATE_CATEGORY`), `unsubscribe.ts` (token HMAC, `maskEmail`),
+  `budget.ts` (topes `EMAIL_DAILY_LIMIT` 100 / `EMAIL_MONTHLY_LIMIT` 3.000, reserva para transaccionales), `campaigns.ts` (cuenta atrás y lanzamiento, puro), `send.ts` (cola),
+  `cron.ts` (desde `/api/cron/reminders`), `notify.ts` (`emailUser`). Sin `RESEND_API_KEY` + `EMAIL_FROM` no sale nada ni falla (fila `skipped` «sin proveedor»).
+- **Todo correo pasa por `enqueueEmail`/`sendEmailNow`**: fila en `email_log` (solo service_role, `dedupe_key` única) ANTES de enviar; `email_claim` reclama
+  (transaccionales primero), fallo temporal = reintento con espera, permanente = `failed`. Nunca enviar con el proveedor directamente. Claves: `waitlist-welcome:<código>`,
+  `waitlist-up:<id>:<día>`, `launch-3d:<fecha>`, `launch:<fecha>`, `welcome:<user>`, `trial-end:<sub>:<día>`, `payment-failed:<factura>`, `sub-canceled:<sub>`, `aff-*`.
+- Marketing (lista, cuenta atrás, lanzamiento, bienvenida de cuenta) lleva «Darte de baja» y `List-Unsubscribe(-Post)`; las bajas en `email_suppressions` (`/baja`, pública,
+  pide confirmar; `POST /api/email/baja` = un clic). Los transaccionales no llevan baja. Logs SIEMPRE con `maskEmail`. Panel en /lanzamiento › «Correo automático» (`#correo`).
 
 ## Lanzamiento y lista de espera (17/12)
 - Tres modos sin volver a desplegar (`billing_settings.mode`, migración `20261217001400`): `prelaunch` (por defecto), `live`, `off`. Fase = `resolvePhase` (TS) = `billing_phase()` (SQL,
@@ -547,7 +566,8 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   quien invita, origen/UTM, huella de IP con sal (nunca la IP; 10/h por IP, 600/h en total). Puesto = llegada − 5 × invitadas (empate: quien invitó más; `rankWaitlist` igual). `/lista` pública (formulario con campo trampa y ≥ 2 s; correo repetido no revela el puesto).
 - Fundador: los 100 primeros puestos tienen el cupón en exclusiva las 72 h tras el lanzamiento (`founderAllowed` antes de `claim_founder_seat` en `startCheckout`); después, quien llegue mientras queden plazas.
 - Panel `/lanzamiento` (dueño, en «Más»): modo, fecha/hora (Madrid), «Lanzar ahora» con confirmación, clave de Stripe sí/no (nunca el valor), apuntadas por día/origen, quién invita más, CSV y «Antes de lanzar» (`launchChecklist`: solo presencia de variables).
-- Al lanzar, push a las cuentas apuntadas (`runLaunchPush` en `/api/cron/reminders`, clave `launch:<fecha>`, 72 h, horas de silencio). El correo a la lista se manda a mano con el CSV.
+- Al lanzar, push a las cuentas apuntadas (`runLaunchPush` en `/api/cron/reminders`, clave `launch:<fecha>`, 72 h, horas de silencio). La cuenta atrás y el correo del lanzamiento salen solos (ver «Correo automático»); el CSV sigue para escribir a mano.
+- Fecha de lanzamiento: domingo 10/01/2027 a las 19:00 (Madrid), puesta por la migración `20261217001502` solo si no había fecha (el panel manda).
 - e2e: `scripts/e2e/launch.mjs` (MODE=prelaunch|live); los demás fijan el modo con `scripts/e2e/launch-mode.mjs` (up.sh pone `LAUNCH_CACHE_MS=0`, ignorado en Vercel).
 
 ## Estudio IA (imágenes y vídeos con créditos, 17/12)
