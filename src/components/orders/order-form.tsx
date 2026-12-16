@@ -46,6 +46,7 @@ export function orderToPayload(o: Order): OrderPayload {
     id: o.id, business_id: o.business_id, order_date: o.order_date, order_number: o.order_number ?? undefined,
     customer: o.customer ?? undefined, channel: o.channel ?? undefined, status: o.status as OrderPayload["status"], notes: o.notes ?? undefined,
     customer_phone: o.customer_phone ?? undefined, customer_instagram: o.customer_instagram ?? undefined, customer_email: o.customer_email ?? undefined,
+    source_post_id: o.source_post_id ?? undefined,
     items: o.order_items.map((i) => ({
       product_id: i.product_id, stock_key: i.stock_key, product_name: i.product_name, color: i.color ?? undefined, size: i.size ?? undefined, garment: i.garment ?? undefined,
       quantity: i.quantity, unit_price: formatDecimal(i.unit_price_cents), unit_cost: formatDecimal(i.unit_cost_cents),
@@ -66,6 +67,8 @@ type FormProps = {
   contact?: Contact | null;
   /** Canales sugeridos: los usados en el negocio y los típicos de su tipo. */
   channels?: string[];
+  /** «¿De qué publicación vino?»: publicaciones recientes (con su código). null = sin atribución en el plan (no se enseña). */
+  sourcePosts?: { id: string; title: string; scheduled_at: string | null; code: string | null }[] | null;
 };
 
 /** «Descartar» el borrador vuelve a montar el formulario en blanco. */
@@ -74,7 +77,7 @@ export function OrderForm(props: FormProps) {
   return <OrderFormInner key={k} {...props} onDiscard={() => { clearDraft(props.businessId); setK((n) => n + 1); }} />;
 }
 
-function OrderFormInner({ businessId, order, products, today, onDone, onDiscard, prefill, stock = null, feeRules = null, business = null, contact = null, channels = [] }: FormProps & { onDiscard: () => void }) {
+function OrderFormInner({ businessId, order, products, today, onDone, onDiscard, prefill, stock = null, feeRules = null, business = null, contact = null, channels = [], sourcePosts = null }: FormProps & { onDiscard: () => void }) {
   const toast = useToast();
   const [draft] = useState<Draft | null>(() => (order ? null : readDraft(businessId)));
   const v = (k: string, fallback: string) => draft?.fields[k] ?? fallback;
@@ -157,6 +160,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
       channel: String(fd.get("channel") ?? ""), status: String(fd.get("status")) as OrderPayload["status"], notes: String(fd.get("notes") ?? ""),
       customer_phone: String(fd.get("customer_phone") ?? "").trim(), customer_instagram: String(fd.get("customer_instagram") ?? "").trim(),
       customer_email: String(fd.get("customer_email") ?? "").trim(),
+      source_post_id: sourcePosts ? String(fd.get("source_post_id") ?? "") : undefined,
       items: lines.map((l) => ({
         product_id: l.product_id, stock_key: l.stock_key || null, product_name: l.product_name, color: l.color, size: l.size, garment: l.garment || null,
         quantity: l.quantity, unit_price: l.unit_price, unit_cost: l.unit_cost,
@@ -256,6 +260,17 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
           <Field label="Correo" htmlFor="o-email"><Input id="o-email" name="customer_email" type="email" autoComplete="off" autoCapitalize="none" defaultValue={v("customer_email", order?.customer_email ?? "")} maxLength={254} placeholder="nombre@correo.com" /></Field>
         </div>
       </details>
+
+      {sourcePosts && sourcePosts.length > 0 && (
+        <Field label="¿De qué publicación vino? (opcional)" htmlFor="o-source" hint="Si te escribió desde un enlace con código, lo verás en el mensaje («ref. …»).">
+          <Select id="o-source" name="source_post_id" defaultValue={v("source_post_id", order?.source_post_id ?? "")}>
+            <option value="">No lo sé / de ninguna</option>
+            {sourcePosts.map((p) => (
+              <option key={p.id} value={p.id}>{[p.scheduled_at ? new Date(p.scheduled_at).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit" }) : null, p.title, p.code ? `ref. ${p.code.toUpperCase()}` : null].filter(Boolean).join(" · ")}</option>
+            ))}
+          </Select>
+        </Field>
+      )}
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-sm font-medium">Líneas del pedido</legend>
