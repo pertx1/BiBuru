@@ -138,6 +138,14 @@ if (MODE === "owner") {
   ok(row && Number(row.total_cents) === 2200 && Number(row.paid_cents) === 2200, "pedido con precio del catálogo y cobrado");
   const p = await call("programar_publicacion", { texto: "Nuevo drop el viernes", redes: ["instagram"], fecha: "mañana", hora: "18:00" });
   ok(!p.isError && /vídeo/i.test(p.content[0].text), "publicación como borrador con aviso del vídeo");
+  const i = await call("apuntar_idea", { titulo: "Cómo empaqueto un pedido", gancho: "¿Así llega tu pedido?", red: "tiktok", formato: "reel" });
+  ok(!i.isError && (await q("select status from content_ideas where workspace_id=$1 and title='Cómo empaqueto un pedido'", [ws])).rows[0]?.status === "guion", "idea en content_ideas (Guion)");
+  const d = await call("apuntar_colaboracion", { marca: "Marca Sol", importe: 300, estado: "entregada", negocio: "Tienda IA", entregables: [{ tipo: "reel", fecha: "mañana" }] });
+  ok(!d.isError && (await q("select count(*)::int c from brand_deal_deliverables x join brand_deals b on b.id=x.deal_id where b.workspace_id=$1 and b.brand='Marca Sol' and x.post_id is not null", [ws])).rows[0].c === 1, "colaboración con entregable y borrador");
+  const pay = await call("marcar_colaboracion_cobrada", { marca: "Marca Sol" });
+  const deal = (await q("select status, paid_cents from brand_deals where workspace_id=$1 and brand='Marca Sol'", [ws])).rows[0];
+  const inc = (await q("select count(*)::int c from incomes where workspace_id=$1 and external_id like 'collab:%'", [ws])).rows[0].c;
+  ok(!pay.isError && deal.status === "cobrada" && Number(deal.paid_cents) === 30000 && inc === 1, "colaboración cobrada: estado, importe e ingreso");
   const s = JSON.parse((await call("search", { query: "Marta" })).content[0].text);
   ok(Array.isArray(s.results), `search → ${s.results.length} resultados`);
 } else {

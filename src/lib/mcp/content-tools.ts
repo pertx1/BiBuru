@@ -2,7 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { addDays, formatDate, zonedToUtc } from "@/lib/dates";
 import { tiktokModeFor } from "@/lib/social/tiktok-mode";
-import { listEntries, saveEntry } from "./adapters";
+import { IDEA_FORMATS, IDEA_LABELS, IDEA_STATUSES } from "@/lib/ideas/status";
+import { listIdeas, netArg, saveIdea } from "./adapters";
 import { tool, ToolError, type McpTool } from "./protocol";
 import { parseNetworks } from "./rules";
 import { businessArg, dayArg, link, today, type McpCtx } from "./tools";
@@ -142,19 +143,23 @@ export const MCP_CONTENT_TOOLS: McpTool<McpCtx>[] = [
 
   tool({
     name: "apuntar_idea", title: "Apuntar idea o guion",
-    description: "Guarda una idea de contenido (y su guion si lo hay) para grabarla más adelante.",
-    input: z.object({ titulo: s(200).min(1), guion: s(20000).optional().describe("Guion, gancho, pasos o notas"), negocio: s(120).optional() }),
+    description: "Guarda una idea de contenido en «Ideas» (Redes). Si hay guion, mejor por partes: gancho (primeros segundos), guion (desarrollo) y cierre (llamada a la acción); con guion queda en «Guion».",
+    input: z.object({
+      titulo: s(140).min(1), gancho: s(300).optional(), guion: s(3000).optional().describe("Desarrollo del guion o pasos"), cierre: s(300).optional().describe("Llamada a la acción"),
+      notas: s(4000).optional(), red: s(20).optional().describe("instagram, tiktok, youtube u otra"),
+      formato: z.enum(IDEA_FORMATS).optional().describe("reel, carrusel, story, post, video o directo"), etiquetas: z.array(s(30)).max(10).optional(), negocio: s(120).optional(),
+    }),
     async run(c, a) {
       const businessId = (await businessArg(c, a.negocio)) ?? null;
-      const r = await saveEntry(c, "idea", { title: a.titulo, body: a.guion ?? "", businessId });
-      return `Idea guardada en ${r.project}: «${a.titulo}».\nid: ${r.id}\n${r.href}`;
+      const r = await saveIdea(c, { title: a.titulo, notes: a.notas, hook: a.gancho, body: a.guion, cta: a.cierre, network: netArg(a.red), format: a.formato ?? null, tags: a.etiquetas, businessId });
+      return `Idea guardada en Ideas (${IDEA_LABELS[r.status]}): «${a.titulo}». Desde la app se pasa a borrador con un toque.\nid: ${r.id}\n${r.href}`;
     },
   }),
 
   tool({
     name: "ver_ideas", title: "Ver ideas de contenido", readOnly: true,
-    description: "Las ideas y guiones de contenido apuntados (los más recientes primero).",
-    input: z.object({ limite: z.number().int().min(1).max(100).default(30) }),
-    async run(c, a) { return listEntries(c, "idea", a.limite); },
+    description: "Las ideas de contenido y sus guiones (las más recientes primero). estado: idea, guion, grabado o programado.",
+    input: z.object({ limite: z.number().int().min(1).max(100).default(30), estado: z.enum(IDEA_STATUSES).optional() }),
+    async run(c, a) { return listIdeas(c, { limit: a.limite, status: a.estado }); },
   }),
 ];

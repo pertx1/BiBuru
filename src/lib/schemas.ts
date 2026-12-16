@@ -73,6 +73,8 @@ export const orderSchema = z.object({
   customer_email: z.preprocess(emptyToUndef, z.email("Correo no válido").max(254).optional()),
   status: z.enum(ORDER_STATUSES),
   notes: optText(2000),
+  /** «¿De qué publicación vino?» (atribución, plan Pro). undefined = no tocar; "" = quitar. */
+  source_post_id: z.union([z.uuid(), z.literal("")]).optional(),
   items: z.array(orderItemSchema).min(1, "Añade al menos una línea").max(100),
 });
 

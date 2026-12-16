@@ -87,6 +87,87 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"brand_deal_deliverables": {
+                  Row: {
+                    "created_at": string,"deal_id": string,"due_on": string | null,"id": string,"kind": string,"post_id": string | null,"status": string,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"deal_id": string,"due_on"?: string | null,"id"?: string,"kind": string,"post_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"deal_id"?: string,"due_on"?: string | null,"id"?: string,"kind"?: string,"post_id"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_deal_deliverables_deal_id_workspace_id_fkey"
+      columns: ["deal_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "brand_deals"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "brand_deal_deliverables_post_id_workspace_id_fkey"
+      columns: ["post_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "social_posts"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "brand_deal_deliverables_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_deal_payments": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"deal_id": string,"id": string,"method": string,"note": string | null,"paid_on": string,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"deal_id": string,"id"?: string,"method"?: string,"note"?: string | null,"paid_on": string,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"deal_id"?: string,"id"?: string,"method"?: string,"note"?: string | null,"paid_on"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_deal_payments_deal_id_workspace_id_fkey"
+      columns: ["deal_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "brand_deals"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "brand_deal_payments_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_deals": {
+                  Row: {
+                    "amount_cents": number,"brand": string,"business_id": string | null,"contact_email": string | null,"contact_instagram": string | null,"contact_name": string | null,"contact_phone": string | null,"created_at": string,"currency": string,"due_cents": number | null,"expected_pay_date": string | null,"id": string,"last_reminder_at": string | null,"networks": (string)[],"notes": string | null,"paid_cents": number,"status": string,"status_changed_at": string,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "amount_cents"?: number,"brand": string,"business_id"?: string | null,"contact_email"?: string | null,"contact_instagram"?: string | null,"contact_name"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency"?: string,"due_cents"?: never,"expected_pay_date"?: string | null,"id"?: string,"last_reminder_at"?: string | null,"networks"?: (string)[],"notes"?: string | null,"paid_cents"?: number,"status"?: string,"status_changed_at"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"brand"?: string,"business_id"?: string | null,"contact_email"?: string | null,"contact_instagram"?: string | null,"contact_name"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency"?: string,"due_cents"?: never,"expected_pay_date"?: string | null,"id"?: string,"last_reminder_at"?: string | null,"networks"?: (string)[],"notes"?: string | null,"paid_cents"?: number,"status"?: string,"status_changed_at"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_deals_business_id_workspace_id_fkey"
+      columns: ["business_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "brand_deals_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"businesses": {
                   Row: {
                     "apparel_mode": string | null,"archived": boolean,"brand": Json | null,"color": string,"created_at": string,"description": string | null,"goal_hint": string | null,"icon": string,"id": string,"is_general": boolean,"kind": string | null,"modules": (string)[],"name": string,"onboarded_at": string | null,"payment_note": string | null,"production_enabled": boolean,"sort_order": number,"updated_at": string,"user_id": string,"workspace_id": string
@@ -144,6 +225,43 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "chat_messages_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"content_ideas": {
+                  Row: {
+                    "body": string | null,"business_id": string | null,"created_at": string,"cta": string | null,"deal_id": string | null,"format": string | null,"hook": string | null,"id": string,"network": string | null,"notes": string | null,"post_id": string | null,"status": string,"tags": (string)[],"template_id": string | null,"title": string,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "body"?: string | null,"business_id"?: string | null,"created_at"?: string,"cta"?: string | null,"deal_id"?: string | null,"format"?: string | null,"hook"?: string | null,"id"?: string,"network"?: string | null,"notes"?: string | null,"post_id"?: string | null,"status"?: string,"tags"?: (string)[],"template_id"?: string | null,"title": string,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "body"?: string | null,"business_id"?: string | null,"created_at"?: string,"cta"?: string | null,"deal_id"?: string | null,"format"?: string | null,"hook"?: string | null,"id"?: string,"network"?: string | null,"notes"?: string | null,"post_id"?: string | null,"status"?: string,"tags"?: (string)[],"template_id"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "content_ideas_business_id_workspace_id_fkey"
+      columns: ["business_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "content_ideas_deal_id_workspace_id_fkey"
+      columns: ["deal_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "brand_deals"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "content_ideas_post_id_workspace_id_fkey"
+      columns: ["post_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "social_posts"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "content_ideas_workspace_id_fkey"
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"
@@ -362,6 +480,19 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"funnel_events": {
+                  Row: {
+                    "anon_id": string,"campaign": string | null,"created_at": string,"event": string,"id": number,"medium": string | null,"path": string | null,"source": string
+                  }
+                  Insert: {
+                    "anon_id": string,"campaign"?: string | null,"created_at"?: string,"event": string,"id"?: never,"medium"?: string | null,"path"?: string | null,"source"?: string
+                  }
+                  Update: {
+                    "anon_id"?: string,"campaign"?: string | null,"created_at"?: string,"event"?: string,"id"?: never,"medium"?: string | null,"path"?: string | null,"source"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"goal_milestones": {
                   Row: {
                     "created_at": string,"done": boolean,"goal_id": string,"id": string,"sort_order": number,"title": string,"updated_at": string,"user_id": string,"workspace_id": string
@@ -524,6 +655,19 @@ isOneToOne: false
       referencedRelation: "workspaces"
       referencedColumns: ["id"]
     }
+                  ]
+                },"leads": {
+                  Row: {
+                    "center_name": string,"city": string | null,"contact_name": string,"created_at": string,"email": string,"id": string,"kind": string,"message": string | null,"phone": string | null,"role": string | null,"source": string | null,"students": number | null
+                  }
+                  Insert: {
+                    "center_name": string,"city"?: string | null,"contact_name": string,"created_at"?: string,"email": string,"id"?: string,"kind"?: string,"message"?: string | null,"phone"?: string | null,"role"?: string | null,"source"?: string | null,"students"?: number | null
+                  }
+                  Update: {
+                    "center_name"?: string,"city"?: string | null,"contact_name"?: string,"created_at"?: string,"email"?: string,"id"?: string,"kind"?: string,"message"?: string | null,"phone"?: string | null,"role"?: string | null,"source"?: string | null,"students"?: number | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"mail_accounts": {
                   Row: {
@@ -796,13 +940,13 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "auto_paid_off": boolean,"business_id": string,"channel": string | null,"cost_cents": number,"created_at": string,"customer": string | null,"customer_email": string | null,"customer_instagram": string | null,"customer_phone": string | null,"due_cents": number | null,"external_id": string | null,"fee_cents": number,"fts": unknown,"id": string,"last_reminder_at": string | null,"notes": string | null,"order_date": string,"order_number": string | null,"paid_cents": number,"payment_reviewed": boolean,"status": string,"total_cents": number,"updated_at": string,"user_id": string,"workspace_id": string
+                    "auto_paid_off": boolean,"business_id": string,"channel": string | null,"cost_cents": number,"created_at": string,"customer": string | null,"customer_email": string | null,"customer_instagram": string | null,"customer_phone": string | null,"due_cents": number | null,"external_id": string | null,"fee_cents": number,"fts": unknown,"id": string,"last_reminder_at": string | null,"notes": string | null,"order_date": string,"order_number": string | null,"paid_cents": number,"payment_reviewed": boolean,"source_post_id": string | null,"status": string,"total_cents": number,"updated_at": string,"user_id": string,"workspace_id": string
                   }
                   Insert: {
-                    "auto_paid_off"?: boolean,"business_id": string,"channel"?: string | null,"cost_cents"?: number,"created_at"?: string,"customer"?: string | null,"customer_email"?: string | null,"customer_instagram"?: string | null,"customer_phone"?: string | null,"due_cents"?: never,"external_id"?: string | null,"fee_cents"?: number,"fts"?: never,"id"?: string,"last_reminder_at"?: string | null,"notes"?: string | null,"order_date"?: string,"order_number"?: string | null,"paid_cents"?: number,"payment_reviewed"?: boolean,"status"?: string,"total_cents"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                    "auto_paid_off"?: boolean,"business_id": string,"channel"?: string | null,"cost_cents"?: number,"created_at"?: string,"customer"?: string | null,"customer_email"?: string | null,"customer_instagram"?: string | null,"customer_phone"?: string | null,"due_cents"?: never,"external_id"?: string | null,"fee_cents"?: number,"fts"?: never,"id"?: string,"last_reminder_at"?: string | null,"notes"?: string | null,"order_date"?: string,"order_number"?: string | null,"paid_cents"?: number,"payment_reviewed"?: boolean,"source_post_id"?: string | null,"status"?: string,"total_cents"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id": string
                   }
                   Update: {
-                    "auto_paid_off"?: boolean,"business_id"?: string,"channel"?: string | null,"cost_cents"?: number,"created_at"?: string,"customer"?: string | null,"customer_email"?: string | null,"customer_instagram"?: string | null,"customer_phone"?: string | null,"due_cents"?: never,"external_id"?: string | null,"fee_cents"?: number,"fts"?: never,"id"?: string,"last_reminder_at"?: string | null,"notes"?: string | null,"order_date"?: string,"order_number"?: string | null,"paid_cents"?: number,"payment_reviewed"?: boolean,"status"?: string,"total_cents"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                    "auto_paid_off"?: boolean,"business_id"?: string,"channel"?: string | null,"cost_cents"?: number,"created_at"?: string,"customer"?: string | null,"customer_email"?: string | null,"customer_instagram"?: string | null,"customer_phone"?: string | null,"due_cents"?: never,"external_id"?: string | null,"fee_cents"?: number,"fts"?: never,"id"?: string,"last_reminder_at"?: string | null,"notes"?: string | null,"order_date"?: string,"order_number"?: string | null,"paid_cents"?: number,"payment_reviewed"?: boolean,"source_post_id"?: string | null,"status"?: string,"total_cents"?: number,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -810,6 +954,12 @@ isOneToOne: false
       columns: ["business_id","workspace_id"]
 isOneToOne: false
       referencedRelation: "businesses"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "orders_source_post_fk"
+      columns: ["source_post_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "social_posts"
       referencedColumns: ["id","workspace_id"]
     },{
       foreignKeyName: "orders_workspace_id_fkey"
@@ -1593,6 +1743,31 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tracking_links": {
+                  Row: {
+                    "clicks": number,"code": string,"created_at": string,"dest_kind": string,"dest_value": string,"id": string,"last_click_at": string | null,"post_id": string,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "clicks"?: number,"code": string,"created_at"?: string,"dest_kind": string,"dest_value": string,"id"?: string,"last_click_at"?: string | null,"post_id": string,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "clicks"?: number,"code"?: string,"created_at"?: string,"dest_kind"?: string,"dest_value"?: string,"id"?: string,"last_click_at"?: string | null,"post_id"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tracking_links_post_id_workspace_id_fkey"
+      columns: ["post_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "social_posts"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "tracking_links_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tshirt_stocks": {
                   Row: {
                     "business_id": string,"created_at": string,"id": string,"min_quantity": number,"model": string,"quantity": number,"size": string,"unit_cost_cents": number | null,"updated_at": string,"user_id": string,"workspace_id": string
@@ -1760,6 +1935,9 @@ isOneToOne: false
 "apply_workspace_policies":
 { Args: { "tbl": string }; Returns: undefined
                            },
+"brand_payment_income_sync":
+{ Args: { "p_payment": string }; Returns: undefined
+                           },
 "business_expenses":
 { Args: { "biz": string,"ws": string }; Returns: {
               "amount_cents": number,
@@ -1807,6 +1985,14 @@ isOneToOne: false
 "fee_channel_key":
 { Args: { "p": string }; Returns: string
                            },
+"funnel_daily":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "day": string,"event": string,"people": number,"source": string
+            }[]
+                           },
+"funnel_track":
+{ Args: { "p_anon": string,"p_campaign": string,"p_event": string,"p_medium": string,"p_path": string,"p_source": string }; Returns: string
+                           },
 "is_web_channel":
 { Args: { "p": string }; Returns: boolean
                            },
@@ -1828,6 +2014,11 @@ isOneToOne: false
 "personal_savings_summary":
 { Args: { "ws": string }; Returns: {
               "expense_cents": number,"has_opening": boolean,"income_cents": number,"opening_cents": number,"owner_pay_cents": number,"saved_cents": number
+            }[]
+                           },
+"post_attribution":
+{ Args: { "p_from"?: string,"p_to"?: string,"ws": string }; Returns: {
+              "orders_count": number,"post_id": string,"revenue_cents": number
             }[]
                            },
 "prefix_tsquery":
@@ -1884,8 +2075,16 @@ isOneToOne: false
               "business_id": string,"entered_on": string,"item_key": string,"kind": string,"last_out_on": string,"name": string,"product_cost_cents": number,"quantity": number,"unit_cost_cents": number,"variant": string
             }[]
                            },
+"submit_lead":
+{ Args: { "p_center": string,"p_city": string,"p_contact": string,"p_email": string,"p_message": string,"p_phone": string,"p_role": string,"p_source": string,"p_students": number }; Returns: string
+                           },
 "sync_web_payment":
 { Args: { "p_order": string }; Returns: undefined
+                           },
+"track_link_click":
+{ Args: { "p_code": string }; Returns: {
+              "code": string,"dest_kind": string,"dest_value": string
+            }[]
                            }
           }
           Enums: {

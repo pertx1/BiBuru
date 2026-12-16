@@ -21,7 +21,7 @@ export type Features = {
   projects: boolean;
   /** Encender el módulo de producción (bolsa, facturas, reglas Antola). */
   production: boolean;
-  /** Asistente de configuración e importar de PROFITY. */
+  /** Asistente de configuración, importar de PROFITY y el panel «Embudo». */
   ownerTools: boolean;
   /** Ruta (misiones, racha y tarjeta «Mis números») y su widget. El dueño no la ve: a él no le cambia nada. */
   ruta: boolean;
@@ -43,7 +43,7 @@ export type SectionView = {
   icon?: "store";
 };
 
-const SECTION_NEEDS: Partial<Record<SectionKey, FeatureFlag>> = { noticias: "news", favoritos: "favorites", proyectos: "projects", ruta: "ruta" };
+const SECTION_NEEDS: Partial<Record<SectionKey, FeatureFlag>> = { noticias: "news", favoritos: "favorites", proyectos: "projects", ruta: "ruta", embudo: "ownerTools" };
 const SIMPLE_LABELS: Partial<Record<SectionKey, { label: string; long: string; icon?: "store" }>> = {
   negocios: { label: "Vender", long: "Vender (pedidos, stock, gastos y cobros)", icon: "store" },
 };
@@ -104,6 +104,7 @@ const BLOCKED: { prefix: string; need: FeatureFlag; to: string }[] = [
   { prefix: "/favoritos", need: "favorites", to: "/" },
   { prefix: "/proyectos", need: "projects", to: "/" },
   { prefix: "/api/google", need: "favorites", to: "/ajustes" },
+  { prefix: "/embudo", need: "ownerTools", to: "/" },
 ];
 
 /** Adónde mandar una ruta que esta cuenta no tiene (null = se puede abrir). */

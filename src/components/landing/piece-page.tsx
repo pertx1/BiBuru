@@ -17,14 +17,16 @@ export function landingMetadata({ title, description, path }: { title: string; d
 }
 
 /** Portada de una landing: texto a la izquierda (titular corto, una frase, CTA + microlínea) y la mini interfaz animada. */
-export function Hero({ kicker, title, lead, media }: { kicker: React.ReactNode; title: string; lead: string; media: React.ReactNode }) {
+export function Hero({ kicker, title, lead, media, campaign, secondary = { href: "/test", label: "Haz el test (1 min)" } }: {
+  kicker: React.ReactNode; title: string; lead: string; media: React.ReactNode; campaign: string; secondary?: { href: string; label: string };
+}) {
   return (
     <Container id="lp-hero" className="grid items-center gap-10 pb-14 pt-8 md:min-h-[calc(100dvh-5rem)] md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-14 md:py-12">
       <div className="min-w-0">
         <Kicker>{kicker}</Kicker>
         <h1 className="max-w-[13ch] font-display text-[2.75rem] leading-[1] sm:text-[4.25rem]">{title}</h1>
         <p className="mt-5 max-w-[36ch] text-xl text-muted">{lead}</p>
-        <CtaRow secondary={{ href: "/test", label: "Haz el test (1 min)" }} />
+        <CtaRow secondary={secondary} campaign={campaign} />
       </div>
       <div className="min-w-0">{media}</div>
     </Container>
@@ -54,7 +56,7 @@ export function PiecePage({ piece, kicker, title, lead, media, children, closing
     <div className="min-h-dvh overflow-x-clip text-foreground">
       <SiteHeader current={piece} />
       <main>
-        <Hero kicker={kicker} title={title} lead={lead} media={media} />
+        <Hero kicker={kicker} title={title} lead={lead} media={media} campaign={piece} />
         <Container>{children}</Container>
         <Container className="py-14 md:py-20">
           <h2 className="max-w-[20ch] font-display text-[2.125rem] leading-[1.04] md:text-[3rem]" data-reveal="">Y todo en la misma app.</h2>
@@ -63,7 +65,7 @@ export function PiecePage({ piece, kicker, title, lead, media, children, closing
         </Container>
         <FaqSection items={faq} />
       </main>
-      <SiteFooter line={closing} sub={closingSub} secondary={{ href: "/test", label: "Haz el test (1 min)" }} />
+      <SiteFooter line={closing} sub={closingSub} secondary={{ href: "/test", label: "Haz el test (1 min)" }} campaign={piece} />
     </div>
   );
 }

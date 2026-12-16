@@ -159,6 +159,48 @@ describe("lista completa", () => {
     const { ALL_TOOLS } = await import("./http");
     const names = ALL_TOOLS.map((x) => x.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(names).toEqual(expect.arrayContaining(["search", "fetch", "crear_pedido", "programar_publicacion", "posponer_tarea", "ver_ruta", "apuntar_colaboracion"]));
+    expect(names).toEqual(expect.arrayContaining(["search", "fetch", "crear_pedido", "programar_publicacion", "posponer_tarea", "ver_ruta", "apuntar_colaboracion", "marcar_colaboracion_cobrada", "apuntar_idea"]));
+  });
+});
+
+describe("ideas y colaboraciones (tablas reales)", () => {
+  it("apuntar_idea guarda en content_ideas del espacio; con guion queda en «Guion»", async () => {
+    const r = await t.call("apuntar_idea", { titulo: "Cómo empaqueto", gancho: "¿Así llega tu pedido?", cierre: "Pide el tuyo", red: "TikTok", formato: "reel" });
+    expect(r.isError).toBe(false);
+    expect(r.text).toMatch(/Guion/);
+    const row = t.tables.content_ideas[0];
+    expect(row).toMatchObject({ workspace_id: WS, user_id: USER, status: "guion", network: "tiktok", format: "reel", hook: "¿Así llega tu pedido?" });
+    t.tables.content_ideas.push({ id: "otra", workspace_id: OTHER, title: "Ajena", status: "idea", updated_at: "2026-12-01T00:00:00Z" });
+    const list = await t.call("ver_ideas", {});
+    expect(list.text).toMatch(/Cómo empaqueto/);
+    expect(list.text).not.toMatch(/Ajena/);
+    expect((await t.call("apuntar_idea", { titulo: "x", red: "myspace" })).isError).toBe(true);
+  });
+
+  it("apuntar_colaboracion crea el acuerdo y un borrador por entregable", async () => {
+    const r = await t.call("apuntar_colaboracion", { marca: "Marca Sol", importe: "250,50", fecha_cobro: "2026-12-30", estado: "aceptada", negocio: "Tienda Luna", redes: ["ig"], entregables: [{ tipo: "reel", fecha: "2026-12-20" }, { tipo: "story" }] });
+    expect(r.isError).toBe(false);
+    expect(r.text).toMatch(/250,50/);
+    const deal = t.tables.brand_deals[0];
+    expect(deal).toMatchObject({ workspace_id: WS, brand: "Marca Sol", amount_cents: 25050, status: "aceptada", business_id: BIZ, networks: ["instagram"], expected_pay_date: "2026-12-30" });
+    expect(t.tables.brand_deal_deliverables).toHaveLength(2);
+    const drafts = t.tables.social_posts.filter((p) => p.notes === "Colaboración con Marca Sol.");
+    expect(drafts).toHaveLength(2);
+    expect(drafts[0].scheduled_at).toBe("2026-12-20T11:00:00.000Z");
+    const list = await t.call("ver_colaboraciones", { pendientes_de_cobro: true });
+    expect(list.text).toMatch(/Marca Sol · Aceptada/);
+  });
+
+  it("marcar_colaboracion_cobrada apunta el cobro de lo que falta (por marca) y no toca otros espacios", async () => {
+    t.tables.brand_deals = [
+      { id: "d1", workspace_id: WS, brand: "Marca Sol", status: "entregada", amount_cents: 30000, paid_cents: 10000, expected_pay_date: null, business_id: BIZ, updated_at: "2026-12-02" },
+      { id: "88888888-8888-4888-8888-888888888888", workspace_id: OTHER, brand: "Marca Sol Ajena", status: "entregada", amount_cents: 999, paid_cents: 0, expected_pay_date: null, business_id: null, updated_at: "2026-12-03" },
+    ];
+    const r = await t.call("marcar_colaboracion_cobrada", { marca: "sol", metodo: "bizum" });
+    expect(r.isError).toBe(false);
+    expect(t.tables.brand_deal_payments).toHaveLength(1);
+    expect(t.tables.brand_deal_payments[0]).toMatchObject({ deal_id: "d1", workspace_id: WS, amount_cents: 20000, method: "bizum" });
+    expect(r.text).toMatch(/ingreso de su negocio/);
+    expect((await t.call("marcar_colaboracion_cobrada", { id: "88888888-8888-4888-8888-888888888888" })).text).toMatch(/No hay ninguna colaboración/);
   });
 });

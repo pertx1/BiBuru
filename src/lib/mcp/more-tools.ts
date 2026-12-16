@@ -4,7 +4,10 @@ import { addDays, formatDate, nowLocal } from "@/lib/dates";
 import type { Json } from "@/lib/supabase/database.types";
 import { loadRuta, progressRow, type RutaCtx } from "@/lib/ruta/service";
 import { rescheduleTasks, snoozeTask } from "@/lib/tasks/service";
-import { listEntries, saveEntry } from "./adapters";
+import { DEAL_LABELS, DEAL_STATUSES, DELIVERABLE_KINDS, PAYMENT_METHODS } from "@/lib/collabs/status";
+import { formatEUR } from "@/lib/money";
+import { findDeal, listDeals, netArg, payDeal, saveDeal } from "./adapters";
+import { amountToCents } from "./expense-tools";
 import { tool, ToolError, type McpTool } from "./protocol";
 import { stepIndex } from "./rules";
 import { businessArg, dayArg, link, today, type McpCtx } from "./tools";
@@ -81,25 +84,60 @@ export const MCP_MORE_TOOLS: McpTool<McpCtx>[] = [
   }),
 
   tool({
-    name: "apuntar_colaboracion", title: "Apuntar colaboración",
-    description: "Apunta una colaboración con una marca o creador: con quién, qué se acordó, importe, fechas de entrega y estado.",
+    name: "apuntar_colaboracion", title: "Apuntar colaboración con una marca",
+    description: "Apunta una colaboración con una marca en «Colaboraciones» (Redes): importe acordado, cuándo pagan, estado, redes, contacto y entregables. " +
+      "Cada entregable crea su borrador en Contenido con su fecha. Confirma los datos con la persona antes de apuntarla.",
     input: z.object({
-      marca: s(120).min(1), acuerdo: s(5000).optional().describe("Qué hay que hacer (piezas, plazos, condiciones)"), importe: s(40).optional(),
-      fecha_entrega: s(40).optional(), estado: s(40).optional().describe("propuesta, aceptada, entregada, cobrada…"), negocio: s(120).optional(),
+      marca: s(80).min(1), importe: z.union([z.number().min(0).max(1_000_000), s(20)]).optional().describe("Importe acordado en euros"),
+      fecha_cobro: s(40).optional().describe("Cuándo deberían pagar"), estado: z.enum(DEAL_STATUSES).optional().describe("propuesta (por defecto), aceptada, entregada, facturada, cobrada o perdida"),
+      redes: z.array(s(20)).max(4).optional(), acuerdo: s(2000).optional().describe("Qué se acordó (condiciones, briefing)"), negocio: s(120).optional().describe("Negocio en el que cuenta el ingreso"),
+      contacto: s(80).optional(), email: s(254).optional(), instagram: s(31).optional(), telefono: s(20).optional(),
+      entregables: z.array(z.object({ tipo: z.enum(DELIVERABLE_KINDS).describe("reel, story, post, tiktok o ugc"), fecha: s(40).optional() })).max(30).optional(),
     }),
     async run(c, a) {
       const businessId = (await businessArg(c, a.negocio)) ?? null;
-      const due = a.fecha_entrega ? dayArg(c, a.fecha_entrega) : null;
-      const body = [a.estado && `Estado: ${a.estado}`, a.importe && `Importe: ${a.importe}`, due && `Entrega: ${formatDate(due)}`, a.acuerdo].filter(Boolean).join("\n");
-      const r = await saveEntry(c, "collab", { title: `Colaboración con ${a.marca}`, body, businessId });
-      return `Colaboración apuntada en ${r.project}.${due ? " Si quieres un aviso para la entrega, crea también una tarea con esa fecha." : ""}\nid: ${r.id}\n${r.href}`;
+      const amount = a.importe === undefined ? 0 : amountToCents(a.importe);
+      if (amount === null) throw new ToolError("Importe no válido: pon por ejemplo 250 o 250,50.");
+      const payDay = a.fecha_cobro ? dayArg(c, a.fecha_cobro) ?? null : null;
+      const networks = [...new Set((a.redes ?? []).map((r) => netArg(r)).filter((x): x is NonNullable<typeof x> => !!x))];
+      const r = await saveDeal(c, {
+        brand: a.marca, amountCents: amount, expectedPayDate: payDay, status: a.estado ?? "propuesta", networks, businessId, notes: a.acuerdo ?? null,
+        contactName: a.contacto, contactEmail: a.email, contactInstagram: a.instagram, contactPhone: a.telefono,
+        deliverables: (a.entregables ?? []).map((e) => ({ kind: e.tipo, dueOn: e.fecha ? dayArg(c, e.fecha) ?? null : null })),
+      });
+      return [
+        `Colaboración con ${a.marca} apuntada (${DEAL_LABELS[a.estado ?? "propuesta"]}${amount ? `, ${formatEUR(amount)}` : ""}${payDay ? `, cobro ${formatDate(payDay)}` : ""}).`,
+        r.deliverables.length ? `Entregables con su borrador en Contenido: ${r.deliverables.join(", ")}.` : "",
+        !businessId && amount ? "Sin negocio, el cobro no suma en las cifras de ningún negocio." : "",
+        `id: ${r.id}`, r.href,
+      ].filter(Boolean).join("\n");
     },
   }),
 
   tool({
     name: "ver_colaboraciones", title: "Ver colaboraciones", readOnly: true,
-    description: "Las colaboraciones apuntadas (las más recientes primero).",
-    input: z.object({ limite: z.number().int().min(1).max(100).default(30) }),
-    async run(c, a) { return listEntries(c, "collab", a.limite); },
+    description: "Las colaboraciones con marcas: estado, importe, lo cobrado, fecha de cobro (VENCIDO si pasó) y entregables. pendientes_de_cobro = solo aceptadas, entregadas o facturadas.",
+    input: z.object({ limite: z.number().int().min(1).max(100).default(30), estado: z.enum(DEAL_STATUSES).optional(), pendientes_de_cobro: z.boolean().optional() }),
+    async run(c, a) { return listDeals(c, { limit: a.limite, status: a.estado, pendingOnly: a.pendientes_de_cobro }); },
+  }),
+
+  tool({
+    name: "marcar_colaboracion_cobrada", title: "Marcar colaboración cobrada",
+    description: "Apunta que una marca ha pagado: por lo que falte (por defecto) o el importe dicho. Cuenta como ingreso del negocio de la colaboración. Necesita el id o la marca.",
+    input: z.object({
+      id: z.uuid().optional(), marca: s(80).optional(), importe: z.union([z.number().min(0).max(1_000_000), s(20)]).optional().describe("Solo si es un pago parcial"),
+      fecha: s(40).optional().describe("Día del cobro (hoy por defecto)"), metodo: z.enum(PAYMENT_METHODS).optional(),
+    }),
+    async run(c, a) {
+      const deal = await findDeal(c, { id: a.id, brand: a.marca });
+      const amount = a.importe === undefined ? null : amountToCents(a.importe);
+      if (a.importe !== undefined && !amount) throw new ToolError("Importe no válido: pon por ejemplo 150 o 150,50.");
+      const r = await payDeal(c, deal, { amountCents: amount, paidOn: (a.fecha ? dayArg(c, a.fecha) : null) ?? today(c), method: a.metodo ?? "transferencia" });
+      return [
+        `Cobro de ${formatEUR(r.amount)} apuntado a ${deal.brand}. Cobrado: ${formatEUR(r.paid)}${deal.amount_cents ? ` de ${formatEUR(deal.amount_cents)}` : ""} · ${DEAL_LABELS[r.status]}.`,
+        r.counted ? "Cuenta como ingreso de su negocio." : "La colaboración no tiene negocio: no suma en las cifras de ningún negocio.",
+        link(c, "/redes?vista=colaboraciones"),
+      ].join("\n");
+    },
   }),
 ];
