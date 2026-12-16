@@ -1,5 +1,5 @@
 // Crear (ideas, colaboraciones y atribución) en la app real. Uso (con la app levantada por up.sh):
-//   MODE=cuenta USER_ID=<uuid> OUT=<carpeta> node scripts/e2e/creator.mjs   (cuenta normal, plan gratis: OWNER_EMAILS=otro)
+//   MODE=cuenta USER_ID=<uuid> OUT=<carpeta> node scripts/e2e/creator.mjs   (cuenta normal, plan gratis: OWNER_EMAILS=otro y STRIPE_SECRET_KEY puesta)
 //   MODE=dueno  USER_ID=<uuid> OUT=<carpeta> node scripts/e2e/creator.mjs   (dueño: plan Max, atribución)
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";

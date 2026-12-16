@@ -35,6 +35,12 @@ export const FEATURE_PITCH: Partial<Record<PaidFeature, string>> = {
   export: "Descarga tus pedidos y gastos en CSV para tu gestoría o tu hoja de cálculo.",
   socialScheduling: "Programa más publicaciones al mes y que salgan solas.",
   noAds: "BiBuru sin anuncios, en todas las pantallas.",
+  collabs: "Lleva todas tus colaboraciones con marcas a la vez y cóbralas a tiempo.",
+  ideas: "Todas tus ideas sin límite y las plantillas de guion para tu tipo de negocio.",
+  attribution: "Enlaces con código para cada publicación, cuántos clics tienen y cuántos pedidos y euros trajo cada una.",
+  aiConnector: "Pídele a Claude o ChatGPT que apunte pedidos, programe publicaciones o te diga quién te debe.",
+  aiPasteOrder: "Copia la conversación de WhatsApp o Instagram y el pedido sale relleno para que lo revises.",
+  aiScripts: "Buru te escribe el guion o el texto de la publicación a partir de tu idea.",
 };
 
 /** Límites numéricos con nombre (Ajustes › Tu plan y muro de pago). */

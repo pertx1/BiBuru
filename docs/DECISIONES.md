@@ -749,6 +749,27 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 - **Racha**: `ruta_activity_days` cuenta también crear ideas, avanzarlas, programar/publicar y apuntar colaboraciones.
 - **Navegación**: cuentas que no son del dueño ven Contenido · Ideas · Colaboraciones · Estadísticas · Calendario arriba en Crear; el dueño las ve solo dentro de `/redes` (su barra no cambia).
 
+## 17/12 · Rama IA: conector para todas las cuentas de pago, «Pegar conversación» y textos con IA
+- **Quién usa el conector**: el dueño (como siempre) y cualquier cuenta con `can("aiConnector")` (Max). Crear la clave lo comprueba `getEntitlements()`; en cada petición al
+  conector, `connectorAccess` (`src/lib/mcp/access.ts`, caché de 60 s) mira dueño o plan. Sin plan, la clave sigue existiendo pero TODAS las herramientas responden
+  «Tu plan no incluye el conector de IA… /planes» (`lockTools`), así la IA lo explica en vez de «desconectarse». Si falla la lectura del plan, se deja pasar sin cachear (no castigar por un fallo nuestro).
+  `planForUser` es provisional (siempre «free»): la rama de facturación lo sustituye por la suscripción real (sin sesión, por `user_id`).
+- **ChatGPT**: el modo desarrollador acepta cualquier herramienta MCP por «Streamable HTTP» sin autenticación (la clave va en la URL). Para la búsqueda y la investigación de
+  ChatGPT (solo lectura) se añaden `search` y `fetch` con el formato que pide OpenAI (`{results:[{id,title,url}]}` y `{id,title,text,url,metadata}`), ids `tipo:uuid`, siempre del espacio de la clave.
+- **Ajustes › «Conectar tu IA»** (pestañas Claude / ChatGPT / Otras, copiar, regenerar, probar, desconectar) sustituye a «Conectar Claude» solo para quien no es el dueño;
+  el dueño conserva su pantalla. Sin plan: muro de pago. También en «Más».
+- **Herramientas nuevas** (ninguna borra; «cancelar» = volver a borrador):
+  - Ventas: `crear_pedido` (confirmar ANTES; precios del catálogo, stock con `apply_order_stock`, cobro si ya pagó), `marcar_cobrado`, `cambiar_estado_pedido`, `recordar_pago` (mensaje + enlace de WhatsApp), `ajustar_stock` (compare-and-set + movimiento).
+  - Contenido: `programar_publicacion` (siempre BORRADOR con fecha: el vídeo se sube en la app), `mover_publicacion`, `cancelar_publicacion`, `ver_publicaciones`, `apuntar_idea`/`ver_ideas`.
+  - Tareas: `posponer_tarea`. Ruta: `ver_ruta`, `marcar_paso_ruta`. Colaboraciones: `apuntar_colaboracion`/`ver_colaboraciones`.
+  - Ideas y colaboraciones usan las tablas de CREAR-1 (`content_ideas`, `brand_deals`, `brand_deal_deliverables`, `brand_deal_payments`) en `src/lib/mcp/adapters.ts`: cada entregable crea su borrador en Contenido (como en la app) y `marcar_colaboracion_cobrada` apunta un cobro por lo que falte; los triggers lo suman, pasan a «cobrada» y crean el ingreso. El conector no aplica los límites de ideas ni de colaboraciones activas: solo lo usan el dueño y Max, que no tienen límite.
+  - Las funciones de stock que usaban la sesión (`loadBase`, `loadStockLinkContext`) aceptan un `scope` opcional `{ supabase, workspaceId }` para que el conector (clave de servicio) use el mismo código.
+  - `instructions`: regla fija de confirmar antes de crear pedidos, gastos o publicaciones. El límite de publicaciones programadas al mes del plan NO se aplica desde el conector (solo crea borradores).
+- **«Pegar conversación»** en Nuevo pedido (`aiPasteOrder`): `runAi` con `feature = 'paste_order'` (modelo rápido, salida JSON con esquema), recorta el chat a 8.000 caracteres,
+  empareja productos con el catálogo y diseños (`matchProduct`) y RELLENA el formulario sin guardar (banner «Revísalo y guarda»; si dice que ya pagó, solo lo avisa).
+- **«Escribir con IA»** en una publicación (`aiScripts`): texto (al campo) o guion (a «Notas e ideas»), `feature = 'script'`. Nunca publica ni guarda solo.
+- Migración `20261217000500_ai_paste_order.sql`: amplía el `check` de `ai_usage.feature` con `paste_order` y `script`. Si otra rama también lo amplía, la última migración debe incluir todos.
+
 ## 17/12 · Facturación: Stripe en la web, pruebas de Max, afiliados y anuncios
 - **Stripe sin SDK** (fetch a la API REST, versión fijada `2024-06-20`; el webhook entiende también la forma de 2025). Menos dependencias y
   la firma del webhook se comprueba con `node:crypto` en tiempo constante. Pasos y variables en `docs/STRIPE.md`.

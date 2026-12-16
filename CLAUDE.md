@@ -472,6 +472,13 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - `/v/<código>` público (en `PUBLIC_PATHS`), `track_link_click` es la única función nueva para `anon`. Planes: `collabs`/`ideas`/`attribution` con `getEntitlements()`.
 - e2e: `scripts/e2e/creator.mjs` (MODE=cuenta|dueno).
 
+## Conectar tu IA, pegar chats y textos con IA (rama IA, 17/12)
+- Conector abierto a Max (`can("aiConnector")`) además del dueño: `connectorAccess` (`src/lib/mcp/access.ts`, caché 60 s; `planForUser` provisional hasta facturación). Sin plan = herramientas bloqueadas con «Tu plan no incluye el conector… /planes» (`lockTools`), nunca 401.
+- ChatGPT: `search`/`fetch` (`chatgpt-tools.ts`, ids `tipo:uuid`). Herramientas nuevas en `sales-tools.ts`, `content-tools.ts`, `more-tools.ts` (todas en `ALL_TOOLS` de `http.ts`); ideas (`content_ideas`) y colaboraciones (`brand_deals` + entregables con su borrador + cobros; `marcar_colaboracion_cobrada`) en `adapters.ts`, con las mismas tablas que Redes. Ninguna borra.
+- Ajustes › «Conectar tu IA» (`components/account/ai-connector.tsx`, `#ia`) para quien no es dueño; el dueño mantiene «Conectar Claude». `loadBase`/`loadStockLinkContext` aceptan `scope` para usarse sin sesión.
+- «Pegar conversación» (`aiPasteOrder`, `feature='paste_order'`, `src/lib/orders/paste.ts` + `ai/paste-order.ts`) rellena Nuevo pedido sin guardar. «Escribir con IA» en publicaciones (`aiScripts`, `feature='script'`). Muro mínimo `components/billing/paywall.tsx`.
+- e2e: `scripts/e2e/ia.mjs` (`MODE=owner|free`).
+
 ## Facturación (Stripe, planes, afiliados y anuncios)
 - Contrato en `src/lib/billing/plans.ts` (precios y límites: nunca escribirlos a mano). `getEntitlements()` real: dueño = Max; suscripción viva; prueba
   (`billing_sync`, security definer: empieza de cero hasta el primer cobro o 30 días; mes de afiliado) = Max; si no, Gratis. `getBilling()` da el detalle.

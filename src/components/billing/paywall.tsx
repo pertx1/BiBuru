@@ -9,13 +9,15 @@ import { cn } from "@/lib/utils";
  * Muro de pago común: Buru, qué desbloquea, el plan mínimo con su precio y un botón a /planes.
  * - `variant="inline"` (por defecto): tarjeta dentro de una pantalla o una hoja (Buru al lado, compacta).
  * - `variant="page"`: la pantalla entera (sección de pago sin plan).
+ * - `size="page" | "inline"`: lo mismo que `variant` (API de las ramas CREAR-1 e IA).
  * - `variant="compact"` (o `compact`): una línea con candado dentro de una tarjeta o lista.
  * `reason` (o `text`): el mensaje amable que devolvió la acción («Has llegado a los 15 pedidos…»). Sin Zod ni datos: vale en servidor y cliente.
  * Con la facturación apagada (`billingLive()` falso) nadie llega a verlo: las comprobaciones del servidor dejan pasar.
  */
-export function Paywall({ feature, variant = "inline", compact, reason, text: textProp, title, className }: {
-  feature: PaidFeature; variant?: "inline" | "page" | "compact"; compact?: boolean; reason?: string; text?: string; title?: string; className?: string;
+export function Paywall({ feature, variant: variantProp, size, compact, reason, text: textProp, title, className }: {
+  feature: PaidFeature; variant?: "inline" | "page" | "compact"; size?: "page" | "inline"; compact?: boolean; reason?: string; text?: string; title?: string; className?: string;
 }) {
+  const variant = variantProp ?? size ?? "inline";
   const plan = planNeededFor(feature);
   const href = `/planes?f=${feature}`;
   const price = `Desde ${euros(plan.monthCents)} al mes`;

@@ -118,7 +118,7 @@ export async function RedesView({ sp, businessId, basePath, hideTabs = false }: 
       {tabsNav}
 
       {view === "contenido" && (
-        <PostsView key={sp.abrir ?? ""} posts={posts} metrics={await postMetrics(posts)} businessId={filterBiz ?? null} accounts={accounts.map((a) => ({ id: a.id, platform: a.platform, username: a.username, status: a.status, scopes: a.scopes }))}
+        <PostsView key={sp.abrir ?? ""} aiScripts={(await getEntitlements()).can("aiScripts")} posts={posts} metrics={await postMetrics(posts)} businessId={filterBiz ?? null} accounts={accounts.map((a) => ({ id: a.id, platform: a.platform, username: a.username, status: a.status, scopes: a.scopes }))}
           businesses={businesses.map((b) => ({ id: b.id, name: b.name }))} today={today} openId={sp.abrir ?? null} used={await storageUsed()} limit={STORAGE_LIMIT_BYTES} buffer={bufferNode}
           sales={await loadSales()} />
       )}

@@ -102,7 +102,7 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
         </>
       )}
 
-      <OrdersView businessId={id} orders={debtsView ? [] : orders} products={products} today={today} openOrder={openOrder} openContact={openContact} showFees={hasFees} channels={suggestChannels(facets.channels, business?.kind)} highlightId={sp.nuevo && UUID.test(sp.nuevo) ? sp.nuevo : null} hideList={debtsView} filtered={hasFilters(filters)} stock={stock} feeRules={feeRules} business={bizInfo} sourcePosts={sourcePosts}
+      <OrdersView businessId={id} orders={debtsView ? [] : orders} products={products} today={today} openOrder={openOrder} openContact={openContact} showFees={hasFees} channels={suggestChannels(facets.channels, business?.kind)} aiPaste={(await getEntitlements()).can("aiPasteOrder")} highlightId={sp.nuevo && UUID.test(sp.nuevo) ? sp.nuevo : null} hideList={debtsView} filtered={hasFilters(filters)} stock={stock} feeRules={feeRules} business={bizInfo} sourcePosts={sourcePosts}
         prefill={sp.crear === "1" ? { customer: sp.para?.slice(0, 120), channel: sp.via?.slice(0, 60) } : null} />
       {!debtsView && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">

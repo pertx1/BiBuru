@@ -18,6 +18,8 @@ import { GARMENT_KINDS, GARMENT_KIND_LABEL, isHoodieModel, type Catalog } from "
 import { resolveStockEffect } from "@/lib/production/stock";
 import { cn } from "@/lib/utils";
 import { OrderPayments } from "./order-payments";
+import { PasteOrder } from "./paste-order";
+import type { PasteResult } from "@/lib/orders/paste";
 import { ORDER_ICON, initials } from "./tone";
 import { formatDate } from "@/lib/dates";
 import { Paywall } from "@/components/billing/paywall";
@@ -36,10 +38,18 @@ function guessGarment(i: { product_name: string; color: string | null; size: str
 }
 
 /** Borrador del pedido nuevo (si sales a medias se conserva en este dispositivo). */
-type Draft = { fields: Record<string, string>; lines: Line[] };
+type Draft = { fields: Record<string, string>; lines: Line[]; paste?: { paid: boolean; warnings: string[] } };
 export const draftKey = (businessId: string) => `biburu:pedido-borrador:${businessId}`;
 function readDraft(businessId: string): Draft | null {
   try { const d = JSON.parse(localStorage.getItem(draftKey(businessId)) ?? "null") as Draft | null; return d && Array.isArray(d.lines) ? d : null; } catch { return null; }
+}
+/** Pedido propuesto por la IA desde un chat pegado → borrador del formulario (se revisa y se guarda a mano). */
+function pasteToDraft(r: PasteResult, today: string): Draft {
+  return {
+    fields: { ...r.fields, order_date: today, status: "sin_hacer", order_number: "" },
+    lines: (r.lines.length ? r.lines : [{ product_id: null, product_name: "", color: "", size: "", garment: "", quantity: "1", unit_price: "", unit_cost: "" }]).map((l) => ({ ...l, key: crypto.randomUUID(), stock_key: "" })),
+    paste: { paid: r.paid, warnings: r.warnings },
+  };
 }
 export function clearDraft(businessId: string) { try { localStorage.removeItem(draftKey(businessId)); } catch { /* sin almacenamiento */ } }
 
@@ -69,6 +79,8 @@ type FormProps = {
   contact?: Contact | null;
   /** Canales sugeridos: los usados en el negocio y los típicos de su tipo. */
   channels?: string[];
+  /** «Pegar conversación» (IA): true = el plan lo incluye; false = se enseña el muro de pago; undefined = no se ofrece. */
+  aiPaste?: boolean;
   /** «¿De qué publicación vino?»: publicaciones recientes (con su código). null = sin atribución en el plan (no se enseña). */
   sourcePosts?: { id: string; title: string; scheduled_at: string | null; code: string | null }[] | null;
 };
@@ -76,10 +88,14 @@ type FormProps = {
 /** «Descartar» el borrador vuelve a montar el formulario en blanco. */
 export function OrderForm(props: FormProps) {
   const [k, setK] = useState(0);
-  return <OrderFormInner key={k} {...props} onDiscard={() => { clearDraft(props.businessId); setK((n) => n + 1); }} />;
+  const onPasted = (r: PasteResult) => {
+    try { localStorage.setItem(draftKey(props.businessId), JSON.stringify(pasteToDraft(r, props.today))); } catch { /* sin almacenamiento */ }
+    setK((n) => n + 1);
+  };
+  return <OrderFormInner key={k} {...props} onPasted={onPasted} onDiscard={() => { clearDraft(props.businessId); setK((n) => n + 1); }} />;
 }
 
-function OrderFormInner({ businessId, order, products, today, onDone, onDiscard, prefill, stock = null, feeRules = null, business = null, contact = null, channels = [], sourcePosts = null }: FormProps & { onDiscard: () => void }) {
+function OrderFormInner({ businessId, order, products, today, onDone, onDiscard, onPasted, prefill, stock = null, feeRules = null, business = null, contact = null, channels = [], aiPaste, sourcePosts = null }: FormProps & { onDiscard: () => void; onPasted: (r: PasteResult) => void }) {
   const toast = useToast();
   const [draft] = useState<Draft | null>(() => (order ? null : readDraft(businessId)));
   const v = (k: string, fallback: string) => draft?.fields[k] ?? fallback;
@@ -209,7 +225,15 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
 
   return (
     <form ref={formRef} action={submit} onSubmit={checkGarments} onChange={(e) => { dirty.current = true; saveDraft(e.currentTarget); }} className="flex flex-col gap-4">
-      {draft && <p className="flex items-center justify-between gap-2 rounded-lg bg-fill px-3 py-2 text-sm">Borrador recuperado.
+      {!order && aiPaste !== undefined && !draft?.paste && <PasteOrder businessId={businessId} allowed={aiPaste} channels={channels} onFilled={onPasted} />}
+      {draft?.paste ? (
+        <div role="status" className="rounded-2xl border border-border bg-surface px-3.5 py-3 text-sm">
+          <p className="flex items-center justify-between gap-2"><span className="font-semibold">Rellenado desde la conversación. Revísalo y guarda.</span>
+            <button type="button" className="min-h-11 shrink-0 text-xs font-semibold underline md:min-h-10" onClick={onDiscard}>Descartar</button></p>
+          {draft.paste.paid && <p className="mt-1 text-[var(--good)]">El chat dice que ya ha pagado: al guardarlo, márcalo como cobrado.</p>}
+          {draft.paste.warnings.length > 0 && <ul className="mt-1 list-disc pl-5 text-muted">{draft.paste.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
+        </div>
+      ) : draft && <p className="flex items-center justify-between gap-2 rounded-lg bg-fill px-3 py-2 text-sm">Borrador recuperado.
         <button type="button" className="min-h-11 md:min-h-10 text-xs font-semibold underline" onClick={onDiscard}>Descartar</button></p>}
       {order && (
         <header className="flex items-center gap-3">

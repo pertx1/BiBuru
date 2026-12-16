@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContext } from "@/lib/context";
 import { featureDenied } from "@/lib/features-server";
+import { getEntitlements } from "@/lib/billing/entitlements-server";
 import { isOwner } from "@/lib/owner-server";
 import { webPushSender } from "@/lib/notifications/push";
 import { newWidgetToken } from "@/lib/widget/data";
@@ -258,8 +259,8 @@ export async function revokeWidgetToken(): Promise<{ ok: boolean; error?: string
 export async function createMcpToken(origin: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const o = z.url().max(200).safeParse(origin);
   if (!o.success || !/^https?:\/\//.test(o.data)) return { ok: false, error: "Dirección no válida" };
-  const denied = await featureDenied("claude");
-  if (denied) return denied;
+  // Dueño (como siempre) o plan con el conector de IA (Max).
+  if (!(await getEntitlements()).can("aiConnector")) return { ok: false, error: "Tu plan no incluye el conector de IA." };
   const { supabase, workspaceId, userId } = await getContext();
   const { token, hash } = newMcpToken();
   await supabase.from("mcp_tokens").delete().eq("user_id", userId).eq("workspace_id", workspaceId);
@@ -267,6 +268,20 @@ export async function createMcpToken(origin: string): Promise<{ ok: true; url: s
   if (error) return { ok: false, error: "No se pudo crear la clave" };
   revalidatePath("/ajustes");
   return { ok: true, url: `${o.data.replace(/\/$/, "")}/api/mcp/${token}` };
+}
+
+/**
+ * «Probar» sin la dirección a mano (solo se ve al crearla): comprueba que hay clave, que el plan la incluye y cuándo se usó.
+ * Con la dirección recién creada, la pantalla prueba de verdad desde el navegador (initialize + tools/list).
+ */
+export async function checkMcpConnection(): Promise<{ ok: boolean; message: string }> {
+  const { supabase, workspaceId } = await getContext();
+  const [{ data }, ent] = await Promise.all([supabase.from("mcp_tokens").select("last_used_at, last_client").eq("workspace_id", workspaceId).maybeSingle(), getEntitlements()]);
+  if (!data) return { ok: false, message: "Aún no has generado la dirección." };
+  if (!ent.can("aiConnector")) return { ok: false, message: "La dirección existe, pero tu plan no incluye el conector: tu IA verá el aviso." };
+  if (!data.last_used_at) return { ok: true, message: "La dirección está activa. Tu IA aún no la ha usado: pídele algo como «¿qué tengo hoy en BiBuru?»." };
+  const when = new Date(data.last_used_at).toLocaleString("es-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return { ok: true, message: `Funciona. Último uso: ${when}${data.last_client ? ` (${data.last_client.slice(0, 40)})` : ""}.` };
 }
 
 /** Desconecta Claude: la dirección deja de funcionar al momento. */

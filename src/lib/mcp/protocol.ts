@@ -15,6 +15,8 @@ export type McpTool<C> = {
   description: string;
   input: z.ZodObject;
   readOnly?: boolean;
+  /** Bloqueada (plan sin conector): responde sin validar los argumentos. */
+  locked?: boolean;
   run: (ctx: C, args: never) => Promise<ToolResult | string>;
 };
 /** Ayuda de tipos: el `run` recibe los argumentos ya validados por su esquema. */
@@ -68,6 +70,7 @@ async function handleOne<C>(msg: Rpc, tools: McpTool<C>[], ctx: C | null, instru
       if (!t) return err(id, -32602, `Herramienta desconocida: ${String(params.name)}`);
       // Sin contexto (la base de datos no respondió): la conexión sigue viva y Claude puede reintentar.
       if (ctx === null) return ok(id, { content: [{ type: "text", text: "BiBuru no responde ahora mismo. Vuelve a intentarlo en unos segundos." }], isError: true });
+      if (t.locked) { const r = await t.run(ctx, {} as never); return ok(id, { content: [{ type: "text", text: typeof r === "string" ? r : r.text }], isError: true }); }
       const parsed = t.input.safeParse(params.arguments ?? {});
       if (!parsed.success) return ok(id, { content: [{ type: "text", text: `Datos no válidos — ${zodMessage(parsed.error)}` }], isError: true });
       try {
@@ -81,6 +84,14 @@ async function handleOne<C>(msg: Rpc, tools: McpTool<C>[], ctx: C | null, instru
     }
     default: return isNotification ? null : err(id, -32601, `Método no disponible: ${msg.method}`);
   }
+}
+
+/**
+ * Mismas herramientas (la IA las sigue viendo y la conexión no se corta), pero cada llamada responde `message`.
+ * Para una clave cuyo plan ya no incluye el conector: se le explica a la persona en vez de dar un 401.
+ */
+export function lockTools<C>(tools: McpTool<C>[], message: string): McpTool<C>[] {
+  return tools.map((t) => ({ ...t, locked: true, run: async () => ({ text: message, isError: true }) }));
 }
 
 /** Procesa un mensaje o un lote. `null` = solo notificaciones (se responde 202 sin cuerpo). */
