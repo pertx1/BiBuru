@@ -15,7 +15,9 @@ import { captionFor } from "@/lib/social/stats";
 import { checkCaption, checkMedia } from "@/lib/social/validate";
 import { cn } from "@/lib/utils";
 import { ContentCalendar, PostThumb } from "./content-calendar";
+import { AiWrite } from "./ai-write";
 import { PlatformIcon } from "./platform-icon";
+import { PostSalesBlock, type PostSales } from "@/components/creator/post-sales";
 
 type Target = { id: string; account_id: string; mode: string; status: string; error: string | null; permalink: string | null; privacy: string | null; published_at: string | null; external_id: string | null; next_try_at: string | null };
 type Metric = { views: number | null; likes: number | null; comments: number | null; shares: number | null; saves: number | null };
@@ -44,7 +46,9 @@ const inFilter = (p: Post, f: Filter) =>
   || (f === "error" && (p.status === "error" || p.social_post_targets.some((t) => t.status === "error"))) || (f === "hechas" && p.status === "publicada")
   || (f === "tiktok" && p.social_post_targets.some((t) => t.status === "enviada" || t.status === "avisada"));
 
-export function PostsView({ posts, accounts, businesses, today, openId, used, limit, metrics = {}, businessId = null, buffer }: { posts: Post[]; accounts: Acc[]; businesses: { id: string; name: string }[]; today: string; openId: string | null; used: number; limit: number; metrics?: Record<string, Metric>; businessId?: string | null; buffer?: React.ReactNode }) {
+export function PostsView({ posts, accounts, businesses, today, openId, used, limit, metrics = {}, businessId = null, buffer, sales, aiScripts = false }: { posts: Post[]; accounts: Acc[]; businesses: { id: string; name: string }[]; today: string; openId: string | null; used: number; limit: number; metrics?: Record<string, Metric>; businessId?: string | null; buffer?: React.ReactNode;
+  /** Atribución contenido → ventas (pedidos que trajo cada publicación y su enlace con código). */
+  sales?: PostSales; aiScripts?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState<string | null>(openId);
@@ -130,7 +134,7 @@ export function PostsView({ posts, accounts, businesses, today, openId, used, li
         {upcoming.length ? <ul className="flex flex-col gap-2">{upcoming.map((p) => <Row key={p.id} p={p} />)}</ul> : <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">Nada programado. Pulsa «Nueva publicación» y deja lista la semana: publicar con colchón es publicar sin quemarte.</p>}
         {done.length > 0 && <><h3 className="mt-2 text-sm font-semibold">Hechas</h3><ul className="flex flex-col gap-2">{done.slice(0, 30).map((p) => <Row key={p.id} p={p} />)}</ul></>}
       </section>
-      {current && <PostEditor key={current.id} post={current} accounts={accounts} businesses={businesses} today={today} metrics={metrics} onOpen={(id) => { setOpen(id); router.refresh(); }} onClose={() => { setOpen(null); router.refresh(); }} />}
+      {current && <PostEditor key={current.id} post={current} accounts={accounts} businesses={businesses} today={today} metrics={metrics} sales={sales} aiScripts={aiScripts} onOpen={(id) => { setOpen(id); router.refresh(); }} onClose={() => { setOpen(null); router.refresh(); }} />}
     </div>
   );
 }
@@ -164,7 +168,7 @@ async function readMeta(file: File): Promise<{ durationSec: number | null; width
 
 const n = (v: number | null) => (v == null ? "–" : v.toLocaleString("es-ES"));
 
-function PostEditor({ post, accounts, businesses, today, metrics, onOpen, onClose }: { post: Post; accounts: Acc[]; businesses: { id: string; name: string }[]; today: string; metrics: Record<string, Metric>; onOpen: (id: string) => void; onClose: () => void }) {
+function PostEditor({ post, accounts, businesses, today, metrics, sales, onOpen, onClose, aiScripts }: { post: Post; accounts: Acc[]; businesses: { id: string; name: string }[]; today: string; metrics: Record<string, Metric>; sales?: PostSales; onOpen: (id: string) => void; onClose: () => void; aiScripts: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
@@ -265,6 +269,10 @@ function PostEditor({ post, accounts, businesses, today, metrics, onOpen, onClos
                 <span className="ml-auto text-xs text-muted">{f.kind === "reel" ? "Reel" : f.kind === "carousel" ? "Carrusel" : "Foto"} · <span className="num">{f.caption.length.toLocaleString("es-ES")}</span>/2.200 caracteres</span>
               </div>
             </div>
+            {!locked && <AiWrite allowed={aiScripts} initialIdea={f.title || f.caption || f.notes} businessId={f.business || null}
+              network={(() => { const nets = [...new Set(accounts.filter((a) => targets.includes(a.id)).map((a) => a.platform))]; return nets.length === 1 ? (nets[0] as "instagram" | "tiktok") : null; })()}
+              onText={(t) => { setF((x) => ({ ...x, caption: t })); toast({ message: "Texto puesto: revísalo antes de guardar" }); }}
+              onScript={(t) => { setF((x) => ({ ...x, notes: (x.notes ? `${t}\n\n${x.notes}` : t).slice(0, 5000) })); toast({ message: "Guion en «Notas e ideas»" }); }} />}
           </div>
           <div>
             <p className="mb-1.5 text-sm font-semibold">Publicar en</p>
@@ -329,6 +337,7 @@ function PostEditor({ post, accounts, businesses, today, metrics, onOpen, onClos
           <p className="text-xs text-muted">Hora de Madrid. «Publicar ahora» sale en un momento; lo programado, en los 5 minutos siguientes a la hora.</p>
           {f.notes && <Field label="Notas e ideas" htmlFor="sp-notes"><Textarea id="sp-notes" value={f.notes} rows={4} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>}
         </fieldset>
+        {sales && <PostSalesBlock postId={post.id} sales={sales} />}
         {locked && <Button variant="secondary" disabled={pending} onClick={duplicate}><Copy className="size-4" aria-hidden /> Duplicar como borrador</Button>}
         {!locked && (
           <div className="sticky bottom-0 flex-wrap -mx-4 flex gap-2 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">

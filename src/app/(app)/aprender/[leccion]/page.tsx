@@ -19,7 +19,7 @@ export default async function LeccionPage({ params }: { params: Promise<{ leccio
   const [{ progress }, full] = await Promise.all([readProgress({ db: supabase, workspaceId, userId, timezone }), learnFull()]);
   const state = canOpen(ref.course, ref.lesson.id, progress.lessons, full);
   if (state === "locked") redirect(`/aprender?curso=${ref.course.id}`);
-  if (state === "paywall") return <div className="py-6"><Paywall feature="learn" back={{ label: "Volver al camino", href: `/aprender?curso=${ref.course.id}` }} /></div>;
+  if (state === "paywall") return <div className="py-6"><Paywall feature="learn" size="page" back={{ label: "Volver al camino", href: `/aprender?curso=${ref.course.id}` }} /></div>;
   // Solo esta lección viaja al navegador (el resto del contenido se queda en el servidor).
   return <LessonPlayer mode="lesson" lessonId={ref.lesson.id} title={ref.lesson.title} exercises={ref.lesson.exercises} />;
 }

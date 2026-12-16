@@ -141,10 +141,10 @@ ok(await page.getByText("1 día", { exact: false }).first().count() > 0, "racha 
 
 // ---------------------------------------------------------------- muro de pago y repaso
 await page.goto(BASE + "/aprender/tienda-2", { waitUntil: "domcontentloaded" });
-await page.getByRole("link", { name: /Ver el plan Básico/ }).waitFor({ timeout: 20000 }).catch(() => {});
+await page.getByRole("link", { name: /Ver plan Básico/ }).waitFor({ timeout: 20000 }).catch(() => {});
 await page.waitForTimeout(800);
 await shot("07-muro-de-pago");
-ok(await page.getByRole("link", { name: /Ver el plan Básico/ }).count() === 1, "muro de pago en una lección de pago");
+ok(await page.getByRole("link", { name: /Ver plan Básico/ }).count() === 1, "muro de pago en una lección de pago");
 await db.query("update learn_progress set review = (select jsonb_object_agg(k, jsonb_build_object('b',1,'d',current_date::text)) from jsonb_object_keys(review) k) where user_id=$1", [USER]);
 await page.goto(BASE + "/aprender", { waitUntil: "domcontentloaded" });
 await page.locator(".ln-node").first().waitFor({ timeout: 20000 });

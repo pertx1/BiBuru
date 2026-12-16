@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, Download } from "lucide-react";
+import { ChevronLeft, Download, Upload } from "lucide-react";
 import { DebtsView, OwedSummary, UnreviewedBanner } from "@/components/orders/debts";
 import { OrderFilters } from "@/components/orders/order-filters";
 import { OrdersView } from "@/components/orders/orders-view";
@@ -12,6 +12,8 @@ import { debtors, filteredTotals, hasFilters, parseOrderFilters, receivables } f
 import { ORDER_STATUSES } from "@/lib/schemas";
 import { loadStockLinkContext } from "@/lib/stock/service";
 import { suggestChannels } from "@/lib/onboarding/plan";
+import { getEntitlements } from "@/lib/billing/entitlements-server";
+import { sourcePostOptions } from "@/lib/creator/data";
 
 export const metadata = { title: "Pedidos" };
 
@@ -56,6 +58,8 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
   const openContact = openOrder ? await safe(customerContact(id, openOrder.customer), null) : null;
   const bizInfo = business ? { name: business.name, paymentNote: business.payment_note } : null;
   const owed = receivables(due, today);
+  // «¿De qué publicación vino?» (atribución, plan Pro): publicaciones recientes; null = no se enseña el campo.
+  const sourcePosts = (await getEntitlements()).can("attribution") ? await safe(sourcePostOptions(id, openOrder?.source_post_id), []) : null;
   const totals = amounts ? filteredTotals(amounts.map((r) => ({ ...r, paid_cents: Number(r.paid_cents), due_cents: Number(r.due_cents ?? 0) }))) : null;
 
   const keep = (extra: SP) => {
@@ -91,12 +95,15 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
         </>
       )}
 
-      <OrdersView businessId={id} orders={debtsView ? [] : orders} products={products} today={today} openOrder={openOrder} openContact={openContact} showFees={hasFees} channels={suggestChannels(facets.channels, business?.kind)} highlightId={sp.nuevo && UUID.test(sp.nuevo) ? sp.nuevo : null} hideList={debtsView} filtered={hasFilters(filters)} stock={stock} feeRules={feeRules} business={bizInfo}
+      <OrdersView businessId={id} orders={debtsView ? [] : orders} products={products} today={today} openOrder={openOrder} openContact={openContact} showFees={hasFees} channels={suggestChannels(facets.channels, business?.kind)} aiPaste={(await getEntitlements()).can("aiPasteOrder")} highlightId={sp.nuevo && UUID.test(sp.nuevo) ? sp.nuevo : null} hideList={debtsView} filtered={hasFilters(filters)} stock={stock} feeRules={feeRules} business={bizInfo} sourcePosts={sourcePosts}
         prefill={sp.crear === "1" ? { customer: sp.para?.slice(0, 120), channel: sp.via?.slice(0, 60) } : null} />
-      {!debtsView && !blank && (
-        <div className="flex items-center justify-between text-sm">
-          {orders.length >= limit ? <Link href={`?${more}`} scroll={false} className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-text)]">Ver más pedidos</Link> : <span className="text-muted">{orders.length} pedidos</span>}
-          <a href={`/api/export/pedidos?negocio=${id}`} className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 text-muted hover:text-foreground"><Download className="size-4" aria-hidden /> Exportar CSV</a>
+      {!debtsView && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
+          {blank ? <span /> : orders.length >= limit ? <Link href={`?${more}`} scroll={false} className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-text)]">Ver más pedidos</Link> : <span className="text-muted">{orders.length} pedidos</span>}
+          <span className="flex items-center gap-4">
+            <Link href={`/negocios/${id}/pedidos/importar`} className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 text-muted hover:text-foreground"><Upload className="size-4" aria-hidden /> Importar</Link>
+            {!blank && <a href={`/api/export/pedidos?negocio=${id}`} className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 text-muted hover:text-foreground"><Download className="size-4" aria-hidden /> Exportar CSV</a>}
+          </span>
         </div>
       )}
     </div>

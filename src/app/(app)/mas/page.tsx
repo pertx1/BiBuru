@@ -58,6 +58,16 @@ export default async function MasPage() {
         })}
       </ul>
 
+      {!features.claude && (
+        <Link href="/ajustes#ia" className="press mt-7 flex min-h-16 items-center gap-3 rounded-[22px] border border-border bg-surface p-3.5">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-fill text-[var(--accent-text)]" aria-hidden><Sparkles className="size-5" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold">Conectar tu IA</span>
+            <span className="block truncate text-sm text-muted">Claude o ChatGPT apuntan por ti</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+        </Link>
+      )}
       {features.claude && (
         <Link href="/ajustes#claude" className="press mt-7 flex min-h-16 items-center gap-3 rounded-[22px] border border-border bg-surface p-3.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-fill text-[var(--accent-text)]" aria-hidden><Sparkles className="size-5" /></span>
