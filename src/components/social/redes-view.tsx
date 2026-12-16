@@ -1,3 +1,4 @@
+import { getEntitlements } from "@/lib/billing/entitlements-server";
 import { EmptyState } from "@/components/empty/empty-state";
 import Link from "next/link";
 import { BufferPanel } from "@/components/content/buffer-panel";
@@ -92,7 +93,7 @@ export async function RedesView({ sp, businessId, basePath }: { sp: RedesSP; bus
       <nav className="flex gap-1 rounded-full border border-border bg-surface p-1 md:w-fit" aria-label="Secciones de Redes">{tab("contenido", "Contenido")}{tab("estadisticas", "Estadísticas")}</nav>
 
       {view === "contenido" && (
-        <PostsView key={sp.abrir ?? ""} posts={posts} metrics={await postMetrics(posts)} businessId={filterBiz ?? null} accounts={accounts.map((a) => ({ id: a.id, platform: a.platform, username: a.username, status: a.status, scopes: a.scopes }))}
+        <PostsView key={sp.abrir ?? ""} aiScripts={(await getEntitlements()).can("aiScripts")} posts={posts} metrics={await postMetrics(posts)} businessId={filterBiz ?? null} accounts={accounts.map((a) => ({ id: a.id, platform: a.platform, username: a.username, status: a.status, scopes: a.scopes }))}
           businesses={businesses.map((b) => ({ id: b.id, name: b.name }))} today={today} openId={sp.abrir ?? null} used={await storageUsed()} limit={STORAGE_LIMIT_BYTES} buffer={bufferNode} />
       )}
       {view === "contenido" && <IdeaCards ideas={ideas} basePath={contentBase} />}

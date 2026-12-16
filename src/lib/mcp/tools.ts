@@ -1,5 +1,5 @@
 import "server-only";
-import { ownerUserIds } from "@/lib/owner-admin";
+import { connectorAccess } from "./access";
 import { z } from "zod";
 import { addDays, formatDate, nowLocal, startOfMonth } from "@/lib/dates";
 import { formatEUR as formatEuros } from "@/lib/money";
@@ -18,7 +18,11 @@ import { hashMcpToken, MCP_TOKEN_RE } from "./token";
  * Herramientas de BiBuru para Claude. Se ejecutan con la clave de servicio (no hay sesión), así que TODA consulta
  * filtra por el espacio de la clave personal. Nada borra datos: como mucho completa una tarea.
  */
-export type McpCtx = { db: AdminClient; workspaceId: string; userId: string; timezone: string; origin: string };
+export type McpCtx = {
+  db: AdminClient; workspaceId: string; userId: string; timezone: string; origin: string;
+  /** false = la clave existe pero el plan ya no incluye el conector (las herramientas lo explican; no se desconecta). */
+  allowed?: boolean;
+};
 
 
 /**
@@ -35,11 +39,8 @@ export async function mcpContext(db: AdminClient, token: string, origin: string,
   if (r.error) { console.error("[mcp] clave (base de datos):", r.error.message); return "unavailable"; }
   const t = r.data;
   if (!t) return "invalid";
-  // El conector de Claude es solo del dueño (`featuresFor`). Si no se puede comprobar ahora, no se desconecta a Claude.
-  try {
-    const owners = await ownerUserIds(db);
-    if (owners && !owners.has(t.user_id)) return "invalid";
-  } catch (e) { console.error("[mcp] dueño:", e instanceof Error ? e.message : e); }
+  // Dueño o plan con `aiConnector` (Max). Sin plan, la clave sigue existiendo: las herramientas dicen «Tu plan no incluye…».
+  const allowed = await connectorAccess(db, t.user_id);
   let tz = tzCache.get(t.user_id);
   if (!tz || Date.now() - tz.at > 600_000) {
     const { data: p } = await db.from("profiles").select("timezone").eq("user_id", t.user_id).maybeSingle();
@@ -47,16 +48,20 @@ export async function mcpContext(db: AdminClient, token: string, origin: string,
     tzCache.set(t.user_id, tz);
   }
   later(() => Promise.resolve(db.from("mcp_tokens").update({ last_used_at: new Date().toISOString(), ...(client ? { last_client: client.slice(0, 120) } : {}) }).eq("id", t.id)));
-  return { db, workspaceId: t.workspace_id, userId: t.user_id, timezone: tz.tz, origin };
+  return { db, workspaceId: t.workspace_id, userId: t.user_id, timezone: tz.tz, origin, allowed };
 }
 
 export const MCP_INSTRUCTIONS = [
-  "BiBuru es el panel personal de la persona (tareas, notas, proyectos, negocios y vídeos guardados). Habla en español de España; fechas dd/mm/aaaa, zona Europe/Madrid.",
-  "Cuando la persona te pida apuntar, recordar o planificar algo, usa crear_tarea (o crear_nota para ideas y apuntes largos).",
+  "BiBuru es el panel de la persona para ganar dinero en redes: negocios, pedidos, stock, gastos, contenido (publicaciones, ideas, colaboraciones), tareas, notas, proyectos, su ruta y su ahorro. Habla en español de España; importes como 1.234,50 €, fechas dd/mm/aaaa, zona Europe/Madrid.",
+  "REGLA FIJA: ANTES de crear un pedido (crear_pedido), un gasto (apuntar_gasto) o una publicación (programar_publicacion), resume a la persona lo que vas a apuntar (cliente, productos, importes, negocio, fecha, redes…) y espera a que diga que sí. Lo mismo antes de mover dinero del ahorro. Nunca lo hagas por tu cuenta.",
+  "Nada se borra desde aquí. Cancelar una publicación la devuelve a borrador; completar o posponer una tarea no la borra.",
+  "Cuando la persona te pida apuntar, recordar o planificar algo, usa crear_tarea (o crear_nota para ideas y apuntes largos; apuntar_idea para ideas de contenido).",
   "MUY IMPORTANTE: si en esta conversación queda trabajo a medias (la persona se va, se corta, se deja para luego, o terminas con pasos pendientes), llama a apuntar_pendiente ANTES de despedirte, con qué falta exactamente y el contexto necesario para retomarlo. Si sabes de qué proyecto es, pásalo.",
   "Para retomar algo, mira primero listar_tareas con proyecto «Pendiente de Claude» o ver_proyecto.",
-  "Puedes ver TODO BiBuru: negocios y sus cifras (listar_negocios, resumen_negocio, estadisticas_mensuales), pedidos (listar_pedidos, ver_pedido, quien_me_debe), gastos, stock, calendario, objetivos, redes, vídeos guardados, notas, noticias y revisiones. Consulta antes de responder sobre los negocios en vez de suponer; las cifras están en euros.",
-  "Para apuntar un gasto usa apuntar_gasto, pero ANTES confirma con la persona importe, negocio (o reparto entre negocios con porcentajes) y fecha. Los pedidos no se crean desde aquí.",
+  "Puedes ver TODO BiBuru: negocios y sus cifras (listar_negocios, resumen_negocio, estadisticas_mensuales), pedidos (listar_pedidos, ver_pedido, quien_me_debe), gastos, stock, calendario (ver_calendario, ver_publicaciones), objetivos, redes, vídeos guardados, notas, noticias, revisiones y la ruta (ver_ruta). Consulta antes de responder sobre los negocios en vez de suponer; las cifras están en euros.",
+  "Ventas: crear_pedido (con confirmación), marcar_cobrado, cambiar_estado_pedido (p. ej. enviado), recordar_pago (devuelve el enlace de WhatsApp con el mensaje; la persona lo envía) y ajustar_stock.",
+  "Contenido: programar_publicacion deja la publicación como borrador con su fecha, texto por red y redes; los vídeos y fotos NO se pueden subir desde aquí: dile a la persona que los añada en la app con el enlace que devuelve y que allí la programe. mover_publicacion cambia fecha u hora; cancelar_publicacion la devuelve a borrador.",
+  "Gastos: apuntar_gasto, confirmando antes importe, negocio (o reparto entre negocios con porcentajes) y fecha.",
   "Los proyectos son categorías con subcategorías; se escriben con ruta: «IA › Claude».",
   "Ahorro personal (aparte de los negocios, nunca es gasto de un negocio): ver_ahorro (saldo disponible = beneficio neto de los negocios − ahorrado), apartar_ahorro (con objetivo opcional), crear_hucha, apartar_a_hucha, sacar_de_hucha y apuntar_movimiento_personal (ingresos o gastos personales que no son de los negocios). Confirma importes antes de apuntar.",
 ].join("\n");
@@ -80,7 +85,7 @@ export function findCategory(cats: Cat[], name: string): Cat | null {
 }
 
 /** Proyecto por ruta («IA › Claude»); crea lo que falte de la ruta. */
-async function ensureCategory(c: McpCtx, raw: string, o: { pinned?: boolean; description?: string | null } = {}): Promise<{ id: string; path: string; created: boolean }> {
+export async function ensureCategory(c: McpCtx, raw: string, o: { pinned?: boolean; description?: string | null } = {}): Promise<{ id: string; path: string; created: boolean }> {
   let cats = await categories(c);
   const hit = findCategory(cats, raw);
   if (hit) return { id: hit.id, path: pathOf(cats, hit.id) ?? hit.name, created: false };

@@ -1,17 +1,22 @@
 import "server-only";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { handleRpc } from "./protocol";
+import { handleRpc, lockTools } from "./protocol";
+import { lockedMessage } from "./access-rules";
+import { MCP_CHATGPT_TOOLS } from "./chatgpt-tools";
+import { MCP_CONTENT_TOOLS } from "./content-tools";
+import { MCP_SALES_TOOLS } from "./sales-tools";
+import { MCP_MORE_TOOLS } from "./more-tools";
 import { MCP_EXPENSE_TOOLS } from "./expense-tools";
 import { MCP_READ_TOOLS } from "./read-tools";
 import { MCP_SAVINGS_TOOLS } from "./savings-tools";
 import { MCP_INSTRUCTIONS, MCP_TOOLS, mcpContext } from "./tools";
 
 /** Todas las herramientas: las de lectura (verlo todo) y las que crean o cambian (tareas, notas, proyectos…). */
-const ALL_TOOLS = [...MCP_TOOLS, ...MCP_EXPENSE_TOOLS, ...MCP_READ_TOOLS, ...MCP_SAVINGS_TOOLS];
+export const ALL_TOOLS = [...MCP_TOOLS, ...MCP_EXPENSE_TOOLS, ...MCP_READ_TOOLS, ...MCP_SAVINGS_TOOLS, ...MCP_SALES_TOOLS, ...MCP_CONTENT_TOOLS, ...MCP_MORE_TOOLS, ...MCP_CHATGPT_TOOLS];
 
 /**
- * Punto de entrada HTTP del conector de Claude (MCP, «Streamable HTTP» sin estado). Público para el proxy de
+ * Punto de entrada HTTP del conector de IA (Claude, ChatGPT u otras; MCP, «Streamable HTTP» sin estado). Público para el proxy de
  * sesión, pero exige la clave personal: en la dirección (`/api/mcp/<clave>`, lo que pide claude.ai) o en
  * `Authorization: Bearer` (Claude Code con `--header`).
  */
@@ -32,8 +37,10 @@ export async function mcpPost(request: NextRequest, pathToken: string | null): P
     const ctx = await mcpContext(createAdminClient(), token, origin(request), request.headers.get("user-agent"), (fn) => after(fn))
       .catch((e) => { console.error("[mcp] clave:", e instanceof Error ? e.message : e); return "unavailable" as const; });
     // Solo una clave que no existe da 401 (Claude lo toma como «hay que volver a conectar»).
-    if (ctx === "invalid") return json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Clave de BiBuru no válida: crea otra en BiBuru → Ajustes → Conectar Claude." } }, 401);
-    const out = await handleRpc(body, ALL_TOOLS, ctx === "unavailable" ? null : ctx, MCP_INSTRUCTIONS, (e) => console.error("[mcp] herramienta:", e instanceof Error ? e.message : e));
+    if (ctx === "invalid") return json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Clave de BiBuru no válida: crea otra en BiBuru → Ajustes → Conectar tu IA." } }, 401);
+    // Clave que existe pero sin plan: la IA sigue viendo las herramientas y cada una explica que hace falta el plan.
+    const tools = ctx !== "unavailable" && ctx.allowed === false ? lockTools(ALL_TOOLS, lockedMessage(origin(request))) : ALL_TOOLS;
+    const out = await handleRpc(body, tools, ctx === "unavailable" ? null : ctx, MCP_INSTRUCTIONS, (e) => console.error("[mcp] herramienta:", e instanceof Error ? e.message : e));
     return out === null ? new NextResponse(null, { status: 202 }) : json(out);
   } catch (e) {
     // Nunca una página de error: siempre JSON-RPC, para que Claude no corte la conexión.

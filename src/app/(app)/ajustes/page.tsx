@@ -20,6 +20,9 @@ import { ProfityImport } from "@/components/account/profity-import";
 import { DataSettings } from "@/components/account/data-settings";
 import { WidgetSetup } from "@/components/account/widget-setup";
 import { ClaudeConnector } from "@/components/account/claude-connector";
+import { AiConnector } from "@/components/account/ai-connector";
+import { Paywall } from "@/components/billing/paywall";
+import { getEntitlements } from "@/lib/billing/entitlements-server";
 import { headers } from "next/headers";
 import { LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -77,7 +80,10 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
   const { data: auth } = await supabase.auth.getUser();
   // Lo que solo tiene el dueño (Noticias, vídeos, Claude, widgets de iPhone, asistente y PROFITY) no sale en otras cuentas.
   const f = await getFeatures();
-  const advanced = f.claude || f.iphoneWidgets || f.ownerTools;
+  // «Conectar tu IA» (Claude, ChatGPT u otras): para las cuentas que no son del dueño; con plan Max, si no, el muro de pago.
+  const showIa = !f.claude;
+  const iaAllowed = showIa && (await getEntitlements()).can("aiConnector");
+  const advanced = f.claude || f.iphoneWidgets || f.ownerTools || showIa;
   const { data: profile } = await supabase
     .from("profiles")
     .select("*")
@@ -109,7 +115,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
   // Cabecera (091/092/093): perfil en una fila, los bloques con su resumen y tus negocios. Cada dato sale una sola vez.
   const [uiPrefs, mcp, widget, bizFull] = await Promise.all([
     getUiPrefs(),
-    f.claude ? mcpStatus() : Promise.resolve(null),
+    f.claude || iaAllowed ? mcpStatus() : Promise.resolve(null),
     f.iphoneWidgets ? widgetStatus() : Promise.resolve(null),
     supabase.from("businesses").select("id, name, color, kind, is_general").eq("workspace_id", ctx.workspaceId).eq("archived", false).order("sort_order").order("created_at"),
   ]);
@@ -128,7 +134,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
     { id: "avisos" as const, label: "Avisos", summary: `${quiet} · ${nDevices === 1 ? "1 dispositivo" : `${nDevices} dispositivos`}` },
     { id: "apariencia" as const, label: "Apariencia y menú", summary: `Claro u oscuro · ${uiPrefs.tabs.length} ${uiPrefs.tabs.length === 1 ? "pestaña" : "pestañas"}` },
     { id: "funciones" as const, label: "Funciones", summary: [`IA ${eur(budget.spentMicros)} de ${(budgetCents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })}`, f.news && "noticias", "redes", unassigned.length > 0 && `${unassigned.length} ${unassigned.length === 1 ? "cuenta" : "cuentas"} sin negocio`, f.favorites && "YouTube"].filter(Boolean).join(" · ") },
-    ...(advanced ? [{ id: "avanzado" as const, label: "Avanzado", summary: [f.claude && (mcp ? "Claude conectado" : "Claude sin conectar"), f.iphoneWidgets && (widget?.status ? "widgets activos" : "widgets sin configurar"), f.ownerTools && "asistente, PROFITY"].filter(Boolean).join(" · ") }] : []),
+    ...(advanced ? [{ id: "avanzado" as const, label: "Avanzado", summary: [f.claude && (mcp ? "Claude conectado" : "Claude sin conectar"), showIa && (mcp ? "IA conectada" : "Conectar tu IA (Claude, ChatGPT…)"), f.iphoneWidgets && (widget?.status ? "widgets activos" : "widgets sin configurar"), f.ownerTools && "asistente, PROFITY"].filter(Boolean).join(" · ") }] : []),
   ];
   return (
     <>
@@ -211,6 +217,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
 
         {advanced && <Group id="avanzado" title="Avanzado">
           {f.claude && <div id="claude" className="scroll-mt-20"><Section title="Conectar Claude"><ClaudeConnector status={mcp} /></Section></div>}
+          {showIa && <div id="ia" className="scroll-mt-20"><Section title="Conectar tu IA">{iaAllowed ? <AiConnector status={mcp} /> : <Paywall feature="aiConnector" />}</Section></div>}
           {f.iphoneWidgets && <div id="widgets" className="scroll-mt-20"><Section title="Widgets de iPhone">{widget && <WidgetSetup {...widget} />}</Section></div>}
           {f.ownerTools && <Section title="Asistente de configuración"><KeyGenerator /></Section>}
           {f.ownerTools && <Section title="Importar desde PROFITY"><ProfityImport /></Section>}

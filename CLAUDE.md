@@ -457,3 +457,10 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Conversión: CTA «Crear cuenta gratis» + `MICROLINE` («Gratis mientras está en pruebas · sin tarjeta · en 1 minuto»), FAQ común `FAQ_BASE` (precio, datos, sin negocio,
   instalar, menores: las condiciones NO fijan edad, no prometer nada más), enlaces cruzados (`PieceCards withTest`) y cierre en tarjeta con Buru.
   `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cuatro.
+
+## Conectar tu IA, pegar chats y textos con IA (rama IA, 17/12)
+- Conector abierto a Max (`can("aiConnector")`) además del dueño: `connectorAccess` (`src/lib/mcp/access.ts`, caché 60 s; `planForUser` provisional hasta facturación). Sin plan = herramientas bloqueadas con «Tu plan no incluye el conector… /planes» (`lockTools`), nunca 401.
+- ChatGPT: `search`/`fetch` (`chatgpt-tools.ts`, ids `tipo:uuid`). Herramientas nuevas en `sales-tools.ts`, `content-tools.ts`, `more-tools.ts` (todas en `ALL_TOOLS` de `http.ts`); ideas y colaboraciones como notas vía `adapters.ts` hasta tener sus tablas. Ninguna borra.
+- Ajustes › «Conectar tu IA» (`components/account/ai-connector.tsx`, `#ia`) para quien no es dueño; el dueño mantiene «Conectar Claude». `loadBase`/`loadStockLinkContext` aceptan `scope` para usarse sin sesión.
+- «Pegar conversación» (`aiPasteOrder`, `feature='paste_order'`, `src/lib/orders/paste.ts` + `ai/paste-order.ts`) rellena Nuevo pedido sin guardar. «Escribir con IA» en publicaciones (`aiScripts`, `feature='script'`). Muro mínimo `components/billing/paywall.tsx`.
+- e2e: `scripts/e2e/ia.mjs` (`MODE=owner|free`).
