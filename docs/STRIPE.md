@@ -43,7 +43,7 @@ Ajustes › Facturación › Portal del cliente: actívalo y permite **cancelar*
 
 ## 5. Webhook
 Desarrolladores › Webhooks › «Añadir destino»:
-- URL: `https://bi-buru.vercel.app/api/stripe/webhook`
+- URL: `https://www.biburu.app/api/stripe/webhook`
 - Versión de la API: **2024-06-20** (la que fija la app; el webhook entiende también la forma de 2025).
 - Eventos: `checkout.session.completed`, `checkout.session.expired`, `customer.subscription.created`,
   `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`,
@@ -137,7 +137,7 @@ Volver atrás: elige «Prelanzamiento» (deja de vender, las suscripciones ya he
 
 ## Afiliados (automático)
 - Alta al instante en /afiliados («Activar mi enlace»): no hay aprobación. El dueño puede **pausar** a alguien (o cambiar su %) en /afiliados › Gestión.
-- Enlace `https://bi-buru.vercel.app/r/<código>`: cookie 60 días y a crear la cuenta; al entrar, el proxy registra quién la trajo.
+- Enlace `https://www.biburu.app/r/<código>`: cookie 60 días y a crear la cuenta; al entrar, el proxy registra quién la trajo.
 - Antifraude: no cuenta registrarse a uno mismo (misma cuenta, mismo correo normalizado —sin `+etiqueta` y sin puntos en Gmail—, mismo cliente
   de Stripe o misma tarjeta, por la huella de `charge.succeeded`). Se mira al crear la comisión y otra vez al acabar la garantía.
 - Comisión: `AFFILIATE_COMMISSION_BP` (o el % que fije el dueño) de cada factura pagada (`invoice.paid`), solo durante los

@@ -3,7 +3,7 @@
 Para programar Reels, fotos y carruseles en Instagram y vídeos en TikTok, separados por negocio. Todo es gratis:
 APIs oficiales de Meta y TikTok, Supabase (plan gratis) y Vercel (plan Hobby).
 
-Tu app está en **https://bi-buru.vercel.app**. Si usas otro dominio, cámbialo en todas las direcciones de esta guía.
+Tu app está en **https://www.biburu.app**. Si usas otro dominio, cámbialo en todas las direcciones de esta guía.
 
 ---
 
@@ -53,7 +53,7 @@ Necesitas una cuenta de Instagram **profesional** (empresa o creador). Para camb
 3. Ponle de nombre **BiBuru** y tu correo → **Crear app**.
 4. En el menú de la app: **Casos de uso → Instagram → Personalizar → «Configuración de la API con inicio de sesión de Instagram»** (*API setup with Instagram login*).
 5. En **«3. Configurar el inicio de sesión para empresas de Instagram»** pulsa **Configuración**:
-   - **URL de redireccionamiento OAuth**: `https://bi-buru.vercel.app/api/instagram/callback` → **Guardar**.
+   - **URL de redireccionamiento OAuth**: `https://www.biburu.app/api/instagram/callback` → **Guardar**.
 6. En esa misma página copia el **«ID de la app de Instagram»** y la **«Clave secreta de la app de Instagram»**.
    - **Ojo:** son los de Instagram, no el ID de la app de Facebook que sale arriba del todo.
 7. **Permisos.** En **Casos de uso → Instagram → Permisos** comprueba que están estos:
@@ -65,8 +65,8 @@ Necesitas una cuenta de Instagram **profesional** (empresa o creador). Para camb
    2. Acepta la invitación en **https://www.instagram.com/accounts/manage_access/** → pestaña **Invitaciones de tester**.
    3. Repite con cada cuenta de cada negocio.
 9. En **Configuración de la app → Básica** pon:
-   - Política de privacidad: `https://bi-buru.vercel.app/privacidad`
-   - Condiciones: `https://bi-buru.vercel.app/terminos`
+   - Política de privacidad: `https://www.biburu.app/privacidad`
+   - Condiciones: `https://www.biburu.app/terminos`
 10. En **Vercel** (proyecto **bi-buru** → Settings → Environment Variables) añade:
     - `INSTAGRAM_APP_ID` = el ID de la app de Instagram del paso 6.
     - `INSTAGRAM_APP_SECRET` = la clave secreta del paso 6.
@@ -87,16 +87,16 @@ Necesitas una cuenta de Instagram **profesional** (empresa o creador). Para camb
 2. Rellena **App details**:
    - **Icon**: el logo de BiBuru, 1024×1024.
    - **App name**: BiBuru. **Category**: Business. **Description**: «Programar publicaciones de mis negocios».
-   - **Terms of Service URL**: `https://bi-buru.vercel.app/terminos`
-   - **Privacy Policy URL**: `https://bi-buru.vercel.app/privacidad`
-   - **Platforms**: marca **Web** → **Website URL**: `https://bi-buru.vercel.app`
+   - **Terms of Service URL**: `https://www.biburu.app/terminos`
+   - **Privacy Policy URL**: `https://www.biburu.app/privacidad`
+   - **Platforms**: marca **Web** → **Website URL**: `https://www.biburu.app`
 3. **Verificar el dominio.** Si TikTok te pide verificar la web en **URL properties**:
    1. Elige el método de archivo y descarga el `.txt` que te da.
    2. Mándamelo y lo pongo en la raíz de la web, o súbelo tú a la carpeta `public/`.
    3. Pulsa **Verify**.
    - La subida del vídeo es un **archivo directo** (`FILE_UPLOAD`), no un enlace, así que no hace falta verificar el dominio para subir vídeos.
 4. **Add products**:
-   - **Login Kit** → **Redirect URI** (Web): `https://bi-buru.vercel.app/api/tiktok/callback`.
+   - **Login Kit** → **Redirect URI** (Web): `https://www.biburu.app/api/tiktok/callback`.
    - **Content Posting API** → **deja apagado «Direct Post»** (sin la auditoría de TikTok, lo publicado directamente sale privado).
 5. **Scopes**: `user.info.basic`, `user.info.profile`, `user.info.stats`, `video.list`, `video.upload`. **No** pidas `video.publish`.
 6. Copia **Client key** y **Client secret** de la página de la app.

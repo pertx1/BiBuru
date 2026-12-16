@@ -313,6 +313,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Con Scriptable (iOS no permite widgets de una PWA): `src/lib/widget/` (código generado, datos, simulador para tests), `GET /api/widget` con clave en `widget_tokens` (solo hash). Ajustes → «Widgets de iPhone».
 
 ## Páginas públicas
+- Dominio: `www.biburu.app` (principal; `biburu.app` → 308 a www; `bi-buru.vercel.app` sigue vivo). Respaldo de origen en código = `https://www.biburu.app`.
 - `/privacidad` y `/terminos` (las piden Meta y TikTok); están en `PUBLIC_PATHS` del proxy.
 
 ## Conector de Claude (MCP)

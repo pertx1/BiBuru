@@ -19,7 +19,7 @@ export function appOrigin(env: Record<string, string | undefined> = process.env)
   const explicit = env.APP_URL?.trim() || env.NEXT_PUBLIC_APP_URL?.trim();
   if (explicit) return explicit.replace(/\/+$/, "");
   if (env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
-  return "https://bi-buru.vercel.app";
+  return "https://www.biburu.app";
 }
 
 export const emailProvider = (): EmailProvider | null => emailProviderFrom(process.env);

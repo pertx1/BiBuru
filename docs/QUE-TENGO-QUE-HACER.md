@@ -9,7 +9,7 @@ Hola. He hecho de una vez los cambios en **Negocios, stock, revisiones y tareas 
 - Cada paso es **un solo gesto**. Haz uno, mira que ha salido bien y pasa al siguiente.
 - Las palabras en **negrita** son los botones o textos exactos que verás en la pantalla.
 - Cada bloque termina con **«Sabrás que ha salido bien cuando…»** y **«Si te sale este error, haz esto…»**.
-- Tu app está en **https://bi-buru.vercel.app**.
+- Tu app está en **https://www.biburu.app**.
 
 > Tres palabras que verás mucho:
 > - **Stock**: lo que tienes guardado (camisetas, DTF, bolsas…).
@@ -80,7 +80,7 @@ Fusionar (en inglés *merge*) = aceptar los cambios para que pasen a tu app de v
 6. Pulsa **Confirm merge**.
 7. Espera unos 3 minutos y entra en **https://vercel.com** → **bi-buru** → **Deployments**.
 
-**Sabrás que ha salido bien cuando…** el despliegue de arriba ponga **Ready** en verde y en **https://bi-buru.vercel.app/revision** veas la revisión de hoy.
+**Sabrás que ha salido bien cuando…** el despliegue de arriba ponga **Ready** en verde y en **https://www.biburu.app/revision** veas la revisión de hoy.
 
 **Si te sale este error, haz esto…**
 - **«This branch has conflicts»**: no pulses nada más y escríbeme «el pull request tiene conflictos».
@@ -246,7 +246,7 @@ Para ver tus correos en **Correo**. BiBuru **solo lee**: no puede enviar ni borr
 3. Pulsa **Nuevo registro** (**New registration**).
 4. En **Nombre** escribe **BiBuru**.
 5. En **Tipos de cuenta compatibles** elige **Cuentas en cualquier directorio organizativo y cuentas personales de Microsoft** (*Accounts in any organizational directory and personal Microsoft accounts*).
-6. En **URI de redirección** elige **Web** y pega: **https://bi-buru.vercel.app/api/outlook/callback**
+6. En **URI de redirección** elige **Web** y pega: **https://www.biburu.app/api/outlook/callback**
 7. Pulsa **Registrar** (**Register**).
 8. En la página que se abre, copia el **Id. de aplicación (cliente)** (*Application (client) ID*) y guárdalo en una nota.
 9. En el menú de la izquierda pulsa **Certificados y secretos** (**Certificates & secrets**).
@@ -276,7 +276,7 @@ Para ver tus correos en **Correo**. BiBuru **solo lee**: no puede enviar ni borr
 **Si te sale este error, haz esto…**
 
 - **«Falta conectar»**: falta alguna variable o no has hecho **Redeploy**. Repite D2.
-- Microsoft dice **AADSTS50011** (la dirección de vuelta no coincide): revisa que en D1.6 pegaste exactamente **https://bi-buru.vercel.app/api/outlook/callback**.
+- Microsoft dice **AADSTS50011** (la dirección de vuelta no coincide): revisa que en D1.6 pegaste exactamente **https://www.biburu.app/api/outlook/callback**.
 - En una cuenta de empresa pone **Se necesita la aprobación del administrador**: pide a quien lleva la informática de la empresa que apruebe la app **BiBuru**, o usa solo tu cuenta personal.
 - En 24 meses el secreto caduca: crea otro (D1.10) y cambia **MICROSOFT_CLIENT_SECRET**.
 
@@ -303,8 +303,8 @@ Necesitas que tu Instagram sea **profesional** (empresa o creador). Funciona en 
 6. Dentro de la app, ve a **Instagram** → **Configuración de la API con inicio de sesión de Instagram** (*API setup with Instagram login*).
 7. Copia el **Identificador de la app de Instagram** (*Instagram app ID*) y el **Clave secreta de la app de Instagram** (*Instagram app secret*, pulsa **Mostrar**). **Ojo:** no son los de Facebook; son los que dicen **Instagram**.
 8. En **Configurar el inicio de sesión empresarial de Instagram** pulsa **Configurar** (**Set up**).
-9. En **URI de redireccionamiento de OAuth** pega **https://bi-buru.vercel.app/api/instagram/callback** y pulsa **Guardar**.
-10. Si te pide **URL de devolución de llamada para desautorizar** y **URL de solicitud de eliminación de datos**, pega en las dos **https://bi-buru.vercel.app/privacidad**.
+9. En **URI de redireccionamiento de OAuth** pega **https://www.biburu.app/api/instagram/callback** y pulsa **Guardar**.
+10. Si te pide **URL de devolución de llamada para desautorizar** y **URL de solicitud de eliminación de datos**, pega en las dos **https://www.biburu.app/privacidad**.
 11. Ve a **Roles de la app** → **Roles** → **Añadir personas** → **Evaluador de Instagram** (*Instagram Tester*) y escribe tu usuario de Instagram. Pulsa **Añadir**.
 12. Abre Instagram (en la web: **https://www.instagram.com/accounts/manage_access/**), pestaña **Invitaciones de evaluador** y pulsa **Aceptar**.
 
@@ -314,7 +314,7 @@ BiBuru también funciona así. Cambia esto:
 
 1. **Vincula tu Instagram a una página de Facebook**: en Facebook, entra en tu página → **Configuración** → **Cuentas vinculadas** → **Instagram** → **Conectar cuenta**. Si no tienes página, crea una (gratis).
 2. En la app de Meta, en **Configuración de la API con el inicio de sesión con Facebook**, pulsa **Go to permissions and features** y **Añade** estos permisos: **instagram_basic**, **instagram_content_publish**, **instagram_manage_insights**, **pages_show_list**, **pages_read_engagement** y **business_management**.
-3. Dentro de **Configura el inicio de sesión con Facebook para empresas** → **Configuración**, en **URI de redireccionamiento de OAuth válidos** pega **https://bi-buru.vercel.app/api/instagram/callback** y guarda.
+3. Dentro de **Configura el inicio de sesión con Facebook para empresas** → **Configuración**, en **URI de redireccionamiento de OAuth válidos** pega **https://www.biburu.app/api/instagram/callback** y guarda.
 4. Si ahí te pide crear una **Configuración** (*Configurations*), créala con los mismos permisos y copia su **ID de configuración**.
 5. Las llaves son las de la app de Facebook: **Configuración de la app → Básica** → **Identificador de la app** y **Clave secreta de la app** (**Mostrar**).
 6. En Vercel (E3), además de **INSTAGRAM_APP_ID** e **INSTAGRAM_APP_SECRET** con esas llaves, añade **INSTAGRAM_LOGIN** con el valor **facebook**. Si tienes ID de configuración del paso 4, añade también **INSTAGRAM_FB_CONFIG_ID** con ese número.
@@ -353,11 +353,11 @@ Sin la **auditoría** (una revisión que hace TikTok a la app), todo lo que una 
 1. Entra en **https://developers.tiktok.com** y pulsa **Log in** con tu TikTok.
 2. Pulsa tu foto → **Manage apps** → **Connect an app** (o **Create app**).
 3. Rellena: nombre **BiBuru**, un icono (puedes usar el del cerebro), categoría **Business**, descripción corta.
-4. En **Terms of Service URL** pega **https://bi-buru.vercel.app/terminos**.
-5. En **Privacy Policy URL** pega **https://bi-buru.vercel.app/privacidad**.
-6. En **Platforms** marca **Web** y pon **https://bi-buru.vercel.app**.
+4. En **Terms of Service URL** pega **https://www.biburu.app/terminos**.
+5. En **Privacy Policy URL** pega **https://www.biburu.app/privacidad**.
+6. En **Platforms** marca **Web** y pon **https://www.biburu.app**.
 7. Pulsa **Add products** y añade **Login Kit** y **Content Posting API**.
-8. En **Login Kit** → **Redirect URI**, pega **https://bi-buru.vercel.app/api/tiktok/callback**.
+8. En **Login Kit** → **Redirect URI**, pega **https://www.biburu.app/api/tiktok/callback**.
 9. En **Scopes** marca **user.info.basic**, **user.info.profile**, **user.info.stats**, **video.list** y **video.upload**.
 10. Arriba cambia a **Sandbox** y pulsa **Create Sandbox**. (El *sandbox* es un modo de prueba que funciona sin revisión para hasta 10 cuentas.)
 11. En **Target users** pulsa **Add account** y añade tu TikTok.
@@ -424,7 +424,7 @@ El análisis normal usa la descripción, los hashtags, el autor y la portada. Si
 1. En **Vercel → Settings → Environment Variables** añade **PRIVACY_CONTACT_EMAIL** con el correo donde quieras recibir dudas de privacidad.
 2. **Redeploy**.
 
-**Sabrás que ha salido bien cuando…** en **https://bi-buru.vercel.app/privacidad** salga tu correo al final.
+**Sabrás que ha salido bien cuando…** en **https://www.biburu.app/privacidad** salga tu correo al final.
 
 **Si te sale este error, haz esto…** si no sale, comprueba que marcaste **Production** y que hiciste **Redeploy**.
 

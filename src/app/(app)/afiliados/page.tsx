@@ -53,7 +53,7 @@ export default async function AfiliadosPage({ searchParams }: { searchParams: SP
   const sp = await searchParams;
   if (sp.connect === "vuelta") await refreshConnectStatus();
   const [{ supabase, displayName, email }, owner, h] = await Promise.all([getContext(), isOwner(), headers()]);
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host") ?? "bi-buru.vercel.app"}`;
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host") ?? "www.biburu.app"}`;
   const { data: me } = await supabase.from("affiliates").select("id, code, status, percent_bp, payout_method, connect_account_id, connect_ready").maybeSingle();
   const [{ data: refs }, { data: coms }] = me
     ? await Promise.all([

@@ -16,7 +16,7 @@ export const metadata = { title: "Link in bio" };
 /** Crear › «Link in bio»: editor con vista previa (se puede usar sin plan), clics de 30 días y propuestas «Trabaja conmigo». */
 export default async function BioPage() {
   const [data, ent, features, h] = await Promise.all([loadMyBio(), getEntitlements(), getFeatures(), headers()]);
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host") ?? "bi-buru.vercel.app"}`;
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host") ?? "www.biburu.app"}`;
   const header = features.simpleNav
     ? <PageHeader title="Crear" subtitle="Tu página de enlaces: lo tuyo, tus productos y un botón para que las marcas te escriban." />
     : <PageHeader title="Link in bio" subtitle="Tu página de enlaces con productos, media kit y contacto para marcas." />;

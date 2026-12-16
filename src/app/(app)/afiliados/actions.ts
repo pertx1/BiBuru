@@ -68,7 +68,7 @@ export async function startConnectOnboarding(): Promise<{ ok: true; url: string 
       if (error) throw new Error(error.message);
     }
     const h = await headers();
-    const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host") ?? "bi-buru.vercel.app"}`;
+    const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host") ?? "www.biburu.app"}`;
     return { ok: true, url: await createAccountLink(account, origin) };
   } catch (e) {
     console.error("[afiliados] connect:", e instanceof Error ? e.message : e);

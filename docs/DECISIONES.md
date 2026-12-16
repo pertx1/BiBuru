@@ -937,3 +937,7 @@ Decisiones del dueño:
   la mayoría de afiliados son usuarios. Si no paga plan, se acumula. **Connect Express opcional** (`STRIPE_CONNECT=1`) para quien quiera dinero: una
   transferencia al mes desde 20 € (las comisiones de Stripe hacen que pagos pequeños no compensen). Nada de pagos a mano: se quita «Marcar pagado».
 - Solo se abona en fase «Lanzado»; en prelanzamiento se apunta la gente y cuentan los registros.
+
+## Dominio propio (16/12)
+- Dominio `biburu.app` (comprado en Vercel). Principal: `www.biburu.app`; `biburu.app` redirige con 308. `bi-buru.vercel.app` sigue funcionando.
+- Direcciones de respaldo del código y guías apuntan a `https://www.biburu.app`. Las URIs de vuelta ya dadas de alta en Meta/TikTok/Stripe con el dominio antiguo siguen valiendo; al cambiarlas hay que hacerlo en cada panel.
