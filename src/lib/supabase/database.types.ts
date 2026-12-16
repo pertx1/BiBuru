@@ -362,6 +362,19 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"funnel_events": {
+                  Row: {
+                    "anon_id": string,"campaign": string | null,"created_at": string,"event": string,"id": number,"medium": string | null,"path": string | null,"source": string
+                  }
+                  Insert: {
+                    "anon_id": string,"campaign"?: string | null,"created_at"?: string,"event": string,"id"?: never,"medium"?: string | null,"path"?: string | null,"source"?: string
+                  }
+                  Update: {
+                    "anon_id"?: string,"campaign"?: string | null,"created_at"?: string,"event"?: string,"id"?: never,"medium"?: string | null,"path"?: string | null,"source"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"goal_milestones": {
                   Row: {
                     "created_at": string,"done": boolean,"goal_id": string,"id": string,"sort_order": number,"title": string,"updated_at": string,"user_id": string,"workspace_id": string
@@ -524,6 +537,19 @@ isOneToOne: false
       referencedRelation: "workspaces"
       referencedColumns: ["id"]
     }
+                  ]
+                },"leads": {
+                  Row: {
+                    "center_name": string,"city": string | null,"contact_name": string,"created_at": string,"email": string,"id": string,"kind": string,"message": string | null,"phone": string | null,"role": string | null,"source": string | null,"students": number | null
+                  }
+                  Insert: {
+                    "center_name": string,"city"?: string | null,"contact_name": string,"created_at"?: string,"email": string,"id"?: string,"kind"?: string,"message"?: string | null,"phone"?: string | null,"role"?: string | null,"source"?: string | null,"students"?: number | null
+                  }
+                  Update: {
+                    "center_name"?: string,"city"?: string | null,"contact_name"?: string,"created_at"?: string,"email"?: string,"id"?: string,"kind"?: string,"message"?: string | null,"phone"?: string | null,"role"?: string | null,"source"?: string | null,"students"?: number | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"mail_accounts": {
                   Row: {
@@ -1807,6 +1833,14 @@ isOneToOne: false
 "fee_channel_key":
 { Args: { "p": string }; Returns: string
                            },
+"funnel_daily":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "day": string,"event": string,"people": number,"source": string
+            }[]
+                           },
+"funnel_track":
+{ Args: { "p_anon": string,"p_campaign": string,"p_event": string,"p_medium": string,"p_path": string,"p_source": string }; Returns: string
+                           },
 "is_web_channel":
 { Args: { "p": string }; Returns: boolean
                            },
@@ -1883,6 +1917,9 @@ isOneToOne: false
 { Args: { "p_business"?: string,"ws": string }; Returns: {
               "business_id": string,"entered_on": string,"item_key": string,"kind": string,"last_out_on": string,"name": string,"product_cost_cents": number,"quantity": number,"unit_cost_cents": number,"variant": string
             }[]
+                           },
+"submit_lead":
+{ Args: { "p_center": string,"p_city": string,"p_contact": string,"p_email": string,"p_message": string,"p_phone": string,"p_role": string,"p_source": string,"p_students": number }; Returns: string
                            },
 "sync_web_payment":
 { Args: { "p_order": string }; Returns: undefined

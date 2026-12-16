@@ -713,3 +713,20 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
   que no tapa nada (el pie deja hueco), bloques por beneficio con su prueba, FAQ de objeciones y cierre grande. Menores: los términos no ponen edad mínima, así que solo se
   dice eso y se recomienda hablarlo en casa (las plataformas tienen sus propias normas). Sin cifras, testimonios ni urgencia inventados; las demos dicen «Datos de ejemplo».
 - **Imágenes para compartir**: `opengraph-image.jpg` por ruta (titular + capturas), generadas con `scripts/demo/og-images.mjs` sin levantar la app.
+
+## 17/12 · Captación: /tiendas, calculadoras, importar pedidos, /centros y embudo
+- **/tiendas** (tienda online / Shopify): solo funciones que existen hoy (importar el CSV de Shopify o cualquier CSV, beneficio real con comisiones por canal, stock, programar contenido).
+  «Un enlace para tu bio» y «Conecta tu asistente de IA» dependen de otras ramas (link in bio, conector IA para todos): hasta que se unan, revisar esas dos tarjetas. No se dice que haya conexión automática con Shopify.
+- **Calculadoras públicas** (`/calculadoras/*`): lógica pura sin Zod en `src/lib/calculators/` (con tests), estado en la URL (compartible, `history.replaceState`), OG propia.
+  Colaboraciones: fórmula a la vista y orientativa. Base = 100 $ por cada 10.000 seguidores (Hootsuite, «Influencer rates», 2026) ajustada por interacción frente a un 3 % de referencia
+  (factor 0,5–2), formato (historia 0,5 · post 1 · reel 1,3 · YouTube 2), ±25 % y mínimo 20 €; UGC por niveles y derechos de uso según Billo/Gigapay. Se toma $≈€ 1:1 (se dice en la página).
+- **Importar pedidos**: el archivo se lee en el navegador; al servidor solo van pedidos ya interpretados (Zod, máx. 200 por llamada y 2.000 por archivo). Se reutiliza `orders.external_id`
+  (índice único por espacio que ya existía, lo usaba PROFITY) con `imp:<negocio>:<nº normalizado>` en vez de añadir una columna: los duplicados los para la BD.
+  Lo importado NO descuenta stock (es historial; sin `stock_effects`) y entra revisado de pago (`payment_reviewed`), con un cobro por lo que falte tras el trigger de «web».
+  **Planes**: los importados no cuentan para `ordersPerMonth` (v1): contar solo `orders.external_id is null`.
+- **/centros**: formulario «Pide información» → tabla `leads` (sin acceso desde la app: RLS sin políticas y solo `service_role` ejecuta `submit_lead`). Sin correo: se leen en Supabase.
+  Antispam: campo trampa + mínimo 3 s + 3 por correo/día + 30 por hora en total. Sin precios: «el precio por alumno depende del centro». Sin CTA fijo (taparía el formulario).
+- **Embudo propio** (sin cookies de terceros ni herramientas externas): id anónimo en `localStorage`, primer origen (UTM o referer), `navigator.sendBeacon` a `/api/funnel`;
+  `funnel_track` (solo `service_role`) atribuye a la primera fuente de cada id, los eventos únicos (test, registro, primera acción) no se repiten, máx. 60/h por id y 3.000/min global.
+  «Registro» lo apunta la acción de crear cuenta (no el endpoint); «primera acción» exige sesión y actividad real (`ruta_activity_days`). Panel `/embudo` solo para el dueño, en «Más».
+  Todos los CTA de las landings llevan `utm_source=biburu&utm_medium=landing&utm_campaign=<página>&utm_content=<sitio>` (`signupHref`). Privacidad actualizada.

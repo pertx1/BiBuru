@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FunnelAnonField } from "@/components/landing/funnel";
 import { cn } from "@/lib/utils";
 import { requestLogin, signInWithPassword, signUpWithPassword, verifyCode, type LoginState, type PasswordState } from "./actions";
 
@@ -53,6 +54,7 @@ export function LoginForm({ linkError, initialMode = "entrar" }: { linkError: bo
           <label htmlFor="pw-new" className="text-sm font-medium">Contraseña (mínimo 8 caracteres)</label>
           <Input id="pw-new" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
           <label htmlFor="pw-new2" className="text-sm font-medium">Repite la contraseña</label>
+          <FunnelAnonField />
           <Input id="pw-new2" name="password2" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
           {upState.error && <p role="alert" className="text-sm text-danger">{upState.error}</p>}
           <Button type="submit" disabled={upPending}>{upPending ? "Creando…" : "Crear cuenta"}</Button>

@@ -8,7 +8,7 @@ export default function PrivacidadPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10 text-sm leading-relaxed">
       <h1 className="mb-1 text-2xl font-semibold">Política de privacidad de BiBuru</h1>
-      <p className="mb-6 text-muted">Última actualización: 7 de octubre de 2026</p>
+      <p className="mb-6 text-muted">Última actualización: 17 de diciembre de 2026</p>
       <section className="flex flex-col gap-4">
         <p>BiBuru es una app para ganar dinero en redes: tus pedidos, tu contenido y tu dinero en un sitio, con una ruta paso a paso si empiezas de cero. Solo lo usan las personas con cuenta. No se venden datos ni se usan para publicidad.</p>
         <h2 className="text-lg font-semibold">Qué datos se guardan</h2>
@@ -16,6 +16,8 @@ export default function PrivacidadPage() {
           <li>Lo que tú apuntas: tareas, notas, pedidos, cobros, gastos, stock, objetivos y vídeos guardados.</li>
           <li>Si conectas Instagram o TikTok: nombre de usuario, foto de perfil, estadísticas (seguidores, alcance, visualizaciones, interacciones) y datos públicos de tus publicaciones. Los archivos que subes para programar se borran pocos días después de publicarse.</li>
           <li>Los permisos de acceso (tokens) a Google, Instagram y TikTok se guardan cifrados y solo los usa el servidor.</li>
+          <li>Medición de las páginas públicas, sin cookies de terceros: un número aleatorio guardado en tu navegador, la página que visitas, de dónde llegas (por ejemplo «tiktok») y si empiezas el test o creas una cuenta. No guarda tu nombre, tu correo ni tu dirección IP, y no se cruza con tu cuenta.</li>
+          <li>Si un centro educativo pide información en /centros: los datos del formulario, solo para responderle.</li>
         </ul>
         <h2 className="text-lg font-semibold">Con quién se comparten</h2>
         <ul className="list-disc pl-5">

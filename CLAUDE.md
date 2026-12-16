@@ -457,3 +457,10 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Conversión: CTA «Crear cuenta gratis» + `MICROLINE` («Gratis mientras está en pruebas · sin tarjeta · en 1 minuto»), FAQ común `FAQ_BASE` (precio, datos, sin negocio,
   instalar, menores: las condiciones NO fijan edad, no prometer nada más), enlaces cruzados (`PieceCards withTest`) y cierre en tarjeta con Buru.
   `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cuatro.
+
+## Captación (17/12)
+- `/tiendas`, `/centros`, `/calculadoras{,/beneficio,/precio,/precio-colaboracion}` públicas (en `PUBLIC_PATHS`), con OG propia (`src/lib/landing/og-image.tsx`). Calculadoras: lógica pura en `src/lib/calculators/` (sin Zod), estado en la URL.
+- Importar pedidos (Vender › Pedidos › «Importar»): CSV de Shopify o genérico con columnas (`src/lib/orders/import/`, se lee en el navegador; acciones en `negocios/import-actions.ts`). Clave `orders.external_id = imp:<negocio>:<nº>` (duplicados por índice único).
+  No descuenta stock. **Los importados no cuentan para `ordersPerMonth`: contar solo `external_id is null`.**
+- `leads` y `funnel_events`: excepción deliberada, sin acceso desde la app (solo `service_role` vía `submit_lead` / `funnel_track` / `funnel_daily`). Eventos en `src/lib/funnel/` (`browser.ts` cliente, `server.ts` servidor), endpoint `/api/funnel`, panel `/embudo` (solo dueño, en «Más»).
+- Todo CTA de landing usa `signupHref(campaña, sitio)` (UTM). `SiteFooter sticky={false}` quita el CTA fijo.
