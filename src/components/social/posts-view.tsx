@@ -94,7 +94,7 @@ export function PostsView({ posts, accounts, businesses, today, openId, used, li
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button disabled={pending} onClick={() => start(async () => { const r = await createDraft({ businessId }); if (r.ok) { setOpen(r.id); router.refresh(); } else toast({ message: r.error }); })}><ImagePlus className="size-4" aria-hidden /> Nueva publicación</Button>
+        <Button data-tour="new-post" disabled={pending} onClick={() => start(async () => { const r = await createDraft({ businessId }); if (r.ok) { setOpen(r.id); router.refresh(); } else toast({ message: r.error }); })}><ImagePlus className="size-4" aria-hidden /> Nueva publicación</Button>
         {/* Espacio: una línea discreta; la barra solo cuando ya se usa algo. */}
         <div className="min-w-0 text-right text-xs text-muted tabular-nums">
           {mb(used)} de {mb(limit)} para archivos

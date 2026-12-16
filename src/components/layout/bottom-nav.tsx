@@ -18,6 +18,7 @@ function Tab({ item, active, dot, pending, setRef }: { item: NavItem; active: bo
       aria-current={active ? "page" : undefined}
       aria-label={item.label}
       title={item.label}
+      data-tour={`nav:${item.href}`}
       className={cn("press relative z-10 flex size-14 shrink-0 flex-col items-center justify-center rounded-full text-muted", active && "text-accent-foreground")}
     >
       <span className={cn("nav-icon relative", active && "-translate-y-0.5")}>

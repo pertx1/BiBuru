@@ -30,7 +30,7 @@ export default async function RutaPage() {
               <div className="key-primary h-full rounded-full" style={{ width: `${v.pct}%` }} />
             </div>
             {v.next ? (
-              <Link href={`/ruta/${v.next.id}`} className="mt-4 flex min-h-11 items-center gap-3 rounded-2xl border border-border bg-surface-2 p-3">
+              <Link href={`/ruta/${v.next.id}`} data-tour="ruta-next" className="mt-4 flex min-h-11 items-center gap-3 rounded-2xl border border-border bg-surface-2 p-3">
                 <Sparkles className="size-5 shrink-0 text-accent" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs text-muted">Siguiente misión</span>
@@ -87,7 +87,7 @@ export default async function RutaPage() {
         </div>
 
         <aside className="flex flex-col gap-4">
-          <section className="rounded-xl border border-border bg-surface p-4 sm:p-5">
+          <section className="rounded-xl border border-border bg-surface p-4 sm:p-5" data-tour="ruta-streak">
             <h2 className="mb-3 text-sm font-medium">Tu racha</h2>
             <StreakCard streak={d.streak} best={d.streak.bestEver} />
             <p className="mt-3 text-xs text-muted">Cuenta un día si apuntas algo (pedido, gasto, nota, captura, publicación), completas una tarea o haces una misión.</p>

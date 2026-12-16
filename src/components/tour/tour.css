@@ -1,0 +1,9 @@
+/* Tutorial con Buru: fondo oscuro con un hueco alrededor del elemento real. Solo opacity/transform; reduced-motion = quieto. */
+.tour-hole { box-shadow: 0 0 0 200vmax rgb(4 12 40 / 0.62), 0 0 0 3px rgb(255 255 255 / 0.9); }
+.tour-dim { background: rgb(4 12 40 / 0.62); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes tour-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+  .tour-bubble.is-in { animation: tour-in 280ms var(--ob-spring) both; }
+  @keyframes tour-fade { from { opacity: 0; } }
+  .tour-hole, .tour-dim { animation: tour-fade 240ms var(--ob-soft) both; }
+}

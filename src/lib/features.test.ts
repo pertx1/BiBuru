@@ -10,17 +10,17 @@ const other = featuresFor({ owner: false });
 
 describe("featuresFor", () => {
   it("el dueño lo tiene todo y la barra de siempre", () => {
-    expect(owner).toMatchObject({ news: true, favorites: true, iphoneWidgets: true, claude: true, projects: true, production: true, ownerTools: true, ruta: false, simpleNav: false });
+    expect(owner).toMatchObject({ news: true, favorites: true, iphoneWidgets: true, claude: true, projects: true, production: true, ownerTools: true, ruta: false, learn: false, simpleNav: false });
   });
   it("las demás cuentas: sin Noticias, Favoritos, widgets de iPhone, Claude, Proyectos ni herramientas del dueño", () => {
-    expect(other).toMatchObject({ news: false, favorites: false, iphoneWidgets: false, claude: false, projects: false, production: false, ownerTools: false, ruta: true, simpleNav: true });
+    expect(other).toMatchObject({ news: false, favorites: false, iphoneWidgets: false, claude: false, projects: false, production: false, ownerTools: false, ruta: true, learn: true, simpleNav: true });
   });
 });
 
 describe("el dueño no ve ningún cambio", () => {
   it("mismas secciones, mismos nombres y sin «Crear»", () => {
     const s = sectionsFor(owner);
-    expect(s.map((x) => x.key)).toEqual(SECTIONS.filter((x) => x.key !== "crear" && x.key !== "ruta").map((x) => x.key));
+    expect(s.map((x) => x.key)).toEqual(SECTIONS.filter((x) => x.key !== "crear" && x.key !== "ruta" && x.key !== "aprender").map((x) => x.key));
     expect(s.every((x) => x.label === SECTIONS.find((y) => y.key === x.key)!.label && x.match.length === 1 && !x.icon)).toBe(true);
   });
   it("misma barra por defecto, misma barra guardada y mismo «Más»", () => {
@@ -28,7 +28,7 @@ describe("el dueño no ve ningún cambio", () => {
     expect(visibleTabs(null, owner, 5)).toEqual(DEFAULT_TABS);
     expect(visibleTabs(["noticias", "favoritos", "proyectos"], owner, 5)).toEqual(["noticias", "favoritos", "proyectos"]);
     for (const tabs of [DEFAULT_TABS, ["tareas", "negocios"], ["ajustes"]] as const) {
-      expect(moreFor([...tabs], owner).map((s) => s.key)).toEqual(moreSections([...tabs]).filter((s) => s.key !== "ruta").map((s) => s.key));
+      expect(moreFor([...tabs], owner).map((s) => s.key)).toEqual(moreSections([...tabs]).filter((s) => s.key !== "ruta" && s.key !== "aprender").map((s) => s.key));
     }
   });
   it("misma barra lateral, en el mismo orden", () => {
@@ -42,6 +42,7 @@ describe("el dueño no ve ningún cambio", () => {
     expect(filterLayout(DEFAULT_LAYOUT, owner)).toEqual(DEFAULT_LAYOUT);
     expect(widgetAllowed("ruta", owner)).toBe(false); // Ruta no es para el dueño: ni widget ni sección
     expect(sectionsFor(owner).map((s) => s.key)).not.toContain("ruta");
+    expect(sectionsFor(owner).map((s) => s.key)).not.toContain("aprender"); // Aprender tampoco: ni sección ni «Más»
     expect(searchKindAllowed("video", owner)).toBe(true);
   });
 });
@@ -62,6 +63,10 @@ describe("cuentas que no son del dueño", () => {
     // Con el botón + caben 4: Ruta (la última) pasa a «Más».
     expect(visibleTabs(null, other, 4)).toEqual(["inicio", "negocios", "crear", "tareas"]);
     expect(moreFor(visibleTabs(null, other, 4), other).map((s) => s.key)).toContain("ruta");
+    // Aprender: en «Más» y en la barra lateral; se puede poner en la barra inferior.
+    expect(moreFor(visibleTabs(null, other, 5), other).map((s) => s.key)).toContain("aprender");
+    expect(visibleTabs(["inicio", "aprender"], other, 5)).toEqual(["inicio", "aprender"]);
+    expect(visibleTabs(["inicio", "aprender"], featuresFor({ owner: true }), 5)).toEqual(["inicio"]);
     expect(visibleTabs(["inicio", "noticias", "redes", "notas"], other, 5)).toEqual(["inicio", "redes", "notas"]);
     expect(visibleTabs(["noticias", "favoritos"], other, 5)).toEqual(SIMPLE_TABS);
   });
@@ -84,7 +89,7 @@ describe("cuentas que no son del dueño", () => {
   it("barra lateral simplificada: Inicio · Vender · Crear · Tareas · Ruta y el resto aparte", () => {
     const side = sidebarFor(other);
     expect(side.primary.map((s) => s.label)).toEqual(["Inicio", "Vender", "Crear", "Tareas", "Ruta"]);
-    expect(side.secondary.map((s) => s.key)).toEqual(["bandeja", "notas", "ahorro", "chat", "ajustes"]);
+    expect(side.secondary.map((s) => s.key)).toEqual(["aprender", "bandeja", "notas", "ahorro", "chat", "ajustes"]);
   });
   it("sus URLs van a Inicio (o a Ajustes la conexión de Google)", () => {
     expect(blockedRedirect("/noticias", other)).toBe("/");

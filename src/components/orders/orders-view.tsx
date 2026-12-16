@@ -224,7 +224,7 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
     <>
       {!hideList && <>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Button className="hidden md:inline-flex" onClick={() => setCreating(true)}><Plus className="size-4" aria-hidden /> Nuevo pedido</Button>
+        <Button className="hidden md:inline-flex" data-tour="new-order" onClick={() => setCreating(true)}><Plus className="size-4" aria-hidden /> Nuevo pedido</Button>
         {orders.length > 0 && !selecting && <p className="min-w-0 flex-1 text-xs text-muted md:hidden">Desliza: → cobrar · ← enviado</p>}
         {orders.length > 0 && (selecting
           ? <>
@@ -240,7 +240,7 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
             <Image src="/brand/buru-128.webp" alt="" width={128} height={128} className="ped-buru size-32" />
             <h2 className="font-display text-2xl">Aún no hay <span className="text-[var(--accent-text)]">pedidos</span></h2>
             <p className="max-w-xs text-sm text-muted">Tus pedidos de todos los chats, en un sitio. Apunta tu primera venta y aquí verás qué falta, quién te debe y cuánto llevas.</p>
-            <Button type="button" onClick={() => setCreating(true)} className="min-h-12"><Plus className="size-4" aria-hidden /> Apuntar el primer pedido</Button>
+            <Button type="button" data-tour="new-order" onClick={() => setCreating(true)} className="min-h-12"><Plus className="size-4" aria-hidden /> Apuntar el primer pedido</Button>
             <ul className="mt-2 flex w-full max-w-sm flex-col gap-2 text-left text-sm">
               <li className="flex items-center gap-3 rounded-2xl bg-fill px-3 py-2.5"><Shirt className="size-4 shrink-0 text-muted" aria-hidden />Qué hay que hacer y en qué estado está cada pedido</li>
               <li className="flex items-center gap-3 rounded-2xl bg-fill px-3 py-2.5"><Euro className="size-4 shrink-0 text-muted" aria-hidden />Quién te debe y desde cuándo</li>
@@ -314,7 +314,7 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
       })()}
 
       {/* Móvil: siempre a mano, encima de la barra inferior. */}
-      {!selecting && <button type="button" onClick={() => setCreating(true)} aria-label="Nuevo pedido"
+      {!selecting && <button type="button" onClick={() => setCreating(true)} aria-label="Nuevo pedido" data-tour="new-order"
         className="key-primary fixed right-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold shadow-lg transition-transform active:scale-95 md:hidden"
         style={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}>
         <Plus className="size-5" aria-hidden /> Nuevo pedido

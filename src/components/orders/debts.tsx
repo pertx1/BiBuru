@@ -28,7 +28,7 @@ export const AGING_TONE: Record<AgingBucket, string> = { "0-7": "#5c9bff", "8-30
  */
 export function OwedSummary({ totalCents, count, oldestDays, href }: { totalCents: number; count: number; oldestDays: number; href: string }) {
   return (
-    <Link href={href} scroll={false} className="flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-2 transition-colors hover:bg-surface-2">
+    <Link href={href} scroll={false} data-tour="debts" className="flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-2 transition-colors hover:bg-surface-2">
       {totalCents === 0 ? <Check className="size-5 shrink-0 text-good" aria-hidden /> : <Wallet className="size-5 shrink-0 text-muted" aria-hidden />}
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">Me deben <span className={`num font-semibold ${totalCents > 0 ? "text-bad" : "text-good"}`}>{formatEUR(totalCents)}</span></span>

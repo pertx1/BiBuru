@@ -150,7 +150,7 @@ export function NotesBrowser({ folders, notes, tags, noteTags, active, counts }:
       <section aria-label="Notas" className="min-w-0">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="font-display text-[1.375rem] leading-tight">{title}</h2>
-          <Button onClick={newNote}><Plus className="size-4" aria-hidden /> Nueva nota</Button>
+          <Button onClick={newNote} data-tour="new-note"><Plus className="size-4" aria-hidden /> Nueva nota</Button>
         </div>
         {error && <p role="alert" className="mb-2 text-sm text-danger">{error}</p>}
         {notes.length === 0 ? (

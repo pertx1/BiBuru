@@ -457,3 +457,11 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Conversión: CTA «Crear cuenta gratis» + `MICROLINE` («Gratis mientras está en pruebas · sin tarjeta · en 1 minuto»), FAQ común `FAQ_BASE` (precio, datos, sin negocio,
   instalar, menores: las condiciones NO fijan edad, no prometer nada más), enlaces cruzados (`PieceCards withTest`) y cierre en tarjeta con Buru.
   `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cuatro.
+
+## Aprender y tutorial con Buru (17/12)
+- `/aprender` (flag `learn = !owner`, como Ruta): contenido en `src/lib/learn/content/*.ts` (puro; constructores en `build.ts`; ids de ejercicio `<lección>-<n>`, no reordenar), lógica en `engine.ts`
+  (camino, XP, repaso espaciado de Leitner, liga contra tu semana anterior), servidor en `service.ts`, acciones en `aprender/actions.ts`. Sin corazones: lo fallado vuelve al final y al repaso.
+- `learn_progress` (RLS por `user_id`): `lessons`, `xp`, `days` (día → XP; cuentan para la racha en `loadStreak`), `review`. Plan: función `learn`; gratis = primera lección de cada curso; muro `<Paywall feature="learn" />`.
+- Solo la lección abierta viaja al navegador (`LessonPlayer` por props); no importes `content/index.ts` en componentes de cliente. CSS en `components/learn/learn.css` (`ln-*`).
+- Tutorial: pasos puros en `src/lib/tour/steps.ts`, estado en `profiles.onboarding.tour_*`, `getTour()` en el layout (nunca al dueño), `Tour` cliente con `data-tour="…"` en los elementos
+  (`nav:<href>`, `biz:<pestaña>`, `create:<href>`, `new-order`, `debts`, `stock-reorder`, `calendar`, `new-note`, `new-post`, `ruta-next`, `ruta-streak`, `learn-first`, `learn-path`). Añadir un paso = su `data-tour` + su entrada en `tourSteps`.

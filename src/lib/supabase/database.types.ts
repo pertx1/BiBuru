@@ -525,6 +525,25 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"learn_progress": {
+                  Row: {
+                    "course_id": string | null,"created_at": string,"days": NonNullable<Json>,"id": string,"lessons": NonNullable<Json>,"review": NonNullable<Json>,"updated_at": string,"user_id": string,"workspace_id": string,"xp": number
+                  }
+                  Insert: {
+                    "course_id"?: string | null,"created_at"?: string,"days"?: NonNullable<Json>,"id"?: string,"lessons"?: NonNullable<Json>,"review"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"workspace_id": string,"xp"?: number
+                  }
+                  Update: {
+                    "course_id"?: string | null,"created_at"?: string,"days"?: NonNullable<Json>,"id"?: string,"lessons"?: NonNullable<Json>,"review"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string,"xp"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "learn_progress_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"mail_accounts": {
                   Row: {
                     "business_id": string | null,"created_at": string,"delta_link": string | null,"display_name": string | null,"email": string,"id": string,"last_error": string | null,"last_sync_at": string | null,"notify_new": boolean,"provider": string,"refresh_token_enc": string,"status": string,"updated_at": string,"user_id": string,"workspace_id": string
