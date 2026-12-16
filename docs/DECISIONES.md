@@ -770,6 +770,26 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 - **«Escribir con IA»** en una publicación (`aiScripts`): texto (al campo) o guion (a «Notas e ideas»), `feature = 'script'`. Nunca publica ni guarda solo.
 - Migración `20261217000500_ai_paste_order.sql`: amplía el `check` de `ai_usage.feature` con `paste_order` y `script`. Si otra rama también lo amplía, la última migración debe incluir todos.
 
+## 17/12 · Aprender (lecciones al estilo Duolingo) y tutorial con Buru
+- **Aprender** (`/aprender`, solo cuentas que no son del dueño: `features.learn = !owner`, como Ruta; en «Más» y en la barra lateral y se puede poner en la barra inferior).
+  Camino por unidades con nodos que zigzaguean y se abren en orden; cada lección son 8 ejercicios mezclados de 7 tipos (elige, verdadero/falso, ordena, empareja,
+  completa, «¿qué harías?» y cálculo de margen o precio), cada uno con su explicación.
+- **Contenido escrito a mano** en `src/lib/learn/content/*.ts` (TS puro, sin Zod): tronco común «Lo básico» (5 unidades × 4: precio y margen, cobrar, contenido que vende,
+  clientes, organización y dinero personal) y un curso por familia del onboarding (Vender productos, Servicios y encargos, Crear contenido; 2 × 4 cada uno). 44 lecciones, 352 ejercicios.
+  Números de ejemplo marcados como tal; nada legal, fiscal, de Hacienda ni DAC7. El curso recomendado sale del tipo del negocio principal (`recommendedCourse`).
+  Ids de ejercicio = `<lección>-<n>`: no se reordenan (los guarda el repaso); se añade al final. Un test valida la estructura (ids, una respuesta correcta, 8–12 ejercicios, 7 tipos por curso…).
+- **Sin corazones** (la consigna lo permitía): en un negocio que empieza, bloquear por fallar va contra aprender y exigía relojes de recarga. En su lugar, lo fallado vuelve
+  al final de la lección hasta acertarlo (como Duolingo) y entra en el repaso espaciado (cajas 1, 3, 7, 14 y 30 días; «Repasar fallos»).
+- **XP**: 10 por lección nueva, +5 sin fallos, 5 por repetirla, 1 por acierto en el repaso. **Liga semanal solo contra tu semana anterior** (no hay datos de otras personas y no se inventan).
+- **Racha**: la de la Ruta. Los días con XP de Aprender (`learn_progress.days`) se suman en `loadStreak` (TS) en vez de tocar `ruta_activity_days`: menos SQL y sin chocar con otras ramas.
+- **Plan**: función `learn` (Básico, ya en el contrato). Gratis: la primera lección de cada curso; el resto con corona y `<Paywall feature="learn" />` (mínimo en
+  `src/components/billing/paywall.tsx`, con la API acordada). Prueba (`trialing`) y dueño: todo. El repaso es gratis (solo repasa lo que ya hiciste). Se comprueba en el servidor al guardar.
+- **Tabla `learn_progress`** (migración `20261217000400`): por persona y espacio, RLS por `user_id` como `ruta_progress` (excepción deliberada a la regla del espacio: es progreso personal).
+- **Tutorial con Buru** (`src/lib/tour/steps.ts`, puro con tests): 5–7 pasos según `onboarding.start` (vendo / creo / las dos / de cero) y el tipo (sin «Avisa de stock» si su tipo no lleva stock;
+  «encargo» en servicios). Globos anclados a `data-tour="…"` reales con el fondo oscurecido y un hueco; navega entre pantallas; si el elemento no existe (p. ej. aún no hay deudas)
+  señala el siguiente de la lista o sale centrado. Estado en `profiles.onboarding` (`tour_done`, `tour_step`, `tour_run`), sin migración. Diálogo modal con foco atrapado, Esc = saltar,
+  quieto con reduced-motion. «Ver el tutorial otra vez» en Ajustes › Apariencia y menú. El dueño nunca lo ve (`getTour` y las acciones lo comprueban).
+
 ## 17/12 · Tablón de marcas (publicidad y UGC) y link in bio
 - **Excepción deliberada a «por espacio»**: el tablón une cuentas que no comparten espacio. `brand_profiles`, `brand_offers`, `creator_profiles` y
   `brand_offer_applications` son por persona (`user_id`) con lectura cruzada mínima: una oferta abierta, sin caducar y de marca aprobada la ve cualquier sesión;

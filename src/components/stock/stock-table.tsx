@@ -104,7 +104,7 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
       {lines.length === 0 ? null : missing.length === 0 ? (
         <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4"><CheckCircle2 className="size-5 text-good" aria-hidden /><div><p className="font-semibold text-good">Todo en orden</p><p className="text-xs text-muted">No falta nada: todo está por encima de 0 y de su mínimo.</p></div></div>
       ) : (
-        <section className="rounded-2xl border border-border bg-surface p-4">
+        <section className="rounded-2xl border border-border bg-surface p-4" data-tour="stock-reorder">
           <h2 className="flex items-center gap-2 font-display text-lg text-bad"><AlertTriangle className="size-4" aria-hidden /> Pedir ya <span className="num ml-auto text-sm font-semibold">{missing.length}</span></h2>
           <p className="mb-2 text-xs text-muted">Cada uno tiene su tarea «Pedir …» para hoy; se completa sola cuando hay stock.</p>
           <ul className="divide-y divide-border">

@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/layout/page-header";
+import { RestartTourButton } from "@/components/tour/restart-tour";
 import { InstallGuide } from "@/components/pwa/install-guide";
 import { NotificationSettingsForm } from "@/components/notifications/notification-settings";
 import { PushSetup } from "@/components/notifications/push-setup";
@@ -195,6 +196,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
         <Group id="apariencia" title="Apariencia y menú">
           <Section title="Tema"><ThemeToggle /></Section>
           <Section title="Navegación"><NavSettings tabs={uiPrefs.tabs} showCapture={uiPrefs.showCapture} sections={sectionsFor(f)} defaultTabs={defaultTabsFor(f)} /></Section>
+          {!f.owner && <Section title="Tutorial"><RestartTourButton /></Section>}
         </Group>
 
         <Group id="funciones" title="Funciones">

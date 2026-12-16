@@ -47,7 +47,7 @@ export default async function MasPage() {
           const Icon = sectionIcon(s);
           return (
             <li key={s.key} className="anim-sprout" style={{ "--i": i } as React.CSSProperties}>
-              <Link href={s.href} title={s.long} className="press flex flex-col items-center gap-1.5 rounded-2xl py-1 text-center">
+              <Link href={s.href} title={s.long} data-tour={`nav:${s.href}`} className="press flex flex-col items-center gap-1.5 rounded-2xl py-1 text-center">
                 <span className="flex size-[3.75rem] items-center justify-center rounded-[18px] border border-border bg-surface text-[var(--accent-text)]">
                   <Icon className="size-6" aria-hidden />
                 </span>

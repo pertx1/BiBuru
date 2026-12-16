@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
  * archivo y con la misma API: `<Paywall feature="…" />`). Sin Zod ni datos: vale en servidor y en cliente.
  * - Por defecto: estado vacío con Buru y un botón a /planes.
  * - `compact`: una línea con candado dentro de una tarjeta o lista.
+ * - `back`: botón secundario para volver (p. ej. «Volver al camino» en Aprender).
  */
 const COPY: Partial<Record<PaidFeature, { title: string; highlight: string; text: string }>> = {
   collabs: { title: "Más colaboraciones", highlight: "a la vez", text: "Con tu plan puedes llevar una colaboración activa. Sube de plan para seguir todas tus marcas y cobrarlas a tiempo." },
@@ -19,10 +20,11 @@ const COPY: Partial<Record<PaidFeature, { title: string; highlight: string; text
   marketplace: { title: "Apúntate a ofertas de", highlight: "marcas", text: "Ver el tablón es gratis. Para apuntarte a una oferta y que la marca vea tu ficha, sube de plan." },
   linkInBio: { title: "Activa tu", highlight: "link in bio", text: "Puedes prepararla y verla aquí. Para que se vea en internet, sube de plan." },
   mediaKit: { title: "Comparte tu", highlight: "media kit", text: "La versión para enviar a marcas o guardar en PDF va con un plan de pago." },
+  learn: { title: "Todas las lecciones, con el plan", highlight: "Básico", text: "La primera lección de cada curso es gratis. Con Básico desbloqueas todos los cursos, el repaso y la liga semanal." },
   aiScripts: { title: "Guiones y textos", highlight: "con IA", text: "Buru te escribe el guion o el texto de la publicación a partir de tu idea." },
 };
 
-export function Paywall({ feature, compact, text, size = "inline", className }: { feature: PaidFeature; compact?: boolean; text?: string; size?: "page" | "inline"; className?: string }) {
+export function Paywall({ feature, compact, text, size = "inline", className, back }: { feature: PaidFeature; compact?: boolean; text?: string; size?: "page" | "inline"; className?: string; back?: { label: string; href: string } }) {
   const plan = planNeededFor(feature);
   const c = COPY[feature] ?? { title: "Función de", highlight: plan.name, text: "Disponible en planes de pago." };
   if (compact) {
@@ -37,6 +39,6 @@ export function Paywall({ feature, compact, text, size = "inline", className }: 
   return (
     <EmptyState size={size} buru="think" title={c.title} highlight={c.highlight} className={className}
       text={text ?? (feature.startsWith("ai") ? <>{c.text} <span className="font-semibold text-foreground">Incluido en {plan.name}.</span></> : c.text)}
-      primary={{ label: `Ver plan ${plan.name}`, href: "/planes" }} />
+      primary={{ label: `Ver plan ${plan.name}`, href: "/planes" }} secondary={back} />
   );
 }
