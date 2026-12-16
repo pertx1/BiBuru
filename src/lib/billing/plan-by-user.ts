@@ -1,6 +1,6 @@
 import "server-only";
 import type { AdminClient } from "@/lib/supabase/admin";
-import { isOwnerUserId } from "@/lib/owner-admin";
+import { isOwnerUserId, ownerUserIds } from "@/lib/owner-admin";
 import { resolvePlan, type SubscriptionLike } from "./effective";
 import type { PlanId } from "./plans";
 import { billingLive } from "./stripe-core";
@@ -20,4 +20,27 @@ export async function planForUserId(db: AdminClient, userId: string, now = new D
   ]);
   if (e1 || e2) throw new Error((e1 ?? e2)!.message);
   return resolvePlan({ owner: false, subs: (subs ?? []) as SubscriptionLike[], state: state ?? null, now }).plan;
+}
+
+let synced: { at: number; key: string } | null = null;
+
+/**
+ * Copia a la base de datos (`billing_settings`) si se cobra y quién es el dueño, para las comprobaciones de plan en SQL
+ * (`billing_plan_of`, p. ej. apuntarse a ofertas). También lo hace `scripts/migrate.mjs` en cada despliegue; aquí se
+ * repite (como mucho cada 5 min por instancia) por si las variables cambian sin migrar. Nunca lanza.
+ */
+export async function syncBillingSettings(db: AdminClient): Promise<void> {
+  try {
+    const ids = await ownerUserIds(db);
+    // Sin lista de dueño todas las cuentas lo son: equivale a apagada.
+    const live = billingLive() && ids !== null;
+    const owner_ids = ids ? [...ids].sort() : [];
+    const key = `${live}|${owner_ids.join(",")}`;
+    if (synced && synced.key === key && Date.now() - synced.at < 5 * 60_000) return;
+    const { error } = await db.from("billing_settings").update({ live, owner_ids, updated_at: new Date().toISOString() }).eq("id", true);
+    if (error) throw new Error(error.message);
+    synced = { at: Date.now(), key };
+  } catch (e) {
+    console.error("[billing] ajustes:", e instanceof Error ? e.message : e);
+  }
 }

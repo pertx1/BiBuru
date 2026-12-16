@@ -25,13 +25,15 @@ export type Features = {
   ownerTools: boolean;
   /** Ruta (misiones, racha y tarjeta «Mis números») y su widget. El dueño no la ve: a él no le cambia nada. */
   ruta: boolean;
+  /** Aprender (lecciones al estilo Duolingo). Como Ruta: el dueño no la ve. Las lecciones de pago se miran aparte (plan, `learn`). */
+  learn: boolean;
   /** Barra simple: Inicio · Vender · Crear · Tareas · Ruta · Más. */
   simpleNav: boolean;
 };
 export type FeatureFlag = Exclude<keyof Features, "owner" | "simpleNav">;
 
 export function featuresFor({ owner }: { owner: boolean }): Features {
-  return { owner, news: owner, favorites: owner, iphoneWidgets: owner, claude: owner, projects: owner, production: owner, ownerTools: owner, ruta: !owner, simpleNav: !owner };
+  return { owner, news: owner, favorites: owner, iphoneWidgets: owner, claude: owner, projects: owner, production: owner, ownerTools: owner, ruta: !owner, learn: !owner, simpleNav: !owner };
 }
 
 // ------------------------------------------------------------------ navegación
@@ -43,11 +45,11 @@ export type SectionView = {
   icon?: "store";
 };
 
-const SECTION_NEEDS: Partial<Record<SectionKey, FeatureFlag>> = { noticias: "news", favoritos: "favorites", proyectos: "projects", ruta: "ruta", embudo: "ownerTools" };
+const SECTION_NEEDS: Partial<Record<SectionKey, FeatureFlag>> = { noticias: "news", favoritos: "favorites", proyectos: "projects", ruta: "ruta", aprender: "learn", embudo: "ownerTools" };
 const SIMPLE_LABELS: Partial<Record<SectionKey, { label: string; long: string; icon?: "store" }>> = {
   negocios: { label: "Vender", long: "Vender (pedidos, stock, gastos y cobros)", icon: "store" },
 };
-const MATCH: Partial<Record<SectionKey, string[]>> = { crear: ["/redes", "/calendario"] };
+const MATCH: Partial<Record<SectionKey, string[]>> = { crear: ["/redes", "/calendario", "/bio", "/ofertas"] };
 
 /** Secciones que esta cuenta puede usar (con sus nombres). El dueño: las de siempre, con los mismos nombres. */
 export function sectionsFor(f: Features): SectionView[] {
@@ -81,7 +83,7 @@ export function isActiveHref(pathname: string, href: string) {
 }
 export const isSectionActive = (pathname: string, s: Pick<SectionView, "match">) => s.match.some((h) => isActiveHref(pathname, h));
 
-/** «Más»: lo que no está en la barra ni dentro de una pestaña de la barra (Crear ya lleva Redes y Calendario). Ajustes siempre. */
+/** «Más»: lo que no está en la barra ni dentro de una pestaña de la barra (Crear ya lleva Redes, Calendario, Link in bio y Marcas). Ajustes siempre. */
 export function moreFor(tabs: SectionKey[], f: Features): SectionView[] {
   const all = sectionsFor(f);
   const covered = new Set(all.filter((s) => tabs.includes(s.key)).flatMap((s) => s.match));
@@ -90,7 +92,7 @@ export function moreFor(tabs: SectionKey[], f: Features): SectionView[] {
 
 /** Barra lateral de escritorio (sin Revisión ni Objetivos, a petición). El dueño: la de siempre, en el mismo orden. */
 const OWNER_SIDEBAR: SectionKey[] = ["inicio", "chat", "bandeja", "tareas", "calendario", "negocios", "proyectos", "noticias", "redes", "ahorro", "notas", "favoritos", "ajustes"];
-const SIMPLE_SIDEBAR_MORE: SectionKey[] = ["bandeja", "notas", "ahorro", "chat", "ajustes"];
+const SIMPLE_SIDEBAR_MORE: SectionKey[] = ["aprender", "bandeja", "notas", "ahorro", "chat", "ajustes"];
 
 export function sidebarFor(f: Features): { primary: SectionView[]; secondary: SectionView[] } {
   const byKey = new Map(sectionsFor(f).map((s) => [s.key, s]));

@@ -180,3 +180,10 @@ describe("facturación apagada (sin Stripe)", () => {
     expect(UNBILLED).toMatchObject({ plan: "max", source: "unbilled", trialing: false, subscription: null });
   });
 });
+
+describe("plan en la base de datos", () => {
+  it("la política de ofertas exige «pro»: mismo plan mínimo que marketplace (migración 20261217001100)", async () => {
+    const { FEATURE_MIN_PLAN } = await import("./plans");
+    expect(FEATURE_MIN_PLAN.marketplace).toBe("pro");
+  });
+});

@@ -14,12 +14,19 @@ import { redirect } from "next/navigation";
 import { getContext } from "@/lib/context";
 import { Suspense } from "react";
 import { CelebrationGate } from "@/components/billing/celebration-gate";
+import { Tour } from "@/components/tour/tour";
+import { getTour } from "@/lib/tour/server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Cuenta nueva sin terminar el onboarding: primero la bienvenida (las cuentas de antes ya cuentan como hechas).
   if (!(await getContext()).onboarded) redirect("/bienvenida");
   const features = await getFeatures();
-  const [inboxCount, nav] = await Promise.all([countInbox().catch(() => 0), getUiPrefs().catch(() => ({ tabs: defaultTabsFor(features), showCapture: false }))]);
+  const [inboxCount, nav, tour] = await Promise.all([
+    countInbox().catch(() => 0),
+    getUiPrefs().catch(() => ({ tabs: defaultTabsFor(features), showCapture: false })),
+    // Tutorial con Buru: nunca al dueño (getTour lo comprueba) y solo hasta que lo termine o lo salte.
+    getTour().catch(() => null),
+  ]);
   // Navegación ya calculada para esta cuenta (el dueño, la de siempre; las demás, la simple). Al navegador solo llegan las listas.
   const sections = new Map(sectionsFor(features).map((s) => [s.key, s]));
   const tabs = nav.tabs.flatMap((k) => (sections.has(k) ? [sections.get(k)!] : []));
@@ -38,6 +45,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <BottomNav inboxCount={inboxCount} tabs={tabs} showCapture={nav.showCapture} />
     </div>
     <SearchPalette />
+    {tour && <Tour key={tour.run} steps={tour.steps} initial={tour.step} />}
     </CaptureProvider>
     </ToastProvider>
   );

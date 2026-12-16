@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/layout/page-header";
+import { RestartTourButton } from "@/components/tour/restart-tour";
 import { InstallGuide } from "@/components/pwa/install-guide";
 import { NotificationSettingsForm } from "@/components/notifications/notification-settings";
 import { PushSetup } from "@/components/notifications/push-setup";
@@ -41,6 +42,9 @@ import { BlockIndex, BusinessList, ProfileCard } from "@/components/settings/ove
 import { KINDS } from "@/lib/onboarding/catalog";
 import { PlanCard } from "@/components/billing/plan-card";
 import Link from "next/link";
+import { BrandEntry } from "@/components/marketplace/brand-entry";
+import { getMyBrand } from "@/lib/marketplace/service";
+import type { BrandStatus } from "@/lib/marketplace/catalog";
 
 export const metadata = { title: "Ajustes" };
 
@@ -106,6 +110,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
   const budget = await getBudget({ supabase: ctx.supabase, workspaceId: ctx.workspaceId, timezone: ctx.timezone, budgetCents });
   const { data: bizRows } = await supabase.from("businesses").select("id, name").eq("workspace_id", ctx.workspaceId).eq("archived", false).order("name");
   const businesses = bizRows ?? [];
+  const brand = await getMyBrand();
   const { data: socialAccs } = await supabase.from("social_accounts").select("id, platform, username, business_id").eq("workspace_id", ctx.workspaceId);
   const unassigned = [
     ...(socialAccs ?? []).filter((a) => !a.business_id).map((a) => ({ id: a.id, kind: (a.platform === "tiktok" ? "tiktok" : "instagram") as "tiktok" | "instagram", label: a.username ? `@${a.username}` : "Cuenta" })),
@@ -194,6 +199,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
         <Group id="apariencia" title="Apariencia y menú">
           <Section title="Tema"><ThemeToggle /></Section>
           <Section title="Navegación"><NavSettings tabs={uiPrefs.tabs} showCapture={uiPrefs.showCapture} sections={sectionsFor(f)} defaultTabs={defaultTabsFor(f)} /></Section>
+          {!f.owner && <Section title="Tutorial"><RestartTourButton /></Section>}
         </Group>
 
         <Group id="funciones" title="Funciones">
@@ -206,6 +212,9 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
           </Section>}
           <div id="redes" className="scroll-mt-20"><Section title="Redes">
             <SocialSettings initial={{ social_alerts_enabled: p?.social_alerts_enabled ?? false }} />
+          </Section></div>
+          <div id="marca" className="scroll-mt-20"><Section title="Marcas y colaboraciones">
+            <BrandEntry status={(brand?.status ?? null) as BrandStatus | null} name={brand?.name ?? null} owner={f.ownerTools} />
           </Section></div>
           {unassigned.length > 0 && <div id="sin-negocio" className="scroll-mt-20"><Section title="Cuentas sin negocio"><UnassignedAccounts accounts={unassigned} businesses={businesses} /></Section></div>}
           {f.favorites && <Section title="YouTube y vídeos">

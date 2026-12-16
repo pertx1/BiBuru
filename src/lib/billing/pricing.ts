@@ -41,6 +41,10 @@ export const FEATURE_PITCH: Partial<Record<PaidFeature, string>> = {
   aiConnector: "Pídele a Claude o ChatGPT que apunte pedidos, programe publicaciones o te diga quién te debe.",
   aiPasteOrder: "Copia la conversación de WhatsApp o Instagram y el pedido sale relleno para que lo revises.",
   aiScripts: "Buru te escribe el guion o el texto de la publicación a partir de tu idea.",
+  marketplace: "Ver el tablón es gratis. Para apuntarte a una oferta y que la marca vea tu ficha, sube de plan.",
+  linkInBio: "Puedes prepararla y verla aquí. Para que se vea en internet, sube de plan.",
+  mediaKit: "La versión para enviar a marcas o guardar en PDF va con un plan de pago.",
+  learn: "La primera lección de cada curso es gratis. Con Básico desbloqueas todos los cursos, el repaso y la liga semanal.",
 };
 
 /** Límites numéricos con nombre (Ajustes › Tu plan y muro de pago). */

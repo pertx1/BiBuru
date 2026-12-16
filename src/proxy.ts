@@ -5,14 +5,23 @@ import { getPublicEnv } from "@/lib/env-public";
 import { blockedRedirect, featuresFor } from "@/lib/features";
 import { isOwnerEmail } from "@/lib/owner";
 import { normalizeCode, REF_COOKIE } from "@/lib/billing/affiliate-code";
+import { parseAtPath } from "@/lib/bio/slug";
 
-const PUBLIC_PATHS = ["/conoce", "/v", "/empieza", "/vende", "/crea", "/test", "/tiendas", "/centros", "/calculadoras", "/precios", "/r", "/api/funnel", "/api/stripe/webhook", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/mcp", "/.well-known"];
+const PUBLIC_PATHS = ["/conoce", "/v", "/empieza", "/vende", "/crea", "/test", "/tiendas", "/centros", "/calculadoras", "/marcas", "/u", "/api/funnel", "/precios", "/r", "/api/stripe/webhook", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/bio", "/api/mcp", "/.well-known"];
 
 /**
  * Refresca la sesión de Supabase en cada petición y manda a /login a quien no
  * haya entrado o no esté en ALLOWED_EMAILS.
  */
 export async function proxy(request: NextRequest) {
+  // Link in bio: /@usuario (y /@usuario/kit) es una página pública servida por /u/usuario. Una carpeta «@…» en app/
+  // sería un slot de rutas paralelas, por eso se reescribe aquí (antes de pedir la sesión: no la necesita).
+  const at = parseAtPath(request.nextUrl.pathname);
+  if (at) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/u/${at.slug}${at.kit ? "/kit" : ""}`;
+    return NextResponse.rewrite(url);
+  }
   let response = NextResponse.next({ request });
   const env = getPublicEnv();
 

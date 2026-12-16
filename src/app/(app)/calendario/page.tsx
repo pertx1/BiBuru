@@ -29,8 +29,10 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
     <>
       <PageHeader title="Calendario" subtitle="Eventos y tareas con fecha. Toca un día para añadir algo." />
       <CreateTabs active="calendario" />
-      <CalendarClient view={view} focus={focus} today={now.date} items={items} events={events.data ?? []} goals={goals.map((g) => ({ id: g.id, title: g.title }))}
-        businesses={businesses.map((b) => ({ id: b.id, name: b.name, color: b.color }))} />
+      <div data-tour="calendar">
+        <CalendarClient view={view} focus={focus} today={now.date} items={items} events={events.data ?? []} goals={goals.map((g) => ({ id: g.id, title: g.title }))}
+          businesses={businesses.map((b) => ({ id: b.id, name: b.name, color: b.color }))} />
+      </div>
     </>
   );
 }

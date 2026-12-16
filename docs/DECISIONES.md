@@ -770,6 +770,51 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 - **«Escribir con IA»** en una publicación (`aiScripts`): texto (al campo) o guion (a «Notas e ideas»), `feature = 'script'`. Nunca publica ni guarda solo.
 - Migración `20261217000500_ai_paste_order.sql`: amplía el `check` de `ai_usage.feature` con `paste_order` y `script`. Si otra rama también lo amplía, la última migración debe incluir todos.
 
+## 17/12 · Aprender (lecciones al estilo Duolingo) y tutorial con Buru
+- **Aprender** (`/aprender`, solo cuentas que no son del dueño: `features.learn = !owner`, como Ruta; en «Más» y en la barra lateral y se puede poner en la barra inferior).
+  Camino por unidades con nodos que zigzaguean y se abren en orden; cada lección son 8 ejercicios mezclados de 7 tipos (elige, verdadero/falso, ordena, empareja,
+  completa, «¿qué harías?» y cálculo de margen o precio), cada uno con su explicación.
+- **Contenido escrito a mano** en `src/lib/learn/content/*.ts` (TS puro, sin Zod): tronco común «Lo básico» (5 unidades × 4: precio y margen, cobrar, contenido que vende,
+  clientes, organización y dinero personal) y un curso por familia del onboarding (Vender productos, Servicios y encargos, Crear contenido; 2 × 4 cada uno). 44 lecciones, 352 ejercicios.
+  Números de ejemplo marcados como tal; nada legal, fiscal, de Hacienda ni DAC7. El curso recomendado sale del tipo del negocio principal (`recommendedCourse`).
+  Ids de ejercicio = `<lección>-<n>`: no se reordenan (los guarda el repaso); se añade al final. Un test valida la estructura (ids, una respuesta correcta, 8–12 ejercicios, 7 tipos por curso…).
+- **Sin corazones** (la consigna lo permitía): en un negocio que empieza, bloquear por fallar va contra aprender y exigía relojes de recarga. En su lugar, lo fallado vuelve
+  al final de la lección hasta acertarlo (como Duolingo) y entra en el repaso espaciado (cajas 1, 3, 7, 14 y 30 días; «Repasar fallos»).
+- **XP**: 10 por lección nueva, +5 sin fallos, 5 por repetirla, 1 por acierto en el repaso. **Liga semanal solo contra tu semana anterior** (no hay datos de otras personas y no se inventan).
+- **Racha**: la de la Ruta. Los días con XP de Aprender (`learn_progress.days`) se suman en `loadStreak` (TS) en vez de tocar `ruta_activity_days`: menos SQL y sin chocar con otras ramas.
+- **Plan**: función `learn` (Básico, ya en el contrato). Gratis: la primera lección de cada curso; el resto con corona y `<Paywall feature="learn" />` (mínimo en
+  `src/components/billing/paywall.tsx`, con la API acordada). Prueba (`trialing`) y dueño: todo. El repaso es gratis (solo repasa lo que ya hiciste). Se comprueba en el servidor al guardar.
+- **Tabla `learn_progress`** (migración `20261217000400`): por persona y espacio, RLS por `user_id` como `ruta_progress` (excepción deliberada a la regla del espacio: es progreso personal).
+- **Tutorial con Buru** (`src/lib/tour/steps.ts`, puro con tests): 5–7 pasos según `onboarding.start` (vendo / creo / las dos / de cero) y el tipo (sin «Avisa de stock» si su tipo no lleva stock;
+  «encargo» en servicios). Globos anclados a `data-tour="…"` reales con el fondo oscurecido y un hueco; navega entre pantallas; si el elemento no existe (p. ej. aún no hay deudas)
+  señala el siguiente de la lista o sale centrado. Estado en `profiles.onboarding` (`tour_done`, `tour_step`, `tour_run`), sin migración. Diálogo modal con foco atrapado, Esc = saltar,
+  quieto con reduced-motion. «Ver el tutorial otra vez» en Ajustes › Apariencia y menú. El dueño nunca lo ve (`getTour` y las acciones lo comprueban).
+
+## 17/12 · Tablón de marcas (publicidad y UGC) y link in bio
+- **Excepción deliberada a «por espacio»**: el tablón une cuentas que no comparten espacio. `brand_profiles`, `brand_offers`, `creator_profiles` y
+  `brand_offer_applications` son por persona (`user_id`) con lectura cruzada mínima: una oferta abierta, sin caducar y de marca aprobada la ve cualquier sesión;
+  una solicitud solo su creadora y la dueña de la oferta. Cada parte escribe solo lo suyo (permisos por columna: nadie puede tocar `status` de su marca ni de su solicitud).
+  Lo que cruza de lado pasa por funciones `security definer` pequeñas: `marketplace_decide` (solo la dueña de la oferta, bloquea la oferta y respeta las plazas),
+  `marketplace_withdraw`, `marketplace_offer_counts` y `marketplace_moderate_brand` (solo service_role; el dueño de la app desde `/ofertas/moderar`). Tests en `tests/marketplace.test.ts`.
+- **Lo que ve la marca** es una foto (`profile` jsonb) tomada al solicitar: nombre, seguidores (de la cuenta conectada, marcados como tal, o declarados), zona, temas, tramo de edad
+  y enlaces a su página pública. Nunca el correo ni datos del espacio de la creadora. La app la vuelve a leer con `parseApplicantProfile` (nunca se confía en el jsonb).
+- **Requisitos** calculados con los datos propios (`checkRequirements`, puro): seguidores por red, país/ciudad, temas y edad mínima (≥ 16 siempre; sin edad indicada = no cumple).
+- **Plan**: ver el tablón es gratis; solicitar es `marketplace` (Pro) y se comprueba en el servidor (`applyToOffer`). Publicar ofertas es gratis en v1: `brand_offers.listing_fee_cents`
+  queda preparado y sin permiso para las usuarias. Aviso: como el plan aún no está en la BD, una cuenta gratis podría insertar una solicitud llamando a la API directamente; cuando
+  exista la tabla de suscripciones, añadir la comprobación a la política de inserción (o mover el alta a una función).
+- **Colaboraciones**: al aceptar se crea un `brand_deal` «aceptada» en el espacio de la creadora y «Trabaja conmigo» crea uno «propuesta» (`insertBrandDeal` en
+  `src/lib/marketplace/deals-bridge.ts`, con la clave de servicio; sin negocio para no sumar en las cifras hasta que ella lo elija). Su id queda en `deal_ref` (no se duplica).
+- **Avisos**: push a la creadora al aceptar o descartar (`market:<solicitud>:<estado>` en `notification_log`) y a la dueña de una página al recibir una propuesta.
+- **Link in bio**: `/@usuario` se reescribe en `proxy.ts` a `/u/usuario` (una carpeta `@x` en el App Router es un slot de rutas paralelas). `bio_pages` (una por persona, nombre
+  validado y reservado frente a las rutas de la app: lista idéntica en SQL `bio_slug_reserved` y TS `RESERVED_SLUGS`, con test que recorre `src/app`), `bio_links`,
+  `bio_clicks` (por enlace y día de Madrid, sin datos de quien pulsa) y `bio_inquiries`. Lectura pública solo por `bio_public(slug)` (solo publicadas, sin ids de persona).
+  La página está activa solo con `linkInBio` (Básico) de su dueña; si no, «Esta página no está activa». El editor funciona sin plan, con vista previa.
+- **Clics sin redirección abierta**: `/api/bio/clic` solo redirige a la dirección guardada de ese enlace (o al WhatsApp del producto). **«Trabaja conmigo»**: honeypot, mínimo 3 s
+  en la página, 5 por IP cada 10 min (memoria) y 5/h y 20/día por página en la BD (`bio_inquiry_submit`, solo service_role). Sin comisión.
+- **Media kit** (`mediaKit`, Pro): `/@usuario/kit`, imprimible a PDF desde el navegador; cifras de `social_daily`/`social_media` de las cuentas elegidas, o lo declarado.
+- **Navegación**: «Link in bio» y «Marcas» van en Crear (pestañas de `CreateTabs`) para las demás cuentas; al dueño solo le aparecen en «Más» (su barra no cambia).
+  Entrada «Soy una marca» en Ajustes › Funciones › «Marcas y colaboraciones». Landing pública `/marcas`.
+
 ## 17/12 · Facturación: Stripe en la web, pruebas de Max, afiliados y anuncios
 - **Stripe sin SDK** (fetch a la API REST, versión fijada `2024-06-20`; el webhook entiende también la forma de 2025). Menos dependencias y
   la firma del webhook se comprueba con `node:crypto` en tiempo constante. Pasos y variables en `docs/STRIPE.md`.
@@ -801,4 +846,8 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
   las cuentas con más de 30 días ya no tienen prueba y pasan a Gratis.
 - Los límites de CREAR-1 (colaboraciones activas, ideas y atribución) usan el sistema común (`limitDenied`/`can`) y devuelven `upgrade`, así la interfaz
   enseña el muro o «Ver planes».
+- El plan también se comprueba en la base de datos donde la app escribe directamente con la sesión (apuntarse a ofertas del tablón): la base de datos no
+  ve las variables de entorno, así que `billing_settings` guarda si se cobra y quién es el dueño (lo copian el despliegue y el servidor). Sin Stripe, sin límites
+  también ahí. La migración va con el prefijo `20261217001100` porque tiene que correr después de la del tablón (`…000300`).
+- `/afiliados`, `/anuncios` y `/r` se reservan como nombres de usuario de link in bio (misma lista en TS y SQL).
 

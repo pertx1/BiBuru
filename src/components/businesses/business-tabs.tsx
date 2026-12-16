@@ -37,7 +37,7 @@ export function BusinessTabs({ id, production }: { id: string; production?: bool
         const active = t.slug === "" ? pathname === href : pathname.startsWith(href);
         return (
           <Link
-            key={t.slug} href={href} aria-current={active ? "page" : undefined}
+            key={t.slug} href={href} aria-current={active ? "page" : undefined} data-tour={`biz:${t.slug || "resumen"}`}
             className={cn(
               "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted hover:text-foreground md:min-h-8",
               active && "bg-surface text-foreground shadow-[var(--card-shadow)] dark:bg-surface-2",

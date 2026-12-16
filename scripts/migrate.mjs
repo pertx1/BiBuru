@@ -78,6 +78,18 @@ try {
   } else {
     console.log("[migrate] Cron sin programar: falta CRON_SECRET o el dominio de producción.");
   }
+  // Facturación: la base de datos no ve las variables de entorno. Copia si se cobra (STRIPE_SECRET_KEY = `billingLive()`)
+  // y quién es el dueño, para las comprobaciones de plan en SQL (`billing_plan_of`). Sin lista de dueño, todos lo son: apagada.
+  try {
+    const list = (process.env.OWNER_EMAILS || process.env.ALLOWED_EMAILS || "").split(/[,;\s]+/).map((e) => e.trim().toLowerCase()).filter(Boolean);
+    const live = !!process.env.STRIPE_SECRET_KEY?.trim() && list.length > 0;
+    await client.query(
+      "update public.billing_settings set live = $1, owner_ids = coalesce((select array_agg(id) from public.owner_user_ids($2::text[]) id), '{}'), updated_at = now() where id",
+      [live, list]);
+    console.log(`[migrate] Facturación ${live ? "encendida" : "apagada"} en la base de datos.`);
+  } catch (e) {
+    console.warn(`[migrate] No se pudo copiar el estado de la facturación: ${e.message}`);
+  }
   await client.query("notify pgrst, 'reload schema'"); // que la API vea las tablas nuevas al instante
 } finally {
   await client.end();

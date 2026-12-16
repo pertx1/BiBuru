@@ -1,0 +1,46 @@
+/* Aprender (camino y lecciones). Solo transform/opacity; el estilo base es el estado final; reduced-motion lo deja quieto.
+ * Lo cargan solo los componentes de Aprender. Prefijo `ln-`. */
+
+/* Nodo del camino: botón redondo con «labio» abajo (sombra fija) que se hunde al pulsar. */
+.ln-node { position: relative; display: flex; align-items: center; justify-content: center; width: 4.5rem; height: 4.5rem; border-radius: 999px;
+  transition: transform 160ms var(--ob-spring); }
+.ln-node:active { transform: translateY(4px); }
+.ln-node.is-on { color: #fff; box-shadow: 0 6px 0 #0f36b8, 0 10px 24px rgb(25 81 252 / 0.35); }
+.ln-node.is-off { background: var(--fill-strong); color: var(--muted); box-shadow: 0 6px 0 var(--color-contour); }
+.ln-node.is-done { color: #fff; box-shadow: 0 6px 0 #0f36b8; }
+/* Anillo que late alrededor de la lección actual. */
+.ln-node.is-current::after { content: ""; position: absolute; inset: -9px; border-radius: 999px; border: 3px solid var(--accent); opacity: 0.5; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ln-pulse { 0% { transform: scale(0.92); opacity: 0.7; } 100% { transform: scale(1.18); opacity: 0; } }
+  .ln-node.is-current::after { animation: ln-pulse 1.8s var(--ob-soft) infinite; }
+  @keyframes ln-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -5px); } }
+  .ln-start { animation: ln-bob 1.6s var(--ob-sine) infinite; }
+}
+.ln-start { position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translate(-50%, 0); white-space: nowrap; }
+.ln-start::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--color-sheet); }
+
+/* Opciones de los ejercicios: tarjeta con labio, como las teclas de Duolingo. */
+.ln-opt { border: 2px solid var(--border); background: var(--surface); box-shadow: 0 4px 0 var(--color-contour); transition: transform 140ms var(--ob-spring); }
+.ln-opt:active:not(:disabled) { transform: translateY(3px); }
+.ln-opt[aria-pressed="true"], .ln-opt[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 4px 0 var(--accent); background: var(--color-accent-soft); }
+.dark .ln-opt[aria-pressed="true"], .dark .ln-opt[aria-checked="true"] { background: rgb(25 81 252 / 0.25); }
+.ln-opt.is-good { border-color: var(--good); box-shadow: 0 4px 0 var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
+.ln-opt.is-bad { border-color: var(--bad); box-shadow: 0 4px 0 var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.ln-opt:disabled { cursor: default; }
+
+/* Barra de progreso de la lección. */
+.ln-bar { transform-origin: 0 50%; transition: transform 420ms var(--ob-spring); }
+
+/* Panel de respuesta (sube desde abajo). */
+@keyframes ln-up { from { transform: translateY(100%); } }
+.ln-panel { animation: ln-up 280ms var(--ob-soft) both; }
+/* Acierto: el check salta y salen chispas. Fallo: la tarjeta tiembla. */
+@keyframes ln-pop { 0% { transform: scale(0.3); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.ln-pop { animation: ln-pop 420ms var(--ob-spring) both; }
+@keyframes ln-spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-34px) scale(0.4); } }
+.ln-spark { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 999px; background: var(--good); animation: ln-spark 600ms var(--ob-soft) both; }
+@keyframes ln-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+.ln-shake { animation: ln-shake 380ms var(--ob-soft) both; }
+/* Pantalla final: las cifras suben una detrás de otra. */
+@keyframes ln-rise { from { opacity: 0; transform: translateY(16px); } }
+.ln-rise { animation: ln-rise 480ms var(--ob-soft) both; animation-delay: calc(var(--i, 0) * 110ms); }

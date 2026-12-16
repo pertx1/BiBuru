@@ -6,6 +6,7 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 import { routeFor, ROUTE_BY_ID, type Facts } from "./catalog";
 import { missionDays, normalizeDone, normalizeSteps, routeById, routeView, syncAuto, type DoneMap, type RouteView, type StepsMap } from "./progress";
 import { computeStreak, type Streak } from "./streak";
+import { learnActiveDays, normalizeProgress } from "@/lib/learn/engine";
 
 /**
  * Ruta y racha: lecturas con cualquier cliente (sesión con RLS, o servicio en el cron). TODO filtra por espacio y persona.
@@ -25,11 +26,15 @@ export async function mainBusiness(c: RutaCtx): Promise<MainBusiness> {
   return data ? { id: data.id, name: data.name, kind: (data.kind as Kind | null) ?? null } : null;
 }
 
-/** Racha con los días de actividad (BD) + los días en que se hizo una misión. */
+/** Racha con los días de actividad (BD) + los días en que se hizo una misión + los días con lecciones de Aprender. */
 export async function loadStreak(c: RutaCtx, today: string, done: DoneMap): Promise<Streak> {
-  const { data, error } = await c.db.rpc("ruta_activity_days", { ws: c.workspaceId, p_user: c.userId, p_since: addDays(today, -STREAK_LOOKBACK), p_tz: c.timezone });
+  const [{ data, error }, learn] = await Promise.all([
+    c.db.rpc("ruta_activity_days", { ws: c.workspaceId, p_user: c.userId, p_since: addDays(today, -STREAK_LOOKBACK), p_tz: c.timezone }),
+    c.db.from("learn_progress").select("days").eq("user_id", c.userId).eq("workspace_id", c.workspaceId).maybeSingle(),
+  ]);
   if (error) console.error("[ruta] actividad:", error.message);
-  return computeStreak([...(data ?? []).map((r) => r.day), ...missionDays(done)], today);
+  if (learn.error) console.error("[ruta] aprender:", learn.error.message);
+  return computeStreak([...(data ?? []).map((r) => r.day), ...missionDays(done), ...learnActiveDays(normalizeProgress(learn.data).days)], today);
 }
 
 export type RutaData = {

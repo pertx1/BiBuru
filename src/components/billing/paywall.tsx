@@ -10,12 +10,14 @@ import { cn } from "@/lib/utils";
  * - `variant="inline"` (por defecto): tarjeta dentro de una pantalla o una hoja (Buru al lado, compacta).
  * - `variant="page"`: la pantalla entera (sección de pago sin plan).
  * - `size="page" | "inline"`: lo mismo que `variant` (API de las ramas CREAR-1 e IA).
+ * - `back`: botón secundario para volver (p. ej. «Volver al camino» en Aprender); sin él, la pantalla entera vuelve a Inicio.
  * - `variant="compact"` (o `compact`): una línea con candado dentro de una tarjeta o lista.
  * `reason` (o `text`): el mensaje amable que devolvió la acción («Has llegado a los 15 pedidos…»). Sin Zod ni datos: vale en servidor y cliente.
  * Con la facturación apagada (`billingLive()` falso) nadie llega a verlo: las comprobaciones del servidor dejan pasar.
  */
-export function Paywall({ feature, variant: variantProp, size, compact, reason, text: textProp, title, className }: {
+export function Paywall({ feature, variant: variantProp, size, compact, reason, text: textProp, title, className, back }: {
   feature: PaidFeature; variant?: "inline" | "page" | "compact"; size?: "page" | "inline"; compact?: boolean; reason?: string; text?: string; title?: string; className?: string;
+  back?: { label: string; href: string };
 }) {
   const variant = variantProp ?? size ?? "inline";
   const plan = planNeededFor(feature);
@@ -38,7 +40,7 @@ export function Paywall({ feature, variant: variantProp, size, compact, reason, 
         title={title ?? FEATURE_LABELS[feature]} highlight={`con ${plan.name}`}
         text={<>{text} <span className="mt-2 block font-semibold text-foreground">{price}</span></>}
         primary={{ label: "Ver planes", href, icon: <Sparkles className="size-4" aria-hidden /> }}
-        secondary={{ label: "Volver a Inicio", href: "/" }}
+        secondary={back ?? { label: "Volver a Inicio", href: "/" }}
       />
     );
   }
@@ -50,6 +52,7 @@ export function Paywall({ feature, variant: variantProp, size, compact, reason, 
         <Link href={href} className="key-primary press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold">
           <Sparkles className="size-4" aria-hidden />Ver planes
         </Link>
+        {back && <Link href={back.href} className="press inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-surface px-4 text-[15px] font-semibold">{back.label}</Link>}
       </div>
     </div>
   );

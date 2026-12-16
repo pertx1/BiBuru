@@ -23,6 +23,7 @@ export const ROUTES = [
   ["tiendas", "/tiendas"], ["centros", "/centros"], ["calculadoras", "/calculadoras"], ["calc-beneficio", "/calculadoras/beneficio?p=30&c=10&e=4&canal=etsy&meta=500"],
   ["calc-precio", "/calculadoras/precio?c=8&canal=wallapop"], ["calc-colaboracion", "/calculadoras/precio-colaboracion?seg=12000&inter=4&derechos=ads30"],
   ["importar", `/negocios/${BIZ}/pedidos/importar`], ["embudo", "/embudo"],
+  ["marcas", "/marcas"], ["ofertas", "/ofertas"], ["bio", "/bio"],
 ];
 const WIDTHS = (process.env.WIDTHS ?? "375,390,430").split(",").map(Number);
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";

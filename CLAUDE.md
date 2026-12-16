@@ -479,6 +479,25 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - «Pegar conversación» (`aiPasteOrder`, `feature='paste_order'`, `src/lib/orders/paste.ts` + `ai/paste-order.ts`) rellena Nuevo pedido sin guardar. «Escribir con IA» en publicaciones (`aiScripts`, `feature='script'`). Muro mínimo `components/billing/paywall.tsx`.
 - e2e: `scripts/e2e/ia.mjs` (`MODE=owner|free`).
 
+## Aprender y tutorial con Buru (17/12)
+- `/aprender` (flag `learn = !owner`, como Ruta): contenido en `src/lib/learn/content/*.ts` (puro; constructores en `build.ts`; ids de ejercicio `<lección>-<n>`, no reordenar), lógica en `engine.ts`
+  (camino, XP, repaso espaciado de Leitner, liga contra tu semana anterior), servidor en `service.ts`, acciones en `aprender/actions.ts`. Sin corazones: lo fallado vuelve al final y al repaso.
+- `learn_progress` (RLS por `user_id`): `lessons`, `xp`, `days` (día → XP; cuentan para la racha en `loadStreak`), `review`. Plan: función `learn`; gratis = primera lección de cada curso; muro `<Paywall feature="learn" />`.
+- Solo la lección abierta viaja al navegador (`LessonPlayer` por props); no importes `content/index.ts` en componentes de cliente. CSS en `components/learn/learn.css` (`ln-*`).
+- Tutorial: pasos puros en `src/lib/tour/steps.ts`, estado en `profiles.onboarding.tour_*`, `getTour()` en el layout (nunca al dueño), `Tour` cliente con `data-tour="…"` en los elementos
+  (`nav:<href>`, `biz:<pestaña>`, `create:<href>`, `new-order`, `debts`, `stock-reorder`, `calendar`, `new-note`, `new-post`, `ruta-next`, `ruta-streak`, `learn-first`, `learn-path`). Añadir un paso = su `data-tour` + su entrada en `tourSteps`.
+
+## Tablón de marcas y link in bio
+- **Excepción a «por espacio»** (cruza cuentas): `brand_profiles` (pending/approved/rejected, la modera el dueño en `/ofertas/moderar`), `brand_offers`, `creator_profiles`,
+  `brand_offer_applications`. RLS por `user_id`; una oferta abierta de marca aprobada la lee cualquier sesión; una solicitud, solo su creadora y la dueña de la oferta.
+  Cambios de estado solo con funciones `security definer`: `marketplace_decide`, `marketplace_withdraw`, `marketplace_offer_counts`, `marketplace_moderate_brand` (service_role).
+- Lógica pura en `src/lib/marketplace/` (`catalog`, `requirements` = «Cumples»/«Te falta…», `format`); servidor `service.ts`, acciones en `ofertas/actions.ts`. Solicitar = `marketplace` (Pro),
+  publicar gratis (`listing_fee_cents` preparado). Al aceptar (y con «Trabaja conmigo»), `createDealFrom` (`deals-bridge.ts`) crea la fila en `brand_deals` del espacio de la creadora («aceptada» / «propuesta», sin negocio) y guarda `deal_ref`.
+- Link in bio: `/@slug` → `/u/slug` (reescritura en `proxy.ts`; `@` es un slot paralelo). Tablas `bio_pages`, `bio_links`, `bio_clicks`, `bio_inquiries`; lectura pública solo
+  con `bio_public(slug)`. Nombres reservados en `RESERVED_SLUGS` = `bio_slug_reserved` (test: una carpeta nueva en `src/app` obliga a reservarla). Activa con `linkInBio`
+  (`planForUserId`, provisional: dueño = max); kit con `mediaKit`. `/api/bio/clic` (sin redirección abierta) y `/api/bio/contacto` (honeypot + límites) son públicos. Editor en `/bio`.
+- Muro de pago común: `<Paywall feature="…" />` (`src/components/billing/paywall.tsx`, a `/planes`). e2e: `market-seed.sql` + `market.mjs`.
+
 ## Facturación (Stripe, planes, afiliados y anuncios)
 - Contrato en `src/lib/billing/plans.ts` (precios y límites: nunca escribirlos a mano). `getEntitlements()` real: dueño = Max; suscripción viva; prueba
   (`billing_sync`, security definer: empieza de cero hasta el primer cobro o 30 días; mes de afiliado) = Max; si no, Gratis. `getBilling()` da el detalle.
@@ -492,5 +511,8 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   (`source: "unbilled"`, como Max): sin límites, muros, pruebas, celebración ni anuncios (tampoco los propios). Al poner la clave, todo se activa solo.
 - Límites de CREAR-1 con el sistema común: colaboraciones activas = `limitDenied("activeCollabs")` (cuenta `brand_deals` activas), ideas y plantillas devuelven
   `upgrade: "ideas"`; `attribution` con `getEntitlements().can`. El primer logro también cuenta una colaboración cobrada (migración `20261217000103`).
+- Plan sin sesión (conector de IA, link in bio): `planForUserId` (`src/lib/billing/plan-by-user.ts`, clave de servicio; sin Stripe = «max»).
+  En SQL: `billing_plan_of(uid)` / `billing_my_plan_at_least(min)` leen `billing_settings` (live + ids del dueño), que copian `scripts/migrate.mjs` en cada
+  despliegue y `syncBillingSettings()`; la política de `brand_offer_applications` exige Pro (migración `20261217001100`). Comprobación nueva de plan en SQL = esta función.
 - `ordersPerMonth` no cuenta los pedidos importados (`external_id` que empieza por `imp:`). `/precios` es ISR (5 min, cliente anónimo sin cookies para las plazas).
 - `<AdSlot placement="home|orders|redes">` solo con `showAds`; AdSense opcional (`NEXT_PUBLIC_ADSENSE_CLIENT`, CSP solo entonces). Pasos de Stripe en `docs/STRIPE.md`.
