@@ -40,13 +40,16 @@ const shots = [
 ];
 const only = process.env.ONLY?.split(",");
 const OUT = process.env.OUT ?? "/tmp/conoce";
+// COLOR=dark captura en Noche (por defecto, claro). La app sigue al sistema; además se fija el tema de next-themes.
+const COLOR = process.env.COLOR === "dark" ? "dark" : "light";
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
 for (const [name, path, kind, anchor, height] of shots) {
   if (only && !only.includes(name)) continue;
   const vp = kind === "desktop" ? DESKTOP : MOBILE;
-  const ctx = await browser.newContext({ viewport: vp, locale: "es-ES", timezoneId: "Europe/Madrid", colorScheme: "light", deviceScaleFactor: 2, reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: vp, locale: "es-ES", timezoneId: "Europe/Madrid", colorScheme: COLOR, deviceScaleFactor: 2, reducedMotion: "reduce" });
   await ctx.addCookies([{ name: "sb-localhost-auth-token", value: cookie, domain: "localhost", path: "/" }]);
+  if (COLOR === "dark") await ctx.addInitScript(() => { try { localStorage.setItem("theme", "dark"); } catch {} });
   const page = await ctx.newPage();
   await page.goto("http://localhost:3100" + path, { waitUntil: "networkidle" });
   await page.waitForTimeout(1200);
