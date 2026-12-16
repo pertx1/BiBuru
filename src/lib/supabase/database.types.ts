@@ -87,6 +87,157 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"bio_clicks": {
+                  Row: {
+                    "clicks": number,"day": string,"link_id": string,"user_id": string
+                  }
+                  Insert: {
+                    "clicks"?: number,"day": string,"link_id": string,"user_id": string
+                  }
+                  Update: {
+                    "clicks"?: number,"day"?: string,"link_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bio_clicks_link_id_fkey"
+      columns: ["link_id"]
+isOneToOne: false
+      referencedRelation: "bio_links"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bio_inquiries": {
+                  Row: {
+                    "budget": string | null,"company": string | null,"created_at": string,"deal_ref": string | null,"email": string,"id": string,"message": string,"name": string,"page_id": string,"status": string,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "budget"?: string | null,"company"?: string | null,"created_at"?: string,"deal_ref"?: string | null,"email": string,"id"?: string,"message": string,"name": string,"page_id": string,"status"?: string,"updated_at"?: string,"user_id": string,"workspace_id": string
+                  }
+                  Update: {
+                    "budget"?: string | null,"company"?: string | null,"created_at"?: string,"deal_ref"?: string | null,"email"?: string,"id"?: string,"message"?: string,"name"?: string,"page_id"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bio_inquiries_page_id_workspace_id_fkey"
+      columns: ["page_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "bio_pages"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "bio_inquiries_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bio_links": {
+                  Row: {
+                    "created_at": string,"enabled": boolean,"id": string,"image_url": string | null,"kind": string,"label": string,"page_id": string,"position": number,"price_cents": number | null,"updated_at": string,"url": string | null,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"enabled"?: boolean,"id"?: string,"image_url"?: string | null,"kind": string,"label": string,"page_id": string,"position"?: number,"price_cents"?: number | null,"updated_at"?: string,"url"?: string | null,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"enabled"?: boolean,"id"?: string,"image_url"?: string | null,"kind"?: string,"label"?: string,"page_id"?: string,"position"?: number,"price_cents"?: number | null,"updated_at"?: string,"url"?: string | null,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bio_links_page_id_workspace_id_fkey"
+      columns: ["page_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "bio_pages"
+      referencedColumns: ["id","workspace_id"]
+    },{
+      foreignKeyName: "bio_links_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bio_pages": {
+                  Row: {
+                    "avatar_url": string | null,"bio": string | null,"created_at": string,"display_name": string,"id": string,"kit_account_ids": (string)[] | null,"published": boolean,"show_contact": boolean,"show_media_kit": boolean,"slug": string,"theme": string,"updated_at": string,"user_id": string,"whatsapp": string | null,"workspace_id": string
+                  }
+                  Insert: {
+                    "avatar_url"?: string | null,"bio"?: string | null,"created_at"?: string,"display_name": string,"id"?: string,"kit_account_ids"?: (string)[] | null,"published"?: boolean,"show_contact"?: boolean,"show_media_kit"?: boolean,"slug": string,"theme"?: string,"updated_at"?: string,"user_id"?: string,"whatsapp"?: string | null,"workspace_id": string
+                  }
+                  Update: {
+                    "avatar_url"?: string | null,"bio"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"kit_account_ids"?: (string)[] | null,"published"?: boolean,"show_contact"?: boolean,"show_media_kit"?: boolean,"slug"?: string,"theme"?: string,"updated_at"?: string,"user_id"?: string,"whatsapp"?: string | null,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bio_pages_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_offer_applications": {
+                  Row: {
+                    "created_at": string,"deal_ref": string | null,"decided_at": string | null,"id": string,"message": string,"offer_id": string,"profile": NonNullable<Json>,"status": string,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"deal_ref"?: string | null,"decided_at"?: string | null,"id"?: string,"message": string,"offer_id": string,"profile"?: NonNullable<Json>,"status"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"deal_ref"?: string | null,"decided_at"?: string | null,"id"?: string,"message"?: string,"offer_id"?: string,"profile"?: NonNullable<Json>,"status"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_offer_applications_offer_id_fkey"
+      columns: ["offer_id"]
+isOneToOne: false
+      referencedRelation: "brand_offers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_offer_applications_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_offers": {
+                  Row: {
+                    "brand_id": string,"city": string | null,"country": string | null,"created_at": string,"deadline": string | null,"description": string,"id": string,"kind": string,"listing_fee_cents": number | null,"min_age": number,"min_followers": NonNullable<Json>,"networks": (string)[],"niches": (string)[],"pay_cents": number | null,"pay_type": string,"product_note": string | null,"slots": number,"status": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "brand_id": string,"city"?: string | null,"country"?: string | null,"created_at"?: string,"deadline"?: string | null,"description": string,"id"?: string,"kind": string,"listing_fee_cents"?: number | null,"min_age"?: number,"min_followers"?: NonNullable<Json>,"networks": (string)[],"niches"?: (string)[],"pay_cents"?: number | null,"pay_type": string,"product_note"?: string | null,"slots"?: number,"status"?: string,"title": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "brand_id"?: string,"city"?: string | null,"country"?: string | null,"created_at"?: string,"deadline"?: string | null,"description"?: string,"id"?: string,"kind"?: string,"listing_fee_cents"?: number | null,"min_age"?: number,"min_followers"?: NonNullable<Json>,"networks"?: (string)[],"niches"?: (string)[],"pay_cents"?: number | null,"pay_type"?: string,"product_note"?: string | null,"slots"?: number,"status"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_offers_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "brand_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_profiles": {
+                  Row: {
+                    "about": string | null,"city": string | null,"contact_email": string | null,"country": string | null,"created_at": string,"id": string,"instagram": string | null,"name": string,"review_note": string | null,"reviewed_at": string | null,"status": string,"updated_at": string,"user_id": string,"website": string | null,"workspace_id": string
+                  }
+                  Insert: {
+                    "about"?: string | null,"city"?: string | null,"contact_email"?: string | null,"country"?: string | null,"created_at"?: string,"id"?: string,"instagram"?: string | null,"name": string,"review_note"?: string | null,"reviewed_at"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string,"website"?: string | null,"workspace_id": string
+                  }
+                  Update: {
+                    "about"?: string | null,"city"?: string | null,"contact_email"?: string | null,"country"?: string | null,"created_at"?: string,"id"?: string,"instagram"?: string | null,"name"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string,"website"?: string | null,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_profiles_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"businesses": {
                   Row: {
                     "apparel_mode": string | null,"archived": boolean,"brand": Json | null,"color": string,"created_at": string,"description": string | null,"goal_hint": string | null,"icon": string,"id": string,"is_general": boolean,"kind": string | null,"modules": (string)[],"name": string,"onboarded_at": string | null,"payment_note": string | null,"production_enabled": boolean,"sort_order": number,"updated_at": string,"user_id": string,"workspace_id": string
@@ -144,6 +295,25 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "chat_messages_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"creator_profiles": {
+                  Row: {
+                    "about": string | null,"city": string | null,"country": string | null,"created_at": string,"declared": NonNullable<Json>,"id": string,"niches": (string)[],"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "about"?: string | null,"city"?: string | null,"country"?: string | null,"created_at"?: string,"declared"?: NonNullable<Json>,"id"?: string,"niches"?: (string)[],"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "about"?: string | null,"city"?: string | null,"country"?: string | null,"created_at"?: string,"declared"?: NonNullable<Json>,"id"?: string,"niches"?: (string)[],"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "creator_profiles_workspace_id_fkey"
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"
@@ -1760,6 +1930,18 @@ isOneToOne: false
 "apply_workspace_policies":
 { Args: { "tbl": string }; Returns: undefined
                            },
+"bio_click":
+{ Args: { "p_link": string }; Returns: boolean
+                           },
+"bio_inquiry_submit":
+{ Args: { "p_budget": string,"p_company": string,"p_email": string,"p_message": string,"p_name": string,"p_slug": string }; Returns: string
+                           },
+"bio_public":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"bio_slug_reserved":
+{ Args: { "p_slug": string }; Returns: boolean
+                           },
 "business_expenses":
 { Args: { "biz": string,"ws": string }; Returns: {
               "amount_cents": number,
@@ -1815,6 +1997,20 @@ isOneToOne: false
                            },
 "is_workspace_member":
 { Args: { "ws": string }; Returns: boolean
+                           },
+"marketplace_decide":
+{ Args: { "p_accept": boolean,"p_app": string }; Returns: string
+                           },
+"marketplace_moderate_brand":
+{ Args: { "p_approve": boolean,"p_brand": string,"p_note"?: string }; Returns: string
+                           },
+"marketplace_offer_counts":
+{ Args: { "p_offers": (string)[] }; Returns: {
+              "accepted": number,"applied": number,"offer_id": string
+            }[]
+                           },
+"marketplace_withdraw":
+{ Args: { "p_app": string }; Returns: boolean
                            },
 "materialize_recurring_expenses":
 { Args: { "up_to"?: string,"ws": string }; Returns: number

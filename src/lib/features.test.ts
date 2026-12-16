@@ -54,7 +54,7 @@ describe("cuentas que no son del dueño", () => {
     expect(keys).not.toContain("favoritos");
     expect(keys).not.toContain("proyectos");
     expect(s.find((x) => x.key === "negocios")).toMatchObject({ label: "Vender", href: "/negocios", icon: "store" });
-    expect(s.find((x) => x.key === "crear")).toMatchObject({ label: "Crear", href: "/redes", match: ["/redes", "/calendario"] });
+    expect(s.find((x) => x.key === "crear")).toMatchObject({ label: "Crear", href: "/redes", match: ["/redes", "/calendario", "/bio", "/ofertas"] });
   });
   it("barra simple de 5 + «Más», sin pisar lo elegido (solo se quita lo que no tiene)", () => {
     expect(SIMPLE_TABS).toEqual(["inicio", "negocios", "crear", "tareas", "ruta"]);

@@ -457,3 +457,14 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Conversión: CTA «Crear cuenta gratis» + `MICROLINE` («Gratis mientras está en pruebas · sin tarjeta · en 1 minuto»), FAQ común `FAQ_BASE` (precio, datos, sin negocio,
   instalar, menores: las condiciones NO fijan edad, no prometer nada más), enlaces cruzados (`PieceCards withTest`) y cierre en tarjeta con Buru.
   `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cuatro.
+
+## Tablón de marcas y link in bio
+- **Excepción a «por espacio»** (cruza cuentas): `brand_profiles` (pending/approved/rejected, la modera el dueño en `/ofertas/moderar`), `brand_offers`, `creator_profiles`,
+  `brand_offer_applications`. RLS por `user_id`; una oferta abierta de marca aprobada la lee cualquier sesión; una solicitud, solo su creadora y la dueña de la oferta.
+  Cambios de estado solo con funciones `security definer`: `marketplace_decide`, `marketplace_withdraw`, `marketplace_offer_counts`, `marketplace_moderate_brand` (service_role).
+- Lógica pura en `src/lib/marketplace/` (`catalog`, `requirements` = «Cumples»/«Te falta…», `format`); servidor `service.ts`, acciones en `ofertas/actions.ts`. Solicitar = `marketplace` (Pro),
+  publicar gratis (`listing_fee_cents` preparado). Al aceptar, `createDealFrom` (`deals-bridge.ts`): no hace nada hasta que Colaboraciones llame a `registerDealCreator`.
+- Link in bio: `/@slug` → `/u/slug` (reescritura en `proxy.ts`; `@` es un slot paralelo). Tablas `bio_pages`, `bio_links`, `bio_clicks`, `bio_inquiries`; lectura pública solo
+  con `bio_public(slug)`. Nombres reservados en `RESERVED_SLUGS` = `bio_slug_reserved` (test: una carpeta nueva en `src/app` obliga a reservarla). Activa con `linkInBio`
+  (`planForUserId`, provisional: dueño = max); kit con `mediaKit`. `/api/bio/clic` (sin redirección abierta) y `/api/bio/contacto` (honeypot + límites) son públicos. Editor en `/bio`.
+- Muro de pago común: `<Paywall feature="…" />` (`src/components/billing/paywall.tsx`, a `/planes`). e2e: `market-seed.sql` + `market.mjs`.

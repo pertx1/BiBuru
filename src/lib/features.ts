@@ -47,7 +47,7 @@ const SECTION_NEEDS: Partial<Record<SectionKey, FeatureFlag>> = { noticias: "new
 const SIMPLE_LABELS: Partial<Record<SectionKey, { label: string; long: string; icon?: "store" }>> = {
   negocios: { label: "Vender", long: "Vender (pedidos, stock, gastos y cobros)", icon: "store" },
 };
-const MATCH: Partial<Record<SectionKey, string[]>> = { crear: ["/redes", "/calendario"] };
+const MATCH: Partial<Record<SectionKey, string[]>> = { crear: ["/redes", "/calendario", "/bio", "/ofertas"] };
 
 /** Secciones que esta cuenta puede usar (con sus nombres). El dueño: las de siempre, con los mismos nombres. */
 export function sectionsFor(f: Features): SectionView[] {
@@ -81,7 +81,7 @@ export function isActiveHref(pathname: string, href: string) {
 }
 export const isSectionActive = (pathname: string, s: Pick<SectionView, "match">) => s.match.some((h) => isActiveHref(pathname, h));
 
-/** «Más»: lo que no está en la barra ni dentro de una pestaña de la barra (Crear ya lleva Redes y Calendario). Ajustes siempre. */
+/** «Más»: lo que no está en la barra ni dentro de una pestaña de la barra (Crear ya lleva Redes, Calendario, Link in bio y Marcas). Ajustes siempre. */
 export function moreFor(tabs: SectionKey[], f: Features): SectionView[] {
   const all = sectionsFor(f);
   const covered = new Set(all.filter((s) => tabs.includes(s.key)).flatMap((s) => s.match));

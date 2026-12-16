@@ -19,7 +19,7 @@ export const ROUTES = [
   ["correo", "/correo"], ["redes", "/redes"], ["redes-publicaciones", "/redes?vista=publicaciones"],
   ["produccion", `/negocios/${BIZ}/produccion`], ["bolsa", `/negocios/${BIZ}/produccion/bolsa`], ["reglas", `/negocios/${BIZ}/produccion/reglas`], ["facturas", `/negocios/${BIZ}/produccion/facturas`],
   // Landings públicas (se ven igual con sesión).
-  ["conoce", "/conoce"], ["empieza", "/empieza"], ["vende", "/vende"], ["crea", "/crea"], ["test", "/test"], ["test-resultado", "/test?r=resale"],
+  ["conoce", "/conoce"], ["empieza", "/empieza"], ["vende", "/vende"], ["crea", "/crea"], ["test", "/test"], ["test-resultado", "/test?r=resale"], ["marcas", "/marcas"], ["ofertas", "/ofertas"], ["bio", "/bio"],
 ];
 const WIDTHS = (process.env.WIDTHS ?? "375,390,430").split(",").map(Number);
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";

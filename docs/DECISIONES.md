@@ -713,3 +713,28 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
   que no tapa nada (el pie deja hueco), bloques por beneficio con su prueba, FAQ de objeciones y cierre grande. Menores: los términos no ponen edad mínima, así que solo se
   dice eso y se recomienda hablarlo en casa (las plataformas tienen sus propias normas). Sin cifras, testimonios ni urgencia inventados; las demos dicen «Datos de ejemplo».
 - **Imágenes para compartir**: `opengraph-image.jpg` por ruta (titular + capturas), generadas con `scripts/demo/og-images.mjs` sin levantar la app.
+
+## 17/12 · Tablón de marcas (publicidad y UGC) y link in bio
+- **Excepción deliberada a «por espacio»**: el tablón une cuentas que no comparten espacio. `brand_profiles`, `brand_offers`, `creator_profiles` y
+  `brand_offer_applications` son por persona (`user_id`) con lectura cruzada mínima: una oferta abierta, sin caducar y de marca aprobada la ve cualquier sesión;
+  una solicitud solo su creadora y la dueña de la oferta. Cada parte escribe solo lo suyo (permisos por columna: nadie puede tocar `status` de su marca ni de su solicitud).
+  Lo que cruza de lado pasa por funciones `security definer` pequeñas: `marketplace_decide` (solo la dueña de la oferta, bloquea la oferta y respeta las plazas),
+  `marketplace_withdraw`, `marketplace_offer_counts` y `marketplace_moderate_brand` (solo service_role; el dueño de la app desde `/ofertas/moderar`). Tests en `tests/marketplace.test.ts`.
+- **Lo que ve la marca** es una foto (`profile` jsonb) tomada al solicitar: nombre, seguidores (de la cuenta conectada, marcados como tal, o declarados), zona, temas, tramo de edad
+  y enlaces a su página pública. Nunca el correo ni datos del espacio de la creadora. La app la vuelve a leer con `parseApplicantProfile` (nunca se confía en el jsonb).
+- **Requisitos** calculados con los datos propios (`checkRequirements`, puro): seguidores por red, país/ciudad, temas y edad mínima (≥ 16 siempre; sin edad indicada = no cumple).
+- **Plan**: ver el tablón es gratis; solicitar es `marketplace` (Pro) y se comprueba en el servidor (`applyToOffer`). Publicar ofertas es gratis en v1: `brand_offers.listing_fee_cents`
+  queda preparado y sin permiso para las usuarias. Aviso: como el plan aún no está en la BD, una cuenta gratis podría insertar una solicitud llamando a la API directamente; cuando
+  exista la tabla de suscripciones, añadir la comprobación a la política de inserción (o mover el alta a una función).
+- **Colaboraciones**: al aceptar, si la rama de Colaboraciones ha registrado `registerDealCreator` (`src/lib/marketplace/deals-bridge.ts`) se crea el `brand_deal` en el espacio
+  de la creadora y se guarda su id en `deal_ref`. Sin registrar, no pasa nada (la solicitud queda aceptada). Igual con «Trabaja conmigo».
+- **Avisos**: push a la creadora al aceptar o descartar (`market:<solicitud>:<estado>` en `notification_log`) y a la dueña de una página al recibir una propuesta.
+- **Link in bio**: `/@usuario` se reescribe en `proxy.ts` a `/u/usuario` (una carpeta `@x` en el App Router es un slot de rutas paralelas). `bio_pages` (una por persona, nombre
+  validado y reservado frente a las rutas de la app: lista idéntica en SQL `bio_slug_reserved` y TS `RESERVED_SLUGS`, con test que recorre `src/app`), `bio_links`,
+  `bio_clicks` (por enlace y día de Madrid, sin datos de quien pulsa) y `bio_inquiries`. Lectura pública solo por `bio_public(slug)` (solo publicadas, sin ids de persona).
+  La página está activa solo con `linkInBio` (Básico) de su dueña; si no, «Esta página no está activa». El editor funciona sin plan, con vista previa.
+- **Clics sin redirección abierta**: `/api/bio/clic` solo redirige a la dirección guardada de ese enlace (o al WhatsApp del producto). **«Trabaja conmigo»**: honeypot, mínimo 3 s
+  en la página, 5 por IP cada 10 min (memoria) y 5/h y 20/día por página en la BD (`bio_inquiry_submit`, solo service_role). Sin comisión.
+- **Media kit** (`mediaKit`, Pro): `/@usuario/kit`, imprimible a PDF desde el navegador; cifras de `social_daily`/`social_media` de las cuentas elegidas, o lo declarado.
+- **Navegación**: «Link in bio» y «Marcas» van en Crear (pestañas de `CreateTabs`) para las demás cuentas; al dueño solo le aparecen en «Más» (su barra no cambia).
+  Entrada «Soy una marca» en Ajustes › Funciones › «Marcas y colaboraciones». Landing pública `/marcas`.

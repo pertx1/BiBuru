@@ -880,3 +880,13 @@ html:not(.dark) .capture-sheet { background: var(--glass-sheen), rgb(220 234 255
  * cogía el tinte de los selectores de color y se veía más azul que el Input de al lado. */
 .field-control { background-color: rgb(255 255 255 / 0.62); box-shadow: inset 0 1px 3px rgb(10 26 74 / 0.08); }
 .dark .field-control { background-color: rgb(255 255 255 / 0.06); box-shadow: none; }
+
+/* Link in bio (/@usuario): textos sobre el fondo y tema «Cielo» (azul BiBuru; blanco ≥ 4,5:1 sobre todo el degradado). */
+.bio-sub { color: var(--muted); }
+.bio-cielo { background: linear-gradient(180deg, #1f57fc 0%, #1546e0 45%, #0f2fa8 100%); }
+.bio-cielo .bio-name, .bio-cielo .bio-sub, .bio-cielo .bio-sub a { color: #ffffff; }
+.bio-cielo .bio-sub { opacity: 0.92; }
+@media print {
+  .bio-noprint { display: none !important; }
+  .bio-kit-print { background: #fff !important; color: #0a1a4a !important; }
+}
