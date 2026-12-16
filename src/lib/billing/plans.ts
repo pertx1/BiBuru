@@ -22,9 +22,9 @@ export type PlanInfo = {
 
 export const PLANS: Record<PlanId, PlanInfo> = {
   free: { id: "free", name: "Gratis", tagline: "Para engancharte", monthCents: 0, yearCents: 0 },
-  basico: { id: "basico", name: "Básico", tagline: "Vendes o creas en serio", monthCents: 799, yearCents: 7900 },
-  pro: { id: "pro", name: "Pro", tagline: "Más negocios", monthCents: 3299, yearCents: 32900, decoy: true },
-  max: { id: "max", name: "Max", tagline: "Todo, con IA y sin límites", monthCents: 3999, yearCents: 39900, highlight: true },
+  basico: { id: "basico", name: "Básico", tagline: "Vendes o creas en serio", monthCents: 699, yearCents: 5900 },
+  pro: { id: "pro", name: "Pro", tagline: "Más negocios", monthCents: 1499, yearCents: 12900, decoy: true },
+  max: { id: "max", name: "Max", tagline: "Todo, con IA y sin límites", monthCents: 1799, yearCents: 14900, highlight: true },
 };
 
 /** Oferta Fundador: −40 % el primer año en cualquier plan de pago, 100 plazas. */
