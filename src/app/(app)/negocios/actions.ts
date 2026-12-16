@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isOwner } from "@/lib/owner-server";
 import { getContext } from "@/lib/context";
+import { limitDenied } from "@/lib/billing/limits-server";
 import { loadStockLinkContext, syncStockTasks } from "@/lib/stock/service";
 import { resolveLineStock } from "@/lib/stock/link";
 import { splitError, type Split } from "@/lib/expenses/split";
@@ -47,6 +48,9 @@ export async function saveBusiness(_prev: ActionResult | null, fd: FormData): Pr
     refresh();
     return { ok: true, id };
   }
+  // Límite de negocios del plan (Gratis y Básico: 1). Los que ya hay no se tocan.
+  const denied = await limitDenied("businesses");
+  if (denied) return denied;
   const { data, error } = await supabase
     .from("businesses").insert({ ...v, ...extra, description, workspace_id: workspaceId, user_id: userId }).select("id").single();
   if (error) return dbError("business.insert", error);
@@ -98,10 +102,15 @@ export async function saveOrder(input: OrderPayload): Promise<ActionResult> {
       const { error: delErr } = await supabase.from("order_items").delete().eq("order_id", id).eq("workspace_id", workspaceId);
       if (delErr) return dbError("order.items.delete", delErr);
     } else {
+      const denied = await limitDenied("ordersPerMonth");
+      if (denied) return denied;
       const { error } = await supabase.from("orders").insert({ ...row, id, workspace_id: workspaceId, user_id: userId });
       if (error) return dbError("order.restore", error);
     }
   } else {
+    // Pedidos al mes del plan (Gratis: 15). Lo apuntado nunca se pierde: solo no se crean más este mes.
+    const denied = await limitDenied("ordersPerMonth");
+    if (denied) return denied;
     const { data, error } = await supabase
       .from("orders").insert({ ...row, workspace_id: workspaceId, user_id: userId }).select("id").single();
     if (error) return dbError("order.insert", error);

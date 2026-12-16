@@ -1,0 +1,112 @@
+import "server-only";
+import type { AdminClient } from "@/lib/supabase/admin";
+import { afterRefund, commissionFor, commissionWindowOpen } from "./commission";
+import { AFFILIATE_COMMISSION_MONTHS } from "./plans";
+import { chargeRefundFacts, invoiceFacts, subscriptionRowFrom } from "./stripe-core";
+
+/**
+ * Eventos de Stripe → base de datos (con la clave de servicio). Lo llama `/api/stripe/webhook` tras comprobar la firma
+ * y reclamar el id del evento (idempotencia). Cada función es segura si llega dos veces o fuera de orden:
+ * upsert por id de Stripe y comisiones únicas por factura.
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type StripeEvent = { id: string; type: string; data: { object: any } };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const idOf = (v: unknown): string | null => (typeof v === "string" ? v : v && typeof v === "object" && typeof (v as any).id === "string" ? (v as any).id : null);
+
+async function userForCustomer(admin: AdminClient, customer: string | null): Promise<string | null> {
+  if (!customer) return null;
+  const { data } = await admin.from("billing_state").select("user_id").eq("stripe_customer_id", customer).maybeSingle();
+  if (data) return data.user_id;
+  const { data: sub } = await admin.from("subscriptions").select("user_id").eq("stripe_customer_id", customer).limit(1).maybeSingle();
+  return sub?.user_id ?? null;
+}
+
+async function rememberCustomer(admin: AdminClient, userId: string, customer: string) {
+  const { error } = await admin.from("billing_state").upsert({ user_id: userId, stripe_customer_id: customer }, { onConflict: "user_id" });
+  if (error) throw new Error(`billing_state: ${error.message}`);
+}
+
+async function upsertSubscription(admin: AdminClient, sub: any) {
+  const fallback = await userForCustomer(admin, idOf(sub?.customer));
+  const row = subscriptionRowFrom(sub, process.env, fallback);
+  if (!row) { console.warn("[stripe] suscripción sin usuario o sin plan conocido:", idOf(sub)); return; }
+  const { error } = await admin.from("subscriptions").upsert(row, { onConflict: "stripe_subscription_id" });
+  if (error) throw new Error(`subscriptions: ${error.message}`);
+  await rememberCustomer(admin, row.user_id, row.stripe_customer_id);
+  if (row.founder && ["active", "trialing", "past_due"].includes(row.status)) {
+    await admin.rpc("confirm_founder_seat", { p_user: row.user_id, p_subscription: row.stripe_subscription_id });
+  }
+}
+
+async function checkoutCompleted(admin: AdminClient, s: any) {
+  const user = typeof s?.client_reference_id === "string" && UUID.test(s.client_reference_id) ? s.client_reference_id : null;
+  const customer = idOf(s?.customer);
+  if (user && customer) await rememberCustomer(admin, user, customer);
+  const subId = idOf(s?.subscription);
+  if (user && subId && s?.metadata?.founder === "1") await admin.rpc("confirm_founder_seat", { p_user: user, p_subscription: subId });
+}
+
+async function checkoutExpired(admin: AdminClient, s: any) {
+  const user = typeof s?.client_reference_id === "string" && UUID.test(s.client_reference_id) ? s.client_reference_id : null;
+  if (user && s?.metadata?.founder === "1") await admin.rpc("release_founder_seat", { p_user: user });
+}
+
+/** Comisión del afiliado por una factura pagada (mientras dure la suscripción de quien trajo). */
+async function invoicePaid(admin: AdminClient, inv: any) {
+  const f = invoiceFacts(inv);
+  if (!f || f.amountPaid <= 0) return; // facturas de 0 € (prueba) no generan comisión
+  let user: string | null = null;
+  if (f.subscription) {
+    const { data } = await admin.from("subscriptions").select("user_id").eq("stripe_subscription_id", f.subscription).maybeSingle();
+    user = data?.user_id ?? null;
+  }
+  user ??= await userForCustomer(admin, f.customer);
+  if (!user) return;
+  const { data: ref } = await admin.from("referrals").select("id, affiliate_id, affiliates(status, percent_bp)").eq("referred_user_id", user).maybeSingle();
+  const aff = ref?.affiliates as unknown as { status: string; percent_bp: number } | null;
+  if (!ref || !aff || aff.status !== "approved") return;
+  // Solo los 12 primeros meses desde el primer pago de este referido (las anuladas también marcan el inicio).
+  const paidAt = typeof inv.status_transitions?.paid_at === "number" ? new Date(inv.status_transitions.paid_at * 1000).toISOString() : new Date().toISOString();
+  const { data: first } = await admin.from("affiliate_commissions").select("paid_on").eq("referral_id", ref.id).order("paid_on", { ascending: true }).limit(1).maybeSingle();
+  if (!commissionWindowOpen(first?.paid_on ?? null, paidAt, AFFILIATE_COMMISSION_MONTHS)) return;
+  const { error } = await admin.from("affiliate_commissions").upsert({
+    affiliate_id: ref.affiliate_id, referral_id: ref.id, stripe_invoice_id: f.id, stripe_charge_id: f.charge, stripe_payment_intent_id: f.paymentIntent,
+    amount_cents: f.amountPaid, commission_cents: commissionFor(f.amountPaid, aff.percent_bp), currency: f.currency, paid_on: paidAt,
+  }, { onConflict: "stripe_invoice_id", ignoreDuplicates: true });
+  if (error) throw new Error(`affiliate_commissions: ${error.message}`);
+}
+
+/** Reembolso: anula la comisión (total) o la recalcula (parcial). Una ya pagada al afiliado no se toca. */
+async function chargeRefunded(admin: AdminClient, ch: any) {
+  const f = chargeRefundFacts(ch);
+  if (!f) return;
+  const ors = [`stripe_charge_id.eq.${f.charge}`, f.paymentIntent && `stripe_payment_intent_id.eq.${f.paymentIntent}`, f.invoice && `stripe_invoice_id.eq.${f.invoice}`].filter(Boolean).join(",");
+  const { data: rows } = await admin.from("affiliate_commissions").select("id, amount_cents, status, affiliates(percent_bp)").or(ors);
+  for (const r of rows ?? []) {
+    const bp = (r.affiliates as unknown as { percent_bp: number } | null)?.percent_bp ?? 0;
+    const next = afterRefund(r, f.refunded, bp);
+    if (!next) continue;
+    const { error } = await admin.from("affiliate_commissions").update({ status: next.status, commission_cents: next.commission_cents }).eq("id", r.id).eq("status", "pending");
+    if (error) throw new Error(`affiliate_commissions refund: ${error.message}`);
+  }
+}
+
+export async function handleStripeEvent(admin: AdminClient, event: StripeEvent): Promise<"handled" | "ignored"> {
+  const o = event.data?.object;
+  switch (event.type) {
+    case "checkout.session.completed": await checkoutCompleted(admin, o); return "handled";
+    case "checkout.session.expired": await checkoutExpired(admin, o); return "handled";
+    case "customer.subscription.created":
+    case "customer.subscription.updated":
+    case "customer.subscription.deleted":
+    case "customer.subscription.paused":
+    case "customer.subscription.resumed":
+      await upsertSubscription(admin, o); return "handled";
+    case "invoice.paid": await invoicePaid(admin, o); return "handled";
+    case "charge.refunded": await chargeRefunded(admin, o); return "handled";
+    default: return "ignored";
+  }
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */

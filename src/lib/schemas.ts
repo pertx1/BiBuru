@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PaidFeature } from "@/lib/billing/plans";
 import { GARMENT_KINDS } from "@/lib/production/catalog";
 import { isValidISO } from "@/lib/dates";
 import { toCents } from "@/lib/money";
@@ -114,4 +115,5 @@ export const categorySchema = z.object({
   color: hexColor,
 });
 
-export type ActionResult = { ok: true; id?: string; warning?: string } | { ok: false; error: string };
+/** `upgrade`: el plan no lo incluye (límite o función de pago); la interfaz enseña el muro de pago con esa función. */
+export type ActionResult = { ok: true; id?: string; warning?: string } | { ok: false; error: string; upgrade?: PaidFeature };

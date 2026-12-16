@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContext } from "@/lib/context";
+import { paidFeatureDenied } from "@/lib/billing/limits-server";
 import { MAX_FEE_BP, MAX_FEE_FIXED_CENTS } from "@/lib/orders/fees";
 import type { ActionResult } from "@/lib/schemas";
 
@@ -27,6 +28,11 @@ export async function saveFeeRule(input: FeeRuleInput): Promise<ActionResult & {
   const { id, ...v } = p.data;
   const cols = "id, business_id, channel, percent_bp, fixed_cents";
   const existing = id ? (await supabase.from("channel_fees").select("id").eq("id", id).eq("workspace_id", workspaceId).maybeSingle()).data : null;
+  // Comisiones por canal: de Básico en adelante. En Gratis no se crean reglas nuevas («Deshacer» con id sí vuelve a crearla).
+  if (!existing && !id) {
+    const denied = await paidFeatureDenied("channelFees", "Las comisiones por canal");
+    if (denied) return denied;
+  }
   const { data, error } = existing
     ? await supabase.from("channel_fees").update(v).eq("id", existing.id).eq("workspace_id", workspaceId).select(cols).single()
     : await supabase.from("channel_fees").insert({ ...v, ...(id ? { id } : {}), workspace_id: workspaceId, user_id: userId }).select(cols).single();

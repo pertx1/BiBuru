@@ -4,6 +4,7 @@ import { Pencil, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { saveBusiness } from "@/app/(app)/negocios/actions";
+import { Paywall } from "@/components/billing/paywall";
 import type { SavedFeeRule } from "@/app/(app)/negocios/fees-actions";
 import { ChannelFees } from "./channel-fees";
 import { Button } from "@/components/ui/button";
@@ -81,7 +82,7 @@ export function BusinessFormButton({ business, canProduction = true, feeRules = 
               <Textarea id="b-pay" name="payment_note" defaultValue={business.payment_note ?? ""} maxLength={200} className="min-h-16" />
             </Field>
           )}
-          {state && !state.ok && <p role="alert" className="text-sm text-danger">{state.error}</p>}
+          {state && !state.ok && (state.upgrade ? <Paywall feature={state.upgrade} reason={state.error} title="Otro negocio" /> : <p role="alert" className="text-sm text-danger">{state.error}</p>)}
           <Button type="submit" disabled={pending}>{pending ? "Guardando…" : "Guardar"}</Button>
         </form>
         {business && feeRules && <div className="mt-4"><ChannelFees businessId={business.id} initial={feeRules} /></div>}

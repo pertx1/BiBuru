@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContext } from "@/lib/context";
+import { paidFeatureDenied } from "@/lib/billing/limits-server";
 import { applyRecalc, moveStock, recalcPreview, syncStockTasks, type RecalcPreview } from "@/lib/stock/service";
 import type { ActionResult } from "@/lib/schemas";
 
@@ -80,6 +81,9 @@ export async function saveStockItem(input: z.input<typeof itemSchema>): Promise<
     const { error } = await supabase.from("stock_items").update(row).eq("id", d.id).eq("workspace_id", workspaceId);
     if (error) return { ok: false, error: error.code === "23505" ? "Ya existe un artículo con ese nombre y variante" : "No se pudo guardar" };
   } else {
+    // Stock es de Básico en adelante: en Gratis no se crean artículos nuevos (los que ya hay se siguen viendo y ajustando).
+    const denied = await paidFeatureDenied("stock", "El stock");
+    if (denied) return denied;
     const { data, error } = await supabase.from("stock_items").insert({ ...row, workspace_id: workspaceId, user_id: userId, business_id: d.businessId, quantity: 0 }).select("id").single();
     if (error) return { ok: false, error: error.code === "23505" ? "Ya existe un artículo con ese nombre y variante" : "No se pudo guardar" };
     if (d.quantity) await moveStock(d.businessId, `item|${data.id}`, { set: d.quantity }, "ajuste", "Stock inicial", d.variant ? `${d.name} ${d.variant}` : d.name);

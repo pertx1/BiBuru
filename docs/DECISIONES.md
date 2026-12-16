@@ -713,3 +713,28 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
   que no tapa nada (el pie deja hueco), bloques por beneficio con su prueba, FAQ de objeciones y cierre grande. Menores: los términos no ponen edad mínima, así que solo se
   dice eso y se recomienda hablarlo en casa (las plataformas tienen sus propias normas). Sin cifras, testimonios ni urgencia inventados; las demos dicen «Datos de ejemplo».
 - **Imágenes para compartir**: `opengraph-image.jpg` por ruta (titular + capturas), generadas con `scripts/demo/og-images.mjs` sin levantar la app.
+
+## 17/12 · Facturación: Stripe en la web, pruebas de Max, afiliados y anuncios
+- **Stripe sin SDK** (fetch a la API REST, versión fijada `2024-06-20`; el webhook entiende también la forma de 2025). Menos dependencias y
+  la firma del webhook se comprueba con `node:crypto` en tiempo constante. Pasos y variables en `docs/STRIPE.md`.
+- **Sin claves, nada cambia ni falla**: «Muy pronto» en los botones y la tabla se ve. Los límites del plan Gratis SÍ se aplican aunque no haya
+  claves (decisión a revisar por el usuario si prefiere no aplicarlos hasta poder cobrar).
+- **Todo por persona, no por espacio** (excepción deliberada, como `user_ui_prefs`): `subscriptions`, `billing_state`, `affiliates`, `referrals`,
+  `affiliate_commissions` con RLS de solo lectura por `user_id`. Escriben el webhook (clave de servicio) y funciones `security definer` que fijan
+  ellas los valores (`billing_sync`, `affiliate_apply`, `referral_claim`): nadie puede darse días de prueba ni aprobarse como afiliado.
+- **Prueba de quien empieza de cero**: la concede `billing_sync` (desde `onboarded_at`, 30 días fijos en SQL = `STARTER_TRIAL_MAX_DAYS`) y la
+  termina el primer pedido con algo cobrado (o colaboración con `paid_at`, si existe esa tabla). Celebración con Buru una vez
+  (`celebrated_at`). El mes de afiliado gana a la de cero y, si paga durante él, los días que queden pasan a `trial_period_days` de Stripe.
+- **Fundador**: plazas contadas en `billing_counters` con `UPDATE … where used < cap` + candado por persona; se reserva al abrir el pago,
+  se confirma con la suscripción y se libera con `checkout.session.expired`. Solo con pago anual (`FOUNDER.interval`).
+- **Comisiones**: una fila por factura (`stripe_invoice_id` único), hacia abajo al céntimo, solo los 12 primeros meses desde el primer pago
+  del referido (`commissionWindowOpen`); reembolso total = anulada, parcial = recalculada; una ya pagada no se toca. Pago a mano.
+- **Límites en el servidor** (`limits-server.ts`): pedidos creados en el mes «de pared», negocios no archivados (sin «Gastos generales»),
+  publicaciones programadas por el mes de su fecha; stock nuevo, reglas de comisión nuevas y CSV piden Básico. La copia completa de datos en
+  JSON nunca se bloquea. Las acciones devuelven `{ ok:false, error, upgrade }` y la interfaz pinta `<Paywall>` (o un aviso con «Ver planes»).
+- **Anuncios**: `house_ads` global, lectura de los vigentes para cualquiera con sesión; uno por pantalla (Inicio en la rejilla, Pedidos, Redes),
+  nunca en formularios ni en la bienvenida. AdSense solo con `NEXT_PUBLIC_ADSENSE_CLIENT`, y la CSP solo abre Google entonces.
+- Las landings dicen «Gratis mientras está en pruebas» (MICROLINE y FAQ): no se han tocado; cambiarlas cuando se active el cobro.
+- Los pedidos importados (CSV/Shopify, `external_id = 'imp:…'`) no cuentan para el límite de pedidos al mes del plan Gratis: importar el histórico no debe gastar el cupo.
+- `/precios` se regenera cada 5 min (ISR) y lee las plazas de Fundador con un cliente anónimo sin cookies; con cookies la página dejaría de ser estática y la regeneración fallaría.
+- La celebración de la primera venta no sale si la persona ya tiene una suscripción (su «sigue desde X €» no aplica).

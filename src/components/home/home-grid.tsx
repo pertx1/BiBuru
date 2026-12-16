@@ -4,7 +4,7 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Check, GripVertical, LayoutGrid, Maximize2, Plus, RotateCcw, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { Fragment, useEffect, useState, useTransition, type ReactNode } from "react";
 import { loadWidgetOptions, resetBusinessLayout, resetHomeLayout, saveBusinessLayout, saveHomeLayout, type WidgetOptions } from "@/app/(app)/home-actions";
 import { SearchButton } from "@/components/search/search-button";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,8 @@ type Props = {
   hiddenGroups?: WidgetGroup[];
   /** Resumen de un negocio: acciones que van abajo junto a «Editar resumen» (p. ej. archivar). */
   footer?: ReactNode;
+  /** Plan Gratis: una tarjeta de anuncio dentro de la rejilla (tras los dos primeros widgets). No sale al editar. */
+  ad?: ReactNode;
 };
 
 /** La cascada de entrada (animaciones-a/038) solo la primera vez por sesión de la app: al volver a Inicio no se repite. */
@@ -59,7 +61,7 @@ function Item({ w, node, editing, index, cascade, onSize, onSettings, onRemove }
 }
 
 /** Rejilla de Inicio: 2 columnas en móvil y 4 en escritorio. En modo edición: mover (arrastrando, también con el dedo), tamaño, ajustes, quitar y añadir. */
-export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolbar, title, intro, businessId, hiddenGroups = [], footer }: Props) {
+export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolbar, title, intro, businessId, hiddenGroups = [], footer, ad }: Props) {
   const save = (next: WidgetInstance[]) => (businessId ? saveBusinessLayout(businessId, next) : saveHomeLayout(next));
   const reset = () => (businessId ? resetBusinessLayout(businessId) : resetHomeLayout());
   const catalog = (businessId ? WIDGETS.filter((m) => BUSINESS_WIDGETS.has(m.type)) : WIDGETS).filter((m) => !hiddenGroups.includes(m.group));
@@ -133,8 +135,11 @@ export function HomeGrid({ layout: initial, nodes, businesses, dateLabel, toolba
         <SortableContext items={layout.map((w) => w.id)} strategy={rectSortingStrategy}>
           <div className="grid grid-cols-2 gap-3 md:grid-flow-row-dense md:grid-cols-4 md:gap-4">
             {layout.map((w, i) => (
-              <Item key={w.id} w={w} node={nodes[w.id]} editing={editing} index={i} cascade={cascade} onSize={() => cycleSize(w)} onSettings={() => setSettingsId(w.id)}
-                onRemove={() => remove(w)} />
+              <Fragment key={w.id}>
+                <Item w={w} node={nodes[w.id]} editing={editing} index={i} cascade={cascade} onSize={() => cycleSize(w)} onSettings={() => setSettingsId(w.id)}
+                  onRemove={() => remove(w)} />
+                {ad && !editing && i === Math.min(1, layout.length - 1) && <div className="col-span-2 min-w-0 [&:empty]:hidden">{ad}</div>}
+              </Fragment>
             ))}
           </div>
         </SortableContext>

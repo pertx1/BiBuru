@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { getContext } from "@/lib/context";
-import { isValidISO, zonedToUtc } from "@/lib/dates";
+import { limitDenied } from "@/lib/billing/limits-server";
+import { isValidISO, todayISO, zonedToUtc } from "@/lib/dates";
 import { SOCIAL_BUCKET, STORAGE_LIMIT_BYTES } from "@/lib/social/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ActionResult } from "@/lib/schemas";
@@ -68,6 +69,9 @@ export async function savePost(input: z.input<typeof postSchema>): Promise<Actio
     const { count } = await supabase.from("social_post_files").select("id", { count: "exact", head: true }).eq("post_id", d.id).is("deleted_at", null);
     if (!count) return { ok: false, error: "Añade al menos una foto o un vídeo" };
     if (d.mediaKind === "carousel" && count < 2) return { ok: false, error: "Un carrusel necesita al menos 2 archivos" };
+    // Publicaciones programadas al mes del plan (por el mes de su fecha; esta misma no cuenta al reprogramarla).
+    const denied = await limitDenied("scheduledPostsPerMonth", { monthOf: (d.now || !d.date ? todayISO(new Date(), timezone) : d.date), excludePostId: d.id });
+    if (denied) return { ok: false, error: denied.error, upgrade: denied.upgrade };
   }
   const { error } = await supabase.from("social_posts").update({
     title: d.title || null, caption: d.caption, hashtags: d.hashtags, media_kind: d.mediaKind, scheduled_at: scheduled, status: d.schedule ? "programada" : "borrador",

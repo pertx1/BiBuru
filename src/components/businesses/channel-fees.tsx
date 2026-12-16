@@ -7,6 +7,8 @@ import { deleteFeeRule, saveFeeRule, type SavedFeeRule } from "@/app/(app)/negoc
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
+import { Paywall } from "@/components/billing/paywall";
+import type { PaidFeature } from "@/lib/billing/plans";
 import { formatDecimal, toCents } from "@/lib/money";
 import { channelKey, describeFee, FEE_SUGGESTIONS, MAX_FEE_FIXED_CENTS, parseFeePercent } from "@/lib/orders/fees";
 
@@ -25,6 +27,7 @@ export function ChannelFees({ businessId, initial }: { businessId: string; initi
   const [rules, setRules] = useState(initial);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [upgrade, setUpgrade] = useState<PaidFeature | null>(null);
   const [busy, start] = useTransition();
   const used = new Set(rules.map((r) => channelKey(r.channel)));
   const suggestions = FEE_SUGGESTIONS.filter((s) => !used.has(channelKey(s.channel)));
@@ -42,7 +45,8 @@ export function ChannelFees({ businessId, initial }: { businessId: string; initi
     setError(null);
     start(async () => {
       const r = await saveFeeRule({ id: draft.id, business_id: businessId, channel: draft.channel, percent_bp, fixed_cents: fixed });
-      if (!r.ok) return setError(r.error);
+      if (!r.ok) { setUpgrade(r.upgrade ?? null); return setError(r.error); }
+      setUpgrade(null);
       if (r.rule) upsertLocal(r.rule);
       setDraft(null);
       toast({ message: draft.id ? "Comisión cambiada" : "Comisión añadida" });
@@ -102,7 +106,7 @@ export function ChannelFees({ businessId, initial }: { businessId: string; initi
               Valor orientativo ({draft.note}). <strong>Revísalo con las tarifas de tu cuenta</strong>: cambian según plan, país y forma de pago.
             </p>
           )}
-          {error && <p role="alert" className="col-span-2 text-sm text-danger">{error}</p>}
+          {error && (upgrade ? <Paywall feature={upgrade} reason={error} className="col-span-2" /> : <p role="alert" className="col-span-2 text-sm text-danger">{error}</p>)}
           <Button type="submit" disabled={busy}>{busy ? "Guardando…" : "Guardar"}</Button>
           <Button type="button" variant="secondary" onClick={() => { setDraft(null); setError(null); }}>Cancelar</Button>
         </form>

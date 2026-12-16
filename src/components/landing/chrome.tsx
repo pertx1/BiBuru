@@ -29,6 +29,7 @@ export function SiteHeader({ current }: { current?: PieceId | "test" }) {
             <Link key={p.id} href={p.href} aria-current={current === p.id ? "page" : undefined} className={cn(link, current === p.id && "text-foreground")}>{p.name}</Link>
           ))}
           <Link href="/test" aria-current={current === "test" ? "page" : undefined} className={cn(link, current === "test" && "text-foreground")}>Test</Link>
+          <Link href="/precios" className={link}>Precios</Link>
           <Link href="/login" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-muted hover:text-foreground">Entrar</Link>
           <Link href={SIGNUP_HREF} className={cn(ctaPrimary, "min-h-11 whitespace-nowrap px-4 text-sm md:min-h-11 md:text-sm")}>Crear cuenta</Link>
         </nav>
@@ -91,6 +92,7 @@ export function SiteFooter({ line, sub, secondary }: { line: string; sub?: strin
             <Link href="/conoce" className={small}>biburu</Link>
             {PIECES.map((p) => <Link key={p.id} href={p.href} className={small}>{p.name}</Link>)}
             <Link href="/test" className={small}>Haz el test</Link>
+            <Link href="/precios" className={small}>Precios</Link>
           </nav>
           <nav className="-ml-2 flex flex-wrap" aria-label="Legal">
             <Link href="/login" className={small}>Entrar</Link>

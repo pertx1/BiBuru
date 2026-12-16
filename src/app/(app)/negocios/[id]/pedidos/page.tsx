@@ -12,6 +12,10 @@ import { debtors, filteredTotals, hasFilters, parseOrderFilters, receivables } f
 import { ORDER_STATUSES } from "@/lib/schemas";
 import { loadStockLinkContext } from "@/lib/stock/service";
 import { suggestChannels } from "@/lib/onboarding/plan";
+import { Suspense } from "react";
+import { AdSlot } from "@/components/billing/ad-slot";
+import { Paywall } from "@/components/billing/paywall";
+import { limitDenied } from "@/lib/billing/limits-server";
 
 export const metadata = { title: "Pedidos" };
 
@@ -44,6 +48,8 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
     safe(getBusiness(id), null),
     safe(listFeeRules(id), []),
   ]);
+  // Plan Gratis al llegar al límite de pedidos del mes: el muro amable arriba (lo apuntado sigue ahí; solo no se crean más).
+  const orderLimit = debtsView ? null : await safe(limitDenied("ordersPerMonth"), null);
   // Totales: con filtros (lo filtrado) o, si el negocio tiene comisiones por canal, también sin filtros (todos los pedidos).
   // Sin reglas y sin filtros no aparece nada nuevo.
   const hasFees = feeRules.length > 0;
@@ -76,6 +82,7 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
         </>
       ) : (
         <>
+          {orderLimit && <Paywall feature={orderLimit.upgrade} reason={orderLimit.error} title="Pedidos de este mes" />}
           {!blank && <StatusChips counts={statusCounts} statuses={ORDER_STATUSES} current={filters.status} amountCents={totals ? totals.totalCents : null} hrefFor={(st) => `?${keep({ estado: st ?? undefined, limite: undefined })}`} />}
           {!blank && <OwedSummary totalCents={owed.totalCents} count={owed.count} oldestDays={owed.oldestDays} href={`?${keep({ vista: "deudas" })}`} />}
           {unreviewed > 0 && <UnreviewedBanner businessId={id} count={unreviewed} />}
@@ -99,6 +106,7 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
           <a href={`/api/export/pedidos?negocio=${id}`} className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 text-muted hover:text-foreground"><Download className="size-4" aria-hidden /> Exportar CSV</a>
         </div>
       )}
+      {!debtsView && !openOrder && <Suspense fallback={null}><AdSlot placement="orders" /></Suspense>}
     </div>
   );
 }

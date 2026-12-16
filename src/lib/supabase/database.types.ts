@@ -5,7 +5,45 @@ export type Database = {
   
   "public": {
           Tables: {
-            "ai_home_notes": {
+            "affiliate_commissions": {
+                  Row: {
+                    "affiliate_id": string,"amount_cents": number,"commission_cents": number,"created_at": string,"currency": string,"id": string,"paid_at": string | null,"paid_on": string,"referral_id": string,"status": string,"stripe_charge_id": string | null,"stripe_invoice_id": string,"stripe_payment_intent_id": string | null,"updated_at": string
+                  }
+                  Insert: {
+                    "affiliate_id": string,"amount_cents": number,"commission_cents": number,"created_at"?: string,"currency"?: string,"id"?: string,"paid_at"?: string | null,"paid_on"?: string,"referral_id": string,"status"?: string,"stripe_charge_id"?: string | null,"stripe_invoice_id": string,"stripe_payment_intent_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "affiliate_id"?: string,"amount_cents"?: number,"commission_cents"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"paid_at"?: string | null,"paid_on"?: string,"referral_id"?: string,"status"?: string,"stripe_charge_id"?: string | null,"stripe_invoice_id"?: string,"stripe_payment_intent_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "affiliate_commissions_affiliate_id_fkey"
+      columns: ["affiliate_id"]
+isOneToOne: false
+      referencedRelation: "affiliates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "affiliate_commissions_referral_id_fkey"
+      columns: ["referral_id"]
+isOneToOne: false
+      referencedRelation: "referrals"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"affiliates": {
+                  Row: {
+                    "code": string,"created_at": string,"id": string,"payout_note": string | null,"percent_bp": number,"status": string,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "code": string,"created_at"?: string,"id"?: string,"payout_note"?: string | null,"percent_bp"?: number,"status"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: string,"payout_note"?: string | null,"percent_bp"?: number,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ai_home_notes": {
                   Row: {
                     "content": string,"created_at": string,"day": string,"id": string,"kind": string,"updated_at": string,"user_id": string,"workspace_id": string
                   }
@@ -86,6 +124,32 @@ isOneToOne: false
       referencedRelation: "workspaces"
       referencedColumns: ["id"]
     }
+                  ]
+                },"billing_counters": {
+                  Row: {
+                    "cap": number,"key": string,"used": number
+                  }
+                  Insert: {
+                    "cap": number,"key": string,"used"?: number
+                  }
+                  Update: {
+                    "cap"?: number,"key"?: string,"used"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"billing_state": {
+                  Row: {
+                    "celebrated_at": string | null,"created_at": string,"first_win_at": string | null,"stripe_customer_id": string | null,"trial_ends_at": string | null,"trial_reason": string | null,"trial_started_at": string | null,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "celebrated_at"?: string | null,"created_at"?: string,"first_win_at"?: string | null,"stripe_customer_id"?: string | null,"trial_ends_at"?: string | null,"trial_reason"?: string | null,"trial_started_at"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "celebrated_at"?: string | null,"created_at"?: string,"first_win_at"?: string | null,"stripe_customer_id"?: string | null,"trial_ends_at"?: string | null,"trial_reason"?: string | null,"trial_started_at"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"businesses": {
                   Row: {
@@ -362,6 +426,19 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"founder_claims": {
+                  Row: {
+                    "claimed_at": string,"released_at": string | null,"stripe_subscription_id": string | null,"user_id": string
+                  }
+                  Insert: {
+                    "claimed_at"?: string,"released_at"?: string | null,"stripe_subscription_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "claimed_at"?: string,"released_at"?: string | null,"stripe_subscription_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"goal_milestones": {
                   Row: {
                     "created_at": string,"done": boolean,"goal_id": string,"id": string,"sort_order": number,"title": string,"updated_at": string,"user_id": string,"workspace_id": string
@@ -436,6 +513,19 @@ isOneToOne: false
       referencedRelation: "workspaces"
       referencedColumns: ["id"]
     }
+                  ]
+                },"house_ads": {
+                  Row: {
+                    "active": boolean,"body": string | null,"created_at": string,"created_by": string | null,"cta": string | null,"ends_at": string | null,"id": string,"image_url": string | null,"link_url": string,"placements": (string)[],"starts_at": string | null,"title": string,"updated_at": string,"weight": number
+                  }
+                  Insert: {
+                    "active"?: boolean,"body"?: string | null,"created_at"?: string,"created_by"?: string | null,"cta"?: string | null,"ends_at"?: string | null,"id"?: string,"image_url"?: string | null,"link_url": string,"placements"?: (string)[],"starts_at"?: string | null,"title": string,"updated_at"?: string,"weight"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"body"?: string | null,"created_at"?: string,"created_by"?: string | null,"cta"?: string | null,"ends_at"?: string | null,"id"?: string,"image_url"?: string | null,"link_url"?: string,"placements"?: (string)[],"starts_at"?: string | null,"title"?: string,"updated_at"?: string,"weight"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"inbox_items": {
                   Row: {
@@ -948,6 +1038,25 @@ isOneToOne: false
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"referrals": {
+                  Row: {
+                    "affiliate_id": string,"code": string,"created_at": string,"id": string,"referred_user_id": string
+                  }
+                  Insert: {
+                    "affiliate_id": string,"code": string,"created_at"?: string,"id"?: string,"referred_user_id": string
+                  }
+                  Update: {
+                    "affiliate_id"?: string,"code"?: string,"created_at"?: string,"id"?: string,"referred_user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "referrals_affiliate_id_fkey"
+      columns: ["affiliate_id"]
+isOneToOne: false
+      referencedRelation: "affiliates"
       referencedColumns: ["id"]
     }
                   ]
@@ -1469,6 +1578,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"stripe_events": {
+                  Row: {
+                    "id": string,"received_at": string,"type": string
+                  }
+                  Insert: {
+                    "id": string,"received_at"?: string,"type": string
+                  }
+                  Update: {
+                    "id"?: string,"received_at"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"subscriptions": {
+                  Row: {
+                    "billing_interval": string,"cancel_at_period_end": boolean,"created_at": string,"current_period_end": string | null,"founder": boolean,"id": string,"plan": string,"status": string,"stripe_customer_id": string,"stripe_price_id": string | null,"stripe_subscription_id": string,"trial_end": string | null,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "billing_interval": string,"cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"founder"?: boolean,"id"?: string,"plan": string,"status": string,"stripe_customer_id": string,"stripe_price_id"?: string | null,"stripe_subscription_id": string,"trial_end"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "billing_interval"?: string,"cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"founder"?: boolean,"id"?: string,"plan"?: string,"status"?: string,"stripe_customer_id"?: string,"stripe_price_id"?: string | null,"stripe_subscription_id"?: string,"trial_end"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"subtasks": {
                   Row: {
                     "created_at": string,"done": boolean,"id": string,"position": number,"task_id": string,"title": string,"updated_at": string,"user_id": string,"workspace_id": string
@@ -1738,7 +1873,24 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "ai_recent_calls":
+            "affiliate_apply":
+{ Args: { "p_code": string,"p_note"?: string }; Returns: {
+              "code": string,
+"created_at": string,
+"id": string,
+"payout_note": string | null,
+"percent_bp": number,
+"status": string,
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "affiliates"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"ai_recent_calls":
 { Args: { "seconds"?: number,"ws": string }; Returns: number
                            },
 "ai_spend":
@@ -1760,6 +1912,30 @@ isOneToOne: false
 "apply_workspace_policies":
 { Args: { "tbl": string }; Returns: undefined
                            },
+"billing_celebrated":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"billing_has_win":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"billing_sync":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "celebrated_at": string | null,
+"created_at": string,
+"first_win_at": string | null,
+"stripe_customer_id": string | null,
+"trial_ends_at": string | null,
+"trial_reason": string | null,
+"trial_started_at": string | null,
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "billing_state"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "business_expenses":
 { Args: { "biz": string,"ws": string }; Returns: {
               "amount_cents": number,
@@ -1787,11 +1963,17 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"claim_founder_seat":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
 "claim_social_target":
 { Args: { "p_id": string,"p_until": string }; Returns: boolean
                            },
 "configure_cron":
 { Args: { "app_url": string,"secret": string }; Returns: string
+                           },
+"confirm_founder_seat":
+{ Args: { "p_subscription": string,"p_user": string }; Returns: boolean
                            },
 "ensure_profile":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -1806,6 +1988,9 @@ isOneToOne: false
                            },
 "fee_channel_key":
 { Args: { "p": string }; Returns: string
+                           },
+"founder_seats_left":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "is_web_channel":
 { Args: { "p": string }; Returns: boolean
@@ -1832,6 +2017,12 @@ isOneToOne: false
                            },
 "prefix_tsquery":
 { Args: { "q": string }; Returns: unknown
+                           },
+"referral_claim":
+{ Args: { "p_code": string }; Returns: boolean
+                           },
+"release_founder_seat":
+{ Args: { "p_user": string }; Returns: boolean
                            },
 "ruta_activity_days":
 { Args: { "p_since": string,"p_tz"?: string,"p_user": string,"ws": string }; Returns: {

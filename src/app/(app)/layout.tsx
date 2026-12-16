@@ -11,6 +11,8 @@ import { getFeatures } from "@/lib/features-server";
 import { defaultTabsFor, sectionsFor, sidebarFor } from "@/lib/features";
 import { redirect } from "next/navigation";
 import { getContext } from "@/lib/context";
+import { Suspense } from "react";
+import { CelebrationGate } from "@/components/billing/celebration-gate";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Cuenta nueva sin terminar el onboarding: primero la bienvenida (las cuentas de antes ya cuentan como hechas).
@@ -28,7 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-dvh">
       <Sidebar inboxCount={inboxCount} primary={side.primary} secondary={side.secondary} />
       <main className="min-w-0 flex-1 px-4 pt-safe pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-8">
-        <div className="mx-auto w-full max-w-5xl py-6">{children}</div>
+        <div className="mx-auto w-full max-w-5xl py-6"><Suspense fallback={null}><CelebrationGate /></Suspense>{children}</div>
       </main>
       <PullToRefresh />
       <BottomNav inboxCount={inboxCount} tabs={tabs} showCapture={nav.showCapture} />

@@ -215,7 +215,7 @@ function PostEditor({ post, accounts, businesses, today, metrics, onOpen, onClos
     if (now && !confirm("¿Publicar ahora en las cuentas elegidas?")) return;
     const r = await savePost({ id: post.id, title: f.title, caption: f.caption, hashtags: f.hashtags, mediaKind: f.kind as "image", date: f.date, time: f.time, accountIds: targets, schedule, now, businessId: f.business || null, notes: f.notes,
       captionInstagram: split ? f.capIg : null, captionTiktok: split ? f.capTt : null });
-    if (!r.ok) { toast({ message: r.error }); return; }
+    if (!r.ok) { toast(r.upgrade ? { message: r.error, actionLabel: "Ver planes", onAction: () => router.push(`/planes?f=${r.upgrade}`), durationMs: 10_000 } : { message: r.error }); return; }
     toast({ message: now ? "Publicando… (Instagram tarda 1–5 min en procesar el vídeo)" : schedule ? "Programada ✔" : "Borrador guardado" });
     onClose();
   });

@@ -36,6 +36,8 @@ import { defaultTabsFor, sectionsFor } from "@/lib/features";
 import { getFeatures } from "@/lib/features-server";
 import { BlockIndex, BusinessList, ProfileCard } from "@/components/settings/overview";
 import { KINDS } from "@/lib/onboarding/catalog";
+import { PlanCard } from "@/components/billing/plan-card";
+import Link from "next/link";
 
 export const metadata = { title: "Ajustes" };
 
@@ -124,7 +126,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
   const quiet = p && hh(p.quiet_hours_start) !== hh(p.quiet_hours_end) ? `Silencio de ${hh(p.quiet_hours_start)} a ${hh(p.quiet_hours_end)}` : "Sin horas de silencio";
   const nDevices = (devices ?? []).length;
   const blocks = [
-    { id: "cuenta" as const, label: "Cuenta", summary: "Zona horaria, tus datos, instalar la app" },
+    { id: "cuenta" as const, label: "Cuenta", summary: "Tu plan, zona horaria, tus datos, instalar la app" },
     { id: "avisos" as const, label: "Avisos", summary: `${quiet} · ${nDevices === 1 ? "1 dispositivo" : `${nDevices} dispositivos`}` },
     { id: "apariencia" as const, label: "Apariencia y menú", summary: `Claro u oscuro · ${uiPrefs.tabs.length} ${uiPrefs.tabs.length === 1 ? "pestaña" : "pestañas"}` },
     { id: "funciones" as const, label: "Funciones", summary: [`IA ${eur(budget.spentMicros)} de ${(budgetCents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" })}`, f.news && "noticias", "redes", unassigned.length > 0 && `${unassigned.length} ${unassigned.length === 1 ? "cuenta" : "cuentas"} sin negocio`, f.favorites && "YouTube"].filter(Boolean).join(" · ") },
@@ -138,6 +140,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
         <BlockIndex blocks={blocks} />
         <BusinessList businesses={bizList} />
         <Group id="cuenta" title="Cuenta">
+          <div id="plan" className="scroll-mt-20"><Section title="Tu plan"><PlanCard /></Section></div>
           <Section title="Tu cuenta">
             {/* El correo está en el perfil de arriba y el presupuesto de IA, editable, en Funciones. */}
             <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
@@ -214,6 +217,12 @@ export default async function AjustesPage({ searchParams }: { searchParams: Prom
           {f.iphoneWidgets && <div id="widgets" className="scroll-mt-20"><Section title="Widgets de iPhone">{widget && <WidgetSetup {...widget} />}</Section></div>}
           {f.ownerTools && <Section title="Asistente de configuración"><KeyGenerator /></Section>}
           {f.ownerTools && <Section title="Importar desde PROFITY"><ProfityImport /></Section>}
+          {f.ownerTools && <Section title="Afiliados y anuncios">
+            <div className="flex flex-wrap gap-2">
+              <Link href="/afiliados#gestion" className="press inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-[15px] font-semibold">Gestionar afiliados</Link>
+              <Link href="/anuncios" className="press inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-[15px] font-semibold">Anuncios propios</Link>
+            </div>
+          </Section>}
         </Group>}
 
         <form action={signOut} className="mt-4">

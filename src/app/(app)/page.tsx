@@ -13,6 +13,7 @@ import { parseHomePeriod } from "@/lib/home/layout";
 import { homeRange } from "@/lib/home/period";
 import { getUiPrefs } from "@/lib/home/prefs";
 import { getNow } from "@/lib/tasks/data";
+import { AdSlot } from "@/components/billing/ad-slot";
 
 export const metadata = { title: "Inicio" };
 
@@ -32,7 +33,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <BudgetBanner />
       <HomeGrid hiddenGroups={hiddenWidgetGroups(await getFeatures())} layout={layout} nodes={nodes} businesses={ctx.businesses} dateLabel={dateLabel} title="Inicio"
         intro={<WidgetBoundary title="Resumen de hoy"><Suspense fallback={<BuruGreetingSkeleton />}><BuruGreeting /></Suspense></WidgetBoundary>}
-        toolbar={<PeriodBar period={periodKey} compare={ctx.compare} />} />
+        toolbar={<PeriodBar period={periodKey} compare={ctx.compare} />}
+        ad={<Suspense fallback={null}><AdSlot placement="home" /></Suspense>} />
     </div>
   );
 }

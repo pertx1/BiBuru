@@ -457,3 +457,15 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Conversión: CTA «Crear cuenta gratis» + `MICROLINE` («Gratis mientras está en pruebas · sin tarjeta · en 1 minuto»), FAQ común `FAQ_BASE` (precio, datos, sin negocio,
   instalar, menores: las condiciones NO fijan edad, no prometer nada más), enlaces cruzados (`PieceCards withTest`) y cierre en tarjeta con Buru.
   `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cuatro.
+
+## Facturación (Stripe, planes, afiliados y anuncios)
+- Contrato en `src/lib/billing/plans.ts` (precios y límites: nunca escribirlos a mano). `getEntitlements()` real: dueño = Max; suscripción viva; prueba
+  (`billing_sync`, security definer: empieza de cero hasta el primer cobro o 30 días; mes de afiliado) = Max; si no, Gratis. `getBilling()` da el detalle.
+- Lógica pura con tests: `effective.ts`, `pricing.ts`, `commission.ts`, `ads.ts`, `affiliate-code.ts`, `stripe-core.ts` (firma, formularios, objetos de Stripe).
+  Servidor: `stripe.ts` (REST sin SDK), `webhook.ts`, `limits-server.ts` (`limitDenied`, `paidFeatureDenied` → `{ ok:false, error, upgrade }`), `offer-server.ts`.
+- Tablas por PERSONA (RLS solo lectura por `user_id`): `subscriptions`, `billing_state`, `affiliates`, `referrals`, `affiliate_commissions`; `stripe_events`,
+  `billing_counters`, `founder_claims` solo servidor; `house_ads` global (lectura de los vigentes). Migraciones `20261217000100–0102`.
+- `/api/stripe/webhook` (firma + idempotencia por id), `/r/<código>` (cookie `bb_ref` 60 días; el proxy llama a `referral_claim`), `/precios` público, `/planes`,
+  `/afiliados` (gestión del dueño en `#gestion`), `/anuncios` (dueño). Ajustes › «Tu plan» (`#plan`). Muro común `<Paywall feature>` en `components/billing/paywall.tsx`.
+- `ordersPerMonth` no cuenta los pedidos importados (`external_id` que empieza por `imp:`). `/precios` es ISR (5 min, cliente anónimo sin cookies para las plazas).
+- `<AdSlot placement="home|orders|redes">` solo con `showAds`; AdSense opcional (`NEXT_PUBLIC_ADSENSE_CLIENT`, CSP solo entonces). Pasos de Stripe en `docs/STRIPE.md`.

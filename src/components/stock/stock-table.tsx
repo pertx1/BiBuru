@@ -11,6 +11,8 @@ import { Field, Select } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
+import { Paywall } from "@/components/billing/paywall";
+import type { PaidFeature } from "@/lib/billing/plans";
 import { formatDate } from "@/lib/dates";
 import { garmentLabel } from "@/lib/production/stock";
 import { DEFAULT_SIZES, sizeRank } from "@/lib/production/text";
@@ -49,6 +51,7 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
   products: { id: string; name: string }[]; moves: Move[]; taskByKey: Record<string, string>;
 }) {
   const router = useRouter();
+  const [upgrade, setUpgrade] = useState<PaidFeature | null>(null);
   const toast = useToast();
   const [busy, start] = useTransition();
   const [target, setTarget] = useState<StockLine | null>(null);
@@ -59,8 +62,9 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
   const [showAll, setShowAll] = useState(false);
   const missing = shortages(lines);
 
-  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, done: () => void, msg?: string) => start(async () => {
+  const run = (fn: () => Promise<{ ok: boolean; error?: string; upgrade?: PaidFeature }>, done: () => void, msg?: string) => start(async () => {
     const r = await fn();
+    setUpgrade(r.ok ? null : r.upgrade ?? null);
     if (!r.ok) return setError(r.error ?? "Error");
     setError(null); done(); if (msg) toast({ message: msg }); router.refresh();
   });
@@ -229,7 +233,7 @@ export function StockTable({ businessId, lines, items, production, catalog, prod
               <Field label="Solo talla" htmlFor="si-size"><Input id="si-size" name="size" maxLength={20} defaultValue={editing === "new" ? "" : editing.match_size ?? ""} placeholder="M" /></Field>
               <p className="col-span-2 text-xs text-muted">Si una línea de pedido coincide, se vincula sola y descuenta este artículo. También puedes elegirlo a mano en el pedido.</p>
             </fieldset>
-            {error && <p role="alert" className="col-span-2 text-sm text-danger">{error}</p>}
+            {error && (upgrade ? <Paywall feature={upgrade} reason={error} className="col-span-2" /> : <p role="alert" className="col-span-2 text-sm text-danger">{error}</p>)}
             {editing !== "new" && <Button type="button" variant="secondary" disabled={busy} onClick={() => { if (confirm("¿Borrar este artículo? Sus movimientos se conservan.")) run(() => deleteStockItem(editing.id, businessId), () => setEditing(null), "Artículo borrado"); }}><Trash2 className="size-4" aria-hidden /> Borrar</Button>}
             <Button type="submit" disabled={busy} className={editing === "new" ? "col-span-2" : ""}>Guardar</Button>
           </form>

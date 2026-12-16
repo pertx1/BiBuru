@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getContext } from "@/lib/context";
+import { getEntitlements } from "@/lib/billing/entitlements-server";
 import { CSV_DATASETS, EXPORT_TABLES, rowsToCsv, type ExportTable } from "@/lib/export";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,8 @@ export async function GET(request: NextRequest) {
   const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
   try {
     if (p.get("formato") === "csv") {
+      // CSV = función de pago (Básico). La copia completa en JSON es de la persona y nunca se bloquea.
+      if (!(await getEntitlements()).can("export")) return NextResponse.redirect(new URL("/planes?f=export", request.url), 303);
       const set = CSV_DATASETS[p.get("conjunto") ?? ""];
       if (!set) return NextResponse.json({ error: "Conjunto no válido" }, { status: 400 });
       const csv = rowsToCsv(await fetchAll(supabase, set.table, workspaceId));

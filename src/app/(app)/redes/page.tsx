@@ -2,6 +2,8 @@ import { CreateTabs } from "@/components/layout/create-tabs";
 import { PageHeader } from "@/components/layout/page-header";
 import { RedesView, type RedesSP } from "@/components/social/redes-view";
 import { getFeatures } from "@/lib/features-server";
+import { Suspense } from "react";
+import { AdSlot } from "@/components/billing/ad-slot";
 
 export const metadata = { title: "Redes" };
 
@@ -14,6 +16,7 @@ export default async function RedesPage({ searchParams }: { searchParams: Promis
       {features.simpleNav ? <PageHeader title="Crear" subtitle="Publica sin quemarte: planifica, programa y mira qué te funciona." /> : <PageHeader title="Redes" />}
       <CreateTabs active="redes" />
       <RedesView sp={sp} basePath="/redes" />
+      <Suspense fallback={null}><AdSlot placement="redes" className="mt-6" /></Suspense>
     </>
   );
 }

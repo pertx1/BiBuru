@@ -4,6 +4,7 @@ import { expensesToCsv, ordersToCsv, type ExpenseRow, type OrderRow } from "@/li
 import { createClient } from "@/lib/supabase/server";
 import { formatPercent, shareFor, type Split } from "@/lib/expenses/split";
 import { formatDecimal } from "@/lib/money";
+import { getEntitlements } from "@/lib/billing/entitlements-server";
 
 /** Exporta pedidos o gastos de un negocio a CSV. La RLS limita a los datos del usuario. */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ kind: string }> }) {
@@ -15,6 +16,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims.sub) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+  // Exportar a CSV es de Básico en adelante: en Gratis, a /planes con el muro (la copia completa de tus datos en Ajustes sigue libre).
+  if (!(await getEntitlements()).can("export")) return NextResponse.redirect(new URL("/planes?f=export", request.url), 303);
 
   let csv: string;
   if (kind === "pedidos") {

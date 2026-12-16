@@ -1,0 +1,83 @@
+import "server-only";
+import { formEncode, PAID_PLANS, priceIdFor, type PaidPlan } from "./stripe-core";
+import type { BillingInterval } from "./plans";
+
+/**
+ * Cliente mínimo de la API REST de Stripe (sin SDK). Solo servidor: la clave secreta nunca sale de aquí.
+ * Sin `STRIPE_SECRET_KEY` (o sin precios) la app funciona igual: `stripeConfigured()` es false y los botones dicen «Muy pronto».
+ * `STRIPE_API_TEST_BASE` (solo pruebas locales, ignorada en Vercel) manda las llamadas a un Stripe falso.
+ */
+const API = "https://api.stripe.com";
+/** Versión fijada: los objetos llegan siempre con la misma forma (el webhook entiende también la de 2025). */
+export const STRIPE_API_VERSION = "2024-06-20";
+
+export function stripeConfigured(): boolean {
+  return !!process.env.STRIPE_SECRET_KEY && PAID_PLANS.some((p) => priceIdFor(p, "month", process.env) || priceIdFor(p, "year", process.env));
+}
+/** ¿Se puede pagar este plan e intervalo? (clave + su precio). */
+export function canCheckout(plan: PaidPlan, interval: BillingInterval): boolean {
+  return !!process.env.STRIPE_SECRET_KEY && !!priceIdFor(plan, interval, process.env);
+}
+export const founderCoupon = () => process.env.STRIPE_COUPON_FOUNDER?.trim() || null;
+
+function base() {
+  const test = process.env.STRIPE_API_TEST_BASE;
+  return test && !process.env.VERCEL ? test.replace(/\/+$/, "") : API;
+}
+
+export class StripeError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
+type Params = Parameters<typeof formEncode>[0];
+async function call<T>(path: string, params: Params, idempotencyKey?: string): Promise<T> {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw new StripeError("Stripe no está configurado", 503);
+  const res = await fetch(`${base()}${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": STRIPE_API_VERSION,
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    },
+    body: formEncode(params),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const json = (await res.json().catch(() => ({}))) as { error?: { message?: string } } & T;
+  if (!res.ok) throw new StripeError(json.error?.message ?? `Stripe ${res.status}`, res.status);
+  return json;
+}
+
+export type CheckoutInput = {
+  userId: string; email: string | null; customerId: string | null;
+  plan: PaidPlan; interval: BillingInterval; origin: string;
+  founder: boolean; trialDays: number | null;
+};
+
+/** Sesión de Checkout (modo suscripción). Devuelve la URL de pago de Stripe. */
+export async function createCheckoutSession(i: CheckoutInput): Promise<string> {
+  const price = priceIdFor(i.plan, i.interval, process.env);
+  if (!price) throw new StripeError("Ese plan aún no se puede pagar", 400);
+  const coupon = i.founder ? founderCoupon() : null;
+  const meta = { user_id: i.userId, plan: i.plan, interval: i.interval, founder: coupon ? "1" : "0" };
+  const session = await call<{ url: string }>("/v1/checkout/sessions", {
+    mode: "subscription",
+    line_items: [{ price, quantity: 1 }],
+    client_reference_id: i.userId,
+    ...(i.customerId ? { customer: i.customerId } : { customer_email: i.email ?? undefined }),
+    success_url: `${i.origin}/planes?pago=ok`,
+    cancel_url: `${i.origin}/planes?pago=cancelado`,
+    locale: "es",
+    // Con el cupón Fundador no se pueden añadir códigos promocionales (Stripe no deja las dos cosas).
+    ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
+    metadata: meta,
+    subscription_data: { metadata: meta, ...(i.trialDays && i.trialDays > 0 ? { trial_period_days: i.trialDays } : {}) },
+  });
+  if (!session.url) throw new StripeError("Stripe no devolvió la página de pago", 502);
+  return session.url;
+}
+
+/** Portal del cliente (cambiar de plan, tarjeta, facturas, cancelar). */
+export async function createPortalSession(customerId: string, returnUrl: string): Promise<string> {
+  const s = await call<{ url: string }>("/v1/billing_portal/sessions", { customer: customerId, return_url: returnUrl, locale: "es" });
+  return s.url;
+}

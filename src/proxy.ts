@@ -4,8 +4,9 @@ import { hasAccess } from "@/lib/allowed-emails";
 import { getPublicEnv } from "@/lib/env-public";
 import { blockedRedirect, featuresFor } from "@/lib/features";
 import { isOwnerEmail } from "@/lib/owner";
+import { normalizeCode, REF_COOKIE } from "@/lib/billing/affiliate-code";
 
-const PUBLIC_PATHS = ["/conoce", "/empieza", "/vende", "/crea", "/test", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/mcp", "/.well-known"];
+const PUBLIC_PATHS = ["/conoce", "/empieza", "/vende", "/crea", "/test", "/login", "/auth/confirm", "/offline", "/privacidad", "/terminos", "/precios", "/r", "/api/stripe/webhook", "/api/antola", "/api/cron", "/api/compartir", "/api/widget", "/api/mcp", "/.well-known"];
 
 /**
  * Refresca la sesión de Supabase en cada petición y manda a /login a quien no
@@ -59,6 +60,14 @@ export async function proxy(request: NextRequest) {
       url.search = "";
       return NextResponse.redirect(url);
     }
+  }
+  // Llegó por un enlace de afiliado (/r/<código>) y ya tiene sesión: se registra quién la trajo (la función de la base de datos
+  // solo lo acepta en cuentas nuevas, una vez y con un afiliado aprobado) y se borra la cookie.
+  const ref = allowed ? request.cookies.get(REF_COOKIE)?.value : undefined;
+  if (ref !== undefined) {
+    const code = normalizeCode(ref);
+    const { error } = code ? await supabase.rpc("referral_claim", { p_code: code }) : { error: null };
+    if (!error) response.cookies.delete(REF_COOKIE);
   }
   return response;
 }

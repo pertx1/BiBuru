@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 import { OrderPayments } from "./order-payments";
 import { ORDER_ICON, initials } from "./tone";
 import { formatDate } from "@/lib/dates";
+import { Paywall } from "@/components/billing/paywall";
+import type { PaidFeature } from "@/lib/billing/plans";
 
 type Line = { key: string; product_id: string | null; stock_key: string; product_name: string; color: string; size: string; garment: string; quantity: string; unit_price: string; unit_cost: string };
 
@@ -80,6 +82,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
   const v = (k: string, fallback: string) => draft?.fields[k] ?? fallback;
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [upgrade, setUpgrade] = useState<PaidFeature | null>(null);
   const [garmentErr, setGarmentErr] = useState<string | null>(null);
   const catalog = stock?.production?.catalog ?? null;
   // Negocio con prendas: en cada línea hay que marcar camiseta, sudadera u otro.
@@ -165,7 +168,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
     start(async () => {
       const r = await saveOrder(payload);
       if (r.ok) { if (!order) clearDraft(businessId); if (r.warning) toast({ message: r.warning }); onDone(r.id); }
-      else setError(r.error);
+      else { setUpgrade(r.upgrade ?? null); setError(r.error); }
     });
   }
 
@@ -326,7 +329,7 @@ function OrderFormInner({ businessId, order, products, today, onDone, onDiscard,
         </>}
       </dl>
 
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {error && (upgrade ? <Paywall feature={upgrade} reason={error} /> : <p role="alert" className="text-sm text-danger">{error}</p>)}
       <div className="glass sticky bottom-0 -mx-4 flex items-center gap-2 rounded-t-3xl px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:rounded-2xl md:p-2 md:pl-4">
         <Button type="submit" disabled={pending} className="min-h-12 flex-1 whitespace-nowrap px-6">{pending ? "Guardando…" : "Guardar pedido"}</Button>
         {order && <Button type="button" variant="secondary" onClick={remove} disabled={pending} aria-label="Eliminar pedido" className="min-h-12 px-3.5 sm:px-4"><Trash2 className="size-4" aria-hidden /><span className="hidden sm:inline">Eliminar</span></Button>}
