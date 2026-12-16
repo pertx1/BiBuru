@@ -713,3 +713,22 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
   que no tapa nada (el pie deja hueco), bloques por beneficio con su prueba, FAQ de objeciones y cierre grande. Menores: los términos no ponen edad mínima, así que solo se
   dice eso y se recomienda hablarlo en casa (las plataformas tienen sus propias normas). Sin cifras, testimonios ni urgencia inventados; las demos dicen «Datos de ejemplo».
 - **Imágenes para compartir**: `opengraph-image.jpg` por ruta (titular + capturas), generadas con `scripts/demo/og-images.mjs` sin levantar la app.
+
+## 17/12 · Crear: colaboraciones, ideas y guiones, y de qué publicación vino cada venta
+- **Colaboraciones con marcas** (`brand_deals` + entregables + cobros parciales). Lo **cobrado cuenta como ingreso** del negocio elegido: cada cobro crea/actualiza una fila de
+  `incomes` (`external_id = 'collab:<id del cobro>'`, origen «Colaboración») desde un trigger. Así Estadísticas, Inicio, Revisión, Ahorro y el conector lo ven sin tocar
+  ninguna `stats_*`, y sin colaboraciones las cifras son idénticas (test en `tests/creator-tools.test.ts`). Sin negocio elegido no suma (se avisa en el formulario).
+  Lo pactado pero no cobrado nunca es ingreso; «Me deben las marcas» = pactado − cobrado de las entregadas y facturadas. Pasar a «Cobrada» apunta el cobro de lo que falte (con «Deshacer»).
+- Cada entregable crea un **borrador** en `social_posts` (12:00 del día de entrega): llena el calendario y el colchón. Quitar el entregable borra el borrador solo si sigue
+  en borrador y sin archivos.
+- **Ideas y guiones** (`content_ideas`): gancho, desarrollo y llamada a la acción; «Pasar a borrador» crea la publicación con el guion como texto. 19 plantillas por familia
+  de negocio (tienda, servicios, contenido + comunes), sin cifras inventadas. La captura global NO crea ideas: el tipo «idea» de la IA ya crea notas y cambiarlo tocaría el
+  flujo del dueño; la captura rápida vive en Crear › Ideas.
+- **Planes** (sin tocar `plans.ts`): `collabs` y `ideas` (Básico) y `attribution` (Pro) con `getEntitlements()` en el servidor. Gratis: 1 colaboración activa
+  (`limits.activeCollabs`), 10 ideas visibles (las demás se guardan, no se borran) y plantillas bloqueadas. `src/components/billing/paywall.tsx` es un muro mínimo con la API
+  acordada (`<Paywall feature=… />`) que enlaza a `/planes`; si la rama de pagos trae el suyo, gana el suyo.
+- **Atribución**: campo «¿De qué publicación vino?» en el pedido (`orders.source_post_id`) y enlaces `/v/<código>` (públicos, sin sesión): `track_link_click` (security definer,
+  única función nueva para `anon`) suma el clic y devuelve el destino; WhatsApp lleva el texto con «ref. CÓDIGO» para reconocerlo al apuntar el pedido. Solo se cuentan clics
+  (ni IP ni navegador). «Esta publicación trajo N pedidos y X €» y «Lo que más vendió» salen de `post_attribution` (security invoker; pedidos no cancelados).
+- **Racha**: `ruta_activity_days` cuenta también crear ideas, avanzarlas, programar/publicar y apuntar colaboraciones.
+- **Navegación**: cuentas que no son del dueño ven Contenido · Ideas · Colaboraciones · Estadísticas · Calendario arriba en Crear; el dueño las ve solo dentro de `/redes` (su barra no cambia).

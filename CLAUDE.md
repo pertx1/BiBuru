@@ -457,3 +457,11 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Conversión: CTA «Crear cuenta gratis» + `MICROLINE` («Gratis mientras está en pruebas · sin tarjeta · en 1 minuto»), FAQ común `FAQ_BASE` (precio, datos, sin negocio,
   instalar, menores: las condiciones NO fijan edad, no prometer nada más), enlaces cruzados (`PieceCards withTest`) y cierre en tarjeta con Buru.
   `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cuatro.
+
+## Crear: colaboraciones, ideas y atribución (17/12)
+- Migración `20261217000200_creator_tools.sql`: `brand_deals` (+ `brand_deal_deliverables`, `brand_deal_payments`), `content_ideas`, `tracking_links`, `orders.source_post_id`.
+  Lógica pura sin zod: `src/lib/collabs/status.ts`, `src/lib/ideas/{status,templates}.ts`, `src/lib/attribution/links.ts`; lecturas en `src/lib/creator/data.ts`; acciones en `redes/{collab,idea,link}-actions.ts`.
+- Cobros de colaboraciones = `incomes` con `external_id 'collab:<cobro>'` (trigger); `paid_cents` y el paso a «cobrada» los mantiene la BD. Nunca sumar colaboraciones a mano en las `stats_*`.
+- Entregable = borrador en `social_posts`; idea → «Pasar a borrador». Pantallas en `RedesView` (`?vista=ideas|colaboraciones`), widget `collabs-due`.
+- `/v/<código>` público (en `PUBLIC_PATHS`), `track_link_click` es la única función nueva para `anon`. Planes: `collabs`/`ideas`/`attribution` con `getEntitlements()`.
+- e2e: `scripts/e2e/creator.mjs` (MODE=cuenta|dueno).
