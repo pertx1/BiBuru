@@ -120,7 +120,7 @@ export const BILLING_FAQ = [
   { q: "¿Pierdo algo si dejo de pagar?", a: "No se borra nada. Vuelven los límites del plan Gratis solo para crear cosas nuevas: lo que ya tienes sigue ahí." },
   { q: "¿Quién paga?", a: "El pago lo hace una persona adulta con su tarjeta. Si eres menor, que lo haga tu padre, tu madre o quien te cuide, y que lo sepa." },
   { q: "¿Cómo se paga?", a: "Con tarjeta, a través de Stripe. BiBuru no ve ni guarda los datos de tu tarjeta. Los precios llevan el IVA incluido." },
-  { q: "¿Qué es la oferta Fundador?", a: `Un ${FOUNDER.percentOff} % menos el primer año, con pago anual, para las ${FOUNDER.seats} primeras personas que se suscriben. Se aplica sola al pagar mientras queden plazas.` },
+  { q: "¿Qué es la oferta Fundador?", a: `Un ${FOUNDER.percentOff} % menos el primer año, con pago anual, para las ${FOUNDER.seats} primeras personas que se suscriben. Los ${FOUNDER.seats} primeros de la lista de espera tienen prioridad: las 72 primeras horas tras el lanzamiento es solo para ellos. Se aplica sola al pagar mientras queden plazas.` },
   { q: "¿Hay prueba gratis?", a: `Sí: al elegir Básico, Pro o Max tienes ${PAID_TRIAL_DAYS} días gratis (${AFFILIATE_FREE_DAYS} si te invitó alguien). Pones la tarjeta en Stripe y no se cobra nada hasta que acaba. Si cancelas antes desde Ajustes › Tu plan, no se te cobra nada. Te avisamos 2 días antes del primer cobro. Una prueba por persona.` },
   { q: "¿El plan Gratis pide tarjeta?", a: "No. El plan Gratis es gratis para siempre y no te pide tarjeta ni datos de pago." },
 ] as const;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLaunch } from "@/lib/launch/server";
 import { ArrowRight, Store } from "lucide-react";
 import { BeforeAfter } from "@/components/landing/before-after";
 import { PieceCards, PIECES, SiteFooter, SiteHeader } from "@/components/landing/chrome";
@@ -35,7 +36,11 @@ const STEPS = [
   { title: "Apunta y avanza", text: "Pedidos, publicaciones y gastos en segundos. Cada día suma a tu racha." },
 ] as const;
 
-export default function ConocePage() {
+/** Se regenera cada 5 min: la fase del lanzamiento (precios, cuenta atrás). */
+export const revalidate = 300;
+
+export default async function ConocePage() {
+  const { phase } = await getLaunch();
   return (
     <div className="min-h-dvh overflow-x-clip text-foreground">
       <SiteHeader />
@@ -102,7 +107,7 @@ export default function ConocePage() {
           </Link>
         </Container>
 
-        <FaqSection items={[...faqBase(), { q: "¿Tengo que conectar Instagram o TikTok?", a: "No. Puedes llevar pedidos y contenido sin conectar nada. Si las conectas, verás seguidores y podrás programar publicaciones." }]} />
+        <FaqSection items={[...faqBase(phase), { q: "¿Tengo que conectar Instagram o TikTok?", a: "No. Puedes llevar pedidos y contenido sin conectar nada. Si las conectas, verás seguidores y podrás programar publicaciones." }]} />
       </main>
       <SiteFooter line="Empieza hoy. Lo demás, paso a paso." sub="Crea tu cuenta en un minuto. Si no sabes qué montar, el test te lo dice." secondary={{ href: "/test", label: "Haz el test (1 min)" }} />
     </div>

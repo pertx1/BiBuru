@@ -4,7 +4,8 @@ import { isOwner } from "@/lib/owner-server";
 import { getContext } from "@/lib/context";
 import { createClient } from "@/lib/supabase/server";
 import { resolvePlan, UNBILLED, type Effective, type SubscriptionLike } from "./effective";
-import { billingLive } from "./stripe-core";
+import { getLaunch } from "@/lib/launch/server";
+import type { Phase } from "@/lib/launch/phase";
 import { trialOfferDays } from "./trial";
 import { can, limitsFor, type PaidFeature, type PlanId, type PlanLimits } from "./plans";
 
@@ -26,8 +27,10 @@ export type BillingSnapshot = Effective & {
   celebrate: boolean;
   /** Ya tuvo alguna suscripción (para no repetir pruebas ni la oferta Fundador). */
   everSubscribed: boolean;
-  /** Días de prueba con tarjeta que se le ofrecen al pagar un plan (null = ya la usó o no toca). */
+  /** Días de prueba con tarjeta que se le ofrecen al pagar un plan (null = ya la usó, no toca o aún no se cobra). */
   trialOffer: number | null;
+  /** Fase de la facturación (`off` / `prelaunch` / `live`, ver src/lib/launch/phase.ts). */
+  phase: Phase;
 };
 
 const FREE: Effective = { plan: "free", source: "free", trialing: false, trialReason: null, trialEndsAt: null, subscription: null };
@@ -38,10 +41,12 @@ const FREE: Effective = { plan: "free", source: "free", trialing: false, trialRe
  * falla, Gratis (nunca se rompe una pantalla por esto).
  */
 export const getBilling = cache(async (): Promise<BillingSnapshot> => {
-  const owner = await isOwner();
-  if (owner) return { ...resolvePlan({ owner, subs: [], state: null, now: new Date() }), owner, stripeCustomerId: null, celebrate: false, everSubscribed: false, trialOffer: null };
-  // Sin Stripe no se puede pagar: nadie tiene límites, muros, pruebas ni anuncios (ver `billingLive`).
-  if (!billingLive()) return { ...UNBILLED, owner, stripeCustomerId: null, celebrate: false, everSubscribed: false, trialOffer: null };
+  const [owner, { phase }] = await Promise.all([isOwner(), getLaunch()]);
+  if (owner) return { ...resolvePlan({ owner, subs: [], state: null, now: new Date() }), owner, stripeCustomerId: null, celebrate: false, everSubscribed: false, trialOffer: null, phase };
+  // Modo «Todo incluido» (lo elige el dueño en /lanzamiento): nadie tiene límites, muros, pruebas ni anuncios.
+  if (phase === "off") return { ...UNBILLED, owner, stripeCustomerId: null, celebrate: false, everSubscribed: false, trialOffer: null, phase };
+  // Prelanzamiento: los planes se aplican igual que lanzado, pero sin pagar (sin prueba que ofrecer ni celebración «sigue desde X €»).
+  const live = phase === "live";
   try {
     const supabase = await createClient();
     const now = new Date();
@@ -58,23 +63,23 @@ export const getBilling = cache(async (): Promise<BillingSnapshot> => {
       ...eff, owner,
       stripeCustomerId: state?.stripe_customer_id ?? null,
       // Sin celebración si ya paga: el «sigue desde X €» ya no tiene sentido.
-      celebrate: !!state?.first_win_at && !state.celebrated_at && !everSubscribed,
-      everSubscribed,
-      trialOffer: trialOfferDays({
+      celebrate: live && !!state?.first_win_at && !state.celebrated_at && !everSubscribed,
+      everSubscribed, phase,
+      trialOffer: !live ? null : trialOfferDays({
         everSubscribed, paidTrialUsed: !!state?.paid_trial_used_at, referred: !!ref,
         oldTrial: state?.trial_started_at ? { startedAt: state.trial_started_at, endsAt: state.trial_ends_at } : null,
       }, now),
     };
   } catch (e) {
     console.error("[billing]", e instanceof Error ? e.message : e);
-    return { ...FREE, owner, stripeCustomerId: null, celebrate: false, everSubscribed: false, trialOffer: null };
+    return { ...FREE, owner, stripeCustomerId: null, celebrate: false, everSubscribed: false, trialOffer: null, phase };
   }
 });
 
 /**
  * Qué puede usar la cuenta actual. CONTRATO COMÚN: la firma no cambia.
- * Dueño = Max gratis; facturación apagada (`billingLive()` falso) = todo incluido sin anuncios; suscripción viva = su plan;
- * prueba (empieza de cero o mes de afiliado) = Max; si no, Gratis.
+ * Dueño = Max gratis; modo «Todo incluido» (fase `off`) = todo sin anuncios; suscripción viva = su plan;
+ * prueba antigua (empieza de cero o mes de afiliado) = Max; si no, Gratis (también en prelanzamiento: los planes ya se aplican).
  */
 export const getEntitlements = cache(async (): Promise<Entitlements> => {
   const b = await getBilling();

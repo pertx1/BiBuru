@@ -1,15 +1,17 @@
 // Crear (ideas, colaboraciones y atribución) en la app real. Uso (con la app levantada por up.sh):
-//   MODE=cuenta USER_ID=<uuid> OUT=<carpeta> node scripts/e2e/creator.mjs   (cuenta normal, plan gratis: OWNER_EMAILS=otro y STRIPE_SECRET_KEY puesta)
+//   MODE=cuenta USER_ID=<uuid> OUT=<carpeta> node scripts/e2e/creator.mjs   (cuenta normal, plan gratis: OWNER_EMAILS=otro; pone el modo «prelanzamiento», sin Stripe)
 //   MODE=dueno  USER_ID=<uuid> OUT=<carpeta> node scripts/e2e/creator.mjs   (dueño: plan Max, atribución)
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { sessionCookie } from "./session.mjs";
+import { setLaunchMode } from "./launch-mode.mjs";
 
 const BASE = "http://localhost:3100";
 const OUT = process.env.OUT ?? "/tmp/creator-shots";
 const MODE = process.env.MODE ?? "cuenta";
 mkdirSync(OUT, { recursive: true });
+if (MODE === "cuenta") setLaunchMode("prelaunch");   // planes aplicados sin Stripe (antes hacía falta la clave)
 const sql = (s) => execFileSync("psql", ["-h", "localhost", "-U", "postgres", "-d", "biburu_test", "-Atc", s], { env: { ...process.env, PGPASSWORD: "postgres" } }).toString().trim();
 const fail = (m) => { console.error("FALLO:", m); process.exitCode = 1; };
 const ok = (cond, m) => (cond ? console.log("OK", m) : fail(m));

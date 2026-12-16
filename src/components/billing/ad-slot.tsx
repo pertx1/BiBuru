@@ -5,17 +5,19 @@ import { getEntitlements } from "@/lib/billing/entitlements-server";
 import { isExternal, pickAd, type AdPlacement, type HouseAd } from "@/lib/billing/ads";
 import { cn } from "@/lib/utils";
 import { AdSense } from "./adsense";
+import { canCharge } from "@/lib/launch/server";
 
 /**
  * Anuncio del plan Gratis (pocos: uno por pantalla, nunca en formularios ni en la bienvenida). Lleva la etiqueta «Anuncio»
  * y «Quitar anuncios» → /planes. Primero los anuncios propios del dueño (`house_ads`); si no hay y está puesta
- * `NEXT_PUBLIC_ADSENSE_CLIENT`, AdSense. Si no hay nada que enseñar, no ocupa sitio. Nunca rompe la pantalla.
+ * `NEXT_PUBLIC_ADSENSE_CLIENT`, AdSense (solo ya lanzado: en prelanzamiento, solo los propios, p. ej. la cuenta atrás).
+ * Si no hay nada que enseñar, no ocupa sitio. Nunca rompe la pantalla.
  */
 export async function AdSlot({ placement, className }: { placement: AdPlacement; className?: string }) {
   const ent = await getEntitlements().catch(() => null);
   if (!ent?.showAds) return null;
-  const ad = await loadAd(placement);
-  const adsense = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
+  const [ad, live] = await Promise.all([loadAd(placement), canCharge()]);
+  const adsense = live ? process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() : undefined;
   if (!ad && !adsense) return null;
   return (
     <aside aria-label="Anuncio" className={cn("flex flex-col gap-2 rounded-[22px] border border-border bg-surface p-4", className)}>

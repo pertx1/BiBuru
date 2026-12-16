@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getEntitlements } from "@/lib/billing/entitlements-server";
-import { billingLive } from "@/lib/billing/stripe-core";
+import { billingPhase } from "@/lib/launch/server";
 import { nowLocal } from "@/lib/dates";
 import type { Kind } from "@/lib/onboarding/catalog";
 import { loadStreak, mainBusiness } from "@/lib/ruta/service";
@@ -25,9 +25,9 @@ export async function learnFull(): Promise<boolean> {
   return e.owner || e.trialing || e.can("learn");
 }
 
-/** ¿Vidas ilimitadas? Dueño, facturación apagada (todo incluido) o plan con `unlimitedHearts` (Básico o más, también la prueba). */
+/** ¿Vidas ilimitadas? Dueño, modo «Todo incluido» (fase `off`) o plan con `unlimitedHearts` (Básico o más, también la prueba). En prelanzamiento, limitadas. */
 export async function heartsUnlimited(): Promise<boolean> {
-  if (!billingLive()) return true;
+  if ((await billingPhase()) === "off") return true;
   const e = await getEntitlements();
   return e.owner || e.can("unlimitedHearts");
 }

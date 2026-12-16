@@ -1,15 +1,19 @@
 // Tablón de marcas y link in bio de punta a punta, con capturas móviles (390×844, 2x).
-// Uso (con la app levantada por up.sh y OWNER_EMAILS=dueno@example.com):
+// Uso (con la app levantada por up.sh y OWNER_EMAILS=dueno@example.com). Pone el modo «prelanzamiento» (planes aplicados, sin comisión):
 //   psql … -f scripts/e2e/market-seed.sql && SHOTS=<carpeta> node scripts/e2e/market.mjs
 import { chromium } from "playwright-core";
 import { execSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { sessionCookie } from "./session.mjs";
+import { setLaunchMode } from "./launch-mode.mjs";
 
 const base = process.env.BASE ?? "http://localhost:3100";
 const shots = process.env.SHOTS ?? "/tmp/market-shots";
 mkdirSync(shots, { recursive: true });
+setLaunchMode("prelaunch");
 const sql = (q) => execSync(`psql -h localhost -U postgres -d biburu_test -Atc "${q.replace(/"/g, '\\"')}"`, { env: { ...process.env, PGPASSWORD: "postgres" } }).toString().trim();
+// Sin el tutorial de Buru (lleva a Inicio en la primera visita y tapa las pantallas).
+sql(`update profiles set onboarding = coalesce(onboarding, '{}'::jsonb) || '{"tour_done": true}'::jsonb`);
 const uid = (email) => sql(`select id from auth.users where email='${email}'`);
 const fail = (m) => { console.error("FALLO:", m); process.exitCode = 1; };
 const ok = (c, m) => (c ? console.log("ok:", m) : fail(m));
@@ -42,7 +46,7 @@ const o1 = sql("select id from brand_offers where title like 'Vídeo probando%'"
 const o3 = sql("select id from brand_offers where title like 'Reel en TikTok%'");
 await shot(yo, "oferta-cumples", `/ofertas/${o1}`);
 ok(await yo.getByText(/Cumples los requisitos/).count() > 0, "«Cumples los requisitos» con lo declarado");
-ok(await yo.locator('a[href="/planes"]').count() > 0, "plan gratis: el muro de pago sale al solicitar");
+ok(await yo.getByText(/Apúntate y consigue precio fundador|En la lista: nº/).count() > 0, "plan gratis: el muro de pago sale al solicitar (prelanzamiento: «Apúntate»)");
 await shot(yo, "oferta-te-falta", `/ofertas/${o3}`);
 ok(await yo.getByText(/Te falta/).count() > 0, "«Te falta…» en una oferta que no cumple");
 await shot(yo, "solicitudes", "/ofertas/solicitudes");
@@ -55,10 +59,10 @@ await yo.goto(base + "/ofertas/moderar", { waitUntil: "load" });
 // notFound() tras empezar el streaming puede responder 200: se comprueba que no enseña la cola.
 ok(await yo.getByText("Taller Norte").count() === 0, "moderar: quien no es el dueño no ve la cola");
 
-// Link in bio (editor) y su página pública sin plan.
+// Link in bio (editor) y su página pública en Gratis: activa, con «Hecho con biburu» (desde que la bio es gratis).
 await shot(yo, "bio-editor", "/bio");
-await shot(yo, "bio-inactiva", "/@ana");
-ok(await yo.getByText("Esta página no está activa").count() > 0, "sin plan, /@ana no está activa");
+await shot(yo, "bio-gratis", "/@ana");
+ok(await yo.locator('a[href="/conoce"]', { hasText: "Hecho con" }).count() === 1, "plan Gratis: /@ana activa con «Hecho con biburu»");
 
 // ---- Marca aprobada: sus ofertas y las solicitudes; acepta a Marta.
 const mk = await as("marca@example.com");

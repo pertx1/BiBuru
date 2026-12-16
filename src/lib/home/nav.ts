@@ -3,7 +3,7 @@
  * El botón + de captura en el centro es opcional (`show_capture_button`, apagado por defecto); con él caben 4 secciones.
  * Se guarda en `user_ui_prefs.mobile_tabs` (null = por defecto).
  */
-export type SectionKey = "inicio" | "revision" | "tareas" | "negocios" | "proyectos" | "calendario" | "objetivos" | "noticias" | "redes" | "notas" | "favoritos" | "bandeja" | "chat" | "ajustes" | "ahorro" | "crear" | "ruta" | "aprender" | "embudo" | "bio" | "ofertas";
+export type SectionKey = "inicio" | "revision" | "tareas" | "negocios" | "proyectos" | "calendario" | "objetivos" | "noticias" | "redes" | "notas" | "favoritos" | "bandeja" | "chat" | "ajustes" | "ahorro" | "crear" | "ruta" | "aprender" | "embudo" | "lanzamiento" | "bio" | "ofertas";
 
 export const SECTIONS: { key: SectionKey; href: string; label: string; long: string }[] = [
   { key: "inicio", href: "/", label: "Inicio", long: "Inicio" },
@@ -27,6 +27,8 @@ export const SECTIONS: { key: SectionKey; href: string; label: string; long: str
   { key: "ajustes", href: "/ajustes", label: "Ajustes", long: "Ajustes" },
   // Solo el dueño (en «Más»): medición de las landings.
   { key: "embudo", href: "/embudo", label: "Embudo", long: "Embudo (visitas y registros de la web)" },
+  // Solo el dueño (en «Más»): modo de la facturación, fecha de lanzamiento y lista de espera.
+  { key: "lanzamiento", href: "/lanzamiento", label: "Lanzamiento", long: "Lanzamiento (planes, fecha y lista de espera)" },
   // Solo en la barra simple de las cuentas que no son del dueño (ver `src/lib/features.ts`): Redes y Calendario juntos.
   { key: "crear", href: "/redes", label: "Crear", long: "Crear (contenido y calendario)" },
 ];

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { LandingMotion } from "./motion";
 import { StickyCta } from "./sticky-cta";
 import { FunnelTracker } from "./funnel";
+import { LaunchStrip } from "@/components/launch/public-strip";
 import { Container, CtaRow, ctaPrimary, signupHref } from "./ui";
 
 /** Las tres piezas del enfoque «Gana dinero en redes, aunque empieces hoy». */
@@ -16,9 +17,12 @@ export const PIECES = [
 ] as const;
 export type PieceId = (typeof PIECES)[number]["id"];
 
-export function SiteHeader({ current, campaign }: { current?: PieceId | "test"; campaign?: string }) {
+export function SiteHeader({ current, campaign, strip = true }: { current?: PieceId | "test"; campaign?: string; strip?: boolean }) {
   const link = "hidden min-h-11 items-center rounded-full px-3 text-muted hover:text-foreground md:inline-flex";
   return (
+    <>
+    {/* Prelanzamiento: cuenta atrás y «Apúntate» (no pinta nada fuera de esa fase). */}
+    {strip && <LaunchStrip />}
     <header className="sticky top-0 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <div className="glass mx-auto flex h-14 max-w-[1120px] items-center justify-between gap-2 rounded-full pl-4 pr-2">
         <Link href="/conoce" className="flex min-h-11 items-center gap-2" aria-label="BiBuru, portada">
@@ -36,6 +40,7 @@ export function SiteHeader({ current, campaign }: { current?: PieceId | "test"; 
         </nav>
       </div>
     </header>
+    </>
   );
 }
 

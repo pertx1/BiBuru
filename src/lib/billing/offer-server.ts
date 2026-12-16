@@ -3,12 +3,17 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { canCheckout, founderCoupon, stripeConfigured } from "./stripe";
 import { PAID_PLANS } from "./stripe-core";
+import { canCharge } from "@/lib/launch/server";
 import type { CheckoutAvailability } from "@/components/billing/pricing-table";
 
-/** Qué se puede pagar ya (claves y precios puestos) y plazas Fundador que quedan (solo con claves y cupón). */
+/**
+ * Qué se puede pagar ya (fase «live»: clave, precios y fecha de lanzamiento) y plazas Fundador que quedan (solo con pagos y cupón).
+ * En prelanzamiento nada se puede pagar aunque la clave ya esté puesta.
+ */
 export async function pricingOffer(): Promise<{ enabled: boolean; checkout: CheckoutAvailability; founder: { seatsLeft: number } | null }> {
-  const checkout = Object.fromEntries(PAID_PLANS.flatMap((p) => (["month", "year"] as const).map((i) => [`${p}_${i}`, canCheckout(p, i)]))) as CheckoutAvailability;
-  const enabled = stripeConfigured();
+  const charge = await canCharge();
+  const checkout = Object.fromEntries(PAID_PLANS.flatMap((p) => (["month", "year"] as const).map((i) => [`${p}_${i}`, charge && canCheckout(p, i)]))) as CheckoutAvailability;
+  const enabled = charge && stripeConfigured();
   if (!enabled || !founderCoupon()) return { enabled, checkout, founder: null };
   try {
     // Sin cookies (cliente anónimo): así /precios puede regenerarse en segundo plano (ISR) sin volverse dinámica.

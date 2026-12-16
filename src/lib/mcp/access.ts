@@ -10,7 +10,7 @@ export type PlanLookup = (db: AdminClient, userId: string) => Promise<PlanId>;
 /**
  * ¿Puede esta cuenta (por id, sin sesión) usar el conector de IA? Se mira en CADA petición con una caché corta
  * (1 min por persona e instancia): si deja de pagar, en un minuto las herramientas responden «Tu plan no incluye…».
- * El plan sale de `planForUserId` (facturación): suscripción, prueba o mes de afiliado; sin Stripe (`billingLive()` falso), sin límites.
+ * El plan sale de `planForUserId` (facturación): suscripción, prueba o mes de afiliado; en modo «Todo incluido» (fase `off`), sin límites; en prelanzamiento, los planes ya se aplican.
  */
 export const planForUser: PlanLookup = (db, userId) => planForUserId(db, userId);
 

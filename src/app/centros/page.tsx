@@ -18,6 +18,9 @@ const FAQ = [
   { q: "¿Y si el alumnado es menor de edad?", a: "Las condiciones de uso no ponen una edad mínima y la edad es opcional al empezar. Para vender o cobrar de verdad, cada plataforma (Instagram, TikTok, Vinted, Wallapop) tiene sus propias normas de edad: lo vemos con vosotros." },
 ] as const;
 
+/** Se regenera cada 5 min: la franja del lanzamiento (cuenta atrás) de la cabecera. */
+export const revalidate = 300;
+
 export default function CentrosPage() {
   return (
     <div className="min-h-dvh overflow-x-clip text-foreground">

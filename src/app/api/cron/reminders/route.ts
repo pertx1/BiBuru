@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { runReminders } from "@/lib/notifications/cron";
 import { webPushSender } from "@/lib/notifications/push";
 import { runReviewCron } from "@/lib/review/service";
+import { runLaunchPush } from "@/lib/launch/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,9 @@ async function handle(request: NextRequest) {
     let sender = null;
     try { sender = webPushSender(); } catch { /* sin VAPID: se generan igual, sin aviso */ }
     const reviews = await runReviewCron(admin, sender).catch((e) => { console.error("[cron] reviews:", e instanceof Error ? e.message : e); return { created: 0, notified: 0 }; });
-    return NextResponse.json({ ok: true, ...summary, reviews }, { headers: { "Cache-Control": "no-store" } });
+    // Lanzamiento: aviso a quien está en la lista con cuenta (solo ya lanzado, las primeras 72 h; idempotente).
+    const launch = await runLaunchPush(admin, sender).catch((e) => { console.error("[cron] lanzamiento:", e instanceof Error ? e.message : e); return { sent: 0, skipped: 0 }; });
+    return NextResponse.json({ ok: true, ...summary, reviews, launch }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("[cron] reminders:", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Error al procesar los avisos" }, { status: 500 });

@@ -57,7 +57,7 @@ hace nada) y, si algo falla, responde 500 para que Stripe lo reintente.
 ## 6. Variables en Vercel (Settings › Environment Variables)
 | Variable | Qué es |
 | --- | --- |
-| `STRIPE_SECRET_KEY` | Clave secreta (`sk_live_…`; en pruebas `sk_test_…`). Solo servidor. **Es el interruptor de la facturación** (`billingLive()`): sin ella nadie tiene límites, muros ni anuncios; al ponerla se activan solos. |
+| `STRIPE_SECRET_KEY` | Clave secreta (`sk_live_…`; en pruebas `sk_test_…`). Solo servidor. Sin ella no se puede cobrar (`canCharge()`). Ya **no** es el interruptor: los planes se aplican desde el prelanzamiento y el cobro empieza al lanzar (ver «Cómo lanzar»). |
 | `STRIPE_WEBHOOK_SECRET` | Secreto del webhook (`whsec_…`). |
 | `STRIPE_PRICE_{BASICO,PRO,MAX}_{MONTH,YEAR}` | Los 6 ids de precio. |
 | `STRIPE_COUPON_FOUNDER` | Id del cupón Fundador (opcional). |
@@ -65,6 +65,25 @@ hace nada) y, si algo falla, responde 500 para que Stripe lo reintente.
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | Opcional, `ca-pub-…`. Sin ella no hay AdSense (y la CSP no abre Google). `NEXT_PUBLIC_ADSENSE_SLOT` opcional. |
 
 Vuelve a desplegar tras ponerlas. `STRIPE_API_TEST_BASE` solo existe para pruebas locales y se ignora en Vercel.
+
+## Cómo lanzar
+La app tiene tres modos que elige el dueño en **/lanzamiento** (Más › Lanzamiento), sin volver a desplegar:
+- **Prelanzamiento** (por defecto): los planes se aplican (Gratis con sus límites para todos menos el dueño), pero no se puede pagar.
+  Cada botón de mejora dice «Lanzamos el dd/mm/aaaa» y apunta a la lista de espera. Sin AdSense; los anuncios propios sí. El tablón de marcas acepta sin comisión.
+- **Lanzado**: se cobra. Llega solo cuando hay `STRIPE_SECRET_KEY` **y** pasa la fecha de lanzamiento, o al pulsar «Lanzar ahora» (con la clave puesta).
+- **Todo incluido**: como antes de cobrar, sin límites para nadie. Solo para volver atrás.
+
+Pasos:
+1. Haz los pasos 1–6 de arriba (cuenta, 6 precios, cupón `STRIPE_COUPON_FOUNDER`, portal, webhook y variables) y vuelve a desplegar. Con la clave puesta
+   la app sigue en prelanzamiento hasta la fecha: nada se cobra antes.
+2. En /lanzamiento, «Antes de lanzar» debe salir todo en verde (clave, webhook, los 6 precios, clave de servicio de Supabase y de Gemini; solo dice si existen).
+3. Elige día y hora (hora de Madrid) y guarda: las landings, /precios y la app enseñan la cuenta atrás. Sin fecha dicen «Muy pronto».
+4. El día llega solo a esa hora. Si quieres adelantarlo, «Lanzar ahora» (pide confirmación).
+5. Al lanzar, cada cuenta apuntada recibe un aviso push (una vez). A quien se apuntó solo con el correo escríbele tú: descarga el CSV de /lanzamiento.
+6. Precio fundador: las 72 h siguientes al lanzamiento el cupón es solo para los 100 primeros de la lista (se comprueba por cuenta o correo en el Checkout);
+   después, para cualquiera mientras queden plazas (`claim_founder_seat`). Las 100 plazas del cupón son las mismas.
+
+Volver atrás: elige «Prelanzamiento» (deja de vender, las suscripciones ya hechas siguen) o «Todo incluido». Quitar la clave de Stripe vuelve a prelanzamiento.
 
 ## 7. Probar en modo de prueba
 1. Pon las claves `sk_test_…`, los precios de prueba y el webhook de prueba.
@@ -93,7 +112,7 @@ Vuelve a desplegar tras ponerlas. `STRIPE_API_TEST_BASE` solo existe para prueba
   (`MARKETPLACE_FEE_MIN_CENTS`; también para ofertas solo de producto). La creadora cobra directamente de la marca.
 - Pago único por Checkout (`mode = payment`) con `price_data`: **no hace falta crear producto ni precio en Stripe**.
 - Hasta que el webhook confirma el pago la solicitud está «aceptada · falta el pago de la marca»: no se avisa a la creadora, no se ve
-  su link in bio ni su media kit y no se crea la colaboración. Sin `STRIPE_SECRET_KEY` se acepta como siempre, sin comisión.
+  su link in bio ni su media kit y no se crea la colaboración. En prelanzamiento (y en «Todo incluido») se acepta como siempre, sin comisión.
 - Si la marca rechaza después de pagar (no debería pasar: al pagar ya queda aceptada) o paga una sesión caducada, el webhook lo deja
   en el registro: la devolución se hace a mano desde el panel de Stripe. Total cobrado en /ofertas/moderar.
 

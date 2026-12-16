@@ -17,12 +17,13 @@ export type CheckoutAvailability = Record<`${Paid}_${BillingInterval}`, boolean>
  * casi igual de caro y con mucho menos (señuelo). En móvil Max va primero.
  * - `mode="app"`: cada plan de pago abre Stripe Checkout; sin claves, «Muy pronto».
  * - `mode="public"` (/precios): todo lleva a crear la cuenta.
+ * - `soon`: prelanzamiento (no se puede pagar aún): los planes de pago enseñan «Disponible el dd/mm/aaaa» en vez del botón.
  * - `trial`: prueba con tarjeta que se ofrece al elegir un plan de pago (días y día del primer cobro, calculados en el
  *   servidor). Bajo el botón va SIEMPRE el texto de transparencia: cuánto, cuándo y cómo no pagar.
  */
-export function PricingTable({ mode, current = null, checkout, founder, trial = null }: {
+export function PricingTable({ mode, current = null, checkout, founder, trial = null, soon = null }: {
   mode: "app" | "public"; current?: PlanId | null; checkout: CheckoutAvailability; founder: { seatsLeft: number } | null;
-  trial?: { days: number; chargeDay: string } | null;
+  trial?: { days: number; chargeDay: string } | null; soon?: string | null;
 }) {
   const [interval, setInterval] = useState<BillingInterval>(DEFAULT_INTERVAL);
   const [busy, setBusy] = useState<Paid | null>(null);
@@ -101,6 +102,8 @@ export function PricingTable({ mode, current = null, checkout, founder, trial = 
               <div className="mt-5">
                 {isCurrent ? (
                   <span className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border px-4 text-[15px] font-semibold text-muted">Tu plan</span>
+                ) : paid && soon ? (
+                  <span className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border px-4 text-[15px] font-semibold text-muted" aria-disabled>{soon}</span>
                 ) : mode === "public" ? (
                   <Link href="/login?modo=crear" className={cn("press inline-flex min-h-11 w-full items-center justify-center rounded-full px-4 text-[15px] font-semibold", p.highlight ? "key-primary" : "border border-border bg-surface")}>
                     {paid ? (terms && trial ? trialButton(trial.days) : `Empezar con ${p.name}`) : "Crear cuenta gratis"}

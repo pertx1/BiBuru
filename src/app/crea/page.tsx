@@ -1,4 +1,6 @@
 import { Clock, Moon, Send, Sparkles } from "lucide-react";
+import type { Phase } from "@/lib/launch/phase";
+import { getLaunch } from "@/lib/launch/server";
 import { DemoCrea } from "@/components/landing/demos";
 import { HeroMedia, landingMetadata, PiecePage } from "@/components/landing/piece-page";
 import { Benefit, CardShot, CARDS, faqBase, MiniCards, PhoneShot, SHOTS } from "@/components/landing/ui";
@@ -9,13 +11,17 @@ export const metadata = landingMetadata({
   path: "/crea",
 });
 
-const FAQ = [
+const faq = (phase: Phase) => [
   { q: "¿Tengo que conectar Instagram o TikTok?", a: "No. Puedes planificar en el calendario sin conectar nada. Si las conectas, verás tus seguidores y qué funcionó, y podrás programar." },
   { q: "¿Publica sola en TikTok?", a: "A TikTok le llega como borrador a tu bandeja (o con un aviso para que lo subas tú) y le das el último toque en su app. Instagram sí se publica solo a su hora." },
-  ...faqBase(),
+  ...faqBase(phase),
 ] as const;
 
-export default function CreaPage() {
+/** Se regenera cada 5 min: la fase del lanzamiento (precios, cuenta atrás). */
+export const revalidate = 300;
+
+export default async function CreaPage() {
+  const { phase } = await getLaunch();
   return (
     <PiecePage
       piece="crea"
@@ -25,7 +31,7 @@ export default function CreaPage() {
       media={<HeroMedia demo={<DemoCrea />} back={<PhoneShot shot={SHOTS.redes} eager />} />}
       closing="Menos «¿qué subo hoy?». Más contenido listo."
       closingSub="Crea tu cuenta y llena tu primera semana de contenido hoy."
-      faq={FAQ}
+      faq={faq(phase)}
     >
       <Benefit
         eyebrow="Sabes qué toca publicar"

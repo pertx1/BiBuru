@@ -1,0 +1,9 @@
+/* Lanzamiento: cuenta atrás y bandas. Solo transform/opacity; estado final por defecto; reduced-motion lo apaga. */
+@media (prefers-reduced-motion: no-preference) {
+  .lch-in { animation: lch-in 0.45s ease-out both; }
+  .lch-band { animation: lch-band 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .lch-dot { animation: lch-dot 2.4s ease-in-out infinite; }
+}
+@keyframes lch-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lch-band { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes lch-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }

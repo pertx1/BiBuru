@@ -1,12 +1,13 @@
 // Rama IA: «Pegar conversación» en Nuevo pedido, «Escribir con IA» en una publicación, «Conectar tu IA» en Ajustes
 // y el conector (herramientas nuevas, search/fetch de ChatGPT y bloqueo sin plan).
-// Uso: USER_ID=<uuid> MODE=owner|free node scripts/e2e/ia.mjs  (con scripts/e2e/up.sh levantado; MODE=free necesita STRIPE_SECRET_KEY (facturación encendida) y
-// OWNER_EMAILS=dueno@example.com en el servidor). SHOTS=<carpeta> guarda capturas de móvil.
+// Uso: USER_ID=<uuid> MODE=owner|free node scripts/e2e/ia.mjs  (con scripts/e2e/up.sh levantado; MODE=free necesita
+// OWNER_EMAILS=dueno@example.com en el servidor y pone el modo «prelanzamiento»: planes aplicados sin Stripe). SHOTS=<carpeta> guarda capturas de móvil.
 import pg from "pg";
 import http from "node:http";
 import crypto from "node:crypto";
 import { chromium } from "playwright-core";
 import { sessionCookie } from "./session.mjs";
+import { setLaunchMode } from "./launch-mode.mjs";
 
 const base = "http://localhost:3100";
 const MODE = process.env.MODE ?? "owner";
@@ -16,6 +17,8 @@ await db.connect();
 const q = (s, p) => db.query(s, p);
 const ok = (cond, msg) => { if (!cond) { console.error("FALLO:", msg); process.exit(1); } console.log("OK", msg); };
 const U = process.env.USER_ID;
+// Antes «sin Stripe = todo incluido»; ahora el modo manda: en prelanzamiento la cuenta normal está en Gratis.
+if (MODE === "free") setLaunchMode("prelaunch");
 const ws = (await q("select default_workspace_id id from profiles where user_id=$1", [U])).rows[0].id;
 
 // Gemini falso: responde al extractor de pedidos y al redactor de publicaciones.
@@ -71,7 +74,7 @@ if (MODE === "owner") {
   const use = (await q("select count(*)::int c from ai_usage where workspace_id=$1 and feature='paste_order'", [ws])).rows[0].c;
   ok(use >= 1, "gasto de IA apuntado como paste_order");
 } else {
-  ok(await page.getByText(/Plan|plan/).first().isVisible(), "muro de pago en Pegar conversación");
+  ok(await page.getByText(/Plan|plan|Lanzamos/).first().isVisible(), "muro de pago en Pegar conversación (prelanzamiento: fecha y lista)");
   await shot(`${nn(2)}-pedido-pegar-muro`);
 }
 await page.keyboard.press("Escape");

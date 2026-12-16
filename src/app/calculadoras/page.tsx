@@ -9,6 +9,9 @@ export const metadata = landingMetadata({
   path: "/calculadoras",
 });
 
+/** Se regenera cada 5 min: la franja del lanzamiento (cuenta atrás) de la cabecera. */
+export const revalidate = 300;
+
 export default function CalculadorasPage() {
   return (
     <div className="min-h-dvh overflow-x-clip text-foreground">

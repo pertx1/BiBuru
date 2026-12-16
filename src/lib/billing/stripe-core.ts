@@ -137,10 +137,10 @@ export function marketFeeFacts(s: any): { appId: string; session: string; paymen
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
- * ¿La facturación está encendida? Solo con `STRIPE_SECRET_KEY`. Apagada (no se puede pagar): nadie tiene límites, muros ni
- * anuncios propios; todos usan la app como un plan de pago. Al poner la clave, los límites se activan solos.
- * ÚNICO punto de decisión: lo lee `getBilling()` y de ahí sale todo lo demás.
+ * ¿Hay clave secreta de Stripe en el servidor? Ya NO es el interruptor de la facturación (desde el 17/12): la fase
+ * (`off` / `prelaunch` / `live`) la decide el dueño en /lanzamiento y la calcula `getLaunch()` (src/lib/launch/server.ts).
+ * Sin esta clave nunca se cobra (la fase se queda en prelanzamiento aunque llegue la fecha).
  */
-export function billingLive(env: Record<string, string | undefined> = process.env): boolean {
+export function stripeKeySet(env: Record<string, string | undefined> = process.env): boolean {
   return !!env.STRIPE_SECRET_KEY?.trim();
 }

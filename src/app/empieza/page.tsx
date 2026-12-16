@@ -1,4 +1,6 @@
 import { Flame, Snowflake } from "lucide-react";
+import type { Phase } from "@/lib/launch/phase";
+import { getLaunch } from "@/lib/launch/server";
 import { Buru } from "@/components/brand/buru";
 import { DemoEmpieza } from "@/components/landing/demos";
 import { HeroMedia, landingMetadata, PiecePage } from "@/components/landing/piece-page";
@@ -14,13 +16,17 @@ export const metadata = landingMetadata({
 /** Las rutas que hay de verdad (sin «Tu semana en orden», que no es de negocio). */
 const BUSINESS_ROUTES = ROUTES.filter((r) => r.id !== "organizate");
 
-const FAQ = [
-  faqBase()[2],
+const faq = (phase: Phase) => [
+  faqBase(phase)[2],
   { q: "¿Y si la ruta no me encaja?", a: "Cambias de ruta cuando quieras y no pierdes lo hecho: el progreso va por misión, así que lo que ya marcaste cuenta en la nueva." },
-  faqBase()[0], faqBase()[4], faqBase()[1], faqBase()[3],
+  faqBase(phase)[0], faqBase(phase)[4], faqBase(phase)[1], faqBase(phase)[3],
 ] as const;
 
-export default function EmpiezaPage() {
+/** Se regenera cada 5 min: la fase del lanzamiento (precios, cuenta atrás). */
+export const revalidate = 300;
+
+export default async function EmpiezaPage() {
+  const { phase } = await getLaunch();
   return (
     <PiecePage
       piece="empieza"
@@ -30,7 +36,7 @@ export default function EmpiezaPage() {
       media={<HeroMedia demo={<DemoEmpieza />} back={<PhoneShot shot={SHOTS.ruta} eager />} />}
       closing="Hoy es buen día para la primera misión."
       closingSub="Crea tu cuenta, cuéntanos qué quieres montar y tu ruta empieza ya."
-      faq={FAQ}
+      faq={faq(phase)}
     >
       <Benefit
         eyebrow="Sabes por dónde empezar"

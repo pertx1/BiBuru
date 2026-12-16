@@ -140,13 +140,13 @@ isOneToOne: false
                   ]
                 },"billing_settings": {
                   Row: {
-                    "id": boolean,"live": boolean,"owner_ids": (string)[],"updated_at": string
+                    "id": boolean,"launch_at": string | null,"live": boolean,"mode": string,"owner_ids": (string)[],"owner_list": boolean,"updated_at": string
                   }
                   Insert: {
-                    "id"?: boolean,"live"?: boolean,"owner_ids"?: (string)[],"updated_at"?: string
+                    "id"?: boolean,"launch_at"?: string | null,"live"?: boolean,"mode"?: string,"owner_ids"?: (string)[],"owner_list"?: boolean,"updated_at"?: string
                   }
                   Update: {
-                    "id"?: boolean,"live"?: boolean,"owner_ids"?: (string)[],"updated_at"?: string
+                    "id"?: boolean,"launch_at"?: string | null,"live"?: boolean,"mode"?: string,"owner_ids"?: (string)[],"owner_list"?: boolean,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -2193,6 +2193,25 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"waitlist": {
+                  Row: {
+                    "campaign": string | null,"code": string,"created_at": string,"email": string,"id": string,"ip_hash": string | null,"medium": string | null,"notified_at": string | null,"referrer_id": string | null,"source": string | null,"user_id": string | null
+                  }
+                  Insert: {
+                    "campaign"?: string | null,"code": string,"created_at"?: string,"email": string,"id"?: string,"ip_hash"?: string | null,"medium"?: string | null,"notified_at"?: string | null,"referrer_id"?: string | null,"source"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "campaign"?: string | null,"code"?: string,"created_at"?: string,"email"?: string,"id"?: string,"ip_hash"?: string | null,"medium"?: string | null,"notified_at"?: string | null,"referrer_id"?: string | null,"source"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "waitlist_referrer_id_fkey"
+      columns: ["referrer_id"]
+isOneToOne: false
+      referencedRelation: "waitlist"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"widget_tokens": {
                   Row: {
                     "created_at": string,"id": string,"last_used_at": string | null,"token_hash": string,"updated_at": string,"user_id": string,"workspace_id": string
@@ -2323,6 +2342,9 @@ isOneToOne: false
 "billing_my_plan_at_least":
 { Args: { "p_min": string }; Returns: boolean
                            },
+"billing_phase":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "billing_plan_of":
 { Args: { "p_user": string }; Returns: string
                            },
@@ -2432,6 +2454,11 @@ isOneToOne: false
                            },
 "is_workspace_member":
 { Args: { "ws": string }; Returns: boolean
+                           },
+"launch_info":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "launch_at": string,"mode": string,"phase": string,"signups": number
+            }[]
                            },
 "learn_hearts_step":
 { Args: { "p_delta": number,"p_ws": string }; Returns: {
@@ -2546,6 +2573,29 @@ isOneToOne: false
 "track_link_click":
 { Args: { "p_code": string }; Returns: {
               "code": string,"dest_kind": string,"dest_value": string
+            }[]
+                           },
+"waitlist_daily":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "day": string,"people": number,"source": string
+            }[]
+                           },
+"waitlist_founder_priority":
+{ Args: { "p_email": string,"p_user": string }; Returns: boolean
+                           },
+"waitlist_join":
+{ Args: { "p_campaign": string,"p_email": string,"p_ip_hash": string,"p_medium": string,"p_ref": string,"p_source": string,"p_user": string }; Returns: {
+              "code": string,"status": string
+            }[]
+                           },
+"waitlist_ranking":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "code": string,"created_at": string,"email": string,"id": string,"invites": number,"rank": number,"seq": number,"user_id": string
+            }[]
+                           },
+"waitlist_status":
+{ Args: { "p_code": string,"p_email": string,"p_user": string }; Returns: {
+              "code": string,"founder": boolean,"invites": number,"rank": number,"total": number
             }[]
                            }
           }

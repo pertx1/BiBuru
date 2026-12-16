@@ -4,7 +4,7 @@ import { afterRefund, commissionFor, commissionTotals, commissionWindowOpen, for
 import { euros, founderCents, planBullets, upgradeForLimit, withinLimit, yearSavingCents } from "./pricing";
 import { pickAd, type HouseAd } from "./ads";
 import { normalizeCode, referralLink, suggestCode } from "./affiliate-code";
-import { billingLive, chargeRefundFacts, formEncode, invoiceFacts, planForPrice, signStripePayload, subscriptionRowFrom, verifyStripeSignature } from "./stripe-core";
+import { stripeKeySet, chargeRefundFacts, formEncode, invoiceFacts, planForPrice, signStripePayload, subscriptionRowFrom, verifyStripeSignature } from "./stripe-core";
 import { AFFILIATE_COMMISSION_MONTHS, AFFILIATE_FREE_DAYS, PLANS, STARTER_TRIAL_MAX_DAYS } from "./plans";
 
 const NOW = new Date("2026-12-16T10:00:00Z");
@@ -170,11 +170,11 @@ describe("Stripe sin red", () => {
 });
 
 describe("facturación apagada (sin Stripe)", () => {
-  it("billingLive solo con STRIPE_SECRET_KEY (los precios o el webhook solos no la encienden)", () => {
-    expect(billingLive({})).toBe(false);
-    expect(billingLive({ STRIPE_SECRET_KEY: "  " })).toBe(false);
-    expect(billingLive({ STRIPE_WEBHOOK_SECRET: "whsec_x", STRIPE_PRICE_MAX_MONTH: "price_1" })).toBe(false);
-    expect(billingLive({ STRIPE_SECRET_KEY: "sk_test_x" })).toBe(true);
+  it("stripeKeySet solo con STRIPE_SECRET_KEY (los precios o el webhook solos no la encienden)", () => {
+    expect(stripeKeySet({})).toBe(false);
+    expect(stripeKeySet({ STRIPE_SECRET_KEY: "  " })).toBe(false);
+    expect(stripeKeySet({ STRIPE_WEBHOOK_SECRET: "whsec_x", STRIPE_PRICE_MAX_MONTH: "price_1" })).toBe(false);
+    expect(stripeKeySet({ STRIPE_SECRET_KEY: "sk_test_x" })).toBe(true);
   });
   it("apagada = todo incluido (como Max), sin prueba ni anuncios", () => {
     expect(UNBILLED).toMatchObject({ plan: "max", source: "unbilled", trialing: false, subscription: null });

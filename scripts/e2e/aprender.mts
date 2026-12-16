@@ -2,12 +2,13 @@
 // Uso: USER_ID=<uuid> OUT=<carpeta> npx tsx scripts/e2e/aprender.mts
 // Recorre: tutorial (3 pasos y Esc), camino, una lección entera (un fallo a propósito que vuelve al final), pantalla final,
 // muro de pago, repaso y «Más». Guarda capturas de móvil (390×844, x2) y comprueba la base de datos.
-// Vidas: con LIVE=1 la app debe estar levantada con STRIPE_SECRET_KEY (facturación encendida → plan Gratis → 5 vidas): fallo = −1,
-// sin vidas, cuenta atrás, repaso que devuelve una. Sin LIVE (facturación apagada): vidas ilimitadas (∞) y un fallo no resta.
+// Vidas: con LIVE=1 pone el modo «prelanzamiento» (planes aplicados sin Stripe → plan Gratis → 5 vidas): fallo = −1,
+// sin vidas, cuenta atrás, repaso que devuelve una. Sin LIVE pone «Todo incluido» (off): vidas ilimitadas (∞) y un fallo no resta.
 import { chromium, type Page } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import pg from "pg";
 import { sessionCookie } from "./session.mjs";
+import { setLaunchMode } from "./launch-mode.mjs";
 import { EXERCISE_BY_ID, LESSON_INDEX } from "../../src/lib/learn/content/index";
 import type { Exercise } from "../../src/lib/learn/types";
 
@@ -17,6 +18,7 @@ const LIVE = process.env.LIVE === "1";
 const DB = process.env.DB_URL ?? "postgres://postgres:postgres@localhost:5432/biburu_test";
 const BASE = "http://localhost:3100";
 mkdirSync(OUT, { recursive: true });
+setLaunchMode(LIVE ? "prelaunch" : "off");
 const db = new pg.Client({ connectionString: DB });
 await db.connect();
 const ok = (cond: unknown, msg: string) => { if (!cond) { console.error("✗", msg); process.exitCode = 1; } else console.log("✓", msg); };
@@ -155,7 +157,7 @@ await page.goto(BASE + "/aprender/tienda-2", { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(2500);
 if (LIVE) {
   await shot("07-muro-de-pago");
-  ok(await page.getByRole("link", { name: /Ver planes/ }).count() === 1, "muro de pago en una lección de pago");
+  ok(await page.getByText(/Apúntate y consigue precio fundador|En la lista: nº/).count() >= 1, "muro de pago en una lección de pago (prelanzamiento: «Apúntate» o su puesto)");
 } else ok(await page.getByRole("progressbar", { name: "Progreso de la lección" }).count() === 1, "facturación apagada: la lección 2 se abre sin muro");
 
 // ---------------------------------------------------------------- vidas (solo con la facturación encendida)

@@ -839,7 +839,7 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
 - Los pedidos importados (CSV/Shopify, `external_id = 'imp:…'`) no cuentan para el límite de pedidos al mes del plan Gratis: importar el histórico no debe gastar el cupo.
 - `/precios` se regenera cada 5 min (ISR) y lee las plazas de Fundador con un cliente anónimo sin cookies; con cookies la página dejaría de ser estática y la regeneración fallaría.
 - La celebración de la primera venta no sale si la persona ya tiene una suscripción (su «sigue desde X €» no aplica).
-- **Sin claves de Stripe no se aplica ningún límite ni muro** (decisión del coordinador, pendiente de que la vea el usuario): no se puede pagar, así que
+- (Sustituido el 17/12 por «Prelanzamiento», abajo.) **Sin claves de Stripe no se aplica ningún límite ni muro** (decisión del coordinador, pendiente de que la vea el usuario): no se puede pagar, así que
   nadie debe quedar bloqueado. Un solo interruptor, `billingLive()` (= hay `STRIPE_SECRET_KEY`); apagado, todas las cuentas son «Todo incluido»
   (Max sin anuncios). Tampoco salen los anuncios propios que no son de mejora: preferencia del coordinador y menos ruido mientras no hay planes.
   Apagada no se llama a `billing_sync`. La prueba de quien empieza de cero se mide desde la bienvenida (`onboarded_at` + 30 días): al encender,
@@ -902,4 +902,17 @@ Decisiones del dueño:
   «aceptada · falta el pago de la marca» y no se crea la colaboración ni se ve el contacto (link in bio y kit pasan a una tabla propia con RLS). Sin Stripe,
   como antes. El dueño no paga comisión. Pagos que llegan para una solicitud ya rechazada o por menos importe no aceptan nada: se devuelven a mano.
   Las plazas de una oferta cuentan también las que esperan pago.
+
+## Prelanzamiento y lista de espera (17/12)
+- A petición: «Prepararlo para vender sin conectar Stripe todavía, pero restringe todo». El interruptor deja de ser `STRIPE_SECRET_KEY`: tres modos
+  (`prelaunch` por defecto, `live`, `off`) en `billing_settings`, que solo cambia el dueño en /lanzamiento. `migrate.mjs` y `syncBillingSettings` no los pisan.
+- Se separa «se aplican los planes» (`plansEnforced`: prelanzamiento y lanzado) de «se puede cobrar» (`canCharge`: solo lanzado). Lanzado exige clave Y
+  (fecha alcanzada o «Lanzar ahora»): poner la clave antes de la fecha no cobra a nadie.
+- En prelanzamiento las vidas de Aprender son limitadas, el link in bio lleva «Hecho con biburu» y no hay AdSense (sí anuncios propios, para la cuenta atrás).
+- Tablón de marcas en prelanzamiento: aceptar no cobra comisión (no se puede pagar y no queremos frenar a las primeras marcas); solicitar sí pide Pro.
+- Lista de espera: cada invitación adelanta 5 puestos (en un empate va delante quien ha invitado, así son 5 exactos). Los 100 primeros puestos tienen el precio
+  fundador en exclusiva las 72 h tras el lanzamiento; después, abierto mientras queden plazas (mismo cupo de 100 de `founder_claims`).
+- Privacidad: la IP solo se guarda como huella sha-256 con sal (para el límite por IP); apuntarse con un correo ya apuntado no revela el puesto; el nº de
+  apuntadas solo se enseña en público si es real y ≥ 50. No se manda correo (no hay proveedor): aviso push a las cuentas y CSV para escribir a mano.
+- Landings con ISR de 5 min (antes dinámicas al leer la fase): guardar en /lanzamiento las regenera al momento.
 

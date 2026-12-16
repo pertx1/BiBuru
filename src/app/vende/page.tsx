@@ -1,4 +1,6 @@
 import { Bell, Wallet } from "lucide-react";
+import type { Phase } from "@/lib/launch/phase";
+import { getLaunch } from "@/lib/launch/server";
 import { BeforeAfter } from "@/components/landing/before-after";
 import { DemoVende } from "@/components/landing/demos";
 import { HeroMedia, landingMetadata, PiecePage } from "@/components/landing/piece-page";
@@ -20,13 +22,17 @@ const FEE_EXAMPLE = ["Vinted", "Wallapop", "Etsy"].map((channel) => {
   return { channel, fee, net: SAMPLE_CENTS - fee };
 });
 
-const FAQ = [
-  ...faqBase().slice(0, 2),
+const faq = (phase: Phase) => [
+  ...faqBase(phase).slice(0, 2),
   { q: "¿Tengo que conectar Vinted o Wallapop?", a: "No. Apuntas cada pedido con su canal en segundos (o lo cambias de estado deslizando) y BiBuru hace las cuentas." },
-  ...faqBase().slice(2),
+  ...faqBase(phase).slice(2),
 ] as const;
 
-export default function VendePage() {
+/** Se regenera cada 5 min: la fase del lanzamiento (precios, cuenta atrás). */
+export const revalidate = 300;
+
+export default async function VendePage() {
+  const { phase } = await getLaunch();
   return (
     <PiecePage
       piece="vende"
@@ -36,7 +42,7 @@ export default function VendePage() {
       media={<HeroMedia demo={<DemoVende />} back={<PhoneShot shot={SHOTS.deudas} eager />} />}
       closing="Cada pedido, en su sitio. Cada euro, cobrado."
       closingSub="Crea tu cuenta y apunta el primer pedido hoy. Lo demás va saliendo."
-      faq={FAQ}
+      faq={faq(phase)}
     >
       <BeforeAfter />
       <Benefit

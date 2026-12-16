@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Gift, Sparkles } from "lucide-react";
+import { Gift } from "lucide-react";
+import { UpgradeCta } from "@/components/launch/upgrade-cta";
 import { getBilling } from "@/lib/billing/entitlements-server";
 import { usageSummary } from "@/lib/billing/limits-server";
 import { LIMIT_LABELS } from "@/lib/billing/pricing";
@@ -39,11 +40,7 @@ export async function PlanCard() {
         </ul>
       )}
       <div className="flex flex-wrap gap-2">
-        {!b.owner && (
-          <Link href="/planes" className="key-primary press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold">
-            <Sparkles className="size-4" aria-hidden />{(b.plan === "max" && b.source === "subscription") || b.source === "unbilled" ? "Ver planes" : "Mejorar plan"}
-          </Link>
-        )}
+        {!b.owner && <UpgradeCta label={(b.plan === "max" && b.source === "subscription") || b.source === "unbilled" ? "Ver planes" : "Mejorar plan"} />}
         {b.stripeCustomerId && <PortalButton label="Cancelar o gestionar" />}
         <Link href="/afiliados" className="press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 text-[15px] font-semibold">
           <Gift className="size-4" aria-hidden />Invita y gana

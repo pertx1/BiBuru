@@ -4,8 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { signupHref } from "@/lib/funnel/events";
 import { cn } from "@/lib/utils";
-import { billingLive } from "@/lib/billing/stripe-core";
-import { PAID_TRIAL_DAYS } from "@/lib/billing/plans";
+import { FOUNDER, PAID_TRIAL_DAYS } from "@/lib/billing/plans";
+import type { Phase } from "@/lib/launch/phase";
+import { getLaunch } from "@/lib/launch/server";
 import "./landing.css";
 
 /** Piezas comunes de las landings públicas (/conoce, /empieza, /vende, /crea, /test). Solo servidor salvo lo que diga. */
@@ -16,9 +17,11 @@ export { signupHref };
 export const MICROLINE = "Gratis mientras está en pruebas · sin\u00a0tarjeta · en\u00a01\u00a0minuto";
 /** Con pagos (Stripe encendido): el plan Gratis sigue sin tarjeta; los de pago, con prueba. Ver `microline()`. */
 export const MICROLINE_LIVE = `Plan Gratis sin\u00a0tarjeta · planes de pago con ${PAID_TRIAL_DAYS}\u00a0días\u00a0gratis`;
-/** Microlínea según el estado de la facturación (`billingLive()`): mientras no se cobra, «Gratis mientras está en pruebas». */
-export function microline(): string {
-  return billingLive() ? MICROLINE_LIVE : MICROLINE;
+/** En prelanzamiento: los planes ya existen (Gratis para siempre), los de pago llegan con el lanzamiento. */
+export const MICROLINE_PRELAUNCH = "Plan Gratis para siempre · sin\u00a0tarjeta · en\u00a01\u00a0minuto";
+/** Microlínea según la fase de la facturación (`getLaunch().phase`, la elige el dueño en /lanzamiento). */
+export function microline(phase: Phase): string {
+  return phase === "live" ? MICROLINE_LIVE : phase === "prelaunch" ? MICROLINE_PRELAUNCH : MICROLINE;
 }
 export const ctaPrimary = cn(buttonVariants({ variant: "primary" }), "min-h-12 px-6 text-base md:min-h-12 md:text-base");
 export const ctaSecondary = cn(buttonVariants({ variant: "secondary" }), "min-h-12 px-6 text-base md:min-h-12 md:text-base");
@@ -145,9 +148,17 @@ const COST_LIVE = {
   a: `El plan Gratis no cuesta nada ni pide tarjeta. Si eliges Básico, Pro o Max, empiezas con ${PAID_TRIAL_DAYS} días gratis: pones la tarjeta, no se cobra nada hasta que acaban y, si cancelas antes, no pagas nada. Te avisamos 2 días antes del primer cobro. Los precios están en /precios.`,
 };
 
-/** Preguntas comunes según el estado de la facturación: mientras `billingLive()` sea falso, las de «gratis mientras está en pruebas». */
-export function faqBase(): readonly { q: string; a: string }[] {
-  return billingLive() ? [COST_LIVE, ...FAQ_BASE.slice(1)] : FAQ_BASE;
+/** «¿Cuánto cuesta?» en prelanzamiento: Gratis para siempre; los de pago llegan con el lanzamiento (lista = precio fundador). */
+const COST_PRELAUNCH = {
+  q: "¿Cuánto cuesta?",
+  a: `El plan Gratis no cuesta nada, no pide tarjeta y es para siempre. Los planes de pago (Básico, Pro y Max) llegan con el lanzamiento: si te apuntas a la lista de espera, tienes prioridad para el precio fundador (−${FOUNDER.percentOff} % el primer año con pago anual). Los precios están en /precios.`,
+};
+
+/** Preguntas comunes según la fase: lanzado (prueba con tarjeta), prelanzamiento (lista de espera) o «Todo incluido» (gratis en pruebas). */
+export function faqBase(phase: Phase = "prelaunch"): readonly { q: string; a: string }[] {
+  if (phase === "live") return [COST_LIVE, ...FAQ_BASE.slice(1)];
+  if (phase === "prelaunch") return [COST_PRELAUNCH, ...FAQ_BASE.slice(1)];
+  return FAQ_BASE;
 }
 
 export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
@@ -179,18 +190,19 @@ export function FaqSection({ items }: { items: readonly { q: string; a: string }
 }
 
 /** Acción principal + secundaria y, debajo, la microlínea que quita fricción. */
-export function CtaRow({ secondary, micro = true, className, campaign = "conoce", place = "hero", label = "Crear cuenta gratis" }: {
+export async function CtaRow({ secondary, micro = true, className, campaign = "conoce", place = "hero", label = "Crear cuenta gratis" }: {
   secondary?: { href: string; label: string }; micro?: boolean; className?: string;
   /** UTM: de qué landing (utm_campaign) y de qué botón (utm_content). */
   campaign?: string; place?: string; label?: string;
 }) {
+  const { phase } = await getLaunch();
   return (
     <div className={cn("mt-8", className)}>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Link href={signupHref(campaign, place)} className={cn(ctaPrimary, "group")}>{label} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></Link>
         {secondary && <Link href={secondary.href} className={ctaSecondary}>{secondary.label}</Link>}
       </div>
-      {micro && <p className="mt-3 text-base text-muted">{microline()}</p>}
+      {micro && <p className="mt-3 text-base text-muted">{microline(phase)}</p>}
     </div>
   );
 }

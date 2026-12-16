@@ -63,6 +63,9 @@ const FAQ = [
   ...faqBase().slice(3, 4),
 ] as const;
 
+/** Se regenera cada 5 min: la franja del lanzamiento (cuenta atrás) de la cabecera. */
+export const revalidate = 300;
+
 export default function TiendasPage() {
   return (
     <div className="min-h-dvh overflow-x-clip text-foreground">

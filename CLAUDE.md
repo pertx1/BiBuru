@@ -490,7 +490,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - **Vidas** (migración `20261217001300`): 5; cada fallo en una lección resta 1 (el navegador corrige al instante y llama a `answerExercise`, que vuelve a corregir con `gradeAnswer` y resta);
   con 0 no se empieza ni se termina una lección (`OutOfHearts`: cuenta atrás, «Repasar para ganar una vida», `<Paywall feature="unlimitedHearts">`). El repaso no quita vidas y uno sin fallos devuelve 1;
   si no toca nada, `reviewSession` da 5 ejercicios ya vistos para practicar. Recarga 1 cada 5 h con la hora del SERVIDOR: `heartsNow` (puro) = `learn_hearts_step(ws, ±1|0)` (security definer, now()).
-  Las columnas `hearts`/`hearts_at` no las puede escribir la app (permisos por columna): solo esa función. Ilimitadas (`heartsUnlimited`): `billingLive()` falso, dueño o `can("unlimitedHearts")` (Básico+, también la prueba).
+  Las columnas `hearts`/`hearts_at` no las puede escribir la app (permisos por columna): solo esa función. Ilimitadas (`heartsUnlimited`): fase «off», dueño o `can("unlimitedHearts")` (Básico+, también la prueba).
 
 ## Tablón de marcas y link in bio
 - **Excepción a «por espacio»** (cruza cuentas): `brand_profiles` (pending/approved/rejected, la modera el dueño en `/ofertas/moderar`), `brand_offers`, `creator_profiles`,
@@ -502,7 +502,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   con `bio_public(slug)`. Nombres reservados en `RESERVED_SLUGS` = `bio_slug_reserved` (test: una carpeta nueva en `src/app` obliga a reservarla). Activa con `linkInBio`
   (`planForUserId`, provisional: dueño = max); kit con `mediaKit`. `/api/bio/clic` (sin redirección abierta) y `/api/bio/contacto` (honeypot + límites) son públicos. Editor en `/bio`.
 - Muro de pago común: `<Paywall feature="…" />` (`src/components/billing/paywall.tsx`, a `/planes`). e2e: `market-seed.sql` + `market.mjs`.
-- Comisión del 10 % a la marca al ACEPTAR (mínimo 5 €; `MARKETPLACE_FEE_*` en `plans.ts`, `src/lib/marketplace/fee.ts` = `marketplace_fee_cents` en SQL). Con `billingLive()` y marca que no es el dueño,
+- Comisión del 10 % a la marca al ACEPTAR (mínimo 5 €; `MARKETPLACE_FEE_*` en `plans.ts`, `src/lib/marketplace/fee.ts` = `marketplace_fee_cents` en SQL). En fase «live» (`canCharge()`; en prelanzamiento se acepta gratis) y marca que no es el dueño,
   `marketplace_decide` deja la solicitud en `awaiting_payment` (`fee_cents`, `fee_status` due/paid/canceled) y `decideApplication` abre Checkout de pago único (`createFeeCheckout`, `price_data`);
   el webhook llama a `marketplace_fee_paid` (solo service_role, idempotente, `amount_mismatch` si paga menos) y a `finishAcceptance` (colaboración + aviso). Sin pagar no hay aviso, colaboración ni contacto.
 - Contacto de la creadora (link in bio y media kit) en `brand_offer_application_links` (RLS: la creadora; la marca solo con la solicitud `accepted` o sin facturación), no en `profile`.
@@ -517,8 +517,11 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   `billing_counters`, `founder_claims` solo servidor; `house_ads` global (lectura de los vigentes). Migraciones `20261217000100–0102`.
 - `/api/stripe/webhook` (firma + idempotencia por id), `/r/<código>` (cookie `bb_ref` 60 días; el proxy llama a `referral_claim`), `/precios` público, `/planes`,
   `/afiliados` (gestión del dueño en `#gestion`), `/anuncios` (dueño). Ajustes › «Tu plan» (`#plan`). Muro común `<Paywall feature>` en `components/billing/paywall.tsx`.
-- **Facturación apagada sin Stripe**: `billingLive()` (`stripe-core.ts`, solo mira `STRIPE_SECRET_KEY`) es el ÚNICO interruptor. Apagada, `getBilling()` da `UNBILLED`
-  (`source: "unbilled"`, como Max): sin límites, muros, pruebas, celebración ni anuncios (tampoco los propios). Al poner la clave, todo se activa solo.
+- **El interruptor ya NO es solo `STRIPE_SECRET_KEY`** (17/12): manda la FASE (`getLaunch()` / `billingPhase()` en `src/lib/launch/server.ts`, regla pura `resolvePhase`),
+  que sale del modo que elige el dueño en /lanzamiento (`billing_settings.mode` + `launch_at`) y de si hay clave (`stripeKeySet()`, antes `billingLive()`):
+  `off` («Todo incluido»: `getBilling()` da `UNBILLED`, sin límites, muros, pruebas ni anuncios), `prelaunch` (POR DEFECTO, también sin clave: planes aplicados y muros,
+  pero `canCharge()` falso: ningún botón paga, todos apuntan a la lista de espera) y `live` (clave + «Lanzar ahora» o fecha alcanzada). `plansEnforced()` ≠ `canCharge()`.
+  Ver «Lanzamiento y lista de espera».
 - Límites de CREAR-1 con el sistema común: colaboraciones activas = `limitDenied("activeCollabs")` (cuenta `brand_deals` activas), ideas y plantillas devuelven
   `upgrade: "ideas"`; `attribution` con `getEntitlements().can`. El primer logro también cuenta una colaboración cobrada (migración `20261217000103`).
 - Plan sin sesión (conector de IA, link in bio): `planForUserId` (`src/lib/billing/plan-by-user.ts`, clave de servicio; sin Stripe = «max»).
@@ -529,6 +532,20 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Prueba gratis SOLO con tarjeta al elegir un plan de pago (Checkout `trial_period_days` = `PAID_TRIAL_DAYS` 15, o `AFFILIATE_FREE_DAYS` 30 con afiliado; `payment_method_collection: always`).
   Una por persona (`billing_state.paid_trial_used_at`, lo marca el webhook; oferta en `trialOfferDays`, `src/lib/billing/trial.ts`). `billing_sync` ya no da pruebas nuevas (migración `20261217001200`); las antiguas en marcha acaban en su fecha.
   Textos con `trialTerms`/`trialButton` («15 días gratis. Después X €/mes. Cancela cuando quieras antes del dd/mm/aaaa…»); Ajustes › Tu plan = `firstChargeLine` + «Cancelar o gestionar» (portal).
-  Aviso 2 días antes: `planTrialEndPush` (clave `trial-end:<sub>:<día>`) en `/api/cron/reminders` + `TrialEndBanner` en el layout. Landings: `microline()`/`faqBase()` cambian solos con `billingLive()`.
+  Aviso 2 días antes: `planTrialEndPush` (clave `trial-end:<sub>:<día>`) en `/api/cron/reminders` + `TrialEndBanner` en el layout. Landings: `microline(phase)`/`faqBase(phase)` cambian solos con la fase.
 - Toda vía que programa publicaciones (acciones de Redes, reintentar, mover, herramientas MCP) pasa `scheduledPostsPerMonth`: `limitDenied` con sesión o `scheduledPostsDeniedFor` (clave de servicio).
 - e2e: `scripts/e2e/billing-trial.mjs` (MODE=live con `fake-stripe.mjs` en :9800 o MODE=off) + `market-seed.sql`.
+
+## Lanzamiento y lista de espera (17/12)
+- Tres modos sin volver a desplegar (`billing_settings.mode`, migración `20261217001400`): `prelaunch` (por defecto), `live`, `off`. Fase = `resolvePhase` (TS) = `billing_phase()` (SQL,
+  con `billing_settings.live` = hay clave y `owner_list` = hay lista de dueño; sin lista de dueño = off). `billing_plan_of`/`billing_is_live` miran la fase: en prelanzamiento se aplican los planes
+  pero el tablón acepta SIN comisión. `scripts/migrate.mjs` y `syncBillingSettings` escriben `live`, `owner_ids` y `owner_list`; NUNCA `mode` ni `launch_at` (solo el panel).
+- `getLaunch()` lee `launch_info()` (anon, también en páginas públicas) con caché de 30 s; si falla, el último valor o prelanzamiento. Las landings son ISR (`revalidate = 300`) y guardar en /lanzamiento las regenera.
+- Botones de mejora: `UpgradeCta` / `JoinWaitlist` (`src/components/launch/upgrade-cta.tsx`, contexto `LaunchProvider` del layout): en prelanzamiento «Lanzamos el dd/mm/aaaa» + «Apúntate y consigue precio fundador (−40 %)» (un toque, correo de la cuenta).
+  Banda cerrable `LaunchAppBand` (no dueño), franja `LaunchStrip` en `SiteHeader` de las landings (solo prelanzamiento; nº de apuntadas solo si es real y ≥ 50), `/precios` «Disponible el…». Sin fecha = «Muy pronto».
+- `waitlist` (excepción deliberada: datos de la web pública, solo service_role vía `waitlist_join`/`waitlist_status`/`waitlist_ranking`/`waitlist_daily`/`waitlist_founder_priority`): una fila por correo, código propio,
+  quien invita, origen/UTM, huella de IP con sal (nunca la IP; 10/h por IP, 600/h en total). Puesto = llegada − 5 × invitadas (empate: quien invitó más; `rankWaitlist` igual). `/lista` pública (formulario con campo trampa y ≥ 2 s; correo repetido no revela el puesto).
+- Fundador: los 100 primeros puestos tienen el cupón en exclusiva las 72 h tras el lanzamiento (`founderAllowed` antes de `claim_founder_seat` en `startCheckout`); después, quien llegue mientras queden plazas.
+- Panel `/lanzamiento` (dueño, en «Más»): modo, fecha/hora (Madrid), «Lanzar ahora» con confirmación, clave de Stripe sí/no (nunca el valor), apuntadas por día/origen, quién invita más, CSV y «Antes de lanzar» (`launchChecklist`: solo presencia de variables).
+- Al lanzar, push a las cuentas apuntadas (`runLaunchPush` en `/api/cron/reminders`, clave `launch:<fecha>`, 72 h, horas de silencio). El correo a la lista se manda a mano con el CSV.
+- e2e: `scripts/e2e/launch.mjs` (MODE=prelaunch|live); los demás fijan el modo con `scripts/e2e/launch-mode.mjs` (up.sh pone `LAUNCH_CACHE_MS=0`, ignorado en Vercel).

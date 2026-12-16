@@ -78,15 +78,17 @@ try {
   } else {
     console.log("[migrate] Cron sin programar: falta CRON_SECRET o el dominio de producción.");
   }
-  // Facturación: la base de datos no ve las variables de entorno. Copia si se cobra (STRIPE_SECRET_KEY = `billingLive()`)
-  // y quién es el dueño, para las comprobaciones de plan en SQL (`billing_plan_of`). Sin lista de dueño, todos lo son: apagada.
+  // Facturación: la base de datos no ve las variables de entorno. Copia si hay clave de Stripe (`live`, = `stripeKeySet()`),
+  // si hay lista de dueño (`owner_list`) y quién es, para `billing_phase` / `billing_plan_of`. Sin lista, todos son dueños: fase «off».
+  // NUNCA toca `mode` ni `launch_at`: los elige el dueño en /lanzamiento (prelanzamiento por defecto).
   try {
     const list = (process.env.OWNER_EMAILS || process.env.ALLOWED_EMAILS || "").split(/[,;\s]+/).map((e) => e.trim().toLowerCase()).filter(Boolean);
     const live = !!process.env.STRIPE_SECRET_KEY?.trim() && list.length > 0;
     await client.query(
-      "update public.billing_settings set live = $1, owner_ids = coalesce((select array_agg(id) from public.owner_user_ids($2::text[]) id), '{}'), updated_at = now() where id",
-      [live, list]);
-    console.log(`[migrate] Facturación ${live ? "encendida" : "apagada"} en la base de datos.`);
+      "update public.billing_settings set live = $1, owner_list = $3, owner_ids = coalesce((select array_agg(id) from public.owner_user_ids($2::text[]) id), '{}'), updated_at = now() where id",
+      [live, list, list.length > 0]);
+    const r = await client.query("select mode, launch_at, public.billing_phase() as phase from public.billing_settings where id");
+    console.log(`[migrate] Facturación: clave de Stripe ${live ? "sí" : "no"}; modo ${r.rows[0]?.mode}, fase ${r.rows[0]?.phase}.`);
   } catch (e) {
     console.warn(`[migrate] No se pudo copiar el estado de la facturación: ${e.message}`);
   }

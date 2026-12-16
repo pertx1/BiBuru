@@ -10,7 +10,7 @@ import { payText, slotsText } from "@/lib/marketplace/format";
 import { minFollowersOf } from "@/lib/marketplace/requirements";
 import { offerApplications, parseApplicantProfile } from "@/lib/marketplace/service";
 import { marketFeeCents, marketFeeLine } from "@/lib/marketplace/fee";
-import { billingLive } from "@/lib/billing/stripe-core";
+import { canCharge } from "@/lib/launch/server";
 import { isOwner } from "@/lib/owner-server";
 import { formatDecimal } from "@/lib/money";
 
@@ -24,10 +24,10 @@ export default async function MiOfertaPage({ params, searchParams }: { params: P
   const { supabase, userId } = await getContext();
   const { data: o } = await supabase.from("brand_offers").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
   if (!o) notFound();
-  const [apps, owner] = await Promise.all([offerApplications(id), isOwner()]);
+  const [apps, owner, charge] = await Promise.all([offerApplications(id), isOwner(), canCharge()]);
   const accepted = apps.filter((a) => a.status === "accepted" || a.status === "awaiting_payment").length;
-  // Comisión de biburu al aceptar (solo con la facturación encendida; el dueño de la app no paga). Se enseña ANTES de aceptar.
-  const fee = billingLive() && !owner ? { cents: marketFeeCents(o.pay_cents), line: marketFeeLine(o.pay_cents) } : null;
+  // Comisión de biburu al aceptar (solo ya lanzado; en prelanzamiento se acepta gratis; el dueño de la app no paga). Se enseña ANTES de aceptar.
+  const fee = charge && !owner ? { cents: marketFeeCents(o.pay_cents), line: marketFeeLine(o.pay_cents) } : null;
   const initial: OfferInitial = {
     title: o.title, description: o.description, kind: o.kind as OfferInitial["kind"], networks: o.networks.filter((n): n is Network => (NETWORKS as readonly string[]).includes(n)),
     min_followers: minFollowersOf(o.min_followers as Record<string, unknown>), country: o.country ?? "", city: o.city ?? "", niches: o.niches, min_age: o.min_age,

@@ -4,7 +4,8 @@ import { SiteFooter, SiteHeader } from "@/components/landing/chrome";
 import { landingMetadata } from "@/components/landing/piece-page";
 import { Container, ctaPrimary, ctaSecondary, FaqSection, Kicker, MiniCards, SIGNUP_HREF } from "@/components/landing/ui";
 import { cn } from "@/lib/utils";
-import { billingLive } from "@/lib/billing/stripe-core";
+import { getLaunch } from "@/lib/launch/server";
+import { launchDay, type Phase } from "@/lib/launch/phase";
 import { MARKETPLACE_FEE_BP, MARKETPLACE_FEE_MIN_CENTS } from "@/lib/billing/plans";
 import { euros } from "@/lib/billing/pricing";
 
@@ -19,19 +20,26 @@ export const metadata = landingMetadata({
  * solicitudes con la ficha de la creadora y aceptar o descartar. Sin cifras ni logos inventados.
  */
 const FEE = `${MARKETPLACE_FEE_BP / 100} %`;
-/** Con pagos (Stripe encendido): publicar sigue siendo gratis y la comisión se paga solo al aceptar a una creadora. */
-const LIVE = billingLive();
-const FAQ = [
-  LIVE
-    ? { q: "¿Cuánto cuesta publicar una oferta?", a: `Publicar es gratis y no te pedimos tarjeta. Solo pagas cuando aceptas a una creadora: una comisión del ${FEE} de lo pactado (mínimo ${euros(MARKETPLACE_FEE_MIN_CENTS)}), que ves antes de aceptar.` }
-    : { q: "¿Cuánto cuesta publicar una oferta?", a: "Nada mientras está en pruebas. No te pedimos tarjeta para crear la cuenta ni para publicar." },
-  { q: "¿Por qué hay que esperar a que revisen la marca?", a: "Para que las creadoras solo vean marcas reales. Revisamos el perfil a mano; mientras tanto puedes preparar tus ofertas, pero no salen en el tablón." },
-  { q: "¿Quién ve las solicitudes?", a: "Solo tú, como marca de esa oferta, y la creadora que la envía. Nadie más, ni otras marcas ni otras creadoras." },
-  LIVE
-    ? { q: "¿Cómo funciona la comisión?", a: `Si la creadora cobra 100 €, tú pagas 100 € a ella, directamente y como acordéis, y ${euros(10_000 * MARKETPLACE_FEE_BP / 10_000)} a BiBuru al aceptarla (con tarjeta, en Stripe). Ella se lleva lo pactado íntegro. Hasta que pagas, no ves su contacto ni le avisamos.` }
-    : { q: "¿BiBuru cobra comisión por la colaboración?", a: "No mientras está en pruebas. El acuerdo y el pago lo cerráis vosotras directamente. BiBuru os pone en contacto y ordena las solicitudes." },
-  { q: "¿Los seguidores son reales?", a: "Si la creadora ha conectado su cuenta, la cifra sale de la propia red y se marca como «conectada». Si no, es lo que ella declara, y también se indica." },
-];
+/** Lo que se paga según la fase: lanzado = comisión al aceptar; prelanzamiento = gratis hasta el lanzamiento; «Todo incluido» = gratis. */
+function faq(phase: Phase, launchAt: string | null) {
+  const min = euros(MARKETPLACE_FEE_MIN_CENTS);
+  const until = launchDay(launchAt) ? `hasta el lanzamiento (${launchDay(launchAt)})` : "hasta el lanzamiento";
+  return [
+    phase === "live"
+      ? { q: "¿Cuánto cuesta publicar una oferta?", a: `Publicar es gratis y no te pedimos tarjeta. Solo pagas cuando aceptas a una creadora: una comisión del ${FEE} de lo pactado (mínimo ${min}), que ves antes de aceptar.` }
+      : phase === "prelaunch"
+        ? { q: "¿Cuánto cuesta publicar una oferta?", a: `Publicar es gratis y no te pedimos tarjeta. Aceptar a una creadora tampoco cuesta nada ${until}; después, al aceptar se paga una comisión del ${FEE} de lo pactado (mínimo ${min}), que verás antes de aceptar.` }
+        : { q: "¿Cuánto cuesta publicar una oferta?", a: "Nada mientras está en pruebas. No te pedimos tarjeta para crear la cuenta ni para publicar." },
+    { q: "¿Por qué hay que esperar a que revisen la marca?", a: "Para que las creadoras solo vean marcas reales. Revisamos el perfil a mano; mientras tanto puedes preparar tus ofertas, pero no salen en el tablón." },
+    { q: "¿Quién ve las solicitudes?", a: "Solo tú, como marca de esa oferta, y la creadora que la envía. Nadie más, ni otras marcas ni otras creadoras." },
+    phase === "live"
+      ? { q: "¿Cómo funciona la comisión?", a: `Si la creadora cobra 100 €, tú pagas 100 € a ella, directamente y como acordéis, y ${euros(10_000 * MARKETPLACE_FEE_BP / 10_000)} a BiBuru al aceptarla (con tarjeta, en Stripe). Ella se lleva lo pactado íntegro. Hasta que pagas, no ves su contacto ni le avisamos.` }
+      : phase === "prelaunch"
+        ? { q: "¿BiBuru cobra comisión por la colaboración?", a: `No ${until}: el acuerdo y el pago lo cerráis vosotras directamente. Después, la marca paga un ${FEE} de lo pactado al aceptar (la creadora se lleva lo pactado íntegro).` }
+        : { q: "¿BiBuru cobra comisión por la colaboración?", a: "No mientras está en pruebas. El acuerdo y el pago lo cerráis vosotras directamente. BiBuru os pone en contacto y ordena las solicitudes." },
+    { q: "¿Los seguidores son reales?", a: "Si la creadora ha conectado su cuenta, la cifra sale de la propia red y se marca como «conectada». Si no, es lo que ella declara, y también se indica." },
+  ];
+}
 
 function ExampleOffer() {
   return (
@@ -61,7 +69,12 @@ function ExampleOffer() {
   );
 }
 
-export default function MarcasPage() {
+/** Se regenera cada 5 min: la fase del lanzamiento (comisión o no) y la cuenta atrás. */
+export const revalidate = 300;
+
+export default async function MarcasPage() {
+  const { phase, launchAt } = await getLaunch();
+  const LIVE = phase === "live";
   return (
     <div className="min-h-dvh overflow-x-clip text-foreground">
       <SiteHeader />
@@ -106,7 +119,7 @@ export default function MarcasPage() {
           ]} />
         </Container>
 
-        <FaqSection items={FAQ} />
+        <FaqSection items={faq(phase, launchAt)} />
       </main>
       <SiteFooter line="Publica tu primera oferta hoy." sub="Crea la cuenta, completa tu perfil de marca y prepara la oferta mientras la revisamos." secondary={{ href: "/conoce", label: "Qué es BiBuru" }} />
     </div>

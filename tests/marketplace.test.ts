@@ -128,8 +128,13 @@ d("marketplace y link in bio", () => {
     // Apagada (por defecto, sin Stripe): sin límites.
     await expect(ins(id.c2, id.ws_c2)).resolves.toBeTruthy();
     try {
-      await q("update billing_settings set live = true, owner_ids = array[$1::uuid]", [id.m3]);
+      // Prelanzamiento (modo por defecto con lista de dueño): los planes ya se aplican aunque no haya clave de Stripe.
+      await q("update billing_settings set owner_list = true, owner_ids = array[$1::uuid]", [id.m3]);
       await expect(ins(id.c2, id.ws_c2)).rejects.toThrow(/row-level security/);          // gratis
+      // «Todo incluido» (off): sin límites.
+      await q("update billing_settings set mode = 'off'");
+      await expect(ins(id.c2, id.ws_c2)).resolves.toBeTruthy();
+      await q("update billing_settings set mode = 'prelaunch', live = true");
       await q("insert into subscriptions (user_id, plan, billing_interval, status, stripe_subscription_id, stripe_customer_id) values ($1,'basico','month','active','sub_mk1','cus_mk1')", [id.c2]);
       await expect(ins(id.c2, id.ws_c2)).rejects.toThrow(/row-level security/);          // Básico no llega
       await q("update subscriptions set plan = 'pro' where user_id = $1", [id.c2]);
@@ -143,7 +148,7 @@ d("marketplace y link in bio", () => {
       await expect(as(id.c2, (c) => c.query("update billing_settings set live = false"))).rejects.toThrow(/permission denied/);
       await expect(as(id.c2, (c) => c.query("select billing_plan_of($1)", [id.c1]))).rejects.toThrow(/permission denied/);
     } finally {
-      await q("update billing_settings set live = false, owner_ids = '{}'");
+      await q("update billing_settings set live = false, owner_list = false, mode = 'prelaunch', owner_ids = '{}'");
       await q("delete from subscriptions where user_id = $1", [id.c2]);
       await q("delete from billing_state where user_id = $1", [id.c2]);
       await q("delete from brand_offers where id = $1", [o4]);
@@ -193,7 +198,13 @@ d("marketplace y link in bio", () => {
     const links = (uid: string) => as(uid, async (c) => (await c.query("select bio from brand_offer_application_links where application_id = $1", [x1])).rows);
     expect(await links(id.m2)).toEqual([{ bio: "/@uno" }]);        // apagada: como antes
     try {
-      await q("update billing_settings set live = true, owner_ids = array[$1::uuid]", [id.m3]);
+      // Prelanzamiento (con clave pero sin fecha): no se cobra comisión y la marca ve el contacto, como apagada.
+      await q("update billing_settings set live = true, owner_list = true, owner_ids = array[$1::uuid]", [id.m3]);
+      expect((await q("select billing_phase() as p")).rows[0].p).toBe("prelaunch");
+      expect(await links(id.m2)).toEqual([{ bio: "/@uno" }]);
+      // Lanzado («Lanzar ahora»): comisión al aceptar.
+      await q("update billing_settings set mode = 'live'");
+      expect((await q("select billing_phase() as p")).rows[0].p).toBe("live");
       expect(await links(id.m2)).toEqual([]);                      // encendida y pendiente: la marca no ve el contacto
       expect(await links(id.c1)).toEqual([{ bio: "/@uno" }]);      // el creador, siempre
       expect(await links(id.c2)).toEqual([]);
@@ -223,7 +234,7 @@ d("marketplace y link in bio", () => {
       await q("update billing_settings set owner_ids = array[$1::uuid]", [id.m2]);
       expect((await commitAs(id.m2, (c) => c.query("select marketplace_decide($1, true) as s", [x2]))).rows[0].s).toBe("accepted");
     } finally {
-      await q("update billing_settings set live = false, owner_ids = '{}'");
+      await q("update billing_settings set live = false, owner_list = false, mode = 'prelaunch', owner_ids = '{}'");
       await q("delete from brand_offers where id = $1", [o5]);
     }
     // Apagada: aceptar como siempre, sin comisión.

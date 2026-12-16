@@ -2,13 +2,15 @@
 // Uso (app levantada con up.sh, OWNER_EMAILS=dueno@example.com y market-seed.sql cargado):
 //   MODE=live SHOTS=<carpeta> node scripts/e2e/billing-trial.mjs   (con STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET=whsec_e2e,
 //     STRIPE_PRICE_*=price_*, STRIPE_API_TEST_BASE=http://localhost:9800 y scripts/e2e/fake-stripe.mjs levantado)
-//   MODE=off  SHOTS=<carpeta> node scripts/e2e/billing-trial.mjs   (sin STRIPE_SECRET_KEY: todo como hasta ahora)
+//   MODE=off  SHOTS=<carpeta> node scripts/e2e/billing-trial.mjs   (modo «Todo incluido»: todo como antes de cobrar)
+// El modo lo pone el panel del dueño (/lanzamiento), que además regenera las landings: live = «Lanzado», off = «Todo incluido».
 import crypto from "node:crypto";
 import fs from "node:fs";
 import https from "node:https";
 import { execSync } from "node:child_process";
 import { chromium } from "playwright-core";
 import { sessionCookie } from "./session.mjs";
+import { setLaunchModeViaPanel } from "./launch-mode.mjs";
 
 const MODE = process.env.MODE ?? "live";
 const base = process.env.BASE ?? "http://localhost:3100";
@@ -49,6 +51,13 @@ async function webhook(event) {
 }
 
 const YO = uid("yo@example.com");
+// Modo de facturación desde el panel del dueño (lo de antes «con/sin STRIPE_SECRET_KEY» ya no basta: el modo manda).
+{
+  const owner = await as("dueno@example.com");
+  const phase = await setLaunchModeViaPanel(owner, base, MODE === "live" ? "live" : "off", { stripe: MODE === "live" });
+  ok(phase === (MODE === "live" ? "live" : "off"), `fase de la facturación: ${phase}`);
+  await owner.context().close();
+}
 // Sin el tutorial de Buru (lleva a Inicio en la primera visita y tapa las pantallas).
 sql(`update profiles set onboarding = coalesce(onboarding, '{}'::jsonb) || '{"tour_done": true}'::jsonb`);
 const o1 = sql("select id from brand_offers where title like 'Vídeo probando%'");
