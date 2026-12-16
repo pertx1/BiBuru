@@ -941,3 +941,20 @@ Decisiones del dueño:
 ## Dominio propio (16/12)
 - Dominio `biburu.app` (comprado en Vercel). Principal: `www.biburu.app`; `biburu.app` redirige con 308. `bi-buru.vercel.app` sigue funcionando.
 - Direcciones de respaldo del código y guías apuntan a `https://www.biburu.app`. Las URIs de vuelta ya dadas de alta en Meta/TikTok/Stripe con el dominio antiguo siguen valiendo; al cambiarlas hay que hacerlo en cada panel.
+
+## Estudio IA: imágenes y vídeos con créditos (17/12)
+- A petición: «creación de vídeos e imágenes con IA con modelos muy potentes a precios baratos, ganar 1-2 € con cada recarga». Proveedor fal.ai
+  (muchos modelos punteros con una sola clave y precio por uso publicado), por REST con su API de cola y sin SDK. Interfaz `StudioProvider`
+  para añadir Replicate después.
+- Sondeo en vez del webhook de fal.ai: no hace falta una ruta pública más ni verificar sus firmas; se consulta al abrir /estudio (`after()`), cada 4 s
+  con la pantalla abierta y en el cron de Redes (cada 5 min). Sin cron nuevo (Vercel Hobby).
+- Créditos y no euros: 1 crédito ≈ 0,01 € de coste del proveedor. Packs de 4,99 / 9,99 / 19,99 € → 265 / 653 / 1.425 créditos, con 1,14 / 1,33 / 1,72 € netos
+  (tras IVA 21 % y Stripe 1,5 % + 0,25 €) y al menos 1,00 € aunque fal.ai suba un 5 %. Los créditos no caducan.
+- Precios de fal.ai copiados de sus páginas públicas el 16/12/2026 (enlace en cada modelo, nota «Revisar»). Ideogram y Seedance 2 quedan desactivados:
+  no hay precio por unidad confirmable. Tipo de cambio 0,95 € por $ editable.
+- Reserva al empezar (`studio_reserve`, saldo `for update`, nunca negativo) y devolución automática si falla o el proveedor lo rechaza (una sola por generación).
+- Seguridad: filtro del proveedor siempre encendido (sin opción para apagarlo), lista propia de palabras (sexual, menores, violencia, suplantación) que
+  rechaza sin gastar, foto de referencia solo subida por la persona a su carpeta del bucket privado y con casilla de consentimiento guardada,
+  12 generaciones/hora y 3 a la vez por persona. Resultados 30 días en bucket privado con URL firmada; «Generado con IA» al descargar y en el borrador.
+- Regalo mensual (`STUDIO_MONTHLY_CREDITS`: Pro 30, Max 60) solo con suscripción pagada (no en prueba), una vez al mes.
+- El dueño lo ve solo en «Más» (su barra no cambia); las demás cuentas, en Crear y en «Más». Panel del dueño en /estudio/admin.

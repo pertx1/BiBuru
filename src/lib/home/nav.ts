@@ -3,7 +3,7 @@
  * El botón + de captura en el centro es opcional (`show_capture_button`, apagado por defecto); con él caben 4 secciones.
  * Se guarda en `user_ui_prefs.mobile_tabs` (null = por defecto).
  */
-export type SectionKey = "inicio" | "revision" | "tareas" | "negocios" | "proyectos" | "calendario" | "objetivos" | "noticias" | "redes" | "notas" | "favoritos" | "bandeja" | "chat" | "ajustes" | "ahorro" | "crear" | "ruta" | "aprender" | "embudo" | "lanzamiento" | "bio" | "ofertas";
+export type SectionKey = "inicio" | "revision" | "tareas" | "negocios" | "proyectos" | "calendario" | "objetivos" | "noticias" | "redes" | "notas" | "favoritos" | "bandeja" | "chat" | "ajustes" | "ahorro" | "crear" | "ruta" | "aprender" | "embudo" | "lanzamiento" | "bio" | "ofertas" | "estudio";
 
 export const SECTIONS: { key: SectionKey; href: string; label: string; long: string }[] = [
   { key: "inicio", href: "/", label: "Inicio", long: "Inicio" },
@@ -20,6 +20,8 @@ export const SECTIONS: { key: SectionKey; href: string; label: string; long: str
   { key: "bio", href: "/bio", label: "Link in bio", long: "Link in bio y media kit" },
   { key: "ofertas", href: "/ofertas", label: "Marcas", long: "Marcas (ofertas de publicidad y UGC)" },
   { key: "aprender", href: "/aprender", label: "Aprender", long: "Aprender (lecciones de 3 minutos)" },
+  // Imágenes y vídeos con IA (créditos de recarga). Cuentas normales: dentro de Crear y en «Más»; el dueño, solo en «Más».
+  { key: "estudio", href: "/estudio", label: "Estudio IA", long: "Estudio IA (imágenes y vídeos con IA)" },
   { key: "notas", href: "/notas", label: "Notas", long: "Notas" },
   { key: "favoritos", href: "/favoritos", label: "Favoritos", long: "Favoritos" },
   { key: "bandeja", href: "/bandeja", label: "Bandeja", long: "Bandeja de entrada" },

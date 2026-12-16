@@ -23,6 +23,7 @@ export default function PrivacidadPage() {
         <ul className="list-disc pl-5">
           <li>Supabase (base de datos y archivos) y Vercel (alojamiento), que guardan los datos por encargo de BiBuru.</li>
           <li>Google Gemini, solo para las funciones de IA que usas (por ejemplo, resumir un vídeo).</li>
+          <li>fal.ai, solo cuando generas una imagen o un vídeo en el Estudio IA (recibe tu texto y, si la subes, tu foto de referencia).</li>
           <li>Meta (Instagram) y TikTok, solo para leer o publicar lo que tú pides en tus propias cuentas.</li>
         </ul>
         <h2 className="text-lg font-semibold">Tus derechos</h2>

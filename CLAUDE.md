@@ -569,3 +569,16 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 - Al lanzar, push a las cuentas apuntadas (`runLaunchPush` en `/api/cron/reminders`, clave `launch:<fecha>`, 72 h, horas de silencio). La cuenta atrás y el correo del lanzamiento salen solos (ver «Correo automático»); el CSV sigue para escribir a mano.
 - Fecha de lanzamiento: domingo 10/01/2027 a las 19:00 (Madrid), puesta por la migración `20261217001502` solo si no había fecha (el panel manda).
 - e2e: `scripts/e2e/launch.mjs` (MODE=prelaunch|live); los demás fijan el modo con `scripts/e2e/launch-mode.mjs` (up.sh pone `LAUNCH_CACHE_MS=0`, ignorado en Vercel).
+
+## Estudio IA (imágenes y vídeos con créditos, 17/12)
+- Proveedor fal.ai por REST (cola: enviar → estado → resultado), sin SDK: `src/lib/ai-studio/provider.ts` (interfaz `StudioProvider`, solo servidor; `FAL_KEY` nunca sale del servidor).
+  Sin `FAL_KEY` la sección enseña «Muy pronto». e2e: `scripts/e2e/fake-fal.mjs` + `AI_STUDIO_TEST_BASE` (ignorada en Vercel) y `ai-studio.mjs`.
+  Los modelos de texto siguen por `runAi`; el Estudio lleva su propio registro (`studio_generations`, `studio_ledger`).
+- Catálogo en `studio_models` (global, editable en /estudio/admin; modelo sin precio confirmado = inactivo) y ajustes en `studio_settings` (tipo de cambio, IVA, Stripe, colchón, margen, packs).
+  Lógica pura: `catalog.ts` (entrada de cada modelo, con el filtro de seguridad SIEMPRE encendido), `pricing.ts` (créditos y packs con 1–2 € netos), `safety.ts` (lista propia), con tests.
+- Créditos por PERSONA (RLS solo lectura por `user_id`): `studio_wallets`, `studio_ledger`, `studio_generations`. Escribir solo con funciones security definer (service_role):
+  `studio_reserve` (saldo `for update`, nunca negativo), `studio_refund` (idempotente), `studio_topup` (una vez por sesión de Stripe), `studio_gift`. Nunca tocar el saldo a mano.
+- Recargas: `createTopupCheckout` (pago único, `price_data`) solo con `canCharge()`; el webhook llama a `handleStudioTopup` (`topup.ts`) y no hace nada más del Estudio.
+- Sondeo: al abrir /estudio (`after()`), cada 4 s con la pantalla abierta y `runStudioCron` en `/api/cron/social`. Atascadas > 30 min = fallo con devolución. Tope global `AI_STUDIO_GLOBAL_MONTHLY_CENTS`.
+- Resultados en el bucket privado `ai-studio` (carpeta del usuario), URL firmada, 30 días; «Usar en una publicación» copia el archivo a `social-media` y crea un borrador «Generado con IA».
+- Navegación: flag `studio` (todas las cuentas); el dueño solo en «Más», las demás en Crear (`CreateTabs`) y «Más». `/estudio/admin` solo dueño. `estudio` es nombre reservado del link in bio.

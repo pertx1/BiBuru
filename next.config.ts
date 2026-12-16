@@ -16,10 +16,10 @@ function contentSecurityPolicy() {
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${ads?.script ?? ""}`, // Next inserta scripts en línea; sin nonce no se puede quitar
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https:",                                // miniaturas de YouTube/TikTok
+    `img-src 'self' data: blob: https:${supabase ? ` ${supabase.origin}` : ""}`,     // miniaturas de YouTube/TikTok y archivos firmados
     "font-src 'self' data:",
     `connect-src ${connect.join(" ")}`,
-    "media-src 'self' blob:",
+    `media-src 'self' blob:${supabase ? ` ${supabase.origin}` : ""}`,   // vídeos propios con URL firmada (Redes, Estudio IA)
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

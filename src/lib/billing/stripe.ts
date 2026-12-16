@@ -118,6 +118,29 @@ export async function expireCheckoutSession(id: string): Promise<void> {
   try { await call(`/v1/checkout/sessions/${encodeURIComponent(id)}/expire`, {}); } catch { /* ya pagada o caducada */ }
 }
 
+export type TopupCheckoutInput = { userId: string; email: string | null; customerId: string | null; packCents: number; credits: number; origin: string };
+
+/**
+ * Recarga del Estudio IA: pago único (modo `payment`, `price_data`). El webhook (`metadata.kind = studio_topup`) acredita los
+ * créditos una vez por sesión (`src/lib/ai-studio/topup.ts`). Los créditos van en los metadatos: los pone el servidor.
+ */
+export async function createTopupCheckout(i: TopupCheckoutInput): Promise<string> {
+  const meta = { kind: "studio_topup", user_id: i.userId, credits: String(i.credits), pack_cents: String(i.packCents) };
+  const s = await call<{ url: string }>("/v1/checkout/sessions", {
+    mode: "payment",
+    line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: i.packCents, product_data: { name: `Estudio IA · ${i.credits} créditos` } } }],
+    client_reference_id: i.userId,
+    ...(i.customerId ? { customer: i.customerId } : { customer_email: i.email ?? undefined }),
+    success_url: `${i.origin}/estudio?recarga=ok`,
+    cancel_url: `${i.origin}/estudio?recarga=cancelada`,
+    locale: "es",
+    metadata: meta,
+    payment_intent_data: { metadata: meta, description: `Recarga del Estudio IA (${i.credits} créditos)` },
+  });
+  if (!s.url) throw new StripeError("Stripe no devolvió la página de pago", 502);
+  return s.url;
+}
+
 // ------------------------------------------------------------------ afiliados (abonos automáticos)
 /**
  * Saldo a favor en el cliente de Stripe del afiliado (customer balance): importe NEGATIVO = crédito que Stripe descuenta solo

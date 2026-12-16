@@ -7,6 +7,7 @@ import { availableAt, selfReferral } from "@/lib/affiliates/rules";
 import { affiliateParty } from "@/lib/affiliates/service";
 import { emailUser } from "@/lib/email/notify";
 import { finishAcceptance } from "@/lib/marketplace/service";
+import { handleStudioTopup } from "@/lib/ai-studio/topup";
 
 /**
  * Eventos de Stripe → base de datos (con la clave de servicio). Lo llama `/api/stripe/webhook` tras comprobar la firma
@@ -67,6 +68,7 @@ async function marketFeePaid(admin: AdminClient, s: any) {
 
 async function checkoutCompleted(admin: AdminClient, s: any) {
   if (s?.metadata?.kind === "market_fee") return marketFeePaid(admin, s);
+  if (await handleStudioTopup(admin, s)) return; // recarga del Estudio IA (src/lib/ai-studio/topup.ts)
   const user = typeof s?.client_reference_id === "string" && UUID.test(s.client_reference_id) ? s.client_reference_id : null;
   const customer = idOf(s?.customer);
   if (user && customer) await rememberCustomer(admin, user, customer);
@@ -189,7 +191,7 @@ export async function handleStripeEvent(admin: AdminClient, event: StripeEvent):
     case "checkout.session.completed": await checkoutCompleted(admin, o); return "handled";
     case "checkout.session.async_payment_succeeded":
       if (o?.metadata?.kind === "market_fee") { await marketFeePaid(admin, o); return "handled"; }
-      return "ignored";
+      return (await handleStudioTopup(admin, o)) ? "handled" : "ignored";
     case "checkout.session.expired": await checkoutExpired(admin, o); return "handled";
     case "customer.subscription.deleted": await subscriptionDeleted(admin, o); return "handled";
     case "customer.subscription.created":

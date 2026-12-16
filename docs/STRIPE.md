@@ -49,7 +49,7 @@ Desarrolladores › Webhooks › «Añadir destino»:
   `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`,
   `customer.subscription.resumed`, `customer.subscription.trial_will_end`, `invoice.paid`, `invoice.payment_failed`,
   `charge.succeeded` (huella de la tarjeta, antifraude de afiliados), `charge.refunded`, `charge.dispute.created`,
-  `checkout.session.async_payment_succeeded` (comisión del tablón pagada con un método que tarda) y, solo con Connect
+  `checkout.session.async_payment_succeeded` (comisión del tablón o recarga del Estudio IA pagadas con un método que tarda) y, solo con Connect
   (`STRIPE_CONNECT=1`), `account.updated`.
 - Si ya tenías el webhook creado: **añade** `invoice.payment_failed`, `charge.succeeded`, `charge.dispute.created` y
   (con Connect) `account.updated`; `customer.subscription.deleted` y `charge.refunded` ya estaban.
@@ -165,3 +165,23 @@ Qué se envía solo: bienvenida al apuntarse a la lista (con su puesto y enlace)
 lanzamiento (por tandas dentro del tope diario; se guardan 10 para avisos de cuenta), bienvenida al terminar el onboarding, fin de prueba (2 días antes),
 cobro fallido, suscripción cancelada y los de afiliados. Los de marketing llevan «Darte de baja» (`/baja`) y las cabeceras `List-Unsubscribe` de un clic;
 los de la cuenta no. Cada correo se apunta antes de enviarse (`email_log`, clave única): nunca sale dos veces; un fallo temporal se reintenta.
+
+## Afiliados
+- Enlace `https://bi-buru.vercel.app/r/<código>`: cookie 60 días y a crear la cuenta; al entrar, el proxy registra quién la trajo.
+- Comisión: `AFFILIATE_COMMISSION_BP` (o el % que fije el dueño) de cada factura pagada, solo durante los
+  `AFFILIATE_COMMISSION_MONTHS` primeros meses desde el primer pago de cada referido. Reembolso total = anulada.
+- Los pagos a afiliados se hacen **a mano** (Bizum o transferencia) desde /afiliados › Gestión › «Marcar pagado», hasta que
+  haya Stripe Connect.
+
+## Recargas del Estudio IA (créditos)
+- Pago único por Checkout (`mode = payment`, `price_data`): **no hace falta crear producto ni precio en Stripe**. Metadatos
+  `kind = studio_topup`, `user_id`, `credits`, `pack_cents`. Los mismos eventos de arriba: `checkout.session.completed` (y
+  `checkout.session.async_payment_succeeded` si el método tarda). No hay que añadir ningún evento nuevo.
+- El webhook llama a `handleStudioTopup` (`src/lib/ai-studio/topup.ts`) → `studio_topup` (security definer): suma una vez por id de
+  sesión (único en `studio_ledger.stripe_session_id`); solo con `payment_status = paid` e importe ≥ el del pack.
+- Packs (por defecto 4,99 / 9,99 / 19,99 €, IVA incluido) y sus créditos los calcula `packQuote` (`src/lib/ai-studio/pricing.ts`) para dejar
+  1–2 € netos tras IVA, la comisión de Stripe (1,5 % + 0,25 €, editable) y un colchón del 5 % sobre el precio del proveedor. Se editan en /estudio/admin.
+- Solo con `canCharge()` (lanzado). En prelanzamiento el botón de recarga es la lista de espera; en «Todo incluido» no hay recargas.
+- Variables: `FAL_KEY` (clave de fal.ai, solo servidor; sin ella el Estudio sale como «Muy pronto»), `AI_STUDIO_GLOBAL_MONTHLY_CENTS`
+  (tope de gasto en fal.ai de todas las cuentas al mes, por defecto 5000 = 50 €). `AI_STUDIO_TEST_BASE` solo pruebas locales (ignorada en Vercel).
+- Devoluciones de dinero: a mano desde Stripe (los créditos de una generación fallida vuelven solos; el dinero no).

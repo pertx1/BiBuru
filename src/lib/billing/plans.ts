@@ -120,3 +120,9 @@ export function limitsFor(plan: PlanId): PlanLimits {
 export function planNeededFor(feature: PaidFeature): PlanInfo {
   return PLANS[FEATURE_MIN_PLAN[feature]];
 }
+
+/**
+ * Estudio IA (imágenes y vídeos con IA): se paga con créditos de recarga, aparte del plan. Los planes de pago regalan unos
+ * pocos cada mes (solo con la suscripción ya cobrada, no durante la prueba). Ver src/lib/ai-studio/ y CLAUDE.md › «Estudio IA».
+ */
+export const STUDIO_MONTHLY_CREDITS: Record<PlanId, number> = { free: 0, basico: 0, pro: 30, max: 60 };

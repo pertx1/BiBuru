@@ -2039,6 +2039,89 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"studio_generations": {
+                  Row: {
+                    "aspect": string,"cost_eur_micro": number,"cost_usd_micro": number,"created_at": string,"credits": number,"duration_s": number | null,"error": string | null,"expires_at": string | null,"finished_at": string | null,"id": string,"kind": string,"model_id": string,"polls": number,"post_id": string | null,"prompt": string,"provider": string,"provider_request_id": string | null,"ref_consent": boolean,"ref_consent_at": string | null,"ref_path": string | null,"refunded_at": string | null,"response_url": string | null,"result_bytes": number | null,"result_mime": string | null,"result_path": string | null,"status": string,"status_url": string | null,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "aspect": string,"cost_eur_micro"?: number,"cost_usd_micro"?: number,"created_at"?: string,"credits": number,"duration_s"?: number | null,"error"?: string | null,"expires_at"?: string | null,"finished_at"?: string | null,"id"?: string,"kind": string,"model_id": string,"polls"?: number,"post_id"?: string | null,"prompt": string,"provider"?: string,"provider_request_id"?: string | null,"ref_consent"?: boolean,"ref_consent_at"?: string | null,"ref_path"?: string | null,"refunded_at"?: string | null,"response_url"?: string | null,"result_bytes"?: number | null,"result_mime"?: string | null,"result_path"?: string | null,"status"?: string,"status_url"?: string | null,"updated_at"?: string,"user_id": string,"workspace_id": string
+                  }
+                  Update: {
+                    "aspect"?: string,"cost_eur_micro"?: number,"cost_usd_micro"?: number,"created_at"?: string,"credits"?: number,"duration_s"?: number | null,"error"?: string | null,"expires_at"?: string | null,"finished_at"?: string | null,"id"?: string,"kind"?: string,"model_id"?: string,"polls"?: number,"post_id"?: string | null,"prompt"?: string,"provider"?: string,"provider_request_id"?: string | null,"ref_consent"?: boolean,"ref_consent_at"?: string | null,"ref_path"?: string | null,"refunded_at"?: string | null,"response_url"?: string | null,"result_bytes"?: number | null,"result_mime"?: string | null,"result_path"?: string | null,"status"?: string,"status_url"?: string | null,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "studio_generations_model_id_fkey"
+      columns: ["model_id"]
+isOneToOne: false
+      referencedRelation: "studio_models"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_generations_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"studio_ledger": {
+                  Row: {
+                    "amount_cents": number | null,"balance_after": number,"created_at": string,"credits": number,"generation_id": string | null,"gift_key": string | null,"id": string,"kind": string,"note": string | null,"stripe_session_id": string | null,"user_id": string
+                  }
+                  Insert: {
+                    "amount_cents"?: number | null,"balance_after": number,"created_at"?: string,"credits": number,"generation_id"?: string | null,"gift_key"?: string | null,"id"?: string,"kind": string,"note"?: string | null,"stripe_session_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "amount_cents"?: number | null,"balance_after"?: number,"created_at"?: string,"credits"?: number,"generation_id"?: string | null,"gift_key"?: string | null,"id"?: string,"kind"?: string,"note"?: string | null,"stripe_session_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "studio_ledger_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "studio_generations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"studio_models": {
+                  Row: {
+                    "active": boolean,"aspects": (string)[],"credits_per_unit": number | null,"description": string,"durations": (number)[],"endpoint": string | null,"endpoint_i2v": string | null,"id": string,"kind": string,"label": string,"note": string | null,"price_checked_on": string | null,"price_source": string | null,"provider": string,"sort": number,"style": string,"unit": string,"updated_at": string,"usd_micro_per_unit": number | null
+                  }
+                  Insert: {
+                    "active"?: boolean,"aspects"?: (string)[],"credits_per_unit"?: number | null,"description"?: string,"durations"?: (number)[],"endpoint"?: string | null,"endpoint_i2v"?: string | null,"id": string,"kind": string,"label": string,"note"?: string | null,"price_checked_on"?: string | null,"price_source"?: string | null,"provider"?: string,"sort"?: number,"style": string,"unit": string,"updated_at"?: string,"usd_micro_per_unit"?: number | null
+                  }
+                  Update: {
+                    "active"?: boolean,"aspects"?: (string)[],"credits_per_unit"?: number | null,"description"?: string,"durations"?: (number)[],"endpoint"?: string | null,"endpoint_i2v"?: string | null,"id"?: string,"kind"?: string,"label"?: string,"note"?: string | null,"price_checked_on"?: string | null,"price_source"?: string | null,"provider"?: string,"sort"?: number,"style"?: string,"unit"?: string,"updated_at"?: string,"usd_micro_per_unit"?: number | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"studio_settings": {
+                  Row: {
+                    "buffer_bp": number,"credit_value_micro": number,"id": number,"max_profit_cents": number,"min_profit_cents": number,"packs": (number)[],"stripe_fixed_cents": number,"stripe_percent_bp": number,"updated_at": string,"usd_eur_ppm": number,"vat_bp": number
+                  }
+                  Insert: {
+                    "buffer_bp"?: number,"credit_value_micro"?: number,"id"?: number,"max_profit_cents"?: number,"min_profit_cents"?: number,"packs"?: (number)[],"stripe_fixed_cents"?: number,"stripe_percent_bp"?: number,"updated_at"?: string,"usd_eur_ppm"?: number,"vat_bp"?: number
+                  }
+                  Update: {
+                    "buffer_bp"?: number,"credit_value_micro"?: number,"id"?: number,"max_profit_cents"?: number,"min_profit_cents"?: number,"packs"?: (number)[],"stripe_fixed_cents"?: number,"stripe_percent_bp"?: number,"updated_at"?: string,"usd_eur_ppm"?: number,"vat_bp"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"studio_wallets": {
+                  Row: {
+                    "balance": number,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "balance"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "balance"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"subscriptions": {
                   Row: {
                     "billing_interval": string,"cancel_at_period_end": boolean,"created_at": string,"current_period_end": string | null,"founder": boolean,"id": string,"plan": string,"status": string,"stripe_customer_id": string,"stripe_price_id": string | null,"stripe_subscription_id": string,"trial_end": string | null,"updated_at": string,"user_id": string
@@ -2706,6 +2789,24 @@ isOneToOne: false
 { Args: { "p_business"?: string,"ws": string }; Returns: {
               "business_id": string,"entered_on": string,"item_key": string,"kind": string,"last_out_on": string,"name": string,"product_cost_cents": number,"quantity": number,"unit_cost_cents": number,"variant": string
             }[]
+                           },
+"studio_apply":
+{ Args: { "p_delta": number,"p_user": string }; Returns: number
+                           },
+"studio_gift":
+{ Args: { "p_credits": number,"p_key": string,"p_note": string,"p_user": string }; Returns: boolean
+                           },
+"studio_month_cost":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"studio_refund":
+{ Args: { "p_error": string,"p_gen": string,"p_status": string }; Returns: boolean
+                           },
+"studio_reserve":
+{ Args: { "p_aspect": string,"p_cost_eur_micro": number,"p_cost_usd_micro": number,"p_credits": number,"p_duration": number,"p_model": string,"p_prompt": string,"p_ref_consent": boolean,"p_ref_path": string,"p_user": string,"p_ws": string }; Returns: string
+                           },
+"studio_topup":
+{ Args: { "p_amount": number,"p_credits": number,"p_session": string,"p_user": string }; Returns: string
                            },
 "submit_lead":
 { Args: { "p_center": string,"p_city": string,"p_contact": string,"p_email": string,"p_message": string,"p_phone": string,"p_role": string,"p_source": string,"p_students": number }; Returns: string
