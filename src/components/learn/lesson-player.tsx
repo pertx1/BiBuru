@@ -4,23 +4,28 @@ import "./learn.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, RotateCcw, Target, X, Zap } from "lucide-react";
-import { completeLesson, completeReview, type LessonResult } from "@/app/(app)/aprender/actions";
+import { Check, Heart, RotateCcw, Target, X, Zap } from "lucide-react";
+import { answerExercise, completeLesson, completeReview, type LessonResult } from "@/app/(app)/aprender/actions";
 import { Buru } from "@/components/brand/buru";
 import { Flame } from "@/components/ruta/streak-card";
-import { correctText, isCorrect, seededShuffle, shuffleNotSame, type Answer } from "@/lib/learn/engine";
+import { correctText, HEART_REFILL_MS, isCorrect, seededShuffle, shuffleNotSame, type Answer, type HeartsInfo } from "@/lib/learn/engine";
+import { HeartsBadge } from "./hearts";
+import { OutOfHearts } from "./out-of-hearts";
 import type { Exercise, MatchEx, OrderEx } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
 
-type Feedback = { ok: boolean; ex: Exercise; again: boolean };
+type Feedback = { ok: boolean; ex: Exercise; again: boolean; lostHeart: boolean };
+type MatchAnswer = [string, string][];
 
 /**
  * Lección a pantalla completa (encima de la barra inferior): barra de progreso arriba, una idea por pantalla y botón grande
- * abajo. Al acertar, el check salta con chispas; al fallar, Buru explica y el ejercicio vuelve al final («repasa los fallos
- * al final»: no hay corazones). Al terminar guarda (Server Action) y enseña XP, precisión y racha.
- * `mode="review"`: sesión de repaso espaciado con los ejercicios que tocan hoy.
+ * abajo. Al acertar, el check salta con chispas; al fallar, Buru explica, el ejercicio vuelve al final y se pierde una vida
+ * (el corazón de arriba late y sale «−1»). Corrige al instante aquí y avisa al servidor (`answerExercise`), que vuelve a
+ * corregir y resta la vida de verdad: el número que manda es el suyo. Con 0 vidas, «Te has quedado sin vidas».
+ * Al terminar guarda (Server Action) y enseña XP, precisión y racha.
+ * `mode="review"`: repaso espaciado (o práctica para ganar una vida): los fallos no quitan vidas.
  */
-export function LessonPlayer({ mode, lessonId, title, exercises }: { mode: "lesson" | "review"; lessonId?: string; title: string; exercises: Exercise[] }) {
+export function LessonPlayer({ mode, lessonId, title, exercises, hearts: heartsInit }: { mode: "lesson" | "review"; lessonId?: string; title: string; exercises: Exercise[]; hearts?: HeartsInfo }) {
   const router = useRouter();
   const [queue, setQueue] = useState<number[]>(() => exercises.map((_, i) => i));
   const [pos, setPos] = useState(0);
@@ -29,6 +34,9 @@ export function LessonPlayer({ mode, lessonId, title, exercises }: { mode: "less
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [result, setResult] = useState<LessonResult | null>(null);
   const [saving, setSaving] = useState(false);
+  const [hearts, setHearts] = useState<HeartsInfo | null>(heartsInit ?? null);
+  const [lost, setLost] = useState(0);
+  const [out, setOut] = useState(false);
   const mistakes = useRef(new Set<string>());
   const firstTry = useRef(new Map<string, boolean>());
   const contRef = useRef<HTMLButtonElement>(null);
@@ -44,19 +52,32 @@ export function LessonPlayer({ mode, lessonId, title, exercises }: { mode: "less
     const r = mode === "lesson" && lessonId
       ? await completeLesson({ lessonId, mistakes: [...mistakes.current] }).catch(() => null)
       : await completeReview({ results: [...firstTry.current].map(([id, ok]) => ({ id, ok })) }).catch(() => null);
+    if (r && !r.ok && r.noHearts) { setHearts((h) => h && { ...h, hearts: 0 }); setOut(true); setSaving(false); return; }
+    if (r?.ok && r.hearts) setHearts(r.hearts);
     setResult(r ?? { ok: false, error: "No se pudo guardar. Revisa la conexión y vuelve a intentarlo." });
     setSaving(false);
   }
 
-  function judge(ok: boolean, requeue: boolean) {
+  /** Fallo en una lección con vidas limitadas: resta una ya (optimista) y el servidor confirma el número. */
+  function loseHeart(a: Answer | MatchAnswer) {
+    if (mode !== "lesson" || !lessonId || !hearts || hearts.unlimited) return false;
+    setHearts((h) => h && { ...h, hearts: Math.max(0, h.hearts - 1), msToNext: h.msToNext ?? HEART_REFILL_MS });
+    setLost((n) => n + 1);
+    void answerExercise({ lessonId, exerciseId: ex.id, answer: a }).then((r) => { if (r.ok) setHearts(r.hearts); }).catch(() => {});
+    return true;
+  }
+
+  function judge(ok: boolean, requeue: boolean, a: Answer | MatchAnswer | null = answer) {
     if (!firstTry.current.has(ex.id)) firstTry.current.set(ex.id, ok);
+    let lostHeart = false;
     if (ok) setSolved((s) => s + 1);
     else {
       mistakes.current.add(ex.id);
-      if (requeue) setQueue((q) => [...q, queue[pos]]);
-      else setSolved((s) => s + 1);
+      // Emparejar también vuelve al final (como el resto) para que una vida perdida no deje la lección a medias.
+      setQueue((q) => [...q, queue[pos]]);
+      lostHeart = a !== null && loseHeart(a);
     }
-    setFeedback({ ok, ex, again: !ok && requeue });
+    setFeedback({ ok, ex, again: !ok && requeue, lostHeart });
   }
 
   function check() {
@@ -67,9 +88,18 @@ export function LessonPlayer({ mode, lessonId, title, exercises }: { mode: "less
   function next() {
     setFeedback(null);
     setAnswer(null);
+    if (hearts && !hearts.unlimited && hearts.hearts <= 0 && mode === "lesson") { setPos((n) => n + 1); setOut(true); return; }
     const n = pos + 1;
     setPos(n);
     if (n >= queue.length) void save();
+  }
+
+  if (out) {
+    return (
+      <div className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-[var(--background)] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))]" role="dialog" aria-modal="true" aria-label="Sin vidas">
+        <div className="my-auto"><OutOfHearts msToNext={hearts?.msToNext ?? null} onRefilled={() => { setHearts((h) => h && { ...h, hearts: Math.max(1, h.hearts), msToNext: null }); setOut(false); if (pos >= queue.length) void save(); }} /></div>
+      </div>
+    );
   }
 
   if (finished) return <Finish mode={mode} result={result} saving={saving} retry={save} onDone={() => { router.push("/aprender"); router.refresh(); }} />;
@@ -86,14 +116,16 @@ export function LessonPlayer({ mode, lessonId, title, exercises }: { mode: "less
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-fill-strong" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={solved} aria-label="Progreso de la lección">
           <div className="ln-bar key-primary h-full w-full rounded-full" style={{ transform: `scaleX(${Math.max(0.02, solved / total)})` }} />
         </div>
-        <span className="num w-12 shrink-0 text-right text-sm text-muted">{solved}/{total}</span>
+        {hearts
+          ? <HeartsBadge hearts={hearts} lost={lost} className="shrink-0 border-0 bg-transparent px-1" />
+          : <span className="num w-12 shrink-0 text-right text-sm text-muted">{solved}/{total}</span>}
       </div>
 
       <form className="flex min-h-0 flex-1 flex-col" onSubmit={(e) => { e.preventDefault(); if (feedback) next(); else check(); }}>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
           <div key={pos} className={cn("mx-auto w-full max-w-xl pt-2", feedback && !feedback.ok && "ln-shake")}>
             {pos >= total && <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1 text-xs font-semibold text-muted"><RotateCcw className="size-3.5" aria-hidden /> Repaso de un fallo</p>}
-            <ExerciseView key={`${ex.id}-${pos}`} ex={ex} value={answer} onChange={setAnswer} locked={!!feedback} onMatchDone={(ok) => judge(ok, false)} />
+            <ExerciseView key={`${ex.id}-${pos}`} ex={ex} value={answer} onChange={setAnswer} locked={!!feedback} onMatchDone={(ok, wrong) => judge(ok, true, wrong)} />
           </div>
         </div>
 
@@ -112,7 +144,7 @@ export function LessonPlayer({ mode, lessonId, title, exercises }: { mode: "less
                   <p className={cn("font-display text-xl leading-tight", feedback.ok ? "text-good" : "text-bad")}>{feedback.ok ? "¡Bien!" : feedback.ex.kind === "match" ? "Casi: algún par no era" : "Casi"}</p>
                   {!feedback.ok && feedback.ex.kind !== "match" && <p className="mt-1 text-sm"><span className="font-semibold">Respuesta: </span>{correctText(feedback.ex)}</p>}
                   <p className="mt-1 text-sm text-foreground/85">{feedback.ex.explain}</p>
-                  {feedback.again && <p className="mt-1 text-xs font-semibold text-muted">Lo repasamos al final de la lección.</p>}
+                  {feedback.again && <p className="mt-1 text-xs font-semibold text-muted">Lo repasamos al final de la lección.{feedback.lostHeart && <>{" · "}<span className="inline-flex items-center gap-1 align-middle"><Heart className="size-3 fill-current text-[var(--bad)]" aria-hidden />−1 vida</span></>}</p>}
                 </div>
               </div>
               <button ref={contRef} type="submit" className={cn("press min-h-12 w-full rounded-full text-base font-bold text-white", feedback.ok ? "bg-good" : "key-primary")}>
@@ -135,7 +167,7 @@ export function LessonPlayer({ mode, lessonId, title, exercises }: { mode: "less
 }
 
 // ------------------------------------------------------------------ ejercicios
-function ExerciseView({ ex, value, onChange, locked, onMatchDone }: { ex: Exercise; value: Answer | null; onChange: (a: Answer) => void; locked: boolean; onMatchDone: (ok: boolean) => void }) {
+function ExerciseView({ ex, value, onChange, locked, onMatchDone }: { ex: Exercise; value: Answer | null; onChange: (a: Answer) => void; locked: boolean; onMatchDone: (ok: boolean, wrong: MatchAnswer) => void }) {
   switch (ex.kind) {
     case "choice":
       return <><Kicker>Elige la respuesta</Kicker><Prompt>{ex.prompt}</Prompt><Options ex={ex} options={ex.options} value={value} onChange={onChange} locked={locked} /></>;
@@ -245,13 +277,13 @@ function OrderView({ ex, value, onChange, locked }: { ex: OrderEx; value: string
 }
 
 /** Emparejar: toca uno de la izquierda y su pareja a la derecha. Un par mal hecho tiembla y cuenta como fallo. */
-function MatchView({ ex, locked, onDone }: { ex: MatchEx; locked: boolean; onDone: (ok: boolean) => void }) {
+function MatchView({ ex, locked, onDone }: { ex: MatchEx; locked: boolean; onDone: (ok: boolean, wrong: MatchAnswer) => void }) {
   const left = useMemo(() => seededShuffle(ex.pairs.map((p) => p[0]), `${ex.id}-l`), [ex]);
   const right = useMemo(() => shuffleNotSame(ex.pairs.map((p) => p[1]), `${ex.id}-r`), [ex]);
   const [sel, setSel] = useState<string | null>(null);
   const [done, setDone] = useState<Set<string>>(new Set());
   const [bad, setBad] = useState<{ l: string; r: string; n: number } | null>(null);
-  const errors = useRef(0);
+  const errors = useRef<MatchAnswer>([]);
   const match = new Map(ex.pairs);
   const rightDone = new Set([...done].map((l) => match.get(l)!));
 
@@ -260,9 +292,9 @@ function MatchView({ ex, locked, onDone }: { ex: MatchEx; locked: boolean; onDon
     if (match.get(sel) === r) {
       const nextDone = new Set(done).add(sel);
       setDone(nextDone); setSel(null);
-      if (nextDone.size === ex.pairs.length) onDone(errors.current === 0);
+      if (nextDone.size === ex.pairs.length) onDone(errors.current.length === 0, errors.current);
     } else {
-      errors.current++;
+      errors.current.push([sel, r]);
       setBad({ l: sel, r, n: (bad?.n ?? 0) + 1 }); setSel(null);
     }
   }
@@ -310,6 +342,11 @@ function Finish({ mode, result, saving, retry, onDone }: { mode: "lesson" | "rev
             <p className="ln-rise mt-4 text-sm text-muted" style={{ "--i": 3 } as React.CSSProperties}>
               {ok.toReview > 0 ? `${ok.toReview} ${ok.toReview === 1 ? "ejercicio irá" : "ejercicios irán"} a tu repaso de mañana.` : "Sin fallos. ¡Buen trabajo!"} Esta semana llevas {ok.weekXp} XP.
             </p>
+            {ok.heartGained && ok.hearts && (
+              <p className="ln-rise mt-3 inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-semibold" style={{ "--i": 4 } as React.CSSProperties}>
+                <Heart className="ln-heart-gain size-5 fill-current text-[var(--bad)]" strokeWidth={1.75} aria-hidden />+1 vida · tienes {ok.hearts.hearts} de {ok.hearts.max}
+              </p>
+            )}
           </>
         ) : (
           <>

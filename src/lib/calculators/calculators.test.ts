@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collabRange, engagementFactor, tierFor } from "./collab";
+import { collabAssumptions, collabRange, engagementFactor, formatFor, formatsFor, tierFor, usd } from "./collab";
 import { CALC_CHANNELS, centsToField, channelById, parseCount, parseMoney, parsePercent, toQuery } from "./common";
 import { nicePrice, priceFor } from "./price";
 import { computeProfit } from "./profit";
@@ -75,9 +75,24 @@ describe("a cuánto vendo", () => {
   });
 });
 
+describe("precio: casos límite", () => {
+  const z = { costCents: 0, shippingCents: 0, packagingCents: 0, adsCents: 0, feePercentBp: 0, feeFixedCents: 0, mode: "margin" as const, marginBp: 4000, profitCents: 0 };
+  it("sin costes ni beneficio no inventa un precio de 0,01 €", () => {
+    expect(priceFor(z).ok).toBe(false);
+  });
+  it("importes enormes: error claro, sin colgarse", () => {
+    const r = priceFor({ ...z, costCents: 100_000_000, marginBp: 9000 });
+    expect(r.ok).toBe(false);
+  });
+  it("el resultado siempre en céntimos enteros", () => {
+    const r = priceFor({ ...z, costCents: 333, feePercentBp: 1050, feeFixedCents: 30, marginBp: 3333 });
+    expect(r.ok && Number.isInteger(r.priceCents) && Number.isInteger(r.feeCents)).toBe(true);
+  });
+});
+
 describe("precio de una colaboración", () => {
   it("100 € por cada 10.000 seguidores con interacción normal y foto", () => {
-    const r = collabRange({ network: "instagram", format: "post", followers: 10000, engagementBp: 300, usage: "none", ugcLevel: "standard" });
+    const r = collabRange({ network: "instagram", format: "post", followers: 10000, engagementBp: 200, usage: "none", ugcLevel: "standard" });
     expect(r.lowCents).toBe(7500);
     expect(r.highCents).toBe(12500);
     expect(r.tier?.id).toBe("micro");
@@ -88,10 +103,45 @@ describe("precio de una colaboración", () => {
     expect(engagementFactor(3000)).toBe(2);
     expect(engagementFactor(30)).toBe(0.5);
     expect(engagementFactor(0)).toBe(1);
+    expect(engagementFactor(Number.NaN)).toBe(1);
+    expect(engagementFactor(-50)).toBe(1);
+  });
+  it("la interacción de referencia es por red (TikTok tiene más interacción que Instagram)", () => {
+    expect(engagementFactor(400, "tiktok")).toBe(1);
+    expect(engagementFactor(400, "instagram")).toBe(2);
+    const ig = collabRange({ network: "instagram", format: "reel", followers: 20000, engagementBp: 400, usage: "none", ugcLevel: "standard" });
+    const tt = collabRange({ network: "tiktok", format: "reel", followers: 20000, engagementBp: 400, usage: "none", ugcLevel: "standard" });
+    expect(ig.lowCents).toBeGreaterThan(tt.lowCents);
+    expect(tt.steps[1].label).toContain("4 % de referencia en TikTok");
+  });
+  it("formatos por red: historias solo en Instagram y vídeo largo solo en YouTube", () => {
+    expect(formatsFor("youtube").map((f) => f.id)).toEqual(["reel", "youtube", "ugc"]);
+    expect(formatsFor("tiktok").map((f) => f.id)).not.toContain("story");
+    expect(formatFor("tiktok", "story")).toBe("reel");
+    expect(formatFor("instagram", "youtube")).toBe("reel");
+    expect(formatFor("instagram", "story")).toBe("story");
+  });
+  it("casos límite: 0, negativos, decimales y cuentas enormes", () => {
+    const zero = collabRange({ network: "instagram", format: "post", followers: 0, engagementBp: 0, usage: "none", ugcLevel: "standard" });
+    expect([zero.lowCents, zero.highCents]).toEqual([2000, 2500]);
+    const neg = collabRange({ network: "instagram", format: "post", followers: -5000, engagementBp: -100, usage: "none", ugcLevel: "standard" });
+    expect([neg.lowCents, neg.highCents]).toEqual([2000, 2500]);
+    const big = collabRange({ network: "youtube", format: "youtube", followers: 5_000_000_000, engagementBp: 9999, usage: "forever", ugcLevel: "standard" });
+    expect(Number.isInteger(big.lowCents) && Number.isInteger(big.highCents)).toBe(true);
+    expect(big.highCents).toBeGreaterThanOrEqual(big.lowCents);
+    // tope de mil millones de seguidores: 10.000.000 € × 2 × 2 × 1,25 × 4 = 200.000.000 €
+    expect(big.highCents).toBe(20_000_000_000);
+    for (const r of [zero, neg, big]) expect(r.lowCents % 100).toBe(0);
+  });
+  it("supuestos a la vista y rangos de Hootsuite en dólares", () => {
+    expect(collabAssumptions("tiktok", "reel")).toMatch(/^Supuestos: 100 € por cada 10\.000 seguidores; interacción normal en TikTok = 4 %; formato ×1,3/);
+    expect(collabAssumptions("instagram", "ugc")).toMatch(/^Supuestos:/);
+    expect(usd(150000)).toBe("1.500 $");
   });
   it("mínimo por publicación y aviso con pocas cuentas", () => {
+    // Historia en TikTok no existe: cuenta como vídeo corto. El extremo bajo nunca baja del mínimo (antes salía 15 €).
     const r = collabRange({ network: "tiktok", format: "story", followers: 500, engagementBp: 0, usage: "none", ugcLevel: "standard" });
-    expect(r.lowCents).toBe(1500);
+    expect(r.lowCents).toBe(2000);
     expect(r.highCents).toBe(2500);
     expect(r.notes.length).toBe(1);
     expect(tierFor(500)).toBeNull();

@@ -22,7 +22,7 @@ export const BASE_COURSE: Course = {
           "15 € de precio − 6 € de coste = 9 € por gorra. Es tu beneficio bruto: aún faltan los gastos de envío, comisiones, etc."),
         mt("Une cada palabra con lo que significa.", [["Coste", "Lo que pagas tú"], ["Precio", "Lo que paga el cliente"], ["Beneficio", "Lo que te queda"]],
           "Coste → lo que pagas. Precio → lo que cobras. Beneficio → la resta de los dos (y de los demás gastos)."),
-        fill("El beneficio de una venta es el precio menos", "y los demás gastos.", ["el coste", "el IVA de tu móvil", "los likes"], 0,
+        fill("El beneficio de una venta es el precio menos", "y los demás gastos.", ["el coste", "tus seguidores", "los likes"], 0,
           "Beneficio = precio − coste − gastos de esa venta. Si no restas todo, te parecerá que ganas más de lo que ganas."),
         sc("Ejemplo: vendes pulseras a 5 €. Cada una te cuesta 2 € de material y 1,50 € de envío, que pagas tú.", "¿Qué te queda por pulsera?",
           ["1,50 €", "3 €", "5 €"], 0, "5 € − 2 € de material − 1,50 € de envío = 1,50 €. El envío se come casi la mitad de lo que parecía beneficio."),
@@ -171,7 +171,7 @@ export const BASE_COURSE: Course = {
     unit("contenido", "Contenido que vende", "Vídeos y publicaciones que traen clientes, no solo likes.", [
       lesson("contenido-1", "El gancho de 3 segundos", [
         ch("¿Qué es el gancho de un vídeo?", ["Lo que pasa en los primeros segundos para que no lo pasen", "La música de fondo", "El último segundo"], 0,
-          "Casi todo el mundo decide en 1–3 segundos si sigue viendo. El gancho es lo que le hace quedarse."),
+          "Mucha gente decide en los primeros segundos si sigue viendo. El gancho es lo que le hace quedarse."),
         mt("Une cada tipo de gancho con un ejemplo.", [["Pregunta", "«¿Sabes por qué tu ropa se destiñe?»"], ["Resultado primero", "«Así quedó después de 3 horas»"], ["Error común", "«Deja de doblar así tus camisetas»"]],
           "Pregunta, resultado primero o error común: tres fórmulas que funcionan en casi cualquier nicho."),
         tf("Empezar el vídeo con «Hola, bienvenidos a mi canal» es un buen gancho.", false,

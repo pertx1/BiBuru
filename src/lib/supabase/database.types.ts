@@ -944,13 +944,13 @@ isOneToOne: false
                   ]
                 },"learn_progress": {
                   Row: {
-                    "course_id": string | null,"created_at": string,"days": NonNullable<Json>,"id": string,"lessons": NonNullable<Json>,"review": NonNullable<Json>,"updated_at": string,"user_id": string,"workspace_id": string,"xp": number
+                    "course_id": string | null,"created_at": string,"days": NonNullable<Json>,"hearts": number,"hearts_at": string | null,"id": string,"lessons": NonNullable<Json>,"review": NonNullable<Json>,"updated_at": string,"user_id": string,"workspace_id": string,"xp": number
                   }
                   Insert: {
-                    "course_id"?: string | null,"created_at"?: string,"days"?: NonNullable<Json>,"id"?: string,"lessons"?: NonNullable<Json>,"review"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"workspace_id": string,"xp"?: number
+                    "course_id"?: string | null,"created_at"?: string,"days"?: NonNullable<Json>,"hearts"?: number,"hearts_at"?: string | null,"id"?: string,"lessons"?: NonNullable<Json>,"review"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"workspace_id": string,"xp"?: number
                   }
                   Update: {
-                    "course_id"?: string | null,"created_at"?: string,"days"?: NonNullable<Json>,"id"?: string,"lessons"?: NonNullable<Json>,"review"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string,"xp"?: number
+                    "course_id"?: string | null,"created_at"?: string,"days"?: NonNullable<Json>,"hearts"?: number,"hearts_at"?: string | null,"id"?: string,"lessons"?: NonNullable<Json>,"review"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string,"xp"?: number
                   }
                   Relationships: [
                     {
@@ -2406,6 +2406,11 @@ isOneToOne: false
                            },
 "is_workspace_member":
 { Args: { "ws": string }; Returns: boolean
+                           },
+"learn_hearts_step":
+{ Args: { "p_delta": number,"p_ws": string }; Returns: {
+              "hearts": number,"hearts_at": string
+            }[]
                            },
 "marketplace_decide":
 { Args: { "p_accept": boolean,"p_app": string }; Returns: string

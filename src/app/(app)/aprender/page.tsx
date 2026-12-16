@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RotateCcw, Trophy, Zap } from "lucide-react";
+import { HeartsBadge } from "@/components/learn/hearts";
 import { LeagueCard } from "@/components/learn/league-card";
 import { LearnPath } from "@/components/learn/learn-path";
 import { PageHeader } from "@/components/layout/page-header";
@@ -26,6 +27,7 @@ export default async function AprenderPage({ searchParams }: { searchParams: Pro
               <Flame value={d.streak.current} dim={d.streak.current === 0} className="h-9 w-7 [--flame-num:0.8rem]" />
               {d.streak.current === 1 ? "1 día" : `${d.streak.current} días`}<span className="sr-only"> de racha</span>
             </span>
+            <HeartsBadge hearts={d.hearts} showWait href={!d.hearts.unlimited && d.hearts.hearts < d.hearts.max ? "/aprender/repaso" : undefined} />
             <span className="flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-semibold">
               <Zap className="size-4 fill-current text-[var(--accent-text)]" strokeWidth={1.75} aria-hidden /><span className="num">{d.xp.toLocaleString("es-ES")}</span> XP
             </span>
@@ -59,7 +61,7 @@ export default async function AprenderPage({ searchParams }: { searchParams: Pro
 
         <aside className="flex flex-col gap-4 md:sticky md:top-6">
           <LeagueCard league={d.league} today={d.today} />
-          <p className="px-1 text-xs text-muted">Cada lección cuenta para tu racha de la Ruta. Lo que falles vuelve en «Repasar fallos» al día siguiente, y luego cada vez más espaciado.</p>
+          <p className="px-1 text-xs text-muted">Cada lección cuenta para tu racha de la Ruta. Lo que falles vuelve en «Repasar fallos» al día siguiente, y luego cada vez más espaciado.{!d.hearts.unlimited && " Cada fallo cuesta una vida; se recarga una cada 5 horas, y un repaso sin fallos te devuelve una."}</p>
         </aside>
       </div>
     </>

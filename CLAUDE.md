@@ -460,6 +460,7 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 
 ## Captación (17/12)
 - `/tiendas`, `/centros`, `/calculadoras{,/beneficio,/precio,/precio-colaboracion}` públicas (en `PUBLIC_PATHS`), con OG propia (`src/lib/landing/og-image.tsx`). Calculadoras: lógica pura en `src/lib/calculators/` (sin Zod), estado en la URL.
+  Colaboración (`collab.ts`): interacción de referencia POR RED (`REFERENCE_ER_BP`), formatos por red (`formatsFor`), mínimo también en el extremo bajo, rangos de Hootsuite en $ (`usd`) y «Supuestos: …» junto al resultado (`collabAssumptions`).
 - Importar pedidos (Vender › Pedidos › «Importar»): CSV de Shopify o genérico con columnas (`src/lib/orders/import/`, se lee en el navegador; acciones en `negocios/import-actions.ts`). Clave `orders.external_id = imp:<negocio>:<nº>` (duplicados por índice único).
   No descuenta stock. **Los importados no cuentan para `ordersPerMonth`: contar solo `external_id is null`.**
 - `leads` y `funnel_events`: excepción deliberada, sin acceso desde la app (solo `service_role` vía `submit_lead` / `funnel_track` / `funnel_daily`). Eventos en `src/lib/funnel/` (`browser.ts` cliente, `server.ts` servidor), endpoint `/api/funnel`, panel `/embudo` (solo dueño, en «Más»).
@@ -481,11 +482,15 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
 
 ## Aprender y tutorial con Buru (17/12)
 - `/aprender` (flag `learn = !owner`, como Ruta): contenido en `src/lib/learn/content/*.ts` (puro; constructores en `build.ts`; ids de ejercicio `<lección>-<n>`, no reordenar), lógica en `engine.ts`
-  (camino, XP, repaso espaciado de Leitner, liga contra tu semana anterior), servidor en `service.ts`, acciones en `aprender/actions.ts`. Sin corazones: lo fallado vuelve al final y al repaso.
+  (camino, XP, repaso espaciado de Leitner, liga contra tu semana anterior), servidor en `service.ts`, acciones en `aprender/actions.ts`. Con vidas (a petición, 17/12; antes «sin corazones»): lo fallado vuelve al final y al repaso, y cuesta una vida.
 - `learn_progress` (RLS por `user_id`): `lessons`, `xp`, `days` (día → XP; cuentan para la racha en `loadStreak`), `review`. Plan: función `learn`; gratis = primera lección de cada curso; muro `<Paywall feature="learn" />`.
 - Solo la lección abierta viaja al navegador (`LessonPlayer` por props); no importes `content/index.ts` en componentes de cliente. CSS en `components/learn/learn.css` (`ln-*`).
 - Tutorial: pasos puros en `src/lib/tour/steps.ts`, estado en `profiles.onboarding.tour_*`, `getTour()` en el layout (nunca al dueño), `Tour` cliente con `data-tour="…"` en los elementos
   (`nav:<href>`, `biz:<pestaña>`, `create:<href>`, `new-order`, `debts`, `stock-reorder`, `calendar`, `new-note`, `new-post`, `ruta-next`, `ruta-streak`, `learn-first`, `learn-path`). Añadir un paso = su `data-tour` + su entrada en `tourSteps`.
+- **Vidas** (migración `20261217001300`): 5; cada fallo en una lección resta 1 (el navegador corrige al instante y llama a `answerExercise`, que vuelve a corregir con `gradeAnswer` y resta);
+  con 0 no se empieza ni se termina una lección (`OutOfHearts`: cuenta atrás, «Repasar para ganar una vida», `<Paywall feature="unlimitedHearts">`). El repaso no quita vidas y uno sin fallos devuelve 1;
+  si no toca nada, `reviewSession` da 5 ejercicios ya vistos para practicar. Recarga 1 cada 5 h con la hora del SERVIDOR: `heartsNow` (puro) = `learn_hearts_step(ws, ±1|0)` (security definer, now()).
+  Las columnas `hearts`/`hearts_at` no las puede escribir la app (permisos por columna): solo esa función. Ilimitadas (`heartsUnlimited`): `billingLive()` falso, dueño o `can("unlimitedHearts")` (Básico+, también la prueba).
 
 ## Tablón de marcas y link in bio
 - **Excepción a «por espacio»** (cruza cuentas): `brand_profiles` (pending/approved/rejected, la modera el dueño en `/ofertas/moderar`), `brand_offers`, `creator_profiles`,

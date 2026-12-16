@@ -44,7 +44,7 @@ export const AFFILIATE_COMMISSION_MONTHS = 12;
 /** Funciones de pago. Cada una con el plan mínimo que la incluye. */
 export type PaidFeature =
   | "noAds" | "unlimitedOrders" | "multiBusiness" | "stock" | "channelFees" | "paymentReminders"
-  | "collabs" | "ideas" | "linkInBio" | "mediaKit" | "marketplace" | "learn" | "attribution"
+  | "collabs" | "ideas" | "linkInBio" | "mediaKit" | "marketplace" | "learn" | "unlimitedHearts" | "attribution"
   | "aiConnector" | "aiPasteOrder" | "aiScripts" | "export" | "socialScheduling";
 
 export const FEATURE_MIN_PLAN: Record<PaidFeature, PlanId> = {
@@ -55,6 +55,7 @@ export const FEATURE_MIN_PLAN: Record<PaidFeature, PlanId> = {
   paymentReminders: "basico",
   linkInBio: "basico",
   learn: "basico",
+  unlimitedHearts: "basico",
   collabs: "basico",
   ideas: "basico",
   export: "basico",

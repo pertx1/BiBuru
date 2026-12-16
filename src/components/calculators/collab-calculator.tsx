@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { collabRange, FORMATS, NETWORKS, UGC_LEVELS, USAGE, type CollabFormat, type Network, type UgcLevel, type UsageRights } from "@/lib/calculators/collab";
+import { collabAssumptions, collabRange, FORMATS, formatFor, formatsFor, NETWORKS, UGC_LEVELS, usd, USAGE, type CollabFormat, type Network, type UgcLevel, type UsageRights } from "@/lib/calculators/collab";
 import { parseCount, parsePercent, toQuery } from "@/lib/calculators/common";
 import { formatEUR } from "@/lib/money";
 import { Chips, NumField, ResultActions, Row, useUrlSync } from "./fields";
@@ -15,7 +15,8 @@ export function CollabCalculator({ initial }: { initial: CollabValues }) {
   const [v, setV] = useState<CollabValues>(initial);
   const set = (k: keyof CollabValues) => (x: string) => setV((o) => ({ ...o, [k]: x }));
   const network = pick<Network>(v.red, NETWORKS, "instagram");
-  const format = pick<CollabFormat>(v.formato, FORMATS, "reel");
+  // Solo los formatos de esa red (historias solo en Instagram, vídeo largo solo en YouTube); UGC siempre.
+  const format = formatFor(network, pick<CollabFormat>(v.formato, FORMATS, "reel"));
   const usage = pick<UsageRights>(v.derechos, USAGE, "none");
   const level = pick<UgcLevel>(v.nivel, UGC_LEVELS, "standard");
   const ugc = format === "ugc";
@@ -30,7 +31,7 @@ export function CollabCalculator({ initial }: { initial: CollabValues }) {
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-start">
       <form className="flex flex-col gap-5 rounded-[1.5rem] border border-border bg-surface p-5 md:p-7" onSubmit={(e) => e.preventDefault()} aria-label="Tu cuenta y la colaboración">
-        <Chips label="¿Qué te piden?" name="formato" value={format} options={FORMATS} onChange={set("formato")} />
+        <Chips label="¿Qué te piden?" name="formato" value={format} options={formatsFor(network)} onChange={set("formato")} />
         {ugc ? (
           <Chips label="Tu experiencia haciendo UGC" name="nivel" value={level} options={UGC_LEVELS} onChange={set("nivel")} />
         ) : (
@@ -56,10 +57,11 @@ export function CollabCalculator({ initial }: { initial: CollabValues }) {
             <dl className="ruled mt-1 text-sm">{r.steps.map((s) => <Row key={s.label} label={s.label} value={s.value} />)}</dl>
             {r.tier && tierRange && (
               <p className="mt-4 rounded-xl bg-fill p-3 text-sm">
-                Para comparar: en cuentas {r.tier.label.split(" (")[0].toLowerCase()} de {NETWORKS.find((x) => x.id === network)!.label}, Hootsuite da {formatEUR(tierRange[0])}{tierRange[1] ? ` – ${formatEUR(tierRange[1])}` : " o más"} por publicación (en dólares).
+                Para comparar: en cuentas {r.tier.label.split(" (")[0].toLowerCase()} de {NETWORKS.find((x) => x.id === network)!.label}, Hootsuite da {usd(tierRange[0])}{tierRange[1] ? ` – ${usd(tierRange[1])}` : " o más"} por publicación.
               </p>
             )}
             {r.notes.map((t) => <p key={t} className="mt-3 text-sm text-muted">{t}</p>)}
+            <p className="mt-3 text-sm text-muted">{collabAssumptions(network, format)}</p>
           </>
         )}
         <ResultActions campaign="calc-colaboracion" path={`/calculadoras/precio-colaboracion${query ? `?${query}` : ""}`} shareTitle="¿Cuánto cobro por una colaboración?"

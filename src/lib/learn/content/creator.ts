@@ -35,7 +35,7 @@ export const CREATOR_COURSE: Course = {
       ]),
       lesson("crecer-2", "Retención", [
         ch("¿Qué es la retención de un vídeo?", ["Cuánto tiempo del vídeo ve la gente de media", "Cuántos seguidores tienes", "Cuánto tarda en subirse"], 0,
-          "Si la gente se queda más tiempo, las plataformas enseñan tu vídeo a más personas."),
+          "Si la gente se queda más tiempo, las plataformas suelen enseñar tu vídeo a más personas."),
         calc("Ejemplo: tu vídeo dura 20 s y la gente ve de media 12 s. ¿Qué porcentaje ven?", "%", 60,
           "12 ÷ 20 = 0,6 → 60 %. Es un buen dato para comparar tus vídeos entre sí."),
         tf("Cortar los silencios y las pausas largas suele mejorar la retención.", true,

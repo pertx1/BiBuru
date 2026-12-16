@@ -3,7 +3,9 @@
  *
  * - Camino: una lección se abre al terminar la anterior del mismo curso. En el plan gratis solo la primera de cada curso;
  *   las demás salen con candado y llevan al muro de pago (`<Paywall feature="learn" />`).
- * - Sin corazones (decisión): los fallos se repiten al final de la lección hasta acertarlos («repasa los fallos al final»).
+ * - Vidas (a petición, como Duolingo; antes era «sin corazones»): 5; cada fallo en una lección resta una y el ejercicio vuelve
+ *   al final; con 0 no se empieza ninguna lección (el repaso sí, y uno sin fallos devuelve 1). Se recarga 1 cada 5 h con la hora
+ *   del SERVIDOR. Planes de pago (`unlimitedHearts`), dueño y facturación apagada = ilimitadas. Misma regla en SQL (`learn_hearts_step`).
  * - XP: 10 por lección nueva (+5 si no fallas nada); 5 por repetirla; 1 por ejercicio acertado en el repaso.
  * - Repaso espaciado (cajas de Leitner): un fallo entra en la caja 1 para mañana; cada acierto la sube y la aplaza
  *   1, 3, 7, 14 y 30 días; tras la caja 5 sale. Un fallo en el repaso la devuelve a la caja 1.
@@ -16,6 +18,10 @@ export type LessonDone = { d: string; n: number; b: number };
 export type ReviewItem = { b: number; d: string };
 export type Progress = {
   courseId: string | null;
+  /** Vidas guardadas (sin aplicar la recarga: usa `heartsNow`). */
+  hearts: number;
+  /** Desde cuándo cuenta la recarga (ISO; null = llenas). */
+  heartsAt: string | null;
   lessons: Record<string, LessonDone>;
   xp: number;
   days: Record<string, number>;
@@ -27,7 +33,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 const int = (v: unknown, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : null);
 
 /** Nunca se confía en el jsonb guardado: todo pasa por aquí. */
-export function normalizeProgress(row: { course_id?: string | null; lessons?: unknown; xp?: number | null; days?: unknown; review?: unknown } | null): Progress {
+export function normalizeProgress(row: { course_id?: string | null; lessons?: unknown; xp?: number | null; days?: unknown; review?: unknown; hearts?: number | null; hearts_at?: string | null } | null): Progress {
   const lessons: Record<string, LessonDone> = {};
   if (isObj(row?.lessons)) for (const [k, v] of Object.entries(row.lessons)) {
     if (isObj(v) && typeof v.d === "string" && DAY.test(v.d)) lessons[k] = { d: v.d, n: int(v.n, 1, 100000) ?? 1, b: int(v.b, 0, 100) ?? 0 };
@@ -38,7 +44,65 @@ export function normalizeProgress(row: { course_id?: string | null; lessons?: un
   if (isObj(row?.review)) for (const [k, v] of Object.entries(row.review)) {
     if (isObj(v) && typeof v.d === "string" && DAY.test(v.d)) review[k] = { b: int(v.b, 1, BOX_DAYS.length) ?? 1, d: v.d };
   }
-  return { courseId: row?.course_id ?? null, lessons, xp: Math.max(0, row?.xp ?? 0), days, review };
+  const heartsAt = typeof row?.hearts_at === "string" && !Number.isNaN(Date.parse(row.hearts_at)) ? row.hearts_at : null;
+  return { courseId: row?.course_id ?? null, lessons, xp: Math.max(0, row?.xp ?? 0), days, review, hearts: int(row?.hearts, 0, HEARTS_MAX) ?? HEARTS_MAX, heartsAt };
+}
+
+// ------------------------------------------------------------------ vidas
+export const HEARTS_MAX = 5;
+/** Una vida cada 5 horas. */
+export const HEART_REFILL_MS = 5 * 3600_000;
+
+export type HeartsStored = { hearts: number; at: string | null };
+/** Lo que ve la pantalla. `msToNext` = milisegundos hasta la siguiente vida (null = llenas o ilimitadas). */
+export type HeartsInfo = { unlimited: boolean; hearts: number; max: number; msToNext: number | null };
+
+/**
+ * Vidas en este momento con la recarga aplicada (puro; `now` = hora del servidor, nunca la del navegador).
+ * Cada 5 h enteras desde `at` suma una; el tiempo sobrante se conserva para la siguiente. Llenas = `at` null.
+ */
+export function heartsNow(s: HeartsStored, now: Date): HeartsStored {
+  const h = Math.min(HEARTS_MAX, Math.max(0, Math.round(Number.isFinite(s.hearts) ? s.hearts : HEARTS_MAX)));
+  if (h >= HEARTS_MAX) return { hearts: HEARTS_MAX, at: null };
+  const t = now.getTime();
+  let at = s.at ? Date.parse(s.at) : NaN;
+  if (Number.isNaN(at) || at > t) at = t;
+  const k = Math.floor((t - at) / HEART_REFILL_MS);
+  const hearts = Math.min(HEARTS_MAX, h + k);
+  return hearts >= HEARTS_MAX ? { hearts: HEARTS_MAX, at: null } : { hearts, at: new Date(at + k * HEART_REFILL_MS).toISOString() };
+}
+
+/** Un fallo: resta una vida (nunca baja de 0). Si estaban llenas, la recarga empieza ahora. */
+export function spendHeart(s: HeartsStored, now: Date): HeartsStored {
+  const cur = heartsNow(s, now);
+  if (cur.hearts <= 0) return cur;
+  return { hearts: cur.hearts - 1, at: cur.at ?? now.toISOString() };
+}
+
+/** Un repaso sin fallos: devuelve una vida (tope 5). */
+export function gainHeart(s: HeartsStored, now: Date): HeartsStored {
+  const cur = heartsNow(s, now);
+  if (cur.hearts >= HEARTS_MAX) return cur;
+  const hearts = cur.hearts + 1;
+  return { hearts, at: hearts >= HEARTS_MAX ? null : cur.at };
+}
+
+/** Vista para la pantalla. Ilimitadas: siempre el máximo y sin cuenta atrás. */
+export function heartsInfo(s: HeartsStored, now: Date, unlimited: boolean): HeartsInfo {
+  if (unlimited) return { unlimited: true, hearts: HEARTS_MAX, max: HEARTS_MAX, msToNext: null };
+  const cur = heartsNow(s, now);
+  return { unlimited: false, hearts: cur.hearts, max: HEARTS_MAX, msToNext: cur.at ? Math.max(0, Date.parse(cur.at) + HEART_REFILL_MS - now.getTime()) : null };
+}
+
+/** ¿Se puede empezar (o terminar) una lección? */
+export const canPlay = (h: HeartsInfo) => h.unlimited || h.hearts > 0;
+
+/** «3 h 12 min», «12 min», «menos de 1 min» (cuenta atrás hasta la siguiente vida). */
+export function formatWait(ms: number): string {
+  if (ms <= 0) return "ya";
+  const min = Math.ceil(ms / 60_000);
+  const h = Math.floor(min / 60), m = min % 60;
+  return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
 }
 
 // ------------------------------------------------------------------ camino
@@ -186,6 +250,19 @@ export function isCorrect(ex: Exercise, a: Answer): boolean {
     case "calc": return typeof a === "string" && calcOk(ex, a);
     case "match": return a === true;
   }
+}
+
+/**
+ * Corrección en el servidor (para restar vidas sin fiarse del navegador). Emparejar llega como la lista de pares que se
+ * intentaron (al menos los fallidos): bien si todos casan.
+ */
+export function gradeAnswer(ex: Exercise, a: Answer | [string, string][]): boolean {
+  if (ex.kind === "match") {
+    if (!Array.isArray(a)) return a === true;
+    const m = new Map(ex.pairs);
+    return (a as unknown[]).every((p) => Array.isArray(p) && p.length === 2 && m.get(String(p[0])) === String(p[1]));
+  }
+  return isCorrect(ex, a as Answer);
 }
 
 /** Texto de la respuesta correcta (para el panel de «fallo»). */
