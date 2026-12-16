@@ -153,13 +153,13 @@ isOneToOne: false
                   ]
                 },"billing_state": {
                   Row: {
-                    "celebrated_at": string | null,"created_at": string,"first_win_at": string | null,"stripe_customer_id": string | null,"trial_ends_at": string | null,"trial_reason": string | null,"trial_started_at": string | null,"updated_at": string,"user_id": string
+                    "celebrated_at": string | null,"created_at": string,"first_win_at": string | null,"paid_trial_used_at": string | null,"stripe_customer_id": string | null,"trial_ends_at": string | null,"trial_reason": string | null,"trial_started_at": string | null,"updated_at": string,"user_id": string
                   }
                   Insert: {
-                    "celebrated_at"?: string | null,"created_at"?: string,"first_win_at"?: string | null,"stripe_customer_id"?: string | null,"trial_ends_at"?: string | null,"trial_reason"?: string | null,"trial_started_at"?: string | null,"updated_at"?: string,"user_id": string
+                    "celebrated_at"?: string | null,"created_at"?: string,"first_win_at"?: string | null,"paid_trial_used_at"?: string | null,"stripe_customer_id"?: string | null,"trial_ends_at"?: string | null,"trial_reason"?: string | null,"trial_started_at"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "celebrated_at"?: string | null,"created_at"?: string,"first_win_at"?: string | null,"stripe_customer_id"?: string | null,"trial_ends_at"?: string | null,"trial_reason"?: string | null,"trial_started_at"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "celebrated_at"?: string | null,"created_at"?: string,"first_win_at"?: string | null,"paid_trial_used_at"?: string | null,"stripe_customer_id"?: string | null,"trial_ends_at"?: string | null,"trial_reason"?: string | null,"trial_started_at"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -333,15 +333,34 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"brand_offer_applications": {
+                },"brand_offer_application_links": {
                   Row: {
-                    "created_at": string,"deal_ref": string | null,"decided_at": string | null,"id": string,"message": string,"offer_id": string,"profile": NonNullable<Json>,"status": string,"updated_at": string,"user_id": string,"workspace_id": string
+                    "application_id": string,"bio": string | null,"created_at": string,"kit": string | null,"user_id": string
                   }
                   Insert: {
-                    "created_at"?: string,"deal_ref"?: string | null,"decided_at"?: string | null,"id"?: string,"message": string,"offer_id": string,"profile"?: NonNullable<Json>,"status"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                    "application_id": string,"bio"?: string | null,"created_at"?: string,"kit"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"deal_ref"?: string | null,"decided_at"?: string | null,"id"?: string,"message"?: string,"offer_id"?: string,"profile"?: NonNullable<Json>,"status"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
+                    "application_id"?: string,"bio"?: string | null,"created_at"?: string,"kit"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_offer_application_links_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: true
+      referencedRelation: "brand_offer_applications"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_offer_applications": {
+                  Row: {
+                    "created_at": string,"deal_ref": string | null,"decided_at": string | null,"fee_cents": number | null,"fee_paid_at": string | null,"fee_paid_cents": number | null,"fee_payment_intent": string | null,"fee_session_id": string | null,"fee_status": string | null,"id": string,"message": string,"offer_id": string,"profile": NonNullable<Json>,"status": string,"updated_at": string,"user_id": string,"workspace_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"deal_ref"?: string | null,"decided_at"?: string | null,"fee_cents"?: number | null,"fee_paid_at"?: string | null,"fee_paid_cents"?: number | null,"fee_payment_intent"?: string | null,"fee_session_id"?: string | null,"fee_status"?: string | null,"id"?: string,"message": string,"offer_id": string,"profile"?: NonNullable<Json>,"status"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"deal_ref"?: string | null,"decided_at"?: string | null,"fee_cents"?: number | null,"fee_paid_at"?: string | null,"fee_paid_cents"?: number | null,"fee_payment_intent"?: string | null,"fee_session_id"?: string | null,"fee_status"?: string | null,"id"?: string,"message"?: string,"offer_id"?: string,"profile"?: NonNullable<Json>,"status"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -2295,6 +2314,12 @@ isOneToOne: false
 "billing_has_win":
 { Args: { "p_user": string }; Returns: boolean
                            },
+"billing_is_live":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"billing_is_owner":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
 "billing_my_plan_at_least":
 { Args: { "p_min": string }; Returns: boolean
                            },
@@ -2306,6 +2331,7 @@ isOneToOne: false
               "celebrated_at": string | null,
 "created_at": string,
 "first_win_at": string | null,
+"paid_trial_used_at": string | null,
 "stripe_customer_id": string | null,
 "trial_ends_at": string | null,
 "trial_reason": string | null,
@@ -2409,6 +2435,12 @@ isOneToOne: false
                            },
 "marketplace_decide":
 { Args: { "p_accept": boolean,"p_app": string }; Returns: string
+                           },
+"marketplace_fee_cents":
+{ Args: { "p_pay": number }; Returns: number
+                           },
+"marketplace_fee_paid":
+{ Args: { "p_amount": number,"p_app": string,"p_payment_intent": string,"p_session": string }; Returns: string
                            },
 "marketplace_moderate_brand":
 { Args: { "p_approve": boolean,"p_brand": string,"p_note"?: string }; Returns: string

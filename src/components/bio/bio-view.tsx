@@ -20,7 +20,7 @@ export function themeClass(theme: PublicBio["theme"]) {
   return theme === "noche" ? "dark bg-background" : theme === "cielo" ? "bio-cielo" : "";
 }
 
-export function BioView({ bio, hrefFor, productHrefFor, contact, kitHref, preview }: {
+export function BioView({ bio, hrefFor, productHrefFor, contact, kitHref, preview, branded = true }: {
   bio: PublicBio;
   /** Destino de cada botón (en público, el contador de clics). */
   hrefFor: (l: PublicLink) => string | null;
@@ -29,6 +29,8 @@ export function BioView({ bio, hrefFor, productHrefFor, contact, kitHref, previe
   contact?: React.ReactNode;
   kitHref?: string | null;
   preview?: boolean;
+  /** Marca «Hecho con biburu» (plan Gratis; los planes de pago la quitan con bioPro). */
+  branded?: boolean;
 }) {
   const buttons = bio.links.filter((l) => l.kind !== "product");
   const products = bio.links.filter((l) => l.kind === "product");
@@ -88,9 +90,11 @@ export function BioView({ bio, hrefFor, productHrefFor, contact, kitHref, previe
 
       {contact}
 
-      <footer className="bio-sub pt-4 text-center text-xs">
-        <Link href="/conoce" className="inline-flex min-h-11 items-center">Hecha con <span className="ml-1 font-display text-sm">biburu</span></Link>
-      </footer>
+      {branded && (
+        <footer className="bio-sub pt-4 text-center text-xs">
+          <Link href="/conoce" className="inline-flex min-h-11 items-center" {...(preview ? { tabIndex: -1 } : {})}>Hecho con <span className="ml-1 font-display text-sm">biburu</span></Link>
+        </footer>
+      )}
     </div>
   );
 }

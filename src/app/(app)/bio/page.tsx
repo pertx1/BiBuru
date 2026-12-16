@@ -44,6 +44,7 @@ export default async function BioPage() {
         origin={origin}
         canPublish={ent.can("linkInBio")}
         canKit={ent.can("mediaKit")}
+        canPro={ent.can("bioPro")}
         page={{
           slug: page.slug, display_name: page.display_name, bio: page.bio ?? "", avatar_url: page.avatar_url ?? "", whatsapp: page.whatsapp ?? "",
           theme: (BIO_THEMES as readonly string[]).includes(page.theme) ? (page.theme as BioTheme) : "cristal",

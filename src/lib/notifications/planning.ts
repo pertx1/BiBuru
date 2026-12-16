@@ -6,6 +6,7 @@
 import { addDays, diffDays, todayISO } from "@/lib/dates";
 import { whenLabel } from "@/lib/tasks/format";
 import { occurrencesBetween, parseRecurrence } from "@/lib/tasks/recurrence";
+import { firstChargeLine, trialEndingSoon } from "@/lib/billing/trial";
 
 export type Local = { date: string; time: string }; // time "HH:MM"
 
@@ -31,7 +32,7 @@ export type Prefs = {
 export type Push = {
   key: string;
   tag?: string; // etiqueta de la notificación si no es la clave (una tarea reemplaza su aviso anterior)
-  kind: "task" | "event" | "digest" | "overdue" | "weekly" | "news" | "savings" | "streak";
+  kind: "task" | "event" | "digest" | "overdue" | "weekly" | "news" | "savings" | "streak" | "trial";
   refId?: string;
   title: string;
   body: string;
@@ -238,5 +239,22 @@ export function planStreakPush(now: Local, s: { enabled: boolean; time: string; 
       ? "Apunta algo hoy: un gasto, una nota o una tarea hecha. Si no, gastas el congelador de la semana."
       : "Ya gastaste el congelador de esta semana. Apunta algo antes de medianoche, aunque sea una línea.",
     url: "/ruta",
+  };
+}
+
+/**
+ * Fin de la prueba con tarjeta: un aviso en los 2 últimos días antes del primer cobro, de día (10:00–21:00 locales; las horas
+ * de silencio las aplica el cron antes). No respeta «días sin avisos»: es dinero. Nada si ya la canceló.
+ * Clave `trial-end:<suscripción>:<fin>` (una vez por prueba).
+ */
+export function planTrialEndPush(nowUtc: Date, local: Local, t: { id: string; trialEnd: string; planName: string; amountCents: number; tz: string; canceled: boolean }): Push | null {
+  if (t.canceled || !trialEndingSoon(t.trialEnd, nowUtc)) return null;
+  const m = minutesOf(local.time);
+  if (m < 10 * 60 || m >= 21 * 60) return null;
+  return {
+    key: `trial-end:${t.id}:${t.trialEnd.slice(0, 10)}`, kind: "trial",
+    title: `Tu prueba de ${t.planName} acaba pronto`,
+    body: `${firstChargeLine(t.trialEnd, t.amountCents, t.tz)}. Si no quieres seguir, cancela antes en Ajustes › Tu plan y no se te cobra nada.`,
+    url: "/ajustes#plan",
   };
 }

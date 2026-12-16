@@ -121,6 +121,19 @@ export function chargeRefundFacts(ch: any): { charge: string; invoice: string | 
   if (!ch || ch.object !== "charge" || typeof ch.id !== "string") return null;
   return { charge: ch.id, invoice: str(ch.invoice), paymentIntent: str(ch.payment_intent), refunded: Number.isFinite(ch.amount_refunded) ? Math.max(0, Math.trunc(ch.amount_refunded)) : 0 };
 }
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Pago de la comisión del tablón de marcas (sesión de Checkout en modo `payment` con `metadata.kind = market_fee`). */
+export function marketFeeFacts(s: any): { appId: string; session: string; paymentIntent: string | null; amount: number; paid: boolean } | null {
+  if (!s || s.object !== "checkout.session" || s.metadata?.kind !== "market_fee" || typeof s.id !== "string") return null;
+  const appId = typeof s.metadata?.app_id === "string" && UUID_RE.test(s.metadata.app_id) ? s.metadata.app_id : null;
+  if (!appId) return null;
+  return {
+    appId, session: s.id, paymentIntent: str(s.payment_intent),
+    amount: Number.isFinite(s.amount_total) ? Math.max(0, Math.trunc(s.amount_total)) : 0,
+    paid: s.payment_status === "paid" || s.payment_status === "no_payment_required",
+  };
+}
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**

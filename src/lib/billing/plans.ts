@@ -32,10 +32,29 @@ export const FOUNDER = { percentOff: 40, seats: 100, interval: "year" } as const
 /** La página de precios abre en anual, con el ahorro a la vista. */
 export const DEFAULT_INTERVAL: BillingInterval = "year";
 
-/** Prueba de quien empieza de cero: todo Max con los consejos hasta su primer logro (y como mucho estos días). */
-export const STARTER_TRIAL_MAX_DAYS = 30;
-/** Mes gratis de quien llega por un enlace de afiliado. */
+/**
+ * Prueba gratis de los planes de pago (16/12): SOLO al elegir Básico, Pro o Max, con tarjeta en Stripe Checkout
+ * (`trial_period_days`); al acabar, Stripe cobra solo. Una por persona (`billing_state.paid_trial_used_at`).
+ * El plan Gratis se elige sin tarjeta y sin prueba.
+ */
+export const PAID_TRIAL_DAYS = 15;
+/** Quien llega por un enlace de afiliado: la misma prueba con tarjeta, pero de estos días. */
 export const AFFILIATE_FREE_DAYS = 30;
+/** Días antes del primer cobro en los que se avisa (push + banner en la app). */
+export const TRIAL_END_NOTICE_DAYS = 2;
+/**
+ * Prueba antigua de quien empezaba de cero (Max sin tarjeta hasta su primer logro, como mucho 30 días). Ya no se concede
+ * a nadie (migración 20261217001200); las que estaban en curso respetan su fecha.
+ */
+export const STARTER_TRIAL_MAX_DAYS = 30;
+
+/**
+ * Tablón de marcas: comisión a la MARCA al aceptar a un creador (puntos básicos: 1000 = 10 % del importe pactado),
+ * con un mínimo para que compense la tarifa de Stripe. Publicar la oferta es gratis. Misma regla en SQL
+ * (`marketplace_fee_cents`, migración 20261217001201).
+ */
+export const MARKETPLACE_FEE_BP = 1000;
+export const MARKETPLACE_FEE_MIN_CENTS = 500;
 /** Comisión recurrente para el afiliado sobre cada pago de quien trajo (en puntos básicos: 3000 = 30 %). */
 export const AFFILIATE_COMMISSION_BP = 3000;
 /** Meses de cada cliente referido durante los que el afiliado cobra comisión (después, nada). */
@@ -45,7 +64,7 @@ export const AFFILIATE_COMMISSION_MONTHS = 12;
 export type PaidFeature =
   | "noAds" | "unlimitedOrders" | "multiBusiness" | "stock" | "channelFees" | "paymentReminders"
   | "collabs" | "ideas" | "linkInBio" | "mediaKit" | "marketplace" | "learn" | "attribution"
-  | "aiConnector" | "aiPasteOrder" | "aiScripts" | "export" | "socialScheduling";
+  | "aiConnector" | "aiPasteOrder" | "aiScripts" | "export" | "socialScheduling" | "bioPro";
 
 export const FEATURE_MIN_PLAN: Record<PaidFeature, PlanId> = {
   noAds: "basico",
@@ -53,7 +72,9 @@ export const FEATURE_MIN_PLAN: Record<PaidFeature, PlanId> = {
   stock: "basico",
   channelFees: "basico",
   paymentReminders: "basico",
-  linkInBio: "basico",
+  // Link in bio en Gratis con la marca «Hecho con biburu»; los planes de pago la quitan y añaden los clics (bioPro).
+  linkInBio: "free",
+  bioPro: "basico",
   learn: "basico",
   collabs: "basico",
   ideas: "basico",

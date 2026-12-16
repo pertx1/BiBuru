@@ -6,7 +6,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContext } from "@/lib/context";
 import { getBilling } from "@/lib/billing/entitlements-server";
-import { daysLeft } from "@/lib/billing/effective";
 import { canCheckout, createCheckoutSession, createPortalSession, founderCoupon } from "@/lib/billing/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FOUNDER } from "@/lib/billing/plans";
@@ -22,7 +21,8 @@ async function origin() {
 /**
  * Pagar un plan: abre Stripe Checkout. Si ya paga un plan, va al portal (allí cambia de plan sin pagar dos veces).
  * Oferta Fundador (solo pago anual): reserva la plaza en la base de datos (atómico) antes de abrir el pago; si el pago caduca, el webhook la suelta.
- * Mes gratis de afiliado: los días que le queden pasan a la prueba de Stripe.
+ * Prueba con tarjeta (15 días; 30 si llegó por un afiliado; los que le queden si tenía la prueba antigua): la decide el
+ * servidor (`trialOffer`, una por persona) y Stripe cobra solo al acabar. Sin prueba, se paga desde el primer día.
  */
 export async function startCheckout(input: z.input<typeof checkoutSchema>): Promise<Result> {
   const p = checkoutSchema.safeParse(input);
@@ -40,7 +40,7 @@ export async function startCheckout(input: z.input<typeof checkoutSchema>): Prom
       const { data } = await createAdminClient().rpc("claim_founder_seat", { p_user: userId });
       founder = data === true;
     }
-    const trialDays = billing.trialReason === "affiliate" && !billing.everSubscribed ? daysLeft(billing.trialEndsAt, new Date()) : null;
+    const trialDays = billing.trialOffer;
     url = await createCheckoutSession({ userId, email, customerId: billing.stripeCustomerId, plan, interval, origin: base, founder, trialDays });
   } catch (e) {
     console.error("[planes] checkout:", e instanceof Error ? e.message : e);

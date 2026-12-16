@@ -40,7 +40,7 @@ export function OfferCard({ o }: { o: OfferCardData }) {
 export function StatusPill({ status, className }: { status: AppStatus; className?: string }) {
   return (
     <span className={cn("inline-flex min-h-7 shrink-0 items-center rounded-full border px-2.5 text-xs font-semibold",
-      status === "accepted" ? "border-transparent bg-[var(--color-green-soft)] text-good" : status === "pending" ? "border-accent text-accent" : "border-border text-muted", className)}>
+      status === "accepted" ? "border-transparent bg-[var(--color-green-soft)] text-good" : status === "pending" || status === "awaiting_payment" ? "border-accent text-accent" : "border-border text-muted", className)}>
       {APP_STATUS_LABEL[status]}
     </span>
   );

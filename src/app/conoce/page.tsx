@@ -5,7 +5,7 @@ import { PieceCards, PIECES, SiteFooter, SiteHeader } from "@/components/landing
 import { DemoCrea, DemoEmpieza, DemoVende } from "@/components/landing/demos";
 import { DemoSwitch } from "@/components/landing/demo-switch";
 import { landingMetadata } from "@/components/landing/piece-page";
-import { Benefit, CardShot, CARDS, Container, CtaRow, Duo, FAQ_BASE, FaqSection, Kicker, PhoneShot, SHOTS } from "@/components/landing/ui";
+import { Benefit, CardShot, CARDS, Container, CtaRow, Duo, faqBase, FaqSection, Kicker, PhoneShot, SHOTS } from "@/components/landing/ui";
 
 export const metadata = landingMetadata({
   title: "BiBuru · gana dinero en redes, aunque empieces hoy",
@@ -102,7 +102,7 @@ export default function ConocePage() {
           </Link>
         </Container>
 
-        <FaqSection items={[...FAQ_BASE, { q: "¿Tengo que conectar Instagram o TikTok?", a: "No. Puedes llevar pedidos y contenido sin conectar nada. Si las conectas, verás seguidores y podrás programar publicaciones." }]} />
+        <FaqSection items={[...faqBase(), { q: "¿Tengo que conectar Instagram o TikTok?", a: "No. Puedes llevar pedidos y contenido sin conectar nada. Si las conectas, verás seguidores y podrás programar publicaciones." }]} />
       </main>
       <SiteFooter line="Empieza hoy. Lo demás, paso a paso." sub="Crea tu cuenta en un minuto. Si no sabes qué montar, el test te lo dice." secondary={{ href: "/test", label: "Haz el test (1 min)" }} />
     </div>

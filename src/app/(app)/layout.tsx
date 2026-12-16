@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import { getContext } from "@/lib/context";
 import { Suspense } from "react";
 import { CelebrationGate } from "@/components/billing/celebration-gate";
+import { TrialEndBanner } from "@/components/billing/trial-end-banner";
 import { Tour } from "@/components/tour/tour";
 import { getTour } from "@/lib/tour/server";
 
@@ -38,7 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-dvh">
       <Sidebar inboxCount={inboxCount} primary={side.primary} secondary={side.secondary} />
       <main className="min-w-0 flex-1 px-4 pt-safe pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pb-8">
-        <div className="mx-auto w-full max-w-5xl py-6"><Suspense fallback={null}><CelebrationGate /></Suspense>{children}</div>
+        <div className="mx-auto w-full max-w-5xl py-6"><Suspense fallback={null}><CelebrationGate /><TrialEndBanner /></Suspense>{children}</div>
       </main>
       <PullToRefresh />
       <FunnelFirstAction />

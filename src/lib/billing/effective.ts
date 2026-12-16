@@ -4,7 +4,11 @@
  */
 import { planRank, type PlanId } from "./plans";
 
-export type SubscriptionLike = { plan: PlanId; status: string; current_period_end: string | null; cancel_at_period_end?: boolean };
+export type SubscriptionLike = {
+  plan: PlanId; status: string; current_period_end: string | null; cancel_at_period_end?: boolean;
+  /** Fin de la prueba con tarjeta (Stripe): ese día llega el primer cobro. */
+  trial_end?: string | null; billing_interval?: "month" | "year" | string; founder?: boolean;
+};
 export type BillingStateLike = { trial_reason: "starter" | "affiliate" | string | null; trial_ends_at: string | null } | null;
 /** `unbilled`: facturación apagada (sin claves de Stripe): todo incluido, sin límites ni anuncios. */
 export type PlanSource = "owner" | "subscription" | "trial" | "free" | "unbilled";
@@ -44,7 +48,7 @@ export function resolvePlan({ owner, subs, state, now }: { owner: boolean; subs:
   }
   if (sub) {
     const stripeTrial = sub.status === "trialing";
-    return { plan: sub.plan, source: "subscription", trialing: stripeTrial, trialReason: stripeTrial ? "stripe" : null, trialEndsAt: stripeTrial ? sub.current_period_end : null, subscription: sub };
+    return { plan: sub.plan, source: "subscription", trialing: stripeTrial, trialReason: stripeTrial ? "stripe" : null, trialEndsAt: stripeTrial ? (sub.trial_end ?? sub.current_period_end) : null, subscription: sub };
   }
   return { plan: "free", source: "free", trialing: false, trialReason: null, trialEndsAt: null, subscription: null };
 }

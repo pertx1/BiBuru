@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { addDays, formatDate, zonedToUtc } from "@/lib/dates";
 import { tiktokModeFor } from "@/lib/social/tiktok-mode";
+import { scheduledPostsDeniedFor } from "@/lib/billing/limits-server";
 import { IDEA_FORMATS, IDEA_LABELS, IDEA_STATUSES } from "@/lib/ideas/status";
 import { listIdeas, netArg, saveIdea } from "./adapters";
 import { tool, ToolError, type McpTool } from "./protocol";
@@ -97,10 +98,13 @@ export const MCP_CONTENT_TOOLS: McpTool<McpCtx>[] = [
         const { error: e2 } = await c.db.from("social_post_targets").insert(pick.map((x) => ({ workspace_id: c.workspaceId, user_id: c.userId, post_id: data.id, account_id: x.id, mode: x.platform === "tiktok" ? tiktokModeFor(x.scopes) : "direct" })));
         if (e2) console.error("[mcp] destinos:", e2.message);
       }
+      // Las publicaciones que prepara la IA cuentan en el límite del plan en cuanto se programan (savePost): se avisa ya.
+      const full = day ? await scheduledPostsDeniedFor(c.db, { userId: c.userId, workspaceId: c.workspaceId, timezone: c.timezone, monthOf: day }) : null;
       return [
         `Publicación preparada como BORRADOR${day ? ` para el ${formatDate(day)} a las ${time}` : " (sin fecha)"}${pick.length ? ` en ${pick.map((x) => `${x.platform}${x.username ? ` @${x.username}` : ""}`).join(" y ")}` : ""}.`,
         missing.length ? `No hay cuenta conectada de ${missing.join(" ni ")}: se conecta en Ajustes → Redes.` : "",
         "Falta el vídeo o las fotos: no se pueden subir desde aquí. Añádelos en la app y pulsa «Programar»:",
+        full ? `Ojo: ${full.error}` : "",
         link(c, `/redes?abrir=${data.id}`), `id: ${data.id}`,
       ].filter(Boolean).join("\n");
     },
@@ -120,6 +124,11 @@ export const MCP_CONTENT_TOOLS: McpTool<McpCtx>[] = [
       const time = timeArg(a.hora) ?? cur?.time ?? "12:00";
       const at = zonedToUtc(day, time, c.timezone);
       if (p.status === "programada" && at.getTime() < Date.now() - 60_000) throw new ToolError("Esa hora ya ha pasado: elige una futura.");
+      // Igual que en la app: una programada que cambia de mes cuenta en el límite de publicaciones de ese mes.
+      if (p.status === "programada") {
+        const denied = await scheduledPostsDeniedFor(c.db, { userId: c.userId, workspaceId: c.workspaceId, timezone: c.timezone, monthOf: day, excludePostId: p.id });
+        if (denied) throw new ToolError(denied.error);
+      }
       const { error } = await c.db.from("social_posts").update({ scheduled_at: at.toISOString() }).eq("id", p.id).eq("workspace_id", c.workspaceId);
       if (error) throw new Error(error.message);
       return `Movida al ${formatDate(day)} a las ${time} (${STATUS_ES[p.status]}).\n${link(c, `/redes?abrir=${p.id}`)}`;

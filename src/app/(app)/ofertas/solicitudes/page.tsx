@@ -11,7 +11,7 @@ export const metadata = { title: "Mis solicitudes" };
 /** Mis solicitudes con su estado (aceptadas arriba). */
 export default async function SolicitudesPage() {
   const apps = await myApplications();
-  const order = { accepted: 0, pending: 1, rejected: 2, withdrawn: 3 } as const;
+  const order = { accepted: 0, awaiting_payment: 1, pending: 2, rejected: 3, withdrawn: 4 } as const;
   const sorted = [...apps].sort((a, b) => order[a.status] - order[b.status]);
   return (
     <>

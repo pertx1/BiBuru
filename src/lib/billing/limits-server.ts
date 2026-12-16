@@ -1,9 +1,13 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { ACTIVE_STATUSES } from "@/lib/collabs/status";
+import type { AdminClient } from "@/lib/supabase/admin";
+import type { Database } from "@/lib/supabase/database.types";
 import { getContext } from "@/lib/context";
 import { addMonths, startOfMonth, todayISO, zonedToUtc } from "@/lib/dates";
 import { getEntitlements } from "./entitlements-server";
-import { PLANS, planNeededFor, type PaidFeature } from "./plans";
+import { limitsFor, PLANS, planNeededFor, type PaidFeature } from "./plans";
+import { planForUserId } from "./plan-by-user";
 import { euros, LIMIT_FEATURE, LIMIT_LABELS, upgradeForLimit, withinLimit, type LimitKey } from "./pricing";
 
 /** Respuesta de una acción bloqueada por el plan: error amable + qué desbloquearía (la interfaz enseña el muro). */
@@ -33,16 +37,36 @@ export async function countUsage(key: LimitKey, o: { monthOf?: string; excludePo
     const { count, error } = await supabase.from("businesses").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).eq("archived", false).eq("is_general", false);
     return error ? null : (count ?? 0);
   }
-  if (key === "scheduledPostsPerMonth") {
-    let q = supabase.from("social_posts").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId)
-      .in("status", ["programada", "publicando", "publicada"]).gte("scheduled_at", month.from).lt("scheduled_at", month.to);
-    if (o.excludePostId) q = q.neq("id", o.excludePostId);
-    const { count, error } = await q;
-    return error ? null : (count ?? 0);
-  }
+  if (key === "scheduledPostsPerMonth") return countScheduledPosts(supabase, workspaceId, month, o.excludePostId);
   // Colaboraciones activas (CREAR-1): propuesta, aceptada, entregada o facturada.
   const { count, error } = await supabase.from("brand_deals").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).in("status", ACTIVE_STATUSES);
   return error ? null : (count ?? 0);
+}
+
+/**
+ * Publicaciones programadas (o ya saliendo / publicadas) con fecha en el mes, vengan de donde vengan: la app, el conector de
+ * IA (MCP), una idea o un entregable. Los borradores no cuentan hasta que se programan. Con cualquier cliente (sesión o servicio).
+ */
+async function countScheduledPosts(db: SupabaseClient<Database>, workspaceId: string, month: { from: string; to: string }, excludePostId?: string): Promise<number | null> {
+  let q = db.from("social_posts").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId)
+    .in("status", ["programada", "publicando", "publicada"]).gte("scheduled_at", month.from).lt("scheduled_at", month.to);
+  if (excludePostId) q = q.neq("id", excludePostId);
+  const { count, error } = await q;
+  return error ? null : (count ?? 0);
+}
+
+/**
+ * Límite de publicaciones programadas SIN sesión (conector de IA): plan por `planForUserId` y recuento con la clave de servicio,
+ * filtrado por el espacio. Mismas reglas y mismo texto que `limitDenied("scheduledPostsPerMonth")`. Si no se puede saber, deja seguir.
+ */
+export async function scheduledPostsDeniedFor(db: AdminClient, a: { userId: string; workspaceId: string; timezone: string; monthOf: string; excludePostId?: string }): Promise<Denied | null> {
+  let plan;
+  try { plan = await planForUserId(db, a.userId); } catch { return null; }
+  const limit = limitsFor(plan).scheduledPostsPerMonth;
+  if (limit === null) return null;
+  const used = await countScheduledPosts(db, a.workspaceId, monthBounds(a.monthOf, a.timezone || "Europe/Madrid"), a.excludePostId);
+  if (used === null || withinLimit(limit, used)) return null;
+  return deniedForLimit("scheduledPostsPerMonth", limit, PLANS[plan].name, upgradeForLimit("scheduledPostsPerMonth", plan));
 }
 
 function deniedForLimit(key: LimitKey, limit: number, planName: string, next: string | null): Denied {

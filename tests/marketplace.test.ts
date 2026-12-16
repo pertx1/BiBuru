@@ -178,6 +178,58 @@ d("marketplace y link in bio", () => {
     expect(rows).toEqual([{ offer_id: id.o1, accepted: 1, applied: 1 }]);
   });
 
+  it("comisión del 10 % a la marca: con la facturación encendida, aceptar queda pendiente de pago y no enseña el contacto", async () => {
+    // Misma regla que marketFeeCents (TypeScript): 10 %, redondeo al céntimo, mínimo 5 €.
+    expect((await q("select marketplace_fee_cents(10000) a, marketplace_fee_cents(15005) b, marketplace_fee_cents(3000) c, marketplace_fee_cents(null) d")).rows[0]).toEqual({ a: 1000, b: 1501, c: 500, d: 500 });
+    const o5 = await commitAs(id.m2, async (c) => (await c.query(
+      "insert into brand_offers (brand_id, title, description, kind, networks, pay_type, pay_cents, slots) values ($1,'Con comisión','Un reel','post','{instagram}','fixed',15000,2) returning id", [id.b_m2])).rows[0].id as string);
+    const apply = (uid: string, wsId: string) => commitAs(uid, async (c) => (await c.query("insert into brand_offer_applications (offer_id, workspace_id, message) values ($1,$2,'Hola') returning id", [o5, wsId])).rows[0].id as string);
+    const x1 = await apply(id.c1, id.ws_c1);
+    const x2 = await apply(id.c2, id.ws_c2);
+    // Enlaces del creador: solo los escribe él, para su solicitud.
+    await commitAs(id.c1, (c) => c.query("insert into brand_offer_application_links (application_id, bio, kit) values ($1,'/@uno','/@uno/kit')", [x1]));
+    await expect(as(id.c2, (c) => c.query("insert into brand_offer_application_links (application_id, bio) values ($1,'/@dos')", [x1]))).rejects.toThrow(/row-level security/);
+    await expect(as(id.c1, (c) => c.query("insert into brand_offer_application_links (application_id, bio) values ($1,'https://x.com')", [x2]))).rejects.toThrow(/row-level security|check/);
+    const links = (uid: string) => as(uid, async (c) => (await c.query("select bio from brand_offer_application_links where application_id = $1", [x1])).rows);
+    expect(await links(id.m2)).toEqual([{ bio: "/@uno" }]);        // apagada: como antes
+    try {
+      await q("update billing_settings set live = true, owner_ids = array[$1::uuid]", [id.m3]);
+      expect(await links(id.m2)).toEqual([]);                      // encendida y pendiente: la marca no ve el contacto
+      expect(await links(id.c1)).toEqual([{ bio: "/@uno" }]);      // el creador, siempre
+      expect(await links(id.c2)).toEqual([]);
+      // Aceptar = pendiente de pago, con la comisión que pone la base de datos (no la marca).
+      expect((await commitAs(id.m2, (c) => c.query("select marketplace_decide($1, true) as s", [x1]))).rows[0].s).toBe("awaiting_payment");
+      expect((await q("select status, fee_cents, fee_status from brand_offer_applications where id = $1", [x1])).rows[0]).toEqual({ status: "awaiting_payment", fee_cents: 1500, fee_status: "due" });
+      expect((await commitAs(id.m2, (c) => c.query("select marketplace_decide($1, true) as s", [x1]))).rows[0].s).toBe("awaiting_payment"); // idempotente
+      expect(await links(id.m2)).toEqual([]);
+      await expect(as(id.m2, (c) => c.query("update brand_offer_applications set fee_status = 'paid' where id = $1", [x1]))).rejects.toThrow(/permission denied/);
+      await expect(as(id.m2, (c) => c.query("select marketplace_fee_paid($1,'cs','pi',1500)", [x1]))).rejects.toThrow(/permission denied/);
+      await expect(as(id.c1, (c) => c.query("select marketplace_withdraw($1) as ok", [x1])).then((r) => r.rows[0].ok)).resolves.toBe(false);
+      // Ocupa plaza mientras se paga.
+      expect((await as(id.c2, (c) => c.query("select accepted, applied from marketplace_offer_counts($1)", [[o5]]))).rows[0]).toEqual({ accepted: 1, applied: 2 });
+      // El webhook (clave de servicio) confirma: un importe menor no vale; el bueno acepta, y repetirlo no cambia nada.
+      await expect(q("select marketplace_fee_paid($1,'cs_1','pi_1',100)", [x1])).rejects.toThrow(/amount_mismatch/);
+      expect((await q("select marketplace_fee_paid($1,'cs_1','pi_1',1500) as s", [x1])).rows[0].s).toBe("accepted");
+      const paid = (await q("select fee_status, fee_paid_cents, fee_paid_at from brand_offer_applications where id = $1", [x1])).rows[0];
+      expect(paid).toMatchObject({ fee_status: "paid", fee_paid_cents: 1500 });
+      expect((await q("select marketplace_fee_paid($1,'cs_2','pi_2',1500) as s", [x1])).rows[0].s).toBe("accepted");
+      expect((await q("select fee_paid_at, fee_session_id from brand_offer_applications where id = $1", [x1])).rows[0]).toEqual({ fee_paid_at: paid.fee_paid_at, fee_session_id: "cs_1" });
+      expect(await links(id.m2)).toEqual([{ bio: "/@uno" }]);      // pagada: ya ve el contacto
+      // Rechazar una pendiente de pago la cancela.
+      expect((await commitAs(id.m2, (c) => c.query("select marketplace_decide($1, true) as s", [x2]))).rows[0].s).toBe("awaiting_payment");
+      expect((await commitAs(id.m2, (c) => c.query("select marketplace_decide($1, false) as s", [x2]))).rows[0].s).toBe("rejected");
+      expect((await q("select fee_status from brand_offer_applications where id = $1", [x2])).rows[0].fee_status).toBe("canceled");
+      // El dueño de la app no paga comisión.
+      await q("update billing_settings set owner_ids = array[$1::uuid]", [id.m2]);
+      expect((await commitAs(id.m2, (c) => c.query("select marketplace_decide($1, true) as s", [x2]))).rows[0].s).toBe("accepted");
+    } finally {
+      await q("update billing_settings set live = false, owner_ids = '{}'");
+      await q("delete from brand_offers where id = $1", [o5]);
+    }
+    // Apagada: aceptar como siempre, sin comisión.
+    expect((await q("select fee_cents from brand_offer_applications where id = $1", [id.a1])).rows[0].fee_cents).toBeNull();
+  });
+
   it("ficha del creador: solo la ve su dueño", async () => {
     await commitAs(id.c1, (c) => c.query(`insert into creator_profiles (workspace_id, country, niches, declared) values ($1,'España','{Moda}','{"tiktok":1200}')`, [id.ws_c1]));
     expect((await as(id.c1, (c) => c.query("select country from creator_profiles"))).rows).toEqual([{ country: "España" }]);

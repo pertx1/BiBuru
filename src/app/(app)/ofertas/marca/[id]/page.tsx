@@ -9,20 +9,25 @@ import { NETWORKS, OFFER_STATUS_LABEL, type AppStatus, type Network, type OfferS
 import { payText, slotsText } from "@/lib/marketplace/format";
 import { minFollowersOf } from "@/lib/marketplace/requirements";
 import { offerApplications, parseApplicantProfile } from "@/lib/marketplace/service";
+import { marketFeeCents, marketFeeLine } from "@/lib/marketplace/fee";
+import { billingLive } from "@/lib/billing/stripe-core";
+import { isOwner } from "@/lib/owner-server";
 import { formatDecimal } from "@/lib/money";
 
 export const metadata = { title: "Tu oferta" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Una oferta de mi marca: solicitudes (aceptar/rechazar), abrir/cerrar y editar (plegado). */
-export default async function MiOfertaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string }> }) {
+export default async function MiOfertaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string; comision?: string }> }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!UUID.test(id)) notFound();
   const { supabase, userId } = await getContext();
   const { data: o } = await supabase.from("brand_offers").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
   if (!o) notFound();
-  const apps = await offerApplications(id);
-  const accepted = apps.filter((a) => a.status === "accepted").length;
+  const [apps, owner] = await Promise.all([offerApplications(id), isOwner()]);
+  const accepted = apps.filter((a) => a.status === "accepted" || a.status === "awaiting_payment").length;
+  // Comisión de biburu al aceptar (solo con la facturación encendida; el dueño de la app no paga). Se enseña ANTES de aceptar.
+  const fee = billingLive() && !owner ? { cents: marketFeeCents(o.pay_cents), line: marketFeeLine(o.pay_cents) } : null;
   const initial: OfferInitial = {
     title: o.title, description: o.description, kind: o.kind as OfferInitial["kind"], networks: o.networks.filter((n): n is Network => (NETWORKS as readonly string[]).includes(n)),
     min_followers: minFollowersOf(o.min_followers as Record<string, unknown>), country: o.country ?? "", city: o.city ?? "", niches: o.niches, min_age: o.min_age,
@@ -39,10 +44,15 @@ export default async function MiOfertaPage({ params, searchParams }: { params: P
           <p className="num mt-1 font-semibold">{payText(o)}</p>
           <OfferStatusButtons id={o.id} status={o.status as OfferStatus} />
         </section>
+        {sp.comision === "ok" && <p role="status" className="rounded-2xl border border-border bg-surface px-4 py-3 text-[15px]">¡Gracias! En cuanto Stripe confirme el pago, la solicitud queda aceptada y le avisamos (suele tardar segundos).</p>}
+        {sp.comision === "cancelada" && <p role="status" className="rounded-2xl border border-border bg-surface px-4 py-3 text-[15px]">No se ha cobrado nada. La solicitud sigue esperando el pago: puedes pagar cuando quieras o rechazarla.</p>}
         <h3 className="font-display text-xl">Solicitudes</h3>
         {apps.length === 0
           ? <EmptyState size="inline" buru="sleep" title="Aún no se ha apuntado" highlight="nadie" text={o.status === "open" ? "Cuando alguien se apunte, lo verás aquí con sus seguidores y su mensaje." : "Publica la oferta para que los creadores la vean."} />
-          : <Applications items={apps.map((a) => ({ id: a.id, status: a.status as AppStatus, message: a.message, createdAt: a.created_at, profile: parseApplicantProfile(a.profile) }))} />}
+          : <Applications fee={fee} items={apps.map((a) => ({
+            id: a.id, status: a.status as AppStatus, message: a.message, createdAt: a.created_at, feeCents: a.fee_cents,
+            profile: { ...parseApplicantProfile(a.profile), ...(a.links ? { bio: a.links.bio, kit: a.links.kit } : {}) },
+          }))} />}
         <details className="rounded-[20px] border border-border bg-surface p-4" open={sp.editar === "1"}>
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Editar la oferta</summary>
           <div className="mt-3"><OfferForm initial={initial} id={o.id} /></div>

@@ -9,18 +9,20 @@ import { parsePublicBio, type PublicBio } from "./kit";
 
 /**
  * Plan de OTRA cuenta (la dueña de una página pública), sin su sesión: la lectura real de facturación
- * (`planForUserId` de billing; sin Stripe = sin límites). Si la base de datos falla, Gratis (la página queda inactiva).
+ * (`planForUserId` de billing; sin Stripe = sin límites). Si la base de datos falla, Gratis (activa, con la marca).
  */
 export async function planForUserId(admin: AdminClient, userId: string): Promise<PlanId> {
   try { return await billingPlanForUserId(admin, userId); }
   catch (e) { console.error("[bio] plan:", e instanceof Error ? e.message : e); return "free"; }
 }
 
-export type PublicBioView = { bio: PublicBio; active: boolean; kitActive: boolean };
+/** `branded`: marca «Hecho con biburu» (plan Gratis). Con un plan de pago (bioPro) se quita. */
+export type PublicBioView = { bio: PublicBio; active: boolean; kitActive: boolean; branded: boolean };
 
 /**
  * Página pública: datos por `bio_public` (solo publicadas, sin ids de persona) y si está ACTIVA según el plan de su dueña
- * (linkInBio; el media kit para compartir, mediaKit). Sin clave de servicio no se puede comprobar el plan: queda inactiva.
+ * (linkInBio: también en Gratis, con la marca «Hecho con biburu»; sin ella con bioPro; el media kit para compartir, mediaKit).
+ * Sin clave de servicio no se puede comprobar el plan: se trata como Gratis (activa y con la marca).
  */
 export const loadPublicBio = cache(async (slug: string): Promise<PublicBioView | null> => {
   const supabase = await createClient();
@@ -36,7 +38,7 @@ export const loadPublicBio = cache(async (slug: string): Promise<PublicBioView |
   } catch (e) {
     console.error("[bio] plan:", e instanceof Error ? e.message : e);
   }
-  return { bio, active: can(plan, "linkInBio"), kitActive: can(plan, "mediaKit") && !!bio.kit };
+  return { bio, active: can(plan, "linkInBio"), kitActive: can(plan, "mediaKit") && !!bio.kit, branded: !can(plan, "bioPro") };
 });
 
 /** Mi página (editor) con sus botones, clics de 30 días y consultas. */

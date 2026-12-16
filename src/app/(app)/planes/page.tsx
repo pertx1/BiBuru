@@ -7,6 +7,7 @@ import { getBilling } from "@/lib/billing/entitlements-server";
 import { pricingOffer } from "@/lib/billing/offer-server";
 import { BILLING_FAQ, FEATURE_LABELS } from "@/lib/billing/pricing";
 import { FEATURE_MIN_PLAN, PLANS, type PaidFeature } from "@/lib/billing/plans";
+import { trialChargeDay } from "@/lib/billing/trial";
 
 export const metadata = { title: "Planes" };
 
@@ -15,6 +16,9 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const [billing, offer] = await Promise.all([getBilling(), pricingOffer()]);
   const wanted = sp.f && sp.f in FEATURE_MIN_PLAN ? (sp.f as PaidFeature) : null;
+  // Prueba con tarjeta (una por persona; la decide el servidor): días y día del primer cobro si empieza hoy.
+  const trial = offer.enabled && billing.trialOffer && billing.source !== "subscription"
+    ? { days: billing.trialOffer, chargeDay: trialChargeDay(new Date(), billing.trialOffer) } : null;
   return (
     <>
       <PageHeader title="Planes" subtitle={billing.source === "unbilled" ? "Ahora: todo incluido." : `Ahora: ${PLANS[billing.plan].name}. ${planStatusLine(billing)}`} />
@@ -29,7 +33,7 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
         {!offer.enabled && !billing.owner && (
           <p className="rounded-2xl border border-border bg-surface px-4 py-3 text-[15px]">Los pagos llegan muy pronto. Mientras tanto tienes todo incluido, sin límites ni anuncios.</p>
         )}
-        <PricingTable mode="app" current={billing.owner || billing.source === "trial" || billing.source === "unbilled" ? null : billing.plan} checkout={offer.checkout} founder={billing.everSubscribed || billing.owner ? null : offer.founder} />
+        <PricingTable mode="app" current={billing.owner || billing.source === "trial" || billing.source === "unbilled" ? null : billing.plan} checkout={offer.checkout} founder={billing.everSubscribed || billing.owner ? null : offer.founder} trial={trial} />
         <section className="mt-4">
           <h2 className="mb-2 font-display text-2xl">Preguntas</h2>
           <Faq items={BILLING_FAQ} />

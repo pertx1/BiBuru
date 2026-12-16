@@ -70,7 +70,12 @@ export async function createCheckoutSession(i: CheckoutInput): Promise<string> {
     // Con el cupón Fundador no se pueden añadir códigos promocionales (Stripe no deja las dos cosas).
     ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
     metadata: meta,
-    subscription_data: { metadata: meta, ...(i.trialDays && i.trialDays > 0 ? { trial_period_days: i.trialDays } : {}) },
+    // Prueba con tarjeta: la tarjeta se pide siempre y, si al acabar no la hubiera, la suscripción se cancela (nunca se cobra a ciegas).
+    payment_method_collection: "always",
+    subscription_data: {
+      metadata: meta,
+      ...(i.trialDays && i.trialDays > 0 ? { trial_period_days: i.trialDays, trial_settings: { end_behavior: { missing_payment_method: "cancel" } } } : {}),
+    },
   });
   if (!session.url) throw new StripeError("Stripe no devolvió la página de pago", 502);
   return session.url;
@@ -80,4 +85,35 @@ export async function createCheckoutSession(i: CheckoutInput): Promise<string> {
 export async function createPortalSession(customerId: string, returnUrl: string): Promise<string> {
   const s = await call<{ url: string }>("/v1/billing_portal/sessions", { customer: customerId, return_url: returnUrl, locale: "es" });
   return s.url;
+}
+
+export type FeeCheckoutInput = {
+  appId: string; offerId: string; offerTitle: string; userId: string; email: string | null; amountCents: number; origin: string;
+};
+
+/**
+ * Comisión del tablón de marcas: pago único (modo `payment`) con `price_data` (no hace falta crear un precio en Stripe).
+ * El webhook (`checkout.session.completed`, `metadata.kind = market_fee`) confirma el pago y acepta la solicitud.
+ */
+export async function createFeeCheckout(i: FeeCheckoutInput): Promise<{ id: string; url: string }> {
+  const meta = { kind: "market_fee", app_id: i.appId, offer_id: i.offerId, user_id: i.userId };
+  const back = `${i.origin}/ofertas/marca/${i.offerId}`;
+  const s = await call<{ id: string; url: string }>("/v1/checkout/sessions", {
+    mode: "payment",
+    line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: i.amountCents, product_data: { name: `Comisión biburu · ${i.offerTitle}`.slice(0, 120) } } }],
+    client_reference_id: i.userId,
+    customer_email: i.email ?? undefined,
+    success_url: `${back}?comision=ok`,
+    cancel_url: `${back}?comision=cancelada`,
+    locale: "es",
+    metadata: meta,
+    payment_intent_data: { metadata: meta, description: `Comisión biburu (${i.offerTitle})`.slice(0, 200) },
+  });
+  if (!s.url) throw new StripeError("Stripe no devolvió la página de pago", 502);
+  return s;
+}
+
+/** Caduca una sesión de pago abierta (p. ej. la marca cancela la aceptación): ya no se puede pagar. Nunca lanza. */
+export async function expireCheckoutSession(id: string): Promise<void> {
+  try { await call(`/v1/checkout/sessions/${encodeURIComponent(id)}/expire`, {}); } catch { /* ya pagada o caducada */ }
 }

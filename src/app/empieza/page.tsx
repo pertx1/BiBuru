@@ -2,7 +2,7 @@ import { Flame, Snowflake } from "lucide-react";
 import { Buru } from "@/components/brand/buru";
 import { DemoEmpieza } from "@/components/landing/demos";
 import { HeroMedia, landingMetadata, PiecePage } from "@/components/landing/piece-page";
-import { Benefit, CardShot, CARDS, Duo, FAQ_BASE, MiniCards, PhoneShot, SHOTS } from "@/components/landing/ui";
+import { Benefit, CardShot, CARDS, Duo, faqBase, MiniCards, PhoneShot, SHOTS } from "@/components/landing/ui";
 import { ROUTES } from "@/lib/ruta/catalog";
 
 export const metadata = landingMetadata({
@@ -15,9 +15,9 @@ export const metadata = landingMetadata({
 const BUSINESS_ROUTES = ROUTES.filter((r) => r.id !== "organizate");
 
 const FAQ = [
-  FAQ_BASE[2],
+  faqBase()[2],
   { q: "¿Y si la ruta no me encaja?", a: "Cambias de ruta cuando quieras y no pierdes lo hecho: el progreso va por misión, así que lo que ya marcaste cuenta en la nueva." },
-  FAQ_BASE[0], FAQ_BASE[4], FAQ_BASE[1], FAQ_BASE[3],
+  faqBase()[0], faqBase()[4], faqBase()[1], faqBase()[3],
 ] as const;
 
 export default function EmpiezaPage() {

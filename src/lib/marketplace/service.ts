@@ -4,6 +4,7 @@ import { webPushSender } from "@/lib/notifications/push";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 import { NETWORKS, type AppStatus, type Network } from "./catalog";
+import { createDealFrom } from "./deals-bridge";
 import { checkRequirements, mergeFollowers, type CreatorFacts, type Followers, type RequirementCheck } from "./requirements";
 
 /** Lecturas del marketplace con la sesión (RLS decide qué se ve: ver la migración 20261217000300). */
@@ -126,12 +127,20 @@ export async function myOffers() {
   return (offers ?? []).map((o) => ({ ...o, pending: count(o.id, "pending"), accepted: count(o.id, "accepted") }));
 }
 
-/** Solicitudes de una oferta de mi marca. */
+/**
+ * Solicitudes de una oferta de mi marca, con sus enlaces (link in bio, media kit) SOLO si RLS deja verlos:
+ * con la solicitud aceptada y pagada, o con la facturación apagada (migración 20261217001201).
+ */
 export async function offerApplications(offerId: string) {
   const { supabase } = await getContext();
-  const { data } = await supabase.from("brand_offer_applications").select("id, status, message, profile, created_at, decided_at").eq("offer_id", offerId)
+  const { data } = await supabase.from("brand_offer_applications").select("id, status, message, profile, created_at, decided_at, fee_cents, fee_status").eq("offer_id", offerId)
     .neq("status", "withdrawn").order("created_at", { ascending: true }).limit(500);
-  return data ?? [];
+  const apps = data ?? [];
+  const { data: links } = apps.length
+    ? await supabase.from("brand_offer_application_links").select("application_id, bio, kit").in("application_id", apps.map((a) => a.id))
+    : { data: [] };
+  const byApp = new Map((links ?? []).map((l) => [l.application_id, l]));
+  return apps.map((a) => ({ ...a, links: byApp.get(a.id) ?? null }));
 }
 
 // ------------------------------------------------------------------ foto del perfil del creador al apuntarse
@@ -143,7 +152,11 @@ export type ApplicantProfile = {
 
 const AGE_SHOWN: Record<string, string> = { "16_17": "16–17", "18_24": "18–24", "25_34": "25–34", "35_plus": "35 o más" };
 
-/** Lo que verá la marca: nombre, seguidores (conectados o declarados), zona, nichos, tramo de edad y enlaces públicos. */
+/**
+ * Lo que verá la marca: nombre, seguidores (conectados o declarados), zona, nichos, tramo de edad y enlaces públicos.
+ * Los enlaces (`bio`, `kit`) NO van en la foto: se guardan aparte (`brand_offer_application_links`) para que la marca
+ * solo los vea con la solicitud aceptada y la comisión pagada (ver `splitApplicantProfile`).
+ */
 export async function buildApplicantProfile(): Promise<ApplicantProfile> {
   const { supabase, userId } = await getContext();
   const facts = await getCreatorFacts();
@@ -171,6 +184,47 @@ export function parseApplicantProfile(raw: unknown): ApplicantProfile {
     niches: Array.isArray(r.niches) ? r.niches.filter((n): n is string => typeof n === "string").slice(0, 8) : [],
     age: s(r.age, 20), about: s(r.about, 400), bio: path(r.bio), kit: path(r.kit),
   };
+}
+
+/** Separa la foto (la ve la marca al decidir) de los enlaces de contacto (solo tras aceptar y pagar). */
+export function splitApplicantProfile(p: ApplicantProfile): { snapshot: Omit<ApplicantProfile, "bio" | "kit">; links: { bio: string | null; kit: string | null } } {
+  const { bio, kit, ...snapshot } = p;
+  return { snapshot, links: { bio, kit } };
+}
+
+/**
+ * Lo que pasa al quedar ACEPTADA (sin comisión, o cuando el webhook confirma el pago): la colaboración en el espacio del
+ * creador (`brand_deals`, «aceptada») y su aviso. Idempotente (`deal_ref` y `notification_log`). Nunca lanza.
+ */
+export async function finishAcceptance(admin: AdminClient, appId: string): Promise<void> {
+  try {
+    const { data: app } = await admin.from("brand_offer_applications")
+      .select("id, user_id, workspace_id, message, status, deal_ref, offer:brand_offers(title, pay_cents, product_note, brand:brand_profiles(name, contact_email))")
+      .eq("id", appId).single();
+    const offer = app?.offer as unknown as { title: string; pay_cents: number | null; product_note: string | null; brand: { name: string; contact_email: string | null } | null } | null;
+    if (!app || !offer || app.status !== "accepted") return;
+    const brandName = offer.brand?.name ?? "La marca";
+    if (!app.deal_ref) {
+      const ref = await createDealFrom(admin, {
+        source: "marketplace", workspaceId: app.workspace_id, userId: app.user_id, stage: "accepted", brandName, title: offer.title,
+        amountCents: offer.pay_cents, productNote: offer.product_note, contactEmail: offer.brand?.contact_email ?? null, notes: app.message,
+        ref: `brand_offer_applications:${app.id}`,
+      });
+      if (ref) await admin.from("brand_offer_applications").update({ deal_ref: ref }).eq("id", app.id).is("deal_ref", null);
+    }
+    await notifyApplicant(admin, app.user_id, app.id, "accepted", offer.title, brandName);
+  } catch (e) {
+    console.error("[marketplace] aceptar:", e instanceof Error ? e.message : e);
+  }
+}
+
+/** Comisiones del tablón ya cobradas (panel del dueño; clave de servicio). */
+export async function marketFeeTotals(admin: AdminClient): Promise<{ count: number; cents: number; due: number }> {
+  const [{ data: paid }, { count: due }] = await Promise.all([
+    admin.from("brand_offer_applications").select("fee_paid_cents").eq("fee_status", "paid").limit(10_000),
+    admin.from("brand_offer_applications").select("id", { count: "exact", head: true }).eq("fee_status", "due"),
+  ]);
+  return { count: paid?.length ?? 0, cents: (paid ?? []).reduce((s, r) => s + (r.fee_paid_cents ?? 0), 0), due: due ?? 0 };
 }
 
 // ------------------------------------------------------------------ avisos

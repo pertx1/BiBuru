@@ -2,7 +2,7 @@
  * Textos y cuentas de la tabla de precios y del muro de pago. Puro y sin Zod (lo usan componentes de cliente).
  * Solo describe funciones del contrato de `plans.ts`; nunca cifras de uso inventadas.
  */
-import { FEATURE_MIN_PLAN, FOUNDER, PLAN_LIMITS, STARTER_TRIAL_MAX_DAYS, PLAN_ORDER, PLANS, planRank, type BillingInterval, type PaidFeature, type PlanId, type PlanLimits } from "./plans";
+import { AFFILIATE_FREE_DAYS, FEATURE_MIN_PLAN, FOUNDER, PAID_TRIAL_DAYS, PLAN_LIMITS, PLAN_ORDER, PLANS, planRank, type BillingInterval, type PaidFeature, type PlanId, type PlanLimits } from "./plans";
 
 /** Nombre corto de cada función de pago (para el muro y la tabla). */
 export const FEATURE_LABELS: Record<PaidFeature, string> = {
@@ -24,6 +24,7 @@ export const FEATURE_LABELS: Record<PaidFeature, string> = {
   aiScripts: "Guiones con IA",
   export: "Exportar a CSV",
   socialScheduling: "Programar publicaciones",
+  bioPro: "Link in bio sin marca y con clics",
 };
 
 /** Qué desbloquea cada función, en una frase (texto del muro de pago). */
@@ -42,7 +43,8 @@ export const FEATURE_PITCH: Partial<Record<PaidFeature, string>> = {
   aiPasteOrder: "Copia la conversación de WhatsApp o Instagram y el pedido sale relleno para que lo revises.",
   aiScripts: "Buru te escribe el guion o el texto de la publicación a partir de tu idea.",
   marketplace: "Ver el tablón es gratis. Para apuntarte a una oferta y que la marca vea tu ficha, sube de plan.",
-  linkInBio: "Puedes prepararla y verla aquí. Para que se vea en internet, sube de plan.",
+  linkInBio: "Tu página de enlaces es gratis, con una marca pequeña «Hecho con biburu».",
+  bioPro: "Quita la marca «Hecho con biburu» y mira cuántos clics tiene cada botón.",
   mediaKit: "La versión para enviar a marcas o guardar en PDF va con un plan de pago.",
   learn: "La primera lección de cada curso es gratis. Con Básico desbloqueas todos los cursos, el repaso y la liga semanal.",
 };
@@ -106,16 +108,17 @@ export function planBullets(plan: PlanId): string[] {
   const added = (Object.keys(FEATURE_MIN_PLAN) as PaidFeature[])
     .filter((f) => FEATURE_MIN_PLAN[f] === plan && !["unlimitedOrders", "multiBusiness", "socialScheduling"].includes(f))
     .map((f) => FEATURE_LABELS[f]);
-  if (plan === "free") return [...head, "Pedidos, gastos, calendario y Ruta", "Con anuncios"];
+  if (plan === "free") return [...head, "Pedidos, gastos, calendario y Ruta", "Link in bio (con la marca biburu)", "Con anuncios"];
   return [...head, ...(prev && prev !== "free" ? [`Todo lo de ${PLANS[prev].name}`] : []), ...added];
 }
 
 /** Preguntas de /planes y /precios. Sin letra pequeña ni promesas que la app no cumple. */
 export const BILLING_FAQ = [
-  { q: "¿Puedo cancelar cuando quiera?", a: "Sí, sin permanencia. Desde Ajustes › Tu plan › «Gestionar suscripción». Sigues con tu plan hasta el final de lo que ya pagaste y después pasas a Gratis." },
+  { q: "¿Puedo cancelar cuando quiera?", a: "Sí, sin permanencia. Desde Ajustes › Tu plan › «Cancelar o gestionar». Sigues con tu plan hasta el final de lo que ya pagaste y después pasas a Gratis." },
   { q: "¿Pierdo algo si dejo de pagar?", a: "No se borra nada. Vuelven los límites del plan Gratis solo para crear cosas nuevas: lo que ya tienes sigue ahí." },
   { q: "¿Quién paga?", a: "El pago lo hace una persona adulta con su tarjeta. Si eres menor, que lo haga tu padre, tu madre o quien te cuide, y que lo sepa." },
   { q: "¿Cómo se paga?", a: "Con tarjeta, a través de Stripe. BiBuru no ve ni guarda los datos de tu tarjeta. Los precios llevan el IVA incluido." },
   { q: "¿Qué es la oferta Fundador?", a: `Un ${FOUNDER.percentOff} % menos el primer año, con pago anual, para las ${FOUNDER.seats} primeras personas que se suscriben. Se aplica sola al pagar mientras queden plazas.` },
-  { q: "¿Y si empiezo de cero?", a: `Tienes todo Max gratis hasta tu primera venta, como mucho ${STARTER_TRIAL_MAX_DAYS} días. Después eliges: seguir gratis o pasarte a un plan.` },
+  { q: "¿Hay prueba gratis?", a: `Sí: al elegir Básico, Pro o Max tienes ${PAID_TRIAL_DAYS} días gratis (${AFFILIATE_FREE_DAYS} si te invitó alguien). Pones la tarjeta en Stripe y no se cobra nada hasta que acaba. Si cancelas antes desde Ajustes › Tu plan, no se te cobra nada. Te avisamos 2 días antes del primer cobro. Una prueba por persona.` },
+  { q: "¿El plan Gratis pide tarjeta?", a: "No. El plan Gratis es gratis para siempre y no te pide tarjeta ni datos de pago." },
 ] as const;

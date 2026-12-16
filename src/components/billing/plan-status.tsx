@@ -1,6 +1,7 @@
 import { PLANS } from "@/lib/billing/plans";
 import { daysLeft, type Effective } from "@/lib/billing/effective";
 import { formatDate, todayISO } from "@/lib/dates";
+import { firstChargeCents, firstChargeLine } from "@/lib/billing/trial";
 
 /** Una línea con el estado del plan: prueba (hasta cuándo), renovación o cancelación. */
 export function planStatusLine(b: Effective & { owner: boolean }, now = new Date()): string {
@@ -14,8 +15,13 @@ export function planStatusLine(b: Effective & { owner: boolean }, now = new Date
   }
   if (b.source === "subscription" && b.subscription) {
     const s = b.subscription;
-    if (s.status === "trialing") return `Prueba de ${PLANS[b.plan].name} hasta el ${day(s.current_period_end)}.`;
-    if (s.status === "past_due") return "No se pudo cobrar el último pago: revisa tu tarjeta en «Gestionar suscripción».";
+    if (s.status === "trialing") {
+      const end = s.trial_end ?? s.current_period_end;
+      if (!end) return `Prueba de ${PLANS[b.plan].name}.`;
+      if (s.cancel_at_period_end) return `Prueba de ${PLANS[b.plan].name} cancelada: no se te cobrará nada y sigues con ella hasta el ${day(end)}.`;
+      return `Prueba de ${PLANS[b.plan].name}. ${firstChargeLine(end, firstChargeCents(b.plan, s.billing_interval, s.founder))}. Si cancelas antes en «Cancelar o gestionar», no se te cobra nada.`;
+    }
+    if (s.status === "past_due") return "No se pudo cobrar el último pago: revisa tu tarjeta en «Cancelar o gestionar».";
     if (s.cancel_at_period_end) return `Cancelado: sigues con ${PLANS[b.plan].name} hasta el ${day(s.current_period_end)}.`;
     return s.current_period_end ? `Se renueva el ${day(s.current_period_end)}.` : "Suscripción activa.";
   }

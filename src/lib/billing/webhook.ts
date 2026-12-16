@@ -2,7 +2,8 @@ import "server-only";
 import type { AdminClient } from "@/lib/supabase/admin";
 import { afterRefund, commissionFor, commissionWindowOpen } from "./commission";
 import { AFFILIATE_COMMISSION_MONTHS } from "./plans";
-import { chargeRefundFacts, invoiceFacts, subscriptionRowFrom } from "./stripe-core";
+import { chargeRefundFacts, invoiceFacts, marketFeeFacts, subscriptionRowFrom } from "./stripe-core";
+import { finishAcceptance } from "@/lib/marketplace/service";
 
 /**
  * Eventos de Stripe → base de datos (con la clave de servicio). Lo llama `/api/stripe/webhook` tras comprobar la firma
@@ -35,12 +36,34 @@ async function upsertSubscription(admin: AdminClient, sub: any) {
   const { error } = await admin.from("subscriptions").upsert(row, { onConflict: "stripe_subscription_id" });
   if (error) throw new Error(`subscriptions: ${error.message}`);
   await rememberCustomer(admin, row.user_id, row.stripe_customer_id);
+  // Una sola prueba por persona: en cuanto Stripe crea una suscripción con prueba, queda gastada.
+  if (row.trial_end) {
+    const { error: e2 } = await admin.from("billing_state").update({ paid_trial_used_at: new Date().toISOString() }).eq("user_id", row.user_id).is("paid_trial_used_at", null);
+    if (e2) throw new Error(`billing_state prueba: ${e2.message}`);
+  }
   if (row.founder && ["active", "trialing", "past_due"].includes(row.status)) {
     await admin.rpc("confirm_founder_seat", { p_user: row.user_id, p_subscription: row.stripe_subscription_id });
   }
 }
 
+/**
+ * Comisión del tablón de marcas pagada: la solicitud pasa a «aceptada» (idempotente en SQL) y entonces se crea la
+ * colaboración del creador y se le avisa. Un pago que no cubre la comisión no acepta nada (se revisa a mano).
+ */
+async function marketFeePaid(admin: AdminClient, s: any) {
+  const f = marketFeeFacts(s);
+  if (!f || !f.paid) return;
+  const { data: status, error } = await admin.rpc("marketplace_fee_paid", { p_app: f.appId, p_session: f.session, p_payment_intent: f.paymentIntent ?? "", p_amount: f.amount });
+  if (error) {
+    if (error.message.includes("amount_mismatch")) { console.error("[stripe] comisión con importe menor:", f.session); return; }
+    throw new Error(`marketplace_fee_paid: ${error.message}`);
+  }
+  if (status === "accepted") await finishAcceptance(admin, f.appId);
+  else if (status) console.warn("[stripe] comisión pagada de una solicitud que ya no estaba pendiente (revisar devolución):", f.appId, status);
+}
+
 async function checkoutCompleted(admin: AdminClient, s: any) {
+  if (s?.metadata?.kind === "market_fee") return marketFeePaid(admin, s);
   const user = typeof s?.client_reference_id === "string" && UUID.test(s.client_reference_id) ? s.client_reference_id : null;
   const customer = idOf(s?.customer);
   if (user && customer) await rememberCustomer(admin, user, customer);
@@ -97,12 +120,17 @@ export async function handleStripeEvent(admin: AdminClient, event: StripeEvent):
   const o = event.data?.object;
   switch (event.type) {
     case "checkout.session.completed": await checkoutCompleted(admin, o); return "handled";
+    case "checkout.session.async_payment_succeeded":
+      if (o?.metadata?.kind === "market_fee") { await marketFeePaid(admin, o); return "handled"; }
+      return "ignored";
     case "checkout.session.expired": await checkoutExpired(admin, o); return "handled";
     case "customer.subscription.created":
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
     case "customer.subscription.paused":
     case "customer.subscription.resumed":
+    // Stripe lo manda 3 días antes del fin de la prueba: se refresca la fila (el aviso propio sale a 2 días, desde el cron).
+    case "customer.subscription.trial_will_end":
       await upsertSubscription(admin, o); return "handled";
     case "invoice.paid": await invoicePaid(admin, o); return "handled";
     case "charge.refunded": await chargeRefunded(admin, o); return "handled";

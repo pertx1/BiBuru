@@ -497,6 +497,11 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   con `bio_public(slug)`. Nombres reservados en `RESERVED_SLUGS` = `bio_slug_reserved` (test: una carpeta nueva en `src/app` obliga a reservarla). Activa con `linkInBio`
   (`planForUserId`, provisional: dueño = max); kit con `mediaKit`. `/api/bio/clic` (sin redirección abierta) y `/api/bio/contacto` (honeypot + límites) son públicos. Editor en `/bio`.
 - Muro de pago común: `<Paywall feature="…" />` (`src/components/billing/paywall.tsx`, a `/planes`). e2e: `market-seed.sql` + `market.mjs`.
+- Comisión del 10 % a la marca al ACEPTAR (mínimo 5 €; `MARKETPLACE_FEE_*` en `plans.ts`, `src/lib/marketplace/fee.ts` = `marketplace_fee_cents` en SQL). Con `billingLive()` y marca que no es el dueño,
+  `marketplace_decide` deja la solicitud en `awaiting_payment` (`fee_cents`, `fee_status` due/paid/canceled) y `decideApplication` abre Checkout de pago único (`createFeeCheckout`, `price_data`);
+  el webhook llama a `marketplace_fee_paid` (solo service_role, idempotente, `amount_mismatch` si paga menos) y a `finishAcceptance` (colaboración + aviso). Sin pagar no hay aviso, colaboración ni contacto.
+- Contacto de la creadora (link in bio y media kit) en `brand_offer_application_links` (RLS: la creadora; la marca solo con la solicitud `accepted` o sin facturación), no en `profile`.
+- Link in bio también en Gratis (`linkInBio: "free"`) con «Hecho con biburu» a `/conoce` (`branded`); `bioPro` (Básico) la quita y enseña los clics. El media kit para compartir sigue en Pro.
 
 ## Facturación (Stripe, planes, afiliados y anuncios)
 - Contrato en `src/lib/billing/plans.ts` (precios y límites: nunca escribirlos a mano). `getEntitlements()` real: dueño = Max; suscripción viva; prueba
@@ -516,3 +521,9 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   despliegue y `syncBillingSettings()`; la política de `brand_offer_applications` exige Pro (migración `20261217001100`). Comprobación nueva de plan en SQL = esta función.
 - `ordersPerMonth` no cuenta los pedidos importados (`external_id` que empieza por `imp:`). `/precios` es ISR (5 min, cliente anónimo sin cookies para las plazas).
 - `<AdSlot placement="home|orders|redes">` solo con `showAds`; AdSense opcional (`NEXT_PUBLIC_ADSENSE_CLIENT`, CSP solo entonces). Pasos de Stripe en `docs/STRIPE.md`.
+- Prueba gratis SOLO con tarjeta al elegir un plan de pago (Checkout `trial_period_days` = `PAID_TRIAL_DAYS` 15, o `AFFILIATE_FREE_DAYS` 30 con afiliado; `payment_method_collection: always`).
+  Una por persona (`billing_state.paid_trial_used_at`, lo marca el webhook; oferta en `trialOfferDays`, `src/lib/billing/trial.ts`). `billing_sync` ya no da pruebas nuevas (migración `20261217001200`); las antiguas en marcha acaban en su fecha.
+  Textos con `trialTerms`/`trialButton` («15 días gratis. Después X €/mes. Cancela cuando quieras antes del dd/mm/aaaa…»); Ajustes › Tu plan = `firstChargeLine` + «Cancelar o gestionar» (portal).
+  Aviso 2 días antes: `planTrialEndPush` (clave `trial-end:<sub>:<día>`) en `/api/cron/reminders` + `TrialEndBanner` en el layout. Landings: `microline()`/`faqBase()` cambian solos con `billingLive()`.
+- Toda vía que programa publicaciones (acciones de Redes, reintentar, mover, herramientas MCP) pasa `scheduledPostsPerMonth`: `limitDenied` con sesión o `scheduledPostsDeniedFor` (clave de servicio).
+- e2e: `scripts/e2e/billing-trial.mjs` (MODE=live con `fake-stripe.mjs` en :9800 o MODE=off) + `market-seed.sql`.

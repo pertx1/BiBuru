@@ -3,8 +3,10 @@ import { addDays, nowLocal } from "@/lib/dates";
 import { rollAllRecurring } from "@/lib/tasks/service";
 import type { AdminClient } from "@/lib/supabase/admin";
 import {
-  eventOccurrences, inQuietHours, planDailyDigest, planNewsPush, planEventReminders, planOverdueAlert, planSavingsPush, planStreakPush, planTaskPushes, planWeeklyReview, type Prefs, type Push,
+  eventOccurrences, inQuietHours, planDailyDigest, planNewsPush, planEventReminders, planOverdueAlert, planSavingsPush, planStreakPush, planTaskPushes, planTrialEndPush, planWeeklyReview, type Prefs, type Push,
 } from "./planning";
+import { PLANS, TRIAL_END_NOTICE_DAYS, type PlanId } from "@/lib/billing/plans";
+import { firstChargeCents } from "@/lib/billing/trial";
 import type { PushPayload, PushSub, Sender } from "./push";
 import { monthSuggestion } from "@/lib/savings/service";
 import { normalizeDone } from "@/lib/ruta/progress";
@@ -34,6 +36,11 @@ export async function runReminders(admin: AdminClient, send: Sender, now: Date =
 
   const { data: profiles, error: perr } = await admin.from("profiles").select("*").in("user_id", [...byUser.keys()]);
   if (perr) throw new Error(`profiles: ${perr.message}`);
+
+  // Pruebas con tarjeta que acaban en los próximos días (aviso del primer cobro). Si falla, se sigue sin ellas.
+  const { data: trials } = await admin.from("subscriptions").select("user_id, stripe_subscription_id, plan, billing_interval, founder, trial_end, cancel_at_period_end")
+    .eq("status", "trialing").gt("trial_end", now.toISOString()).lte("trial_end", new Date(now.getTime() + TRIAL_END_NOTICE_DAYS * 86_400_000).toISOString())
+    .in("user_id", [...byUser.keys()]);
 
   for (const p of profiles as unknown as Profile[]) {
     if (!p.default_workspace_id) continue;
@@ -121,6 +128,16 @@ export async function runReminders(admin: AdminClient, send: Sender, now: Date =
         const n = st && planStreakPush(local, { enabled: true, time: p.streak_alert_time ?? "20:30", current: st.current, activeToday: st.activeToday, freezeLeft: st.freezeLeft, quietDays: p.quiet_days });
         if (n) pushes.push(n);
       }
+    }
+
+    // Fin de la prueba con tarjeta: 2 días antes del primer cobro.
+    for (const t of (trials ?? []).filter((x) => x.user_id === p.user_id && x.trial_end)) {
+      const plan = t.plan as PlanId;
+      const n = planTrialEndPush(now, local, {
+        id: t.stripe_subscription_id, trialEnd: t.trial_end!, planName: PLANS[plan]?.name ?? "tu plan",
+        amountCents: firstChargeCents(plan, t.billing_interval, t.founder), tz: p.timezone, canceled: t.cancel_at_period_end,
+      });
+      if (n) pushes.push(n);
     }
 
     // ------- envío (con reclamación previa)

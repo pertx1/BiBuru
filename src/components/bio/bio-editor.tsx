@@ -64,8 +64,10 @@ export function BioSetup({ suggestedName, suggestedSlug, origin }: { suggestedNa
   );
 }
 
-export function BioEditor({ origin, page: initial, links: initialLinks, canPublish, canKit, accounts, products }: {
+export function BioEditor({ origin, page: initial, links: initialLinks, canPublish, canKit, canPro = true, accounts, products }: {
   origin: string; page: EditorPage; links: EditorLink[]; canPublish: boolean; canKit: boolean;
+  /** Plan de pago (bioPro): sin la marca «Hecho con biburu» y con los clics de cada botón. */
+  canPro?: boolean;
   accounts: { id: string; platform: string; username: string | null }[];
   products: { id: string; name: string; price_cents: number }[];
 }) {
@@ -135,7 +137,7 @@ export function BioEditor({ origin, page: initial, links: initialLinks, canPubli
         <section className="rounded-[20px] border border-border bg-surface p-2" aria-labelledby="bio-links-title">
           <div className="flex items-center justify-between gap-2 px-2 pt-2">
             <h2 id="bio-links-title" className="font-semibold">Botones</h2>
-            <span className="text-xs text-muted">Clics en 30 días</span>
+            {canPro && <span className="text-xs text-muted">Clics en 30 días</span>}
           </div>
           {links.length === 0
             ? <p className="px-2 py-4 text-sm text-muted">Añade tu primer botón: tu Instagram, tu WhatsApp, tu tienda o un producto.</p>
@@ -144,7 +146,7 @@ export function BioEditor({ origin, page: initial, links: initialLinks, canPubli
                 <SortableContext items={links.map((l) => l.id)} strategy={verticalListSortingStrategy}>
                   <ul className="mt-1 flex flex-col">
                     {links.map((l) => (
-                      <LinkRow key={l.id} link={l} onEdit={() => setEditing(l)} onToggle={(v) => {
+                      <LinkRow key={l.id} link={l} showClicks={canPro} onEdit={() => setEditing(l)} onToggle={(v) => {
                         setLinks((ls) => ls.map((x) => (x.id === l.id ? { ...x, enabled: v } : x)));
                         start(async () => { const r = await setBioLinkEnabled(l.id, v); if (!r.ok) toast({ message: r.error }); });
                       }} />
@@ -155,6 +157,7 @@ export function BioEditor({ origin, page: initial, links: initialLinks, canPubli
             )}
           <Button type="button" variant="ghost" className="mt-1 w-full justify-start" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden />Añadir botón</Button>
         </section>
+        {!canPro && <Paywall feature="bioPro" />}
 
         {/* Lo que menos se toca, plegado. */}
         <section className="rounded-[20px] border border-border bg-surface">
@@ -170,7 +173,7 @@ export function BioEditor({ origin, page: initial, links: initialLinks, canPubli
         <p className="mb-2 text-sm font-semibold text-muted">Así se ve</p>
         <div className={cn("max-h-[38rem] overflow-y-auto overflow-x-hidden rounded-[28px] border border-border shadow-[var(--card-shadow)]", themeClass(page.theme) || "bg-background")}>
           <div className="pointer-events-none select-none" inert>
-            <BioView bio={preview} preview hrefFor={(l) => l.url} productHrefFor={(l) => l.url ?? (preview.whatsapp ? productWhatsappUrl(preview.whatsapp, l.label, l.priceCents) : null)}
+            <BioView bio={preview} preview branded={!canPro} hrefFor={(l) => l.url} productHrefFor={(l) => l.url ?? (preview.whatsapp ? productWhatsappUrl(preview.whatsapp, l.label, l.priceCents) : null)}
               contact={page.show_contact ? <div className="w-full rounded-[22px] border border-border bg-surface p-5"><p className="font-display text-xl">Trabaja conmigo</p><p className="mt-1 text-sm text-muted">Aquí va el formulario para marcas.</p></div> : null} />
           </div>
         </div>
@@ -190,7 +193,7 @@ export function BioEditor({ origin, page: initial, links: initialLinks, canPubli
   );
 }
 
-function LinkRow({ link, onEdit, onToggle }: { link: EditorLink; onEdit: () => void; onToggle: (v: boolean) => void }) {
+function LinkRow({ link, showClicks, onEdit, onToggle }: { link: EditorLink; showClicks: boolean; onEdit: () => void; onToggle: (v: boolean) => void }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: link.id });
   const Icon = LINK_ICON[link.kind];
   return (
@@ -203,7 +206,7 @@ function LinkRow({ link, onEdit, onToggle }: { link: EditorLink; onEdit: () => v
         <span className="truncate text-[15px] font-medium">{link.label}</span>
         <span className="truncate text-xs text-muted">{link.kind === "product" ? (link.price_cents != null ? `${formatDecimal(link.price_cents)} €` : "Producto") : (link.url ?? "").replace(/^https:\/\/(www\.)?/, "")}</span>
       </button>
-      <span className="num w-10 shrink-0 text-right text-sm tabular-nums text-muted" aria-label={`${link.clicks} clics en 30 días`}>{link.clicks}</span>
+      {showClicks && <span className="num w-10 shrink-0 text-right text-sm tabular-nums text-muted" aria-label={`${link.clicks} clics en 30 días`}>{link.clicks}</span>}
       <Switch checked={link.enabled} label={`Mostrar ${link.label}`} onChange={onToggle} className="w-12" />
     </li>
   );

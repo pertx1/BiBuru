@@ -4,6 +4,8 @@ import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { signupHref } from "@/lib/funnel/events";
 import { cn } from "@/lib/utils";
+import { billingLive } from "@/lib/billing/stripe-core";
+import { PAID_TRIAL_DAYS } from "@/lib/billing/plans";
 import "./landing.css";
 
 /** Piezas comunes de las landings públicas (/conoce, /empieza, /vende, /crea, /test). Solo servidor salvo lo que diga. */
@@ -12,6 +14,12 @@ export const SIGNUP_HREF = "/login?modo=crear";
 export { signupHref };
 /** Lo que quita fricción bajo el botón. Verdad hoy: gratis mientras está en pruebas, sin datos de pago, correo + contraseña. */
 export const MICROLINE = "Gratis mientras está en pruebas · sin\u00a0tarjeta · en\u00a01\u00a0minuto";
+/** Con pagos (Stripe encendido): el plan Gratis sigue sin tarjeta; los de pago, con prueba. Ver `microline()`. */
+export const MICROLINE_LIVE = `Plan Gratis sin\u00a0tarjeta · planes de pago con ${PAID_TRIAL_DAYS}\u00a0días\u00a0gratis`;
+/** Microlínea según el estado de la facturación (`billingLive()`): mientras no se cobra, «Gratis mientras está en pruebas». */
+export function microline(): string {
+  return billingLive() ? MICROLINE_LIVE : MICROLINE;
+}
 export const ctaPrimary = cn(buttonVariants({ variant: "primary" }), "min-h-12 px-6 text-base md:min-h-12 md:text-base");
 export const ctaSecondary = cn(buttonVariants({ variant: "secondary" }), "min-h-12 px-6 text-base md:min-h-12 md:text-base");
 
@@ -131,6 +139,17 @@ export const FAQ_BASE = [
   { q: "¿Puedo usarla si soy menor?", a: "Las condiciones de uso no ponen una edad mínima y al empezar la edad es opcional. Si eres menor, cuéntaselo a tu familia antes de vender o cobrar: Instagram, TikTok, Vinted o Wallapop tienen sus propias normas de edad." },
 ] as const;
 
+/** «¿Cuánto cuesta?» cuando ya se cobra: plan Gratis sin tarjeta y la prueba con tarjeta de los de pago, sin letra pequeña. */
+const COST_LIVE = {
+  q: "¿Cuánto cuesta?",
+  a: `El plan Gratis no cuesta nada ni pide tarjeta. Si eliges Básico, Pro o Max, empiezas con ${PAID_TRIAL_DAYS} días gratis: pones la tarjeta, no se cobra nada hasta que acaban y, si cancelas antes, no pagas nada. Te avisamos 2 días antes del primer cobro. Los precios están en /precios.`,
+};
+
+/** Preguntas comunes según el estado de la facturación: mientras `billingLive()` sea falso, las de «gratis mientras está en pruebas». */
+export function faqBase(): readonly { q: string; a: string }[] {
+  return billingLive() ? [COST_LIVE, ...FAQ_BASE.slice(1)] : FAQ_BASE;
+}
+
 export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
   return (
     <div className="ruled">
@@ -171,7 +190,7 @@ export function CtaRow({ secondary, micro = true, className, campaign = "conoce"
         <Link href={signupHref(campaign, place)} className={cn(ctaPrimary, "group")}>{label} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></Link>
         {secondary && <Link href={secondary.href} className={ctaSecondary}>{secondary.label}</Link>}
       </div>
-      {micro && <p className="mt-3 text-base text-muted">{MICROLINE}</p>}
+      {micro && <p className="mt-3 text-base text-muted">{microline()}</p>}
     </div>
   );
 }

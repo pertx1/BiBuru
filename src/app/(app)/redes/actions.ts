@@ -146,6 +146,11 @@ export async function reschedulePost(id: string, date: string): Promise<ActionRe
   const { data: post } = await supabase.from("social_posts").select("scheduled_at, status").eq("id", id).eq("workspace_id", workspaceId).maybeSingle();
   if (!post) return { ok: false, error: "Publicación no encontrada" };
   if (post.status === "publicando" || post.status === "publicada") return { ok: false, error: "Ya está publicada" };
+  // Mover una programada a otro mes cuenta en el límite de ese mes (como al programarla).
+  if (post.status === "programada") {
+    const denied = await limitDenied("scheduledPostsPerMonth", { monthOf: date, excludePostId: id });
+    if (denied) return { ok: false, error: denied.error, upgrade: denied.upgrade };
+  }
   const time = post.scheduled_at ? new Date(post.scheduled_at).toLocaleTimeString("es-ES", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "10:00";
   const { error } = await supabase.from("social_posts").update({ scheduled_at: zonedToUtc(date, time, timezone).toISOString() }).eq("id", id).eq("workspace_id", workspaceId);
   if (error) return { ok: false, error: "No se pudo mover" };
@@ -202,7 +207,14 @@ export async function deletePost(id: string): Promise<ActionResult> {
 /** Reintentar una red que dio error (vuelve a la cola ahora). */
 export async function retryTarget(targetId: string): Promise<ActionResult> {
   if (!uuid.safeParse(targetId).success) return { ok: false, error: "Datos no válidos" };
-  const { supabase, workspaceId } = await getContext();
+  const { supabase, workspaceId, timezone } = await getContext();
+  // Una publicación con error no cuenta en el límite del mes: al volver a «programada», sí (otra pudo ocupar su hueco).
+  const { data: cur } = await supabase.from("social_post_targets").select("post_id, social_posts(status, scheduled_at)").eq("id", targetId).eq("workspace_id", workspaceId).maybeSingle();
+  const post = cur?.social_posts as unknown as { status: string; scheduled_at: string | null } | null;
+  if (cur && post?.status === "error") {
+    const denied = await limitDenied("scheduledPostsPerMonth", { monthOf: todayISO(post.scheduled_at ? new Date(post.scheduled_at) : new Date(), timezone), excludePostId: cur.post_id });
+    if (denied) return { ok: false, error: denied.error, upgrade: denied.upgrade };
+  }
   const { data: t } = await supabase.from("social_post_targets").update({ status: "pendiente", attempts: 0, next_try_at: null, error: null, container_id: null }).eq("id", targetId).eq("workspace_id", workspaceId).select("post_id").maybeSingle();
   if (!t) return { ok: false, error: "No encontrado" };
   await supabase.from("social_posts").update({ status: "programada" }).eq("id", t.post_id).eq("workspace_id", workspaceId).in("status", ["error", "publicando"]);

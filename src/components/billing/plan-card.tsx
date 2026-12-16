@@ -44,7 +44,7 @@ export async function PlanCard() {
             <Sparkles className="size-4" aria-hidden />{(b.plan === "max" && b.source === "subscription") || b.source === "unbilled" ? "Ver planes" : "Mejorar plan"}
           </Link>
         )}
-        {b.stripeCustomerId && <PortalButton />}
+        {b.stripeCustomerId && <PortalButton label="Cancelar o gestionar" />}
         <Link href="/afiliados" className="press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 text-[15px] font-semibold">
           <Gift className="size-4" aria-hidden />Invita y gana
         </Link>

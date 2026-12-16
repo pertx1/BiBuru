@@ -53,11 +53,16 @@ d("facturación, afiliados y anuncios", () => {
     await expect(as(ids.bea, (c) => c.query("select * from billing_counters"))).rejects.toThrow(/permission denied/);
   });
 
-  it("prueba de quien empieza de cero: Max 30 días desde la bienvenida, termina con el primer pedido cobrado", async () => {
-    const st = (await as(ids.ana, (c) => c.query("select trial_reason, trial_ends_at > now() as live, round(extract(epoch from trial_ends_at - (select onboarded_at from profiles where user_id = $1)) / 86400) as days from billing_sync()", [ids.ana]), true)).rows[0];
-    expect(st).toMatchObject({ trial_reason: "starter", live: true, days: "30" });
-    // Bea (vende ya) no tiene prueba.
+  it("prueba antigua de quien empieza de cero: ya no se concede a nadie, pero la que estaba en curso sigue y termina con el primer pedido cobrado", async () => {
+    // Desde la migración 20261217001200 `billing_sync` no da pruebas nuevas (la prueba es con tarjeta, en Stripe).
+    expect((await as(ids.ana, (c) => c.query("select trial_reason, trial_ends_at from billing_sync()"), true)).rows[0]).toEqual({ trial_reason: null, trial_ends_at: null });
     expect((await as(ids.bea, (c) => c.query("select trial_reason from billing_sync()"), true)).rows[0].trial_reason).toBeNull();
+    // Una prueba de antes (en curso) se respeta: la escribía la versión anterior de billing_sync.
+    await q("update billing_state set trial_reason = 'starter', trial_started_at = now() - interval '2 days', trial_ends_at = now() + interval '28 days' where user_id = $1", [ids.ana]);
+    const st = (await as(ids.ana, (c) => c.query("select trial_reason, trial_ends_at > now() as live from billing_sync()"), true)).rows[0];
+    expect(st).toMatchObject({ trial_reason: "starter", live: true });
+    // La prueba con tarjeta usada (la apunta el webhook) no se puede escribir desde la app.
+    await expect(as(ids.ana, (c) => c.query("update billing_state set paid_trial_used_at = null"))).rejects.toThrow(/permission denied/);
     // Un pedido sin cobrar no termina la prueba; cobrado, sí (y una sola vez).
     const order = (await q("insert into orders (workspace_id,user_id,business_id,customer) values ($1,$2,$3,'Eva') returning id", [ids.anaWs, ids.ana, ids.biz])).rows[0].id;
     await q("insert into order_items (workspace_id,user_id,order_id,product_name,quantity,unit_price_cents) values ($1,$2,$3,'Taza',1,1200)", [ids.anaWs, ids.ana, order]);
@@ -129,9 +134,9 @@ d("facturación, afiliados y anuncios", () => {
     expect((await as(ids.cris, (c) => c.query("select referral_claim('bea-shop') as ok"), true)).rows[0].ok).toBe(false);
     expect((await as(ids.dani, (c) => c.query("select referral_claim('BEA-SHOP') as ok"), true)).rows[0].ok).toBe(true);
     expect((await as(ids.dani, (c) => c.query("select referral_claim('bea-shop') as ok"), true)).rows[0].ok).toBe(false);
-    // Dani tiene su mes de Max gratis por invitación.
-    const st = (await as(ids.dani, (c) => c.query("select trial_reason, round(extract(epoch from trial_ends_at - now()) / 86400) as days from billing_sync()"), true)).rows[0];
-    expect(st).toEqual({ trial_reason: "affiliate", days: "30" });
+    // Dani ya no tiene un mes gratis sin tarjeta: su prueba de 30 días es la de Stripe, con tarjeta (la ofrece el servidor).
+    const st = (await as(ids.dani, (c) => c.query("select trial_reason, trial_ends_at from billing_sync()"), true)).rows[0];
+    expect(st).toEqual({ trial_reason: null, trial_ends_at: null });
     // Bea ve su registro (solo el id); Ana no ve nada; Dani ve de quién viene.
     expect((await as(ids.bea, (c) => c.query("select referred_user_id from referrals"))).rows).toEqual([{ referred_user_id: ids.dani }]);
     expect((await as(ids.ana, (c) => c.query("select id from referrals"))).rows).toHaveLength(0);

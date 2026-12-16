@@ -4,11 +4,12 @@ import { Container, Faq, Kicker } from "@/components/landing/ui";
 import { PricingTable } from "@/components/billing/pricing-table";
 import { pricingOffer } from "@/lib/billing/offer-server";
 import { BILLING_FAQ, euros } from "@/lib/billing/pricing";
-import { PLANS } from "@/lib/billing/plans";
+import { PAID_TRIAL_DAYS, PLANS } from "@/lib/billing/plans";
+import { trialChargeDay } from "@/lib/billing/trial";
 
 export const metadata = landingMetadata({
   title: "Precios · BiBuru",
-  description: `Empieza gratis. Básico desde ${euros(PLANS.basico.monthCents)} al mes, sin permanencia. Si empiezas de cero, todo Max gratis hasta tu primera venta.`,
+  description: `Empieza gratis y sin tarjeta. Básico desde ${euros(PLANS.basico.monthCents)} al mes, sin permanencia.`,
   path: "/precios",
 });
 
@@ -18,6 +19,8 @@ export const revalidate = 300;
 /** Precios públicos: la misma tabla que /planes, con todos los botones a crear la cuenta. */
 export default async function PreciosPage() {
   const offer = await pricingOffer();
+  // Con pagos: prueba con tarjeta al elegir un plan de pago (la regenera cada 5 min, así el día del cobro va al día).
+  const trial = offer.enabled ? { days: PAID_TRIAL_DAYS, chargeDay: trialChargeDay(new Date(), PAID_TRIAL_DAYS) } : null;
   return (
     <div className="min-h-dvh overflow-x-clip text-foreground">
       <SiteHeader />
@@ -25,8 +28,10 @@ export default async function PreciosPage() {
         <Container className="pt-10 md:pt-16">
           <Kicker>Precios</Kicker>
           <h1 className="mt-3 max-w-[18ch] font-display text-[2.5rem] leading-[1.02] md:text-[3.5rem]">Empieza gratis. Paga cuando te compense.</h1>
-          <p className="mt-4 max-w-[46ch] text-lg text-muted">Si empiezas de cero, tienes todo Max gratis hasta tu primera venta. Sin permanencia: cancelas cuando quieras.</p>
-          <div className="mt-10"><PricingTable mode="public" checkout={offer.checkout} founder={offer.founder} /></div>
+          <p className="mt-4 max-w-[46ch] text-lg text-muted">{trial
+            ? `El plan Gratis no pide tarjeta. Los de pago empiezan con ${trial.days} días gratis: si cancelas antes, no se te cobra nada.`
+            : "El plan Gratis no pide tarjeta. Sin permanencia: cancelas cuando quieras."}</p>
+          <div className="mt-10"><PricingTable mode="public" checkout={offer.checkout} founder={offer.founder} trial={trial} /></div>
         </Container>
         <Container className="grid gap-8 py-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
           <h2 className="font-display text-[2.25rem] leading-[1.02] md:text-[3rem]">Lo que te estarás preguntando.</h2>

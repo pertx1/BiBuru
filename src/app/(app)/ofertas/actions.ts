@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { getEntitlements } from "@/lib/billing/entitlements-server";
 import { syncBillingSettings } from "@/lib/billing/plan-by-user";
 import { getContext } from "@/lib/context";
-import { createDealFrom } from "@/lib/marketplace/deals-bridge";
+import { createFeeCheckout, expireCheckoutSession } from "@/lib/billing/stripe";
 import { applySchema, brandSchema, creatorSchema, decideSchema, offerSchema, uuidSchema } from "@/lib/marketplace/schema";
-import { buildApplicantProfile, notifyApplicant } from "@/lib/marketplace/service";
+import { buildApplicantProfile, finishAcceptance, notifyApplicant, splitApplicantProfile } from "@/lib/marketplace/service";
 import { isOwner } from "@/lib/owner-server";
 import type { ActionResult } from "@/lib/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -93,13 +94,18 @@ export async function applyToOffer(input: unknown): Promise<ActionResult> {
   // La política de la tabla también comprueba el plan (`billing_plan_of`): que sepa si se cobra y quién es el dueño.
   await syncBillingSettings(createAdminClient());
   const { supabase, workspaceId } = await getContext();
-  const profile = await buildApplicantProfile();
+  // La foto (lo que la marca ve para decidir) va sin enlaces; los enlaces, aparte (la marca los ve al aceptar y pagar).
+  const { snapshot, links } = splitApplicantProfile(await buildApplicantProfile());
   const { data, error } = await supabase.from("brand_offer_applications")
-    .insert({ offer_id: p.data.offerId, workspace_id: workspaceId, message: p.data.message, profile: profile as unknown as { [k: string]: Json } }).select("id").single();
+    .insert({ offer_id: p.data.offerId, workspace_id: workspaceId, message: p.data.message, profile: snapshot as unknown as { [k: string]: Json } }).select("id").single();
   if (error) {
     if (error.code === "23505") return { ok: false, error: "Ya te habías apuntado a esta oferta" };
     console.error("[ofertas] apuntarse:", error.message);
     return { ok: false, error: "Esta oferta ya no admite solicitudes" };
+  }
+  if (links.bio || links.kit) {
+    const { error: e2 } = await supabase.from("brand_offer_application_links").insert({ application_id: data.id, bio: links.bio, kit: links.kit });
+    if (e2) console.error("[ofertas] enlaces:", e2.message);
   }
   refresh();
   return { ok: true, id: data.id };
@@ -120,41 +126,77 @@ const DECIDE_ERRORS: Record<string, string> = {
   forbidden: "Esta oferta no es tuya",
 };
 
-/** La marca acepta o rechaza. Al aceptar, colaboración en el espacio del creador (brand_deals) y aviso push. */
-export async function decideApplication(input: unknown): Promise<ActionResult> {
+export type DecideResult = ActionResult | { ok: true; payUrl: string };
+
+async function origin() {
+  const h = await headers();
+  return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host") ?? "localhost"}`;
+}
+
+/**
+ * Abre el pago de la comisión (Stripe Checkout, pago único) de una solicitud «aceptada · pendiente de pago».
+ * La lee con la sesión (RLS: solo la marca dueña de la oferta) y el importe sale de la base de datos, nunca del navegador.
+ */
+async function feeCheckout(appId: string): Promise<DecideResult> {
+  const { supabase, userId, email } = await getContext();
+  const { data: app } = await supabase.from("brand_offer_applications")
+    .select("id, status, fee_cents, fee_status, fee_session_id, offer:brand_offers(id, title, user_id)").eq("id", appId).maybeSingle();
+  const offer = app?.offer as unknown as { id: string; title: string; user_id: string } | null;
+  if (!app || !offer || offer.user_id !== userId) return { ok: false, error: "Esta oferta no es tuya" };
+  if (app.status !== "awaiting_payment" || app.fee_status !== "due" || !app.fee_cents) return { ok: false, error: "No hay ninguna comisión pendiente" };
+  try {
+    const admin = createAdminClient();
+    if (app.fee_session_id) await expireCheckoutSession(app.fee_session_id);
+    const s = await createFeeCheckout({ appId: app.id, offerId: offer.id, offerTitle: offer.title, userId, email, amountCents: app.fee_cents, origin: await origin() });
+    await admin.from("brand_offer_applications").update({ fee_session_id: s.id }).eq("id", app.id).eq("fee_status", "due");
+    return { ok: true, payUrl: s.url };
+  } catch (e) {
+    console.error("[ofertas] comisión:", e instanceof Error ? e.message : e);
+    return { ok: false, error: "No se pudo abrir el pago. Inténtalo de nuevo en un momento." };
+  }
+}
+
+/**
+ * La marca acepta o rechaza. Con la facturación encendida, aceptar deja la solicitud pendiente de la comisión de biburu
+ * (10 %, mínimo 5 €) y devuelve la página de pago; la colaboración y el aviso al creador llegan cuando Stripe confirma el pago.
+ * Sin facturación (o el dueño de la app), como siempre: colaboración en el espacio del creador y aviso push.
+ */
+export async function decideApplication(input: unknown): Promise<DecideResult> {
   const p = decideSchema.safeParse(input);
   if (!p.success) return { ok: false, error: "Solicitud no válida" };
   const { supabase } = await getContext();
-  const { error } = await supabase.rpc("marketplace_decide", { p_app: p.data.appId, p_accept: p.data.accept });
+  const admin = createAdminClient();
+  // La función decide si hay comisión según `billing_settings`: que sepa si se cobra y quién es el dueño.
+  await syncBillingSettings(admin);
+  const { data: before } = await supabase.from("brand_offer_applications").select("fee_session_id, status").eq("id", p.data.appId).maybeSingle();
+  const { data: status, error } = await supabase.rpc("marketplace_decide", { p_app: p.data.appId, p_accept: p.data.accept });
   if (error) {
     const key = Object.keys(DECIDE_ERRORS).find((k) => error.message.includes(k));
     if (!key) console.error("[ofertas] decidir:", error.message);
     return { ok: false, error: key ? DECIDE_ERRORS[key] : "No se pudo guardar" };
   }
-  // Lo que pasa después (colaboración y aviso) no deshace la decisión si falla.
-  try {
-    const admin = createAdminClient();
-    const { data: app } = await admin.from("brand_offer_applications")
-      .select("id, user_id, workspace_id, message, status, deal_ref, offer:brand_offers(title, pay_cents, product_note, brand:brand_profiles(name, contact_email))")
-      .eq("id", p.data.appId).single();
-    const offer = app?.offer as unknown as { title: string; pay_cents: number | null; product_note: string | null; brand: { name: string; contact_email: string | null } | null } | null;
-    if (app && offer) {
-      const brandName = offer.brand?.name ?? "La marca";
-      if (p.data.accept && !app.deal_ref) {
-        const ref = await createDealFrom(admin, {
-          source: "marketplace", workspaceId: app.workspace_id, userId: app.user_id, stage: "accepted", brandName, title: offer.title,
-          amountCents: offer.pay_cents, productNote: offer.product_note, contactEmail: offer.brand?.contact_email ?? null, notes: app.message,
-          ref: `brand_offer_applications:${app.id}`,
-        });
-        if (ref) await admin.from("brand_offer_applications").update({ deal_ref: ref }).eq("id", app.id);
-      }
-      await notifyApplicant(admin, app.user_id, app.id, p.data.accept ? "accepted" : "rejected", offer.title, brandName);
-    }
-  } catch (e) {
-    console.error("[ofertas] tras decidir:", e instanceof Error ? e.message : e);
-  }
   refresh();
+  if (status === "awaiting_payment") return feeCheckout(p.data.appId);
+  // Rechazar una pendiente de pago: la página de pago abierta deja de valer.
+  if (!p.data.accept && before?.status === "awaiting_payment" && before.fee_session_id) await expireCheckoutSession(before.fee_session_id);
+  // Lo que pasa después (colaboración y aviso) no deshace la decisión si falla.
+  if (status === "accepted") await finishAcceptance(admin, p.data.appId);
+  else if (status === "rejected" && before?.status !== "rejected") {
+    try {
+      const { data: app } = await admin.from("brand_offer_applications").select("id, user_id, offer:brand_offers(title, brand:brand_profiles(name))").eq("id", p.data.appId).single();
+      const offer = app?.offer as unknown as { title: string; brand: { name: string } | null } | null;
+      if (app && offer) await notifyApplicant(admin, app.user_id, app.id, "rejected", offer.title, offer.brand?.name ?? "La marca");
+    } catch (e) {
+      console.error("[ofertas] tras decidir:", e instanceof Error ? e.message : e);
+    }
+  }
   return { ok: true };
+}
+
+/** «Pagar comisión» de una solicitud ya aceptada que quedó pendiente de pago (p. ej. cerró la página de Stripe). */
+export async function payMarketFee(appId: string): Promise<DecideResult> {
+  if (!uuidSchema.safeParse(appId).success) return { ok: false, error: "Solicitud no válida" };
+  return feeCheckout(appId);
 }
 
 /** Moderación (solo el dueño de la app): aprobar o rechazar una marca. */

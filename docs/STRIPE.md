@@ -38,7 +38,7 @@ Catálogo de productos › Cupones › «Nuevo»:
 Variable: `STRIPE_COUPON_FOUNDER=<id del cupón>`. Sin ella no hay oferta Fundador (ni banda en /planes y /precios).
 
 ## 4. Portal del cliente
-Ajustes › Facturación › Portal del cliente: actívalo y permite **cancelar** (al final del periodo), **cambiar de plan**
+Ajustes › Facturación › Portal del cliente: actívalo y permite **cancelar** (al final del periodo; durante la prueba, cancelar = no se cobra nada), **cambiar de plan**
 (entre los 6 precios de arriba), actualizar la tarjeta y ver facturas. Pon el enlace a `/privacidad` y `/terminos`.
 
 ## 5. Webhook
@@ -47,7 +47,8 @@ Desarrolladores › Webhooks › «Añadir destino»:
 - Versión de la API: **2024-06-20** (la que fija la app; el webhook entiende también la forma de 2025).
 - Eventos: `checkout.session.completed`, `checkout.session.expired`, `customer.subscription.created`,
   `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`,
-  `customer.subscription.resumed`, `invoice.paid`, `charge.refunded`.
+  `customer.subscription.resumed`, `customer.subscription.trial_will_end`, `invoice.paid`, `charge.refunded`,
+  `checkout.session.async_payment_succeeded` (comisión del tablón pagada con un método que tarda).
 - Copia el «secreto de firma» (`whsec_…`) en `STRIPE_WEBHOOK_SECRET`.
 
 La ruta comprueba la firma (HMAC, 5 min de margen), apunta cada evento en `stripe_events` (idempotente: un evento repetido no
@@ -71,13 +72,36 @@ Vuelve a desplegar tras ponerlas. `STRIPE_API_TEST_BASE` solo existe para prueba
 3. Vuelve a /planes: «¡Gracias!»; en segundos Ajustes › Tu plan dice Max y «Se renueva el …».
 4. «Gestionar suscripción» abre el portal; cancela y comprueba «Cancelado: sigues con Max hasta el …».
 5. Reembolsa el pago desde el panel de Stripe: la comisión de afiliado (si la había) pasa a anulada.
+6. Con otra cuenta: «Empezar 15 días gratis» → Checkout pide tarjeta y dice «15 días gratis»; Ajustes › Tu plan dice «El dd/mm/aaaa se cobran X €».
+   Con el reloj de pruebas de Stripe (Test clocks) avanza 13 días: sale el aviso en la app y el push; avanza 2 más y se cobra la primera factura.
+7. Tablón: con una cuenta de marca aprobada, acepta una solicitud → «Aceptar y pagar X €» → paga con `4242…` → la solicitud pasa a «Aceptada».
+
+## Prueba gratis con tarjeta (15 días)
+- Solo al elegir un plan de pago, por Checkout: `subscription_data.trial_period_days = 15` (`PAID_TRIAL_DAYS`; 30 = `AFFILIATE_FREE_DAYS`
+  si llegó por un afiliado), `payment_method_collection = always` y `trial_settings.end_behavior.missing_payment_method = cancel`.
+  Stripe cobra solo al acabar. No hay que configurar nada en los productos: la prueba la pone la app en cada pago.
+- Una prueba por persona: el webhook marca `billing_state.paid_trial_used_at` en cuanto llega una suscripción con `trial_end`;
+  quien ya tuvo una suscripción o una prueba no ve la oferta (`trialOfferDays`).
+- El plan Gratis no pide tarjeta. Las pruebas automáticas de 30 días de antes ya no se dan a cuentas nuevas; las que estaban en marcha
+  terminan en su fecha.
+- Aviso 2 días antes del primer cobro: push desde `/api/cron/reminders` (clave `trial-end:<suscripción>:<día>` en `notification_log`,
+  respeta las horas de silencio) y una banda en la app. Stripe además puede mandar su propio correo: Ajustes › Facturación ›
+  Suscripciones y correos › «Enviar recordatorio antes de que acabe la prueba» (recomendado, es gratis).
+
+## Comisión del tablón de marcas (10 %)
+- Al aceptar a una creadora, la marca paga a biburu el 10 % de lo que paga a la creadora (`MARKETPLACE_FEE_BP`), mínimo 5 €
+  (`MARKETPLACE_FEE_MIN_CENTS`; también para ofertas solo de producto). La creadora cobra directamente de la marca.
+- Pago único por Checkout (`mode = payment`) con `price_data`: **no hace falta crear producto ni precio en Stripe**.
+- Hasta que el webhook confirma el pago la solicitud está «aceptada · falta el pago de la marca»: no se avisa a la creadora, no se ve
+  su link in bio ni su media kit y no se crea la colaboración. Sin `STRIPE_SECRET_KEY` se acepta como siempre, sin comisión.
+- Si la marca rechaza después de pagar (no debería pasar: al pagar ya queda aceptada) o paga una sesión caducada, el webhook lo deja
+  en el registro: la devolución se hace a mano desde el panel de Stripe. Total cobrado en /ofertas/moderar.
 
 ## Cómo decide la app el plan (`getEntitlements()`)
 1. Dueño (`OWNER_EMAILS`) = Max gratis, sin anuncios ni muros.
 2. Suscripción viva (`active`, `trialing` o `past_due` mientras Stripe reintenta) = su plan.
-3. Prueba de BiBuru = Max: quien empieza de cero (`profiles.onboarding.start = 'zero'`) hasta su primer pedido o colaboración
-   cobrada (como mucho `STARTER_TRIAL_MAX_DAYS`), o el mes gratis de quien llega por un afiliado (`AFFILIATE_FREE_DAYS`; si paga
-   durante ese mes, los días que le queden pasan a la prueba de Stripe).
+3. Prueba con tarjeta (suscripción `trialing` de Stripe) = su plan. Las pruebas antiguas sin tarjeta (quien empezaba de cero o
+   el mes de afiliado) que sigan en marcha cuentan como Max hasta su fecha; ya no se crean nuevas.
 4. Si no, Gratis (con los límites de `PLAN_LIMITS` y anuncios).
 
 ## Afiliados

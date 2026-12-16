@@ -7,7 +7,7 @@ import { loadPublicBio } from "@/lib/bio/service";
 import { normalizeSlug } from "@/lib/bio/slug";
 import { cn } from "@/lib/utils";
 
-/** Página pública de link in bio (`/@usuario` reescribe aquí). Sin sesión. Activa solo con plan (linkInBio). */
+/** Página pública de link in bio (`/@usuario` reescribe aquí). Sin sesión. Gratis con la marca «Hecho con biburu»; sin ella con un plan de pago. */
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -45,6 +45,7 @@ export default async function BioPublicPage({ params }: Props) {
         hrefFor={(l) => (l.url ? click(l.id) : null)}
         productHrefFor={(l) => (l.url || bio.whatsapp ? click(l.id) : null)}
         kitHref={v.kitActive ? `/@${bio.slug}/kit` : null}
+        branded={v.branded}
         contact={bio.showContact ? <ContactForm slug={bio.slug} name={bio.displayName} /> : null}
       />
     </main>

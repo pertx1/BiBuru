@@ -1,7 +1,7 @@
 import { Clock, Moon, Send, Sparkles } from "lucide-react";
 import { DemoCrea } from "@/components/landing/demos";
 import { HeroMedia, landingMetadata, PiecePage } from "@/components/landing/piece-page";
-import { Benefit, CardShot, CARDS, FAQ_BASE, MiniCards, PhoneShot, SHOTS } from "@/components/landing/ui";
+import { Benefit, CardShot, CARDS, faqBase, MiniCards, PhoneShot, SHOTS } from "@/components/landing/ui";
 
 export const metadata = landingMetadata({
   title: "Publica sin quemarte · BiBuru",
@@ -12,7 +12,7 @@ export const metadata = landingMetadata({
 const FAQ = [
   { q: "¿Tengo que conectar Instagram o TikTok?", a: "No. Puedes planificar en el calendario sin conectar nada. Si las conectas, verás tus seguidores y qué funcionó, y podrás programar." },
   { q: "¿Publica sola en TikTok?", a: "A TikTok le llega como borrador a tu bandeja (o con un aviso para que lo subas tú) y le das el último toque en su app. Instagram sí se publica solo a su hora." },
-  ...FAQ_BASE,
+  ...faqBase(),
 ] as const;
 
 export default function CreaPage() {

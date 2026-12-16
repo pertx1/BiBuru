@@ -21,9 +21,10 @@ export const OFFER_STATUSES = ["draft", "open", "closed"] as const;
 export type OfferStatus = (typeof OFFER_STATUSES)[number];
 export const OFFER_STATUS_LABEL: Record<OfferStatus, string> = { draft: "Borrador", open: "Abierta", closed: "Cerrada" };
 
-export const APP_STATUSES = ["pending", "accepted", "rejected", "withdrawn"] as const;
+export const APP_STATUSES = ["pending", "awaiting_payment", "accepted", "rejected", "withdrawn"] as const;
 export type AppStatus = (typeof APP_STATUSES)[number];
-export const APP_STATUS_LABEL: Record<AppStatus, string> = { pending: "Pendiente", accepted: "Aceptada", rejected: "No seleccionada", withdrawn: "Retirada" };
+/** «awaiting_payment»: la marca te ha aceptado y falta que pague la comisión de biburu (con la facturación encendida). */
+export const APP_STATUS_LABEL: Record<AppStatus, string> = { pending: "Pendiente", awaiting_payment: "Aceptada · falta el pago de la marca", accepted: "Aceptada", rejected: "No seleccionada", withdrawn: "Retirada" };
 
 export const BRAND_STATUS_LABEL = { pending: "En revisión", approved: "Aprobada", rejected: "No aprobada" } as const;
 export type BrandStatus = keyof typeof BRAND_STATUS_LABEL;

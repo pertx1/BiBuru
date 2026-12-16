@@ -851,3 +851,23 @@ Regla: un protagonista arriba + 2-3 bloques antes de hacer scroll en 390×844, y
   también ahí. La migración va con el prefijo `20261217001100` porque tiene que correr después de la del tablón (`…000300`).
 - `/afiliados`, `/anuncios` y `/r` se reservan como nombres de usuario de link in bio (misma lista en TS y SQL).
 
+## Prueba con tarjeta, link in bio gratis y comisión del tablón (17/12)
+Decisiones del dueño:
+- **Prueba = 15 días con tarjeta**, solo al elegir Básico/Pro/Max en Checkout; Stripe cobra solo al acabar. El plan Gratis no pide tarjeta.
+  Se quita la prueba automática de 30 días (sin tarjeta) para las cuentas nuevas: migración aditiva que reemplaza `billing_sync`; las que estaban en
+  marcha se respetan hasta su fecha (no se borra nada). El mes de afiliado pasa a ser la misma prueba con tarjeta, de 30 días. Una prueba por
+  persona, guardada en servidor (`paid_trial_used_at`; también cuenta haber tenido cualquier suscripción). Sin tarjeta al acabar, Stripe cancela.
+- Transparencia (UE): el botón dice «Empezar 15 días gratis» y debajo «15 días gratis. Después X €/mes. Cancela cuando quieras antes del dd/mm/aaaa y no se te
+  cobra nada» (/planes y /precios); Ajustes › Tu plan enseña la fecha e importe del primer cobro y «Cancelar o gestionar» (portal de Stripe). Aviso 2 días
+  antes por push (idempotente, respeta horas de silencio) y banda en la app. `trial_will_end` solo refresca la fila (el aviso propio va a 2 días).
+- Landings: con la facturación apagada siguen «Gratis mientras está en pruebas»/«Todo incluido»; con Stripe, «Plan Gratis sin tarjeta · planes de pago con 15 días gratis».
+- **Link in bio en Gratis** con «Hecho con biburu» (enlace a /conoce). Los planes de pago la quitan y enseñan los clics (`bioPro`, desde Básico). El
+  resumen del media kit dentro de la página sigue saliendo como antes; la página del media kit para compartir sigue siendo Pro.
+- **Publicaciones con IA cuentan**: el conector solo crea borradores; programarlos (app, mover o reintentar desde la app, `mover_publicacion` del conector)
+  pasa el mismo límite. `programar_publicacion` avisa si el mes está lleno.
+- **Comisión del tablón: 10 % a la marca al aceptar**, mínimo 5 € (también en ofertas solo de producto: no hay importe del que sacar el 10 %). La creadora
+  cobra directamente de la marca. Publicar ofertas sigue gratis (`listing_fee_cents` queda nulo). Hasta que el webhook confirma el pago la solicitud está
+  «aceptada · falta el pago de la marca» y no se crea la colaboración ni se ve el contacto (link in bio y kit pasan a una tabla propia con RLS). Sin Stripe,
+  como antes. El dueño no paga comisión. Pagos que llegan para una solicitud ya rechazada o por menos importe no aceptan nada: se devuelven a mano.
+  Las plazas de una oferta cuentan también las que esperan pago.
+

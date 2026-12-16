@@ -3,7 +3,7 @@ import { ArrowRight, BadgeEuro, Bot, Calculator, Link2, UserRoundCheck } from "l
 import { CalcCards } from "@/components/calculators/calc-page";
 import { PieceCards, SiteFooter, SiteHeader } from "@/components/landing/chrome";
 import { HeroMedia, landingMetadata, Hero } from "@/components/landing/piece-page";
-import { Benefit, CardShot, CARDS, Container, Duo, FAQ_BASE, FaqSection, MiniCards, Phone, PhoneShot, SHOTS } from "@/components/landing/ui";
+import { Benefit, CardShot, CARDS, Container, Duo, faqBase, FaqSection, MiniCards, Phone, PhoneShot, SHOTS } from "@/components/landing/ui";
 import { formatEUR } from "@/lib/money";
 import { FEE_SUGGESTIONS, feeForOrder } from "@/lib/orders/fees";
 import { cn } from "@/lib/utils";
@@ -59,8 +59,8 @@ const FAQ = [
   { q: "¿Se conecta solo con Shopify?", a: "Todavía no hay conexión automática. Exportas los pedidos desde Shopify (Pedidos → Exportar → CSV) y los subes en Vender › Importar. Los que ya estaban se saltan, así que puedes repetirlo cuando quieras." },
   { q: "¿Y si mi tienda no es Shopify?", a: "Sirve cualquier CSV con un pedido (o una línea) por fila: eliges qué columna es el número, la fecha, el producto, el precio o si está pagado." },
   { q: "¿Descuenta el stock lo que importo?", a: "No: lo importado son ventas que ya pasaron, así que no toca el stock. Los pedidos nuevos que apuntes en BiBuru sí lo descuentan." },
-  ...FAQ_BASE.slice(1, 2),
-  ...FAQ_BASE.slice(3, 4),
+  ...faqBase().slice(1, 2),
+  ...faqBase().slice(3, 4),
 ] as const;
 
 export default function TiendasPage() {

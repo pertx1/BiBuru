@@ -2,7 +2,7 @@ import { Bell, Wallet } from "lucide-react";
 import { BeforeAfter } from "@/components/landing/before-after";
 import { DemoVende } from "@/components/landing/demos";
 import { HeroMedia, landingMetadata, PiecePage } from "@/components/landing/piece-page";
-import { Benefit, CardShot, CARDS, Duo, FAQ_BASE, MiniCards, PhoneShot, SHOTS } from "@/components/landing/ui";
+import { Benefit, CardShot, CARDS, Duo, faqBase, MiniCards, PhoneShot, SHOTS } from "@/components/landing/ui";
 import { formatEUR } from "@/lib/money";
 import { FEE_SUGGESTIONS, feeForOrder } from "@/lib/orders/fees";
 
@@ -21,9 +21,9 @@ const FEE_EXAMPLE = ["Vinted", "Wallapop", "Etsy"].map((channel) => {
 });
 
 const FAQ = [
-  ...FAQ_BASE.slice(0, 2),
+  ...faqBase().slice(0, 2),
   { q: "¿Tengo que conectar Vinted o Wallapop?", a: "No. Apuntas cada pedido con su canal en segundos (o lo cambias de estado deslizando) y BiBuru hace las cuentas." },
-  ...FAQ_BASE.slice(2),
+  ...faqBase().slice(2),
 ] as const;
 
 export default function VendePage() {
