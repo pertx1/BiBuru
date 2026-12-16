@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hasAccess, normalizeEmail } from "@/lib/allowed-emails";
 import { emailSchema, passwordSchema } from "@/lib/auth-schemas";
+import { recordFunnel } from "@/lib/funnel/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { step: "email" | "code"; email?: string; error?: string };
@@ -70,6 +71,8 @@ export async function signUpWithPassword(_prev: PasswordState, formData: FormDat
   }
   // Con «Confirm email» activado, Supabase no devuelve sesión y exige el código: lo decimos claro.
   if (!data.session) return { error: "Supabase todavía pide confirmar el correo. Desactiva «Confirm email» en Authentication → Sign In / Providers → Email." };
+  // Embudo (anónimo): solo el id aleatorio del navegador que trae el formulario; nunca el correo ni la cuenta.
+  await recordFunnel("signup", formData.get("fa"), { path: "/login" });
   redirect("/");
 }
 

@@ -1,0 +1,7 @@
+Pedido;Fecha;Cliente;Artículo;Uds;Precio;Pagado;Estado
+A-1;03/11/2026;Lucía;Camiseta;2;"12,50";sí;Enviado
+A-1;03/11/2026;Lucía;Gorra;1;9;sí;Enviado
+A-2;5/11/26;Marc;Sudadera;1;"1.234,00";no;pendiente
+A-3;31/02/2026;Ana;Taza;1;8;;
+A-4;06/11/2026;;Taza;1;8;;
+;06/11/2026;Ana;Taza;1;8;;

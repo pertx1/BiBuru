@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, Download } from "lucide-react";
+import { ChevronLeft, Download, Upload } from "lucide-react";
 import { DebtsView, OwedSummary, UnreviewedBanner } from "@/components/orders/debts";
 import { OrderFilters } from "@/components/orders/order-filters";
 import { OrdersView } from "@/components/orders/orders-view";
@@ -93,10 +93,13 @@ export default async function PedidosPage({ params, searchParams }: { params: Pr
 
       <OrdersView businessId={id} orders={debtsView ? [] : orders} products={products} today={today} openOrder={openOrder} openContact={openContact} showFees={hasFees} channels={suggestChannels(facets.channels, business?.kind)} highlightId={sp.nuevo && UUID.test(sp.nuevo) ? sp.nuevo : null} hideList={debtsView} filtered={hasFilters(filters)} stock={stock} feeRules={feeRules} business={bizInfo}
         prefill={sp.crear === "1" ? { customer: sp.para?.slice(0, 120), channel: sp.via?.slice(0, 60) } : null} />
-      {!debtsView && !blank && (
-        <div className="flex items-center justify-between text-sm">
-          {orders.length >= limit ? <Link href={`?${more}`} scroll={false} className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-text)]">Ver más pedidos</Link> : <span className="text-muted">{orders.length} pedidos</span>}
-          <a href={`/api/export/pedidos?negocio=${id}`} className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 text-muted hover:text-foreground"><Download className="size-4" aria-hidden /> Exportar CSV</a>
+      {!debtsView && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
+          {blank ? <span /> : orders.length >= limit ? <Link href={`?${more}`} scroll={false} className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-text)]">Ver más pedidos</Link> : <span className="text-muted">{orders.length} pedidos</span>}
+          <span className="flex items-center gap-4">
+            <Link href={`/negocios/${id}/pedidos/importar`} className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 text-muted hover:text-foreground"><Upload className="size-4" aria-hidden /> Importar</Link>
+            {!blank && <a href={`/api/export/pedidos?negocio=${id}`} className="inline-flex min-h-11 md:min-h-10 items-center gap-1.5 text-muted hover:text-foreground"><Download className="size-4" aria-hidden /> Exportar CSV</a>}
+          </span>
         </div>
       )}
     </div>

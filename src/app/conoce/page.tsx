@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Store } from "lucide-react";
 import { BeforeAfter } from "@/components/landing/before-after";
 import { PieceCards, PIECES, SiteFooter, SiteHeader } from "@/components/landing/chrome";
 import { DemoCrea, DemoEmpieza, DemoVende } from "@/components/landing/demos";
@@ -86,6 +86,20 @@ export default function ConocePage() {
         <Container className="pb-6">
           <h2 className="max-w-[20ch] font-display text-[2.125rem] leading-[1.04] md:text-[3rem]" data-reveal="">Elige por dónde entrar.</h2>
           <div className="mt-8"><PieceCards /></div>
+        </Container>
+
+        {/* Tiendas online: su propia landing. */}
+        <Container className="py-10 md:py-16">
+          <Link href="/tiendas" className="group flex flex-col gap-5 rounded-[1.75rem] border border-border bg-surface p-6 md:flex-row md:items-center md:justify-between md:p-10" data-reveal="">
+            <span className="flex items-start gap-4">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-fill text-accent" aria-hidden><Store className="size-6" /></span>
+              <span className="min-w-0">
+                <span className="block font-display text-[1.75rem] leading-tight md:text-[2.25rem]">¿Tienes tienda online?</span>
+                <span className="mt-2 block max-w-[48ch] text-lg text-muted">Importa los pedidos de Shopify, júntalos con los de tus redes y mira el beneficio real con comisiones.</span>
+              </span>
+            </span>
+            <span className="inline-flex min-h-11 items-center gap-1 self-start font-semibold text-accent md:self-center">Ver BiBuru para tiendas <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
+          </Link>
         </Container>
 
         <FaqSection items={[...FAQ_BASE, { q: "¿Tengo que conectar Instagram o TikTok?", a: "No. Puedes llevar pedidos y contenido sin conectar nada. Si las conectas, verás seguidores y podrás programar publicaciones." }]} />
