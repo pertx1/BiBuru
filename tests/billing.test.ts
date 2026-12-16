@@ -118,14 +118,15 @@ d("facturación, afiliados y anuncios", () => {
     await q("update billing_counters set used = 0, cap = 100 where key = 'founder'");
   });
 
-  it("afiliados: solicitar, aprobar (servidor), enlace solo para cuentas nuevas, mes gratis y RLS", async () => {
-    // Bea pide ser afiliada; queda pendiente y no puede aprobarse ella misma.
+  it("afiliados: alta al instante, enlace solo para cuentas nuevas, mes gratis y RLS", async () => {
+    // Bea se hace afiliada: activa al momento (17/12, sin aprobación); no puede tocar su fila.
     const a = (await as(ids.bea, (c) => c.query("select code, status, percent_bp from affiliate_apply('Bea-Shop','Bizum')"), true)).rows[0];
-    expect(a).toEqual({ code: "bea-shop", status: "pending", percent_bp: 3000 });
-    await expect(as(ids.bea, (c) => c.query("update affiliates set status='approved'"))).rejects.toThrow(/permission denied/);
+    expect(a).toEqual({ code: "bea-shop", status: "approved", percent_bp: 3000 });
+    await expect(as(ids.bea, (c) => c.query("update affiliates set status='paused'"))).rejects.toThrow(/permission denied/);
     await expect(as(ids.cris, (c) => c.query("select affiliate_apply('bea-shop')"), true)).rejects.toThrow(/duplicate/);
     await expect(as(ids.cris, (c) => c.query("select affiliate_apply('no vale!')"), true)).rejects.toThrow(/check/);
-    // Pendiente: el enlace aún no cuenta.
+    // En pausa (lo decide el dueño): el enlace no cuenta.
+    await q("update affiliates set status='paused' where code='bea-shop'");
     expect((await as(ids.dani, (c) => c.query("select referral_claim('bea-shop') as ok"), true)).rows[0].ok).toBe(false);
     const affId = (await q("update affiliates set status='approved' where code='bea-shop' returning id")).rows[0].id;
     // Una misma no se puede referir; una cuenta vieja tampoco; Dani (nueva) sí, una vez.

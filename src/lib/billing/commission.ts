@@ -7,29 +7,34 @@ export function commissionFor(amountCents: number, percentBp: number): number {
   return Math.floor((Math.trunc(amountCents) * bp) / 10_000);
 }
 
+export type CommissionStatus = "pending" | "available" | "applied" | "paid" | "void";
+
 /**
  * Tras un reembolso: reembolso total = anulada; parcial = comisión sobre lo que queda cobrado.
- * `status` actual: una comisión ya pagada al afiliado no se toca (se ajusta a mano en la siguiente).
+ * Solo se tocan las que aún no se han abonado (pendientes o disponibles sin abono en marcha); una ya aplicada como saldo
+ * o pagada no se toca (pasa muy poco: hay 30 días de garantía).
  */
 export function afterRefund(
-  c: { amount_cents: number; status: "pending" | "paid" | "void" | string },
+  c: { amount_cents: number; status: CommissionStatus | string; payout_id?: string | null },
   refundedCents: number,
   percentBp: number,
-): { status: "pending" | "paid" | "void"; commission_cents: number; amount_cents: number } | null {
-  if (c.status !== "pending") return null;
+): { status: "pending" | "available" | "void"; commission_cents: number; amount_cents: number } | null {
+  if ((c.status !== "pending" && c.status !== "available") || c.payout_id) return null;
   const left = Math.max(0, c.amount_cents - Math.max(0, refundedCents));
   if (left === 0) return { status: "void", commission_cents: 0, amount_cents: c.amount_cents };
-  return { status: "pending", commission_cents: commissionFor(left, percentBp), amount_cents: c.amount_cents };
+  return { status: c.status, commission_cents: commissionFor(left, percentBp), amount_cents: c.amount_cents };
 }
 
-/** Resumen del panel del afiliado. */
+/** Resumen del panel del afiliado (y del dueño). `paid` = lo que ya recibió (saldo aplicado + transferencias). */
 export function commissionTotals(rows: { status: string; commission_cents: number }[]) {
-  let pending = 0, paid = 0;
+  let pending = 0, available = 0, applied = 0, transferred = 0;
   for (const r of rows) {
     if (r.status === "pending") pending += r.commission_cents;
-    else if (r.status === "paid") paid += r.commission_cents;
+    else if (r.status === "available") available += r.commission_cents;
+    else if (r.status === "applied") applied += r.commission_cents;
+    else if (r.status === "paid") transferred += r.commission_cents;
   }
-  return { pending, paid };
+  return { pending, available, applied, transferred, paid: applied + transferred };
 }
 
 /** % legible: 3000 → «30 %», 1250 → «12,5 %». */

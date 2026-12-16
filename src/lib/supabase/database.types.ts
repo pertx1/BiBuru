@@ -7,13 +7,13 @@ export type Database = {
           Tables: {
             "affiliate_commissions": {
                   Row: {
-                    "affiliate_id": string,"amount_cents": number,"commission_cents": number,"created_at": string,"currency": string,"id": string,"paid_at": string | null,"paid_on": string,"referral_id": string,"status": string,"stripe_charge_id": string | null,"stripe_invoice_id": string,"stripe_payment_intent_id": string | null,"updated_at": string
+                    "affiliate_id": string,"amount_cents": number,"applied_at": string | null,"available_at": string | null,"commission_cents": number,"created_at": string,"currency": string,"id": string,"paid_at": string | null,"paid_on": string,"payout_id": string | null,"referral_id": string,"status": string,"stripe_charge_id": string | null,"stripe_invoice_id": string,"stripe_payment_intent_id": string | null,"updated_at": string,"void_reason": string | null
                   }
                   Insert: {
-                    "affiliate_id": string,"amount_cents": number,"commission_cents": number,"created_at"?: string,"currency"?: string,"id"?: string,"paid_at"?: string | null,"paid_on"?: string,"referral_id": string,"status"?: string,"stripe_charge_id"?: string | null,"stripe_invoice_id": string,"stripe_payment_intent_id"?: string | null,"updated_at"?: string
+                    "affiliate_id": string,"amount_cents": number,"applied_at"?: string | null,"available_at"?: string | null,"commission_cents": number,"created_at"?: string,"currency"?: string,"id"?: string,"paid_at"?: string | null,"paid_on"?: string,"payout_id"?: string | null,"referral_id": string,"status"?: string,"stripe_charge_id"?: string | null,"stripe_invoice_id": string,"stripe_payment_intent_id"?: string | null,"updated_at"?: string,"void_reason"?: string | null
                   }
                   Update: {
-                    "affiliate_id"?: string,"amount_cents"?: number,"commission_cents"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"paid_at"?: string | null,"paid_on"?: string,"referral_id"?: string,"status"?: string,"stripe_charge_id"?: string | null,"stripe_invoice_id"?: string,"stripe_payment_intent_id"?: string | null,"updated_at"?: string
+                    "affiliate_id"?: string,"amount_cents"?: number,"applied_at"?: string | null,"available_at"?: string | null,"commission_cents"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"paid_at"?: string | null,"paid_on"?: string,"payout_id"?: string | null,"referral_id"?: string,"status"?: string,"stripe_charge_id"?: string | null,"stripe_invoice_id"?: string,"stripe_payment_intent_id"?: string | null,"updated_at"?: string,"void_reason"?: string | null
                   }
                   Relationships: [
                     {
@@ -23,6 +23,12 @@ isOneToOne: false
       referencedRelation: "affiliates"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "affiliate_commissions_payout_fk"
+      columns: ["payout_id"]
+isOneToOne: false
+      referencedRelation: "affiliate_payouts"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "affiliate_commissions_referral_id_fkey"
       columns: ["referral_id"]
 isOneToOne: false
@@ -30,15 +36,34 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"affiliates": {
+                },"affiliate_payouts": {
                   Row: {
-                    "code": string,"created_at": string,"id": string,"payout_note": string | null,"percent_bp": number,"status": string,"updated_at": string,"user_id": string
+                    "affiliate_id": string,"amount_cents": number,"attempts": number,"created_at": string,"currency": string,"done_at": string | null,"error": string | null,"id": string,"method": string,"status": string,"stripe_id": string | null,"updated_at": string
                   }
                   Insert: {
-                    "code": string,"created_at"?: string,"id"?: string,"payout_note"?: string | null,"percent_bp"?: number,"status"?: string,"updated_at"?: string,"user_id": string
+                    "affiliate_id": string,"amount_cents": number,"attempts"?: number,"created_at"?: string,"currency"?: string,"done_at"?: string | null,"error"?: string | null,"id"?: string,"method": string,"status"?: string,"stripe_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"id"?: string,"payout_note"?: string | null,"percent_bp"?: number,"status"?: string,"updated_at"?: string,"user_id"?: string
+                    "affiliate_id"?: string,"amount_cents"?: number,"attempts"?: number,"created_at"?: string,"currency"?: string,"done_at"?: string | null,"error"?: string | null,"id"?: string,"method"?: string,"status"?: string,"stripe_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "affiliate_payouts_affiliate_id_fkey"
+      columns: ["affiliate_id"]
+isOneToOne: false
+      referencedRelation: "affiliates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"affiliates": {
+                  Row: {
+                    "code": string,"connect_account_id": string | null,"connect_ready": boolean,"created_at": string,"id": string,"payout_method": string,"payout_note": string | null,"percent_bp": number,"status": string,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "code": string,"connect_account_id"?: string | null,"connect_ready"?: boolean,"created_at"?: string,"id"?: string,"payout_method"?: string,"payout_note"?: string | null,"percent_bp"?: number,"status"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "code"?: string,"connect_account_id"?: string | null,"connect_ready"?: boolean,"created_at"?: string,"id"?: string,"payout_method"?: string,"payout_note"?: string | null,"percent_bp"?: number,"status"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -134,6 +159,19 @@ isOneToOne: false
                   }
                   Update: {
                     "cap"?: number,"key"?: string,"used"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"billing_fingerprints": {
+                  Row: {
+                    "created_at": string,"fingerprint": string,"user_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"fingerprint": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"fingerprint"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -608,6 +646,45 @@ isOneToOne: false
       referencedRelation: "workspaces"
       referencedColumns: ["id"]
     }
+                  ]
+                },"email_campaigns": {
+                  Row: {
+                    "enqueued_at": string,"key": string,"total": number
+                  }
+                  Insert: {
+                    "enqueued_at"?: string,"key": string,"total"?: number
+                  }
+                  Update: {
+                    "enqueued_at"?: string,"key"?: string,"total"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"email_log": {
+                  Row: {
+                    "attempts": number,"category": string,"created_at": string,"dedupe_key": string,"error": string | null,"id": string,"kind": string,"locked_until": string | null,"params": NonNullable<Json>,"priority": number,"provider": string | null,"provider_id": string | null,"send_after": string,"sent_at": string | null,"status": string,"template": string,"to_email": string,"updated_at": string,"user_id": string | null
+                  }
+                  Insert: {
+                    "attempts"?: number,"category": string,"created_at"?: string,"dedupe_key": string,"error"?: string | null,"id"?: string,"kind": string,"locked_until"?: string | null,"params"?: NonNullable<Json>,"priority"?: number,"provider"?: string | null,"provider_id"?: string | null,"send_after"?: string,"sent_at"?: string | null,"status"?: string,"template": string,"to_email": string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "attempts"?: number,"category"?: string,"created_at"?: string,"dedupe_key"?: string,"error"?: string | null,"id"?: string,"kind"?: string,"locked_until"?: string | null,"params"?: NonNullable<Json>,"priority"?: number,"provider"?: string | null,"provider_id"?: string | null,"send_after"?: string,"sent_at"?: string | null,"status"?: string,"template"?: string,"to_email"?: string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"email_suppressions": {
+                  Row: {
+                    "created_at": string,"email": string,"reason": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"email": string,"reason"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"reason"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"events": {
                   Row: {
@@ -2291,8 +2368,11 @@ isOneToOne: false
             "affiliate_apply":
 { Args: { "p_code": string,"p_note"?: string }; Returns: {
               "code": string,
+"connect_account_id": string | null,
+"connect_ready": boolean,
 "created_at": string,
 "id": string,
+"payout_method": string,
 "payout_note": string | null,
 "percent_bp": number,
 "status": string,
@@ -2305,6 +2385,30 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"affiliate_payout_claim":
+{ Args: { "p_affiliate": string,"p_method": string,"p_min_cents": number }; Returns: {
+              "affiliate_id": string,
+"amount_cents": number,
+"attempts": number,
+"created_at": string,
+"currency": string,
+"done_at": string | null,
+"error": string | null,
+"id": string,
+"method": string,
+"status": string,
+"stripe_id": string | null,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "affiliate_payouts"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"affiliate_payout_finish":
+{ Args: { "p_error": string,"p_payout": string,"p_result": string,"p_stripe_id": string }; Returns: undefined
+                           },
 "ai_recent_calls":
 { Args: { "seconds"?: number,"ws": string }; Returns: number
                            },
@@ -2421,6 +2525,42 @@ isOneToOne: false
 "confirm_founder_seat":
 { Args: { "p_subscription": string,"p_user": string }; Returns: boolean
                            },
+"email_claim":
+{ Args: { "p_ids": (string)[],"p_limit": number,"p_marketing": number }; Returns: {
+              "attempts": number,
+"category": string,
+"created_at": string,
+"dedupe_key": string,
+"error": string | null,
+"id": string,
+"kind": string,
+"locked_until": string | null,
+"params": NonNullable<Json>,
+"priority": number,
+"provider": string | null,
+"provider_id": string | null,
+"send_after": string,
+"sent_at": string | null,
+"status": string,
+"template": string,
+"to_email": string,
+"updated_at": string,
+"user_id": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "email_log"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"email_enqueue_waitlist":
+{ Args: { "p_campaign": string,"p_kind": string,"p_params": Json,"p_priority_base": number,"p_template": string }; Returns: number
+                           },
+"email_stats":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "failed_7d": number,"last_sent_at": string,"queued": number,"sent_month": number,"sent_today": number,"skipped_7d": number
+            }[]
+                           },
 "ensure_profile":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -2487,6 +2627,9 @@ isOneToOne: false
                            },
 "materialize_recurring_expenses":
 { Args: { "up_to"?: string,"ws": string }; Returns: number
+                           },
+"normalize_email":
+{ Args: { "p": string }; Returns: string
                            },
 "order_fee_for":
 { Args: { "p_business": string,"p_channel": string,"p_total": number,"p_ws": string }; Returns: number
@@ -2574,6 +2717,9 @@ isOneToOne: false
 { Args: { "p_code": string }; Returns: {
               "code": string,"dest_kind": string,"dest_value": string
             }[]
+                           },
+"user_email":
+{ Args: { "p_user": string }; Returns: string
                            },
 "waitlist_daily":
 { Args: { "p_from": string,"p_to": string }; Returns: {

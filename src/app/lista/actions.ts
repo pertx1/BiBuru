@@ -1,13 +1,50 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getContext } from "@/lib/context";
 import { cleanUtm } from "@/lib/funnel/events";
 import { normalizeWaitCode } from "@/lib/launch/phase";
 import { clientIp, ipHash, joinWaitlist, waitlistStatus, type WaitStatus } from "@/lib/launch/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
+import { deliverQueued, enqueueEmail } from "@/lib/email/send";
+import { getLaunch } from "@/lib/launch/server";
+import { todayISO } from "@/lib/dates";
+
+/**
+ * Correos al apuntarse (tras responder, con `after`): bienvenida con el puesto y el enlace para invitar y, si llegó con el
+ * enlace de alguien, a esa persona «has subido de puesto» (como mucho uno al día: la clave lleva el día). Nunca lanza.
+ */
+function waitlistEmails(db: AdminClient, email: string, status: WaitStatus | null, ref: string | null) {
+  if (!status) return;
+  after(async () => {
+    try {
+      const launch = await getLaunch();
+      const ids: string[] = [];
+      const w = await enqueueEmail(db, {
+        key: `waitlist-welcome:${status.code}`, to: email, kind: "waitlist", template: "waitlist-welcome", priority: 0,
+        params: { code: status.code, rank: status.rank, total: status.total, launchAt: launch.launchAt },
+      });
+      if (w.id) ids.push(w.id);
+      if (ref) {
+        const { data: inviter } = await db.from("waitlist").select("id, email, user_id").eq("code", ref).maybeSingle();
+        const st = inviter ? await waitlistStatus(db, { code: ref }) : null;
+        if (inviter && st) {
+          const up = await enqueueEmail(db, {
+            key: `waitlist-up:${inviter.id}:${todayISO()}`, to: inviter.email, userId: inviter.user_id, kind: "waitlist", template: "waitlist-up", priority: 10,
+            params: { code: st.code, rank: st.rank, invites: st.invites },
+          });
+          if (up.id) ids.push(up.id);
+        }
+      }
+      if (ids.length) await deliverQueued(db, { ids, batch: ids.length });
+    } catch (e) {
+      console.error("[lista] correo:", e instanceof Error ? e.message : e);
+    }
+  });
+}
 
 export type JoinState = { ok?: boolean; error?: string; email?: string; status?: WaitStatus | null; already?: boolean };
 
@@ -40,7 +77,9 @@ export async function joinWaitlistPublic(_prev: JoinState, fd: FormData): Promis
     if (r.status === "limit") return { error: LIMIT, email: raw };
     // Ya apuntado: se confirma sin decir el puesto (cualquiera podría mirar el de otro correo); el enlace propio no se revela.
     if (r.status === "exists") return { ok: true, already: true, email: e.data, status: null };
-    return { ok: true, email: e.data, status: await waitlistStatus(db, { code: r.code }) };
+    const status = await waitlistStatus(db, { code: r.code });
+    waitlistEmails(db, e.data, status, normalizeWaitCode(utm.ref));
+    return { ok: true, email: e.data, status };
   } catch (err) {
     console.error("[lista]", err instanceof Error ? err.message : err);
     return { error: FAILED, email: raw };
@@ -63,6 +102,7 @@ export async function joinWaitlistMe(input: { ref?: string | null; src?: string 
     if (r.status === "limit") return { ok: false, error: LIMIT };
     const status = await waitlistStatus(db, { userId });
     if (!status) return { ok: false, error: FAILED };
+    if (r.status === "ok") waitlistEmails(db, e.data, status, normalizeWaitCode(u.success ? u.data.ref : null));
     revalidatePath("/", "layout");
     return { ok: true, status };
   } catch (err) {

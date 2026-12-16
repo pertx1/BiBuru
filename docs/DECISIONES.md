@@ -916,3 +916,24 @@ Decisiones del dueño:
   apuntadas solo se enseña en público si es real y ≥ 50. No se manda correo (no hay proveedor): aviso push a las cuentas y CSV para escribir a mano.
 - Landings con ISR de 5 min (antes dinámicas al leer la fase): guardar en /lanzamiento las regenera al momento.
 
+
+## 17/12 · Correo automático, afiliados automáticos y fecha de lanzamiento
+- A petición: «que se manden correos automáticos y lo de afiliados también automático; lanzar el día 10 de enero».
+- **Fecha**: domingo 10/01/2027 a las 19:00 (Madrid). La pone una migración solo si `launch_at` está vacía y sin tocar el modo: lo que elija el dueño en
+  /lanzamiento manda.
+- **Proveedor: Resend por REST** (sin SDK, como Stripe). Gratis 100/día y 3.000/mes, suficiente para empezar. Interfaz común para cambiar a Brevo
+  (300/día) sin tocar nada más. Sin clave no se envía nada y la app sigue igual: la fila queda «sin proveedor» para saber qué se habría mandado.
+- **Una cola en la base de datos** (`email_log`, clave única) en vez de enviar directamente: la fila se reclama antes de enviar, así dos pasadas del cron
+  o un reintento del webhook nunca mandan dos veces, y además da las cifras del panel. Idempotency-Key en Resend = id de la fila (doble seguro).
+- **Tope diario compartido**: la cuenta atrás va por tandas dentro del tope y guarda una reserva (10) para avisos de cuenta (cobros, afiliados).
+  Si la lista no cabe en un día, la cuenta atrás empieza antes (`campaignDays`) para que todos la reciban antes del lanzamiento. Prioridad por puesto.
+- **Bajas**: enlace firmado (HMAC, sin base de datos) y página que pide confirmar (los antivirus del correo abren enlaces solos); el un clic de Gmail/Apple
+  (RFC 8058) va por POST. La baja solo quita los de marketing: los de cobros o comisiones siguen porque son del dinero de la persona.
+- Ningún correo completo de terceros en los registros: siempre enmascarado («an***@gm***.com»).
+- **Afiliados sin aprobación**: el alta es al instante y el control pasa a ser después (pausar) y automático (antifraude). Pedir aprobación frenaba a quien
+  quiere compartir el enlace el mismo día. Antifraude: misma cuenta, mismo correo normalizado, mismo cliente de Stripe o misma tarjeta (huella).
+- **Garantía de 30 días** antes de que una comisión esté disponible: cubre devoluciones y la mayoría de contracargos. Reembolso o contracargo la anulan.
+- **Pago por defecto = saldo en su propia suscripción de biburu**: no hay que pedir datos bancarios, no hay transferencias ni impuestos de por medio, y
+  la mayoría de afiliados son usuarios. Si no paga plan, se acumula. **Connect Express opcional** (`STRIPE_CONNECT=1`) para quien quiera dinero: una
+  transferencia al mes desde 20 € (las comisiones de Stripe hacen que pagos pequeños no compensen). Nada de pagos a mano: se quita «Marcar pagado».
+- Solo se abona en fase «Lanzado»; en prelanzamiento se apunta la gente y cuentan los registros.

@@ -4,10 +4,14 @@ import { runReminders } from "@/lib/notifications/cron";
 import { webPushSender } from "@/lib/notifications/push";
 import { runReviewCron } from "@/lib/review/service";
 import { runLaunchPush } from "@/lib/launch/push";
+import { canCharge } from "@/lib/launch/server";
+import { runAffiliateCron } from "@/lib/affiliates/service";
+import { runEmailCron } from "@/lib/email/cron";
+import { emailProvider } from "@/lib/email/send";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
@@ -31,7 +35,12 @@ async function handle(request: NextRequest) {
     const reviews = await runReviewCron(admin, sender).catch((e) => { console.error("[cron] reviews:", e instanceof Error ? e.message : e); return { created: 0, notified: 0 }; });
     // Lanzamiento: aviso a quien está en la lista con cuenta (solo ya lanzado, las primeras 72 h; idempotente).
     const launch = await runLaunchPush(admin, sender).catch((e) => { console.error("[cron] lanzamiento:", e instanceof Error ? e.message : e); return { sent: 0, skipped: 0 }; });
-    return NextResponse.json({ ok: true, ...summary, reviews, launch }, { headers: { "Cache-Control": "no-store" } });
+    // Afiliados: comisiones que maduran y abonos automáticos (solo con la facturación lanzada) + sus correos.
+    const affiliates = await runAffiliateCron(admin, new Date(), { charge: await canCharge(), emails: !!emailProvider() })
+      .catch((e) => { console.error("[cron] afiliados:", e instanceof Error ? e.message : e); return null; });
+    // Correos: cuenta atrás y lanzamiento a la lista, fin de prueba y la cola (respetando el tope del proveedor). Va al final.
+    const email = await runEmailCron(admin).catch((e) => { console.error("[cron] correo:", e instanceof Error ? e.message : e); return null; });
+    return NextResponse.json({ ok: true, ...summary, reviews, launch, affiliates, email }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("[cron] reminders:", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Error al procesar los avisos" }, { status: 500 });

@@ -47,8 +47,12 @@ Desarrolladores › Webhooks › «Añadir destino»:
 - Versión de la API: **2024-06-20** (la que fija la app; el webhook entiende también la forma de 2025).
 - Eventos: `checkout.session.completed`, `checkout.session.expired`, `customer.subscription.created`,
   `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`,
-  `customer.subscription.resumed`, `customer.subscription.trial_will_end`, `invoice.paid`, `charge.refunded`,
-  `checkout.session.async_payment_succeeded` (comisión del tablón pagada con un método que tarda).
+  `customer.subscription.resumed`, `customer.subscription.trial_will_end`, `invoice.paid`, `invoice.payment_failed`,
+  `charge.succeeded` (huella de la tarjeta, antifraude de afiliados), `charge.refunded`, `charge.dispute.created`,
+  `checkout.session.async_payment_succeeded` (comisión del tablón pagada con un método que tarda) y, solo con Connect
+  (`STRIPE_CONNECT=1`), `account.updated`.
+- Si ya tenías el webhook creado: **añade** `invoice.payment_failed`, `charge.succeeded`, `charge.dispute.created` y
+  (con Connect) `account.updated`; `customer.subscription.deleted` y `charge.refunded` ya estaban.
 - Copia el «secreto de firma» (`whsec_…`) en `STRIPE_WEBHOOK_SECRET`.
 
 La ruta comprueba la firma (HMAC, 5 min de margen), apunta cada evento en `stripe_events` (idempotente: un evento repetido no
@@ -62,9 +66,16 @@ hace nada) y, si algo falla, responde 500 para que Stripe lo reintente.
 | `STRIPE_PRICE_{BASICO,PRO,MAX}_{MONTH,YEAR}` | Los 6 ids de precio. |
 | `STRIPE_COUPON_FOUNDER` | Id del cupón Fundador (opcional). |
 | `SUPABASE_SERVICE_ROLE_KEY` | Ya existe (la usan el webhook y los paneles del dueño). |
+| `RESEND_API_KEY` | Clave de Resend (`re_…`) para los correos automáticos. Sin ella no sale ningún correo y nada falla. Ver «Correo». |
+| `EMAIL_FROM` | Remitente, p. ej. `biburu <hola@tudominio.es>` (dominio verificado en Resend). Obligatoria junto a la clave. |
+| `EMAIL_REPLY_TO` | Opcional: a dónde van las respuestas. |
+| `EMAIL_UNSUB_SECRET` | Opcional: secreto de los enlaces de baja (si falta se usa `CRON_SECRET`). Cambiarlo invalida los enlaces ya enviados. |
+| `EMAIL_DAILY_LIMIT` / `EMAIL_MONTHLY_LIMIT` | Opcionales: 100 y 3.000 por defecto (plan gratis de Resend). Súbelos si cambias de plan. |
+| `EMAIL_PROVIDER=brevo` + `BREVO_API_KEY` | Opcional: Brevo en vez de Resend (300/día gratis; pon `EMAIL_DAILY_LIMIT=300`). |
+| `STRIPE_CONNECT` | Opcional, `1` = pagos a afiliados por transferencia (Stripe Connect). Sin ella, solo saldo en su suscripción. |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | Opcional, `ca-pub-…`. Sin ella no hay AdSense (y la CSP no abre Google). `NEXT_PUBLIC_ADSENSE_SLOT` opcional. |
 
-Vuelve a desplegar tras ponerlas. `STRIPE_API_TEST_BASE` solo existe para pruebas locales y se ignora en Vercel.
+Vuelve a desplegar tras ponerlas. `STRIPE_API_TEST_BASE` y `EMAIL_TEST_BASE` solo existen para pruebas locales y se ignora en Vercel.
 
 ## Cómo lanzar
 La app tiene tres modos que elige el dueño en **/lanzamiento** (Más › Lanzamiento), sin volver a desplegar:
@@ -79,7 +90,8 @@ Pasos:
 2. En /lanzamiento, «Antes de lanzar» debe salir todo en verde (clave, webhook, los 6 precios, clave de servicio de Supabase y de Gemini; solo dice si existen).
 3. Elige día y hora (hora de Madrid) y guarda: las landings, /precios y la app enseñan la cuenta atrás. Sin fecha dicen «Muy pronto».
 4. El día llega solo a esa hora. Si quieres adelantarlo, «Lanzar ahora» (pide confirmación).
-5. Al lanzar, cada cuenta apuntada recibe un aviso push (una vez). A quien se apuntó solo con el correo escríbele tú: descarga el CSV de /lanzamiento.
+5. Con el correo configurado (ver «Correo»), la lista recibe sola la cuenta atrás (3 días antes; antes si la lista no cabe en el tope diario) y el correo
+   del día del lanzamiento. Además cada cuenta apuntada recibe un aviso push (una vez). El CSV de /lanzamiento sigue ahí por si quieres escribir tú.
 6. Precio fundador: las 72 h siguientes al lanzamiento el cupón es solo para los 100 primeros de la lista (se comprueba por cuenta o correo en el Checkout);
    después, para cualquiera mientras queden plazas (`claim_founder_seat`). Las 100 plazas del cupón son las mismas.
 
@@ -123,9 +135,33 @@ Volver atrás: elige «Prelanzamiento» (deja de vender, las suscripciones ya he
    el mes de afiliado) que sigan en marcha cuentan como Max hasta su fecha; ya no se crean nuevas.
 4. Si no, Gratis (con los límites de `PLAN_LIMITS` y anuncios).
 
-## Afiliados
+## Afiliados (automático)
+- Alta al instante en /afiliados («Activar mi enlace»): no hay aprobación. El dueño puede **pausar** a alguien (o cambiar su %) en /afiliados › Gestión.
 - Enlace `https://bi-buru.vercel.app/r/<código>`: cookie 60 días y a crear la cuenta; al entrar, el proxy registra quién la trajo.
-- Comisión: `AFFILIATE_COMMISSION_BP` (o el % que fije el dueño) de cada factura pagada, solo durante los
-  `AFFILIATE_COMMISSION_MONTHS` primeros meses desde el primer pago de cada referido. Reembolso total = anulada.
-- Los pagos a afiliados se hacen **a mano** (Bizum o transferencia) desde /afiliados › Gestión › «Marcar pagado», hasta que
-  haya Stripe Connect.
+- Antifraude: no cuenta registrarse a uno mismo (misma cuenta, mismo correo normalizado —sin `+etiqueta` y sin puntos en Gmail—, mismo cliente
+  de Stripe o misma tarjeta, por la huella de `charge.succeeded`). Se mira al crear la comisión y otra vez al acabar la garantía.
+- Comisión: `AFFILIATE_COMMISSION_BP` (o el % que fije el dueño) de cada factura pagada (`invoice.paid`), solo durante los
+  `AFFILIATE_COMMISSION_MONTHS` primeros meses desde el primer pago de cada referido.
+- Estados: **pendiente** `AFFILIATE_HOLD_DAYS` (30) días → **disponible** (el cron de avisos, cada minuto) → **aplicada** como saldo o **pagada**
+  por transferencia. `charge.refunded` (total) o `charge.dispute.created` la **anulan** mientras no se haya abonado; reembolso parcial = se recalcula.
+- Cómo se paga, sin nada a mano:
+  - Por defecto, **saldo a favor en su propia suscripción de biburu** (`POST /v1/customers/{id}/balance_transactions`, importe negativo): Stripe lo
+    descuenta solo de sus próximas facturas. Si aún no tiene plan de pago se acumula hasta que lo tenga.
+  - Opcional, **Stripe Connect Express** (`STRIPE_CONNECT=1`): quien quiera dinero crea su cuenta de Stripe desde /afiliados y recibe una transferencia
+    al mes a partir de `AFFILIATE_CONNECT_MIN_CENTS` (20 €). Requiere activar Connect en el panel (Connect › Empezar, plataforma, cuentas Express,
+    país España) y suscribir el webhook a `account.updated`. **Ojo**: la cuenta de Connect de cada afiliado la abre una persona mayor de edad con su DNI e IBAN.
+- Todo es idempotente: cada abono/transferencia lleva `Idempotency-Key` = id del pago (`affiliate_payouts`); un reintento nunca paga dos veces.
+- Solo se abona en fase «Lanzado» (`canCharge()`); en prelanzamiento la gente ya se apunta y los registros cuentan.
+- Correos al afiliado: nuevo registro con su enlace, comisión ganada, comisiones disponibles, saldo aplicado y transferencia enviada.
+
+## Correo (Resend)
+1. Crea una cuenta en https://resend.com (plan gratis: 100 correos/día y 3.000/mes).
+2. Domains › «Add domain»: añade tu dominio y pon en tu DNS los registros que te da (SPF, DKIM y, recomendado, DMARC). Hasta que esté
+   verificado solo puedes enviar desde `onboarding@resend.dev` **y solo a tu propio correo** (sirve para el botón de prueba, no para la lista).
+3. API Keys › «Create API key» con permiso «Sending access». Cópiala en `RESEND_API_KEY` y pon `EMAIL_FROM` (p. ej. `biburu <hola@tudominio.es>`).
+4. Vuelve a desplegar. En /lanzamiento › «Correo automático» debe decir «Resend, configurado»; pulsa «Enviar prueba a mi correo».
+
+Qué se envía solo: bienvenida al apuntarse a la lista (con su puesto y enlace), «has subido de puesto» (máx. una vez al día), cuenta atrás y día del
+lanzamiento (por tandas dentro del tope diario; se guardan 10 para avisos de cuenta), bienvenida al terminar el onboarding, fin de prueba (2 días antes),
+cobro fallido, suscripción cancelada y los de afiliados. Los de marketing llevan «Darte de baja» (`/baja`) y las cabeceras `List-Unsubscribe` de un clic;
+los de la cuenta no. Cada correo se apunta antes de enviarse (`email_log`, clave única): nunca sale dos veces; un fallo temporal se reintenta.
