@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { daysLeft, liveSubscription, resolvePlan } from "./effective";
+import { daysLeft, liveSubscription, resolvePlan, UNBILLED } from "./effective";
 import { afterRefund, commissionFor, commissionTotals, commissionWindowOpen, formatBp } from "./commission";
 import { euros, founderCents, planBullets, upgradeForLimit, withinLimit, yearSavingCents } from "./pricing";
 import { pickAd, type HouseAd } from "./ads";
 import { normalizeCode, referralLink, suggestCode } from "./affiliate-code";
-import { chargeRefundFacts, formEncode, invoiceFacts, planForPrice, signStripePayload, subscriptionRowFrom, verifyStripeSignature } from "./stripe-core";
+import { billingLive, chargeRefundFacts, formEncode, invoiceFacts, planForPrice, signStripePayload, subscriptionRowFrom, verifyStripeSignature } from "./stripe-core";
 import { AFFILIATE_COMMISSION_MONTHS, AFFILIATE_FREE_DAYS, PLANS, STARTER_TRIAL_MAX_DAYS } from "./plans";
 
 const NOW = new Date("2026-12-16T10:00:00Z");
@@ -166,5 +166,17 @@ describe("Stripe sin red", () => {
     expect(invoiceFacts({ object: "invoice", id: "in_2", customer: "cus_1", amount_paid: 799, currency: "eur", parent: { subscription_details: { subscription: "sub_9" } } })?.subscription).toBe("sub_9");
     expect(chargeRefundFacts({ object: "charge", id: "ch_1", payment_intent: "pi_1", amount_refunded: 200 })).toEqual({ charge: "ch_1", invoice: null, paymentIntent: "pi_1", refunded: 200 });
     expect(invoiceFacts({ object: "charge" })).toBeNull();
+  });
+});
+
+describe("facturación apagada (sin Stripe)", () => {
+  it("billingLive solo con STRIPE_SECRET_KEY (los precios o el webhook solos no la encienden)", () => {
+    expect(billingLive({})).toBe(false);
+    expect(billingLive({ STRIPE_SECRET_KEY: "  " })).toBe(false);
+    expect(billingLive({ STRIPE_WEBHOOK_SECRET: "whsec_x", STRIPE_PRICE_MAX_MONTH: "price_1" })).toBe(false);
+    expect(billingLive({ STRIPE_SECRET_KEY: "sk_test_x" })).toBe(true);
+  });
+  it("apagada = todo incluido (como Max), sin prueba ni anuncios", () => {
+    expect(UNBILLED).toMatchObject({ plan: "max", source: "unbilled", trialing: false, subscription: null });
   });
 });

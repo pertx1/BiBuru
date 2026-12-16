@@ -5,7 +5,8 @@ import { Buru } from "@/components/brand/buru";
 import { cn } from "@/lib/utils";
 import { LandingMotion } from "./motion";
 import { StickyCta } from "./sticky-cta";
-import { Container, CtaRow, ctaPrimary, SIGNUP_HREF } from "./ui";
+import { FunnelTracker } from "./funnel";
+import { Container, CtaRow, ctaPrimary, signupHref } from "./ui";
 
 /** Las tres piezas del enfoque «Gana dinero en redes, aunque empieces hoy». */
 export const PIECES = [
@@ -15,7 +16,7 @@ export const PIECES = [
 ] as const;
 export type PieceId = (typeof PIECES)[number]["id"];
 
-export function SiteHeader({ current }: { current?: PieceId | "test" }) {
+export function SiteHeader({ current, campaign }: { current?: PieceId | "test"; campaign?: string }) {
   const link = "hidden min-h-11 items-center rounded-full px-3 text-muted hover:text-foreground md:inline-flex";
   return (
     <header className="sticky top-0 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
@@ -31,7 +32,7 @@ export function SiteHeader({ current }: { current?: PieceId | "test" }) {
           <Link href="/test" aria-current={current === "test" ? "page" : undefined} className={cn(link, current === "test" && "text-foreground")}>Test</Link>
           <Link href="/precios" className={link}>Precios</Link>
           <Link href="/login" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-muted hover:text-foreground">Entrar</Link>
-          <Link href={SIGNUP_HREF} className={cn(ctaPrimary, "min-h-11 whitespace-nowrap px-4 text-sm md:min-h-11 md:text-sm")}>Crear cuenta</Link>
+          <Link href={signupHref(campaign ?? current ?? "conoce", "cabecera")} className={cn(ctaPrimary, "min-h-11 whitespace-nowrap px-4 text-sm md:min-h-11 md:text-sm")}>Crear cuenta</Link>
         </nav>
       </div>
     </header>
@@ -72,7 +73,7 @@ export function PieceCards({ current, withTest }: { current?: PieceId; withTest?
  * Cierre común: el CTA final grande (en una tarjeta azul con Buru), los enlaces y la vida de la página (aparición al hacer
  * scroll y el botón fijo del móvil). `pb-24` en el móvil: el botón fijo nunca tapa el pie.
  */
-export function SiteFooter({ line, sub, secondary }: { line: string; sub?: string; secondary?: { href: string; label: string } }) {
+export function SiteFooter({ line, sub, secondary, campaign = "conoce", sticky = true }: { line: string; sub?: string; secondary?: { href: string; label: string }; campaign?: string; sticky?: boolean }) {
   const small = "inline-flex min-h-11 items-center rounded-full px-2 hover:text-foreground";
   return (
     <footer className="pb-safe">
@@ -82,7 +83,7 @@ export function SiteFooter({ line, sub, secondary }: { line: string; sub?: strin
             <div className="min-w-0">
               <h2 className="max-w-[16ch] font-display text-[2.5rem] leading-[1.02] md:text-[4rem]">{line}</h2>
               {sub && <p className="mt-4 max-w-[40ch] text-lg text-muted">{sub}</p>}
-              <CtaRow secondary={secondary} />
+              <CtaRow secondary={secondary} campaign={campaign} place="cierre" />
             </div>
             <div className="hidden justify-center md:flex"><Buru size={200} mood="breathe" /></div>
           </div>
@@ -93,6 +94,9 @@ export function SiteFooter({ line, sub, secondary }: { line: string; sub?: strin
             {PIECES.map((p) => <Link key={p.id} href={p.href} className={small}>{p.name}</Link>)}
             <Link href="/test" className={small}>Haz el test</Link>
             <Link href="/precios" className={small}>Precios</Link>
+            <Link href="/tiendas" className={small}>Tiendas online</Link>
+            <Link href="/calculadoras" className={small}>Calculadoras</Link>
+            <Link href="/centros" className={small}>Centros educativos</Link>
           </nav>
           <nav className="-ml-2 flex flex-wrap" aria-label="Legal">
             <Link href="/login" className={small}>Entrar</Link>
@@ -101,8 +105,9 @@ export function SiteFooter({ line, sub, secondary }: { line: string; sub?: strin
           </nav>
         </div>
       </Container>
-      <StickyCta href={SIGNUP_HREF} label="Crear cuenta gratis" />
+      {sticky && <StickyCta href={signupHref(campaign, "fijo")} label="Crear cuenta gratis" />}
       <LandingMotion />
+      <FunnelTracker />
     </footer>
   );
 }

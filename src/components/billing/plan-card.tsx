@@ -3,8 +3,7 @@ import { Gift, Sparkles } from "lucide-react";
 import { getBilling } from "@/lib/billing/entitlements-server";
 import { usageSummary } from "@/lib/billing/limits-server";
 import { LIMIT_LABELS } from "@/lib/billing/pricing";
-import { PLANS } from "@/lib/billing/plans";
-import { planStatusLine } from "./plan-status";
+import { planLabel, planStatusLine } from "./plan-status";
 import { PortalButton } from "./portal-button";
 
 /** Ajustes › Tu plan: plan actual, uso frente a límites y botones (planes, portal de Stripe, afiliados). */
@@ -14,7 +13,7 @@ export async function PlanCard() {
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-display text-2xl">{PLANS[b.plan].name}{b.trialing && <span className="ml-2 align-middle text-sm font-semibold text-[var(--accent-text)]">prueba</span>}</p>
+          <p className="font-display text-2xl">{planLabel(b)}{b.trialing && <span className="ml-2 align-middle text-sm font-semibold text-[var(--accent-text)]">prueba</span>}</p>
           <p className="text-sm text-muted">{planStatusLine(b)}</p>
         </div>
       </div>
@@ -42,7 +41,7 @@ export async function PlanCard() {
       <div className="flex flex-wrap gap-2">
         {!b.owner && (
           <Link href="/planes" className="key-primary press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold">
-            <Sparkles className="size-4" aria-hidden />{b.plan === "max" && b.source === "subscription" ? "Ver planes" : "Mejorar plan"}
+            <Sparkles className="size-4" aria-hidden />{(b.plan === "max" && b.source === "subscription") || b.source === "unbilled" ? "Ver planes" : "Mejorar plan"}
           </Link>
         )}
         {b.stripeCustomerId && <PortalButton />}

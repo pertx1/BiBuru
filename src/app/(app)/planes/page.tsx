@@ -17,7 +17,7 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
   const wanted = sp.f && sp.f in FEATURE_MIN_PLAN ? (sp.f as PaidFeature) : null;
   return (
     <>
-      <PageHeader title="Planes" subtitle={`Ahora: ${PLANS[billing.plan].name}. ${planStatusLine(billing)}`} />
+      <PageHeader title="Planes" subtitle={billing.source === "unbilled" ? "Ahora: todo incluido." : `Ahora: ${PLANS[billing.plan].name}. ${planStatusLine(billing)}`} />
       <div className="flex flex-col gap-5">
         {sp.pago === "ok" && (
           <p role="status" className="flex items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-3 text-[15px]">
@@ -27,9 +27,9 @@ export default async function PlanesPage({ searchParams }: { searchParams: Promi
         {sp.pago === "cancelado" && <p role="status" className="rounded-2xl border border-border bg-surface px-4 py-3 text-[15px]">No se ha cobrado nada. Puedes volver cuando quieras.</p>}
         {wanted && !billing.owner && <p className="text-[15px]"><span className="font-semibold">{FEATURE_LABELS[wanted]}</span> viene con {PLANS[FEATURE_MIN_PLAN[wanted]].name} y los planes de encima.</p>}
         {!offer.enabled && !billing.owner && (
-          <p className="rounded-2xl border border-border bg-surface px-4 py-3 text-[15px]">Los pagos llegan muy pronto. Mientras tanto sigues con todo lo que tienes ahora.</p>
+          <p className="rounded-2xl border border-border bg-surface px-4 py-3 text-[15px]">Los pagos llegan muy pronto. Mientras tanto tienes todo incluido, sin límites ni anuncios.</p>
         )}
-        <PricingTable mode="app" current={billing.owner ? null : billing.source === "trial" ? null : billing.plan} checkout={offer.checkout} founder={billing.everSubscribed || billing.owner ? null : offer.founder} />
+        <PricingTable mode="app" current={billing.owner || billing.source === "trial" || billing.source === "unbilled" ? null : billing.plan} checkout={offer.checkout} founder={billing.everSubscribed || billing.owner ? null : offer.founder} />
         <section className="mt-4">
           <h2 className="mb-2 font-display text-2xl">Preguntas</h2>
           <Faq items={BILLING_FAQ} />

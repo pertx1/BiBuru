@@ -56,7 +56,7 @@ hace nada) y, si algo falla, responde 500 para que Stripe lo reintente.
 ## 6. Variables en Vercel (Settings › Environment Variables)
 | Variable | Qué es |
 | --- | --- |
-| `STRIPE_SECRET_KEY` | Clave secreta (`sk_live_…`; en pruebas `sk_test_…`). Solo servidor. |
+| `STRIPE_SECRET_KEY` | Clave secreta (`sk_live_…`; en pruebas `sk_test_…`). Solo servidor. **Es el interruptor de la facturación** (`billingLive()`): sin ella nadie tiene límites, muros ni anuncios; al ponerla se activan solos. |
 | `STRIPE_WEBHOOK_SECRET` | Secreto del webhook (`whsec_…`). |
 | `STRIPE_PRICE_{BASICO,PRO,MAX}_{MONTH,YEAR}` | Los 6 ids de precio. |
 | `STRIPE_COUPON_FOUNDER` | Id del cupón Fundador (opcional). |

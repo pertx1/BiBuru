@@ -1,4 +1,5 @@
 import "server-only";
+import { ACTIVE_STATUSES } from "@/lib/collabs/status";
 import { getContext } from "@/lib/context";
 import { addMonths, startOfMonth, todayISO, zonedToUtc } from "@/lib/dates";
 import { getEntitlements } from "./entitlements-server";
@@ -16,7 +17,7 @@ export function monthBounds(day: string, tz: string) {
 
 /**
  * Lo usado de cada límite (con la sesión: RLS). Pedidos = creados este mes; negocios = no archivados (sin «Gastos generales»);
- * publicaciones = programadas o publicadas con fecha en el mes (`monthOf`, por defecto el actual); colaboraciones = si existe su tabla.
+ * publicaciones = programadas o publicadas con fecha en el mes (`monthOf`, por defecto el actual); colaboraciones = activas en `brand_deals`.
  */
 export async function countUsage(key: LimitKey, o: { monthOf?: string; excludePostId?: string } = {}): Promise<number | null> {
   const { supabase, workspaceId, timezone } = await getContext();
@@ -39,9 +40,8 @@ export async function countUsage(key: LimitKey, o: { monthOf?: string; excludePo
     const { count, error } = await q;
     return error ? null : (count ?? 0);
   }
-  // Colaboraciones: la tabla la añade otra parte de la app; si aún no existe, no hay nada que contar.
-  const loose = supabase as unknown as { from: (t: string) => { select: (c: string, o: object) => { eq: (k: string, v: string) => PromiseLike<{ count: number | null; error: unknown }> } } };
-  const { count, error } = await loose.from("collabs").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId);
+  // Colaboraciones activas (CREAR-1): propuesta, aceptada, entregada o facturada.
+  const { count, error } = await supabase.from("brand_deals").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).in("status", ACTIVE_STATUSES);
   return error ? null : (count ?? 0);
 }
 
@@ -50,7 +50,8 @@ function deniedForLimit(key: LimitKey, limit: number, planName: string, next: st
   const what = limit === 1 ? `al límite de 1 ${l.unit(1)}` : key === "ordersPerMonth" ? `a los ${limit} ${l.unit(limit)} de este mes`
     : key === "scheduledPostsPerMonth" ? `a las ${limit} ${l.unit(limit)} programadas de ese mes` : `${key === "activeCollabs" ? "a las" : "a los"} ${limit} ${l.unit(limit)}`;
   const up = next ? ` Para seguir, pásate a ${PLANS[next as keyof typeof PLANS].name} (desde ${euros(PLANS[next as keyof typeof PLANS].monthCents)} al mes).` : "";
-  return { ok: false, error: `Has llegado ${what} del plan ${planName}. Lo que ya tienes sigue aquí.${up}`, upgrade: LIMIT_FEATURE[key] };
+  const close = key === "activeCollabs" ? " Cierra una (cobrada o perdida) para abrir otra." : "";
+  return { ok: false, error: `Has llegado ${what} del plan ${planName}. Lo que ya tienes sigue aquí.${close}${up}`, upgrade: LIMIT_FEATURE[key] };
 }
 
 /**

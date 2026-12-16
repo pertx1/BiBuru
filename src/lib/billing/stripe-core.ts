@@ -122,3 +122,12 @@ export function chargeRefundFacts(ch: any): { charge: string; invoice: string | 
   return { charge: ch.id, invoice: str(ch.invoice), paymentIntent: str(ch.payment_intent), refunded: Number.isFinite(ch.amount_refunded) ? Math.max(0, Math.trunc(ch.amount_refunded)) : 0 };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+/**
+ * ¿La facturación está encendida? Solo con `STRIPE_SECRET_KEY`. Apagada (no se puede pagar): nadie tiene límites, muros ni
+ * anuncios propios; todos usan la app como un plan de pago. Al poner la clave, los límites se activan solos.
+ * ÚNICO punto de decisión: lo lee `getBilling()` y de ahí sale todo lo demás.
+ */
+export function billingLive(env: Record<string, string | undefined> = process.env): boolean {
+  return !!env.STRIPE_SECRET_KEY?.trim();
+}

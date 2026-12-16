@@ -2,7 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { isOwner } from "@/lib/owner-server";
 import { createClient } from "@/lib/supabase/server";
-import { resolvePlan, type Effective, type SubscriptionLike } from "./effective";
+import { resolvePlan, UNBILLED, type Effective, type SubscriptionLike } from "./effective";
+import { billingLive } from "./stripe-core";
 import { can, limitsFor, type PaidFeature, type PlanId, type PlanLimits } from "./plans";
 
 export type Entitlements = {
@@ -35,6 +36,8 @@ const FREE: Effective = { plan: "free", source: "free", trialing: false, trialRe
 export const getBilling = cache(async (): Promise<BillingSnapshot> => {
   const owner = await isOwner();
   if (owner) return { ...resolvePlan({ owner, subs: [], state: null, now: new Date() }), owner, stripeCustomerId: null, celebrate: false, everSubscribed: false };
+  // Sin Stripe no se puede pagar: nadie tiene límites, muros, pruebas ni anuncios (ver `billingLive`).
+  if (!billingLive()) return { ...UNBILLED, owner, stripeCustomerId: null, celebrate: false, everSubscribed: false };
   try {
     const supabase = await createClient();
     const [{ data: state, error: e1 }, { data: subs, error: e2 }] = await Promise.all([
@@ -58,10 +61,11 @@ export const getBilling = cache(async (): Promise<BillingSnapshot> => {
 
 /**
  * Qué puede usar la cuenta actual. CONTRATO COMÚN: la firma no cambia.
- * Dueño = Max gratis; suscripción viva = su plan; prueba (empieza de cero o mes de afiliado) = Max; si no, Gratis.
+ * Dueño = Max gratis; facturación apagada (`billingLive()` falso) = todo incluido sin anuncios; suscripción viva = su plan;
+ * prueba (empieza de cero o mes de afiliado) = Max; si no, Gratis.
  */
 export const getEntitlements = cache(async (): Promise<Entitlements> => {
   const b = await getBilling();
   const plan = b.plan;
-  return { plan, owner: b.owner, trialing: b.trialing, showAds: !b.owner && plan === "free", limits: limitsFor(plan), can: (f) => can(plan, f) };
+  return { plan, owner: b.owner, trialing: b.trialing, showAds: !b.owner && b.source === "free", limits: limitsFor(plan), can: (f) => can(plan, f) };
 });

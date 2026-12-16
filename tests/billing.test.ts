@@ -69,6 +69,13 @@ d("facturación, afiliados y anuncios", () => {
     // La celebración se marca una vez; nadie puede volver a darse la prueba.
     await as(ids.ana, (c) => c.query("select billing_celebrated()"), true);
     expect((await as(ids.ana, (c) => c.query("select celebrated_at is not null as seen, trial_ends_at <= now() as ended from billing_sync()"), true)).rows[0]).toEqual({ seen: true, ended: true });
+    // Una colaboración cobrada (CREAR-1, `brand_deals`) también es un primer logro; una sin cobrar, no.
+    expect((await q("select public.billing_has_win($1) as w", [ids.bea])).rows[0].w).toBe(false);
+    const deal = (await q("insert into brand_deals (workspace_id,user_id,brand,amount_cents,status) values ($1,$2,'Marca',500,'aceptada') returning id", [ids.beaWs, ids.bea])).rows[0].id;
+    expect((await q("select public.billing_has_win($1) as w", [ids.bea])).rows[0].w).toBe(false);
+    await q("update brand_deals set paid_cents = 500 where id = $1", [deal]);
+    expect((await q("select public.billing_has_win($1) as w", [ids.bea])).rows[0].w).toBe(true);
+    await q("delete from brand_deals where id = $1", [deal]);
     // Bea no ve el estado de Ana.
     expect((await as(ids.bea, (c) => c.query("select user_id from billing_state"))).rows.map((r) => r.user_id)).toEqual([ids.bea]);
     // Sin sesión no hay nada.

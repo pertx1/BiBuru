@@ -33,7 +33,9 @@ function summary(o: Order) {
  * (en móvil, flotante sobre la barra inferior). El formulario se abre aparte (pantalla completa / panel lateral).
  * El detalle se abre con `?abrir=<id>` (lo carga el servidor con sus cobros); el pedido recién creado llega en `?nuevo=<id>`.
  */
-export function OrdersView({ businessId, orders, products, today, openOrder, highlightId, hideList = false, prefill, stock = null, feeRules = null, business = null, openContact = null, showFees = false, channels = [], filtered = false }: {
+export function OrdersView({ businessId, orders, products, today, openOrder, highlightId, hideList = false, prefill, stock = null, feeRules = null, business = null, openContact = null, showFees = false, channels = [], filtered = false, sourcePosts = null }: {
+  /** «¿De qué publicación vino?» (null = el plan no incluye atribución). */
+  sourcePosts?: { id: string; title: string; scheduled_at: string | null; code: string | null }[] | null;
   /** Hay filtros puestos: sin resultados no es «aún no hay pedidos». */
   filtered?: boolean;
   businessId: string; orders: Order[]; products: Product[]; today: string; openOrder?: OrderWithPayments | null; highlightId?: string | null; hideList?: boolean;
@@ -322,12 +324,12 @@ export function OrdersView({ businessId, orders, products, today, openOrder, hig
 
       <Sheet open={creating} onClose={() => setCreating(false)} title="Nuevo pedido" variant="panel">
         {creating && (
-          <OrderForm key="new" businessId={businessId} order={null} products={products} stock={stock} feeRules={feeRules} channels={channels} today={today} prefill={prefill ?? undefined}
+          <OrderForm key="new" businessId={businessId} order={null} products={products} stock={stock} feeRules={feeRules} channels={channels} sourcePosts={sourcePosts} today={today} prefill={prefill ?? undefined}
             onDone={(id) => { setCreating(false); if (id) go({ nuevo: id, abrir: null }); router.refresh(); }} />
         )}
       </Sheet>
       <Sheet open={!!openOrder} onClose={closeDetail} title="Detalle del pedido" variant="panel">
-        {openOrder && <OrderForm key={openOrder.id} businessId={businessId} order={openOrder} products={products} stock={stock} feeRules={feeRules} channels={channels} business={business} contact={openContact} today={today} onDone={() => { closeDetail(); router.refresh(); }} />}
+        {openOrder && <OrderForm key={openOrder.id} businessId={businessId} order={openOrder} products={products} stock={stock} feeRules={feeRules} channels={channels} sourcePosts={sourcePosts} business={business} contact={openContact} today={today} onDone={() => { closeDetail(); router.refresh(); }} />}
       </Sheet>
       <Sheet open={!!paying} onClose={() => setPaying(null)} title={`Cobro de ${paying?.customer ?? (paying?.order_number ? `pedido ${paying.order_number}` : "este pedido")}`}>
         {paying && <PaymentForm order={paying} today={today} onDone={() => { setPaying(null); router.refresh(); }} />}

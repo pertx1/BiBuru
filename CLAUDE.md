@@ -458,6 +458,20 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   instalar, menores: las condiciones NO fijan edad, no prometer nada más), enlaces cruzados (`PieceCards withTest`) y cierre en tarjeta con Buru.
   `npm run test:mobile` incluye las landings; `sloplint.mjs --render --url …` limpio en las cuatro.
 
+## Captación (17/12)
+- `/tiendas`, `/centros`, `/calculadoras{,/beneficio,/precio,/precio-colaboracion}` públicas (en `PUBLIC_PATHS`), con OG propia (`src/lib/landing/og-image.tsx`). Calculadoras: lógica pura en `src/lib/calculators/` (sin Zod), estado en la URL.
+- Importar pedidos (Vender › Pedidos › «Importar»): CSV de Shopify o genérico con columnas (`src/lib/orders/import/`, se lee en el navegador; acciones en `negocios/import-actions.ts`). Clave `orders.external_id = imp:<negocio>:<nº>` (duplicados por índice único).
+  No descuenta stock. **Los importados no cuentan para `ordersPerMonth`: contar solo `external_id is null`.**
+- `leads` y `funnel_events`: excepción deliberada, sin acceso desde la app (solo `service_role` vía `submit_lead` / `funnel_track` / `funnel_daily`). Eventos en `src/lib/funnel/` (`browser.ts` cliente, `server.ts` servidor), endpoint `/api/funnel`, panel `/embudo` (solo dueño, en «Más»).
+- Todo CTA de landing usa `signupHref(campaña, sitio)` (UTM). `SiteFooter sticky={false}` quita el CTA fijo.
+## Crear: colaboraciones, ideas y atribución (17/12)
+- Migración `20261217000200_creator_tools.sql`: `brand_deals` (+ `brand_deal_deliverables`, `brand_deal_payments`), `content_ideas`, `tracking_links`, `orders.source_post_id`.
+  Lógica pura sin zod: `src/lib/collabs/status.ts`, `src/lib/ideas/{status,templates}.ts`, `src/lib/attribution/links.ts`; lecturas en `src/lib/creator/data.ts`; acciones en `redes/{collab,idea,link}-actions.ts`.
+- Cobros de colaboraciones = `incomes` con `external_id 'collab:<cobro>'` (trigger); `paid_cents` y el paso a «cobrada» los mantiene la BD. Nunca sumar colaboraciones a mano en las `stats_*`.
+- Entregable = borrador en `social_posts`; idea → «Pasar a borrador». Pantallas en `RedesView` (`?vista=ideas|colaboraciones`), widget `collabs-due`.
+- `/v/<código>` público (en `PUBLIC_PATHS`), `track_link_click` es la única función nueva para `anon`. Planes: `collabs`/`ideas`/`attribution` con `getEntitlements()`.
+- e2e: `scripts/e2e/creator.mjs` (MODE=cuenta|dueno).
+
 ## Facturación (Stripe, planes, afiliados y anuncios)
 - Contrato en `src/lib/billing/plans.ts` (precios y límites: nunca escribirlos a mano). `getEntitlements()` real: dueño = Max; suscripción viva; prueba
   (`billing_sync`, security definer: empieza de cero hasta el primer cobro o 30 días; mes de afiliado) = Max; si no, Gratis. `getBilling()` da el detalle.
@@ -467,5 +481,9 @@ Antes de usar una API de Next lee `node_modules/next/dist/docs/` (ver AGENTS.md)
   `billing_counters`, `founder_claims` solo servidor; `house_ads` global (lectura de los vigentes). Migraciones `20261217000100–0102`.
 - `/api/stripe/webhook` (firma + idempotencia por id), `/r/<código>` (cookie `bb_ref` 60 días; el proxy llama a `referral_claim`), `/precios` público, `/planes`,
   `/afiliados` (gestión del dueño en `#gestion`), `/anuncios` (dueño). Ajustes › «Tu plan» (`#plan`). Muro común `<Paywall feature>` en `components/billing/paywall.tsx`.
+- **Facturación apagada sin Stripe**: `billingLive()` (`stripe-core.ts`, solo mira `STRIPE_SECRET_KEY`) es el ÚNICO interruptor. Apagada, `getBilling()` da `UNBILLED`
+  (`source: "unbilled"`, como Max): sin límites, muros, pruebas, celebración ni anuncios (tampoco los propios). Al poner la clave, todo se activa solo.
+- Límites de CREAR-1 con el sistema común: colaboraciones activas = `limitDenied("activeCollabs")` (cuenta `brand_deals` activas), ideas y plantillas devuelven
+  `upgrade: "ideas"`; `attribution` con `getEntitlements().can`. El primer logro también cuenta una colaboración cobrada (migración `20261217000103`).
 - `ordersPerMonth` no cuenta los pedidos importados (`external_id` que empieza por `imp:`). `/precios` es ISR (5 min, cliente anónimo sin cookies para las plazas).
 - `<AdSlot placement="home|orders|redes">` solo con `showAds`; AdSense opcional (`NEXT_PUBLIC_ADSENSE_CLIENT`, CSP solo entonces). Pasos de Stripe en `docs/STRIPE.md`.

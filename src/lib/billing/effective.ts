@@ -6,7 +6,8 @@ import { planRank, type PlanId } from "./plans";
 
 export type SubscriptionLike = { plan: PlanId; status: string; current_period_end: string | null; cancel_at_period_end?: boolean };
 export type BillingStateLike = { trial_reason: "starter" | "affiliate" | string | null; trial_ends_at: string | null } | null;
-export type PlanSource = "owner" | "subscription" | "trial" | "free";
+/** `unbilled`: facturación apagada (sin claves de Stripe): todo incluido, sin límites ni anuncios. */
+export type PlanSource = "owner" | "subscription" | "trial" | "free" | "unbilled";
 
 export type Effective = {
   plan: PlanId;
@@ -53,3 +54,6 @@ export function daysLeft(iso: string | null, now: Date): number {
   if (!iso) return 0;
   return Math.max(0, Math.ceil((new Date(iso).getTime() - now.getTime()) / 86_400_000));
 }
+
+/** Plan efectivo con la facturación apagada (`billingLive()` falso): como Max, sin anuncios, sin prueba. */
+export const UNBILLED: Effective = { plan: "max", source: "unbilled", trialing: false, trialReason: null, trialEndsAt: null, subscription: null };

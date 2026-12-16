@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isOwner } from "@/lib/owner-server";
+import { getEntitlements } from "@/lib/billing/entitlements-server";
 import { getContext } from "@/lib/context";
 import { limitDenied } from "@/lib/billing/limits-server";
 import { loadStockLinkContext, syncStockTasks } from "@/lib/stock/service";
@@ -87,6 +88,8 @@ export async function saveOrder(input: OrderPayload): Promise<ActionResult> {
     business_id: o.business_id, order_date: o.order_date, status: o.status,
     order_number: o.order_number ?? null, customer: o.customer ?? null, channel: o.channel ?? null, notes: o.notes ?? null,
     customer_phone: o.customer_phone ?? null, customer_instagram: o.customer_instagram?.replace(/^@/, "") ?? null, customer_email: o.customer_email ?? null,
+    // Atribución: solo si el plan la incluye y el formulario la envía (si no, se deja como estaba).
+    ...(o.source_post_id !== undefined && (await getEntitlements()).can("attribution") ? { source_post_id: o.source_post_id || null } : {}),
   };
 
   let orderId = id;

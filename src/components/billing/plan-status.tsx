@@ -6,6 +6,7 @@ import { formatDate, todayISO } from "@/lib/dates";
 export function planStatusLine(b: Effective & { owner: boolean }, now = new Date()): string {
   const day = (iso: string | null) => (iso ? formatDate(todayISO(new Date(iso))) : "");
   if (b.owner) return "Cuenta del dueño: Max gratis y sin anuncios.";
+  if (b.source === "unbilled") return "Mientras preparamos los pagos tienes todo incluido, sin límites ni anuncios.";
   if (b.source === "trial") {
     const d = daysLeft(b.trialEndsAt, now);
     const left = d <= 1 ? "termina hoy" : `te quedan ${d} días`;
@@ -19,4 +20,9 @@ export function planStatusLine(b: Effective & { owner: boolean }, now = new Date
     return s.current_period_end ? `Se renueva el ${day(s.current_period_end)}.` : "Suscripción activa.";
   }
   return "Plan Gratis, con anuncios. Lo que apuntas es tuyo en cualquier plan.";
+}
+
+/** Nombre a enseñar del plan actual («Todo incluido» con la facturación apagada). */
+export function planLabel(b: Effective): string {
+  return b.source === "unbilled" ? "Todo incluido" : PLANS[b.plan].name;
 }

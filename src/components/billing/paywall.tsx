@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { Lock, Sparkles } from "lucide-react";
 import { EmptyState } from "@/components/empty/empty-state";
 import { FEATURE_LABELS, FEATURE_PITCH, euros } from "@/lib/billing/pricing";
 import { planNeededFor, type PaidFeature } from "@/lib/billing/plans";
@@ -9,15 +9,26 @@ import { cn } from "@/lib/utils";
  * Muro de pago común: Buru, qué desbloquea, el plan mínimo con su precio y un botón a /planes.
  * - `variant="inline"` (por defecto): tarjeta dentro de una pantalla o una hoja (Buru al lado, compacta).
  * - `variant="page"`: la pantalla entera (sección de pago sin plan).
- * `reason`: el mensaje amable que devolvió la acción («Has llegado a los 15 pedidos…»). Sin Zod ni datos: vale en servidor y cliente.
+ * - `variant="compact"` (o `compact`): una línea con candado dentro de una tarjeta o lista.
+ * `reason` (o `text`): el mensaje amable que devolvió la acción («Has llegado a los 15 pedidos…»). Sin Zod ni datos: vale en servidor y cliente.
+ * Con la facturación apagada (`billingLive()` falso) nadie llega a verlo: las comprobaciones del servidor dejan pasar.
  */
-export function Paywall({ feature, variant = "inline", reason, title, className }: {
-  feature: PaidFeature; variant?: "inline" | "page"; reason?: string; title?: string; className?: string;
+export function Paywall({ feature, variant = "inline", compact, reason, text: textProp, title, className }: {
+  feature: PaidFeature; variant?: "inline" | "page" | "compact"; compact?: boolean; reason?: string; text?: string; title?: string; className?: string;
 }) {
   const plan = planNeededFor(feature);
   const href = `/planes?f=${feature}`;
   const price = `Desde ${euros(plan.monthCents)} al mes`;
-  const text = reason ?? FEATURE_PITCH[feature] ?? `${FEATURE_LABELS[feature]} viene con el plan ${plan.name}.`;
+  const text = reason ?? textProp ?? FEATURE_PITCH[feature] ?? `${FEATURE_LABELS[feature]} viene con el plan ${plan.name}.`;
+  if (compact || variant === "compact") {
+    return (
+      <Link href={href} className={cn("flex min-h-11 items-center gap-2 rounded-2xl border border-border bg-surface px-3 py-2 text-sm", className)}>
+        <Lock className="size-4 shrink-0 text-[var(--accent-text)]" strokeWidth={1.75} aria-hidden />
+        <span className="min-w-0 flex-1">{text}</span>
+        <span className="shrink-0 font-semibold text-[var(--accent-text)]">Plan {plan.name}</span>
+      </Link>
+    );
+  }
   if (variant === "page") {
     return (
       <EmptyState
